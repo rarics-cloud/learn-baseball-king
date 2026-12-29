@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f203d">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
 <title>학습야구왕</title>
 <style>
@@ -2246,6 +2249,73 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
     <div class="derby-end" id="weak-end" hidden></div>
   </div>
 </section>
+
+<style id="v533-css">
+/* =====================================================================
+   v5.3.3 — ⛶ 전체화면 토글 · ✏️ 모눈 연습장(오른쪽 패널) · ⋮ 크기 조절 · ⤢ 크게 반투명 레이어
+   ===================================================================== */
+.icon-btn.fs-btn{font-size:21px;line-height:1;font-weight:900;letter-spacing:-1px;}
+@media (max-width: 1400px){
+  #screen-lobby .lobby-head{gap:7px;padding:6px 10px;}
+  #screen-lobby .head-tools{gap:4px;}
+  #screen-lobby .head-tools .gloss-cta,#screen-lobby .head-tools .weak-cta,#screen-lobby .head-tools .tourney-cta{padding:0 9px;font-size:14px;}
+  #screen-lobby .icon-btn{width:42px;height:42px;font-size:19px;}
+  #screen-lobby .stat-chip{min-width:58px;padding:4px 6px;}
+  #screen-lobby .logo-title{font-size:18.5px;}
+  #screen-lobby .logo svg{width:40px;height:40px;}
+  #screen-lobby .lobby-career{min-width:84px;padding:2px 6px;}
+}
+/* ---------- dock tabs [💡 자세한 풀이] / [✏️ 내 메모] ---------- */
+.dock-tabs{display:flex;gap:6px;padding:8px 8px 4px;flex:none;}
+.dock-tab{flex:1;min-height:42px;padding:0 8px;border-radius:12px;font-weight:900;font-size:14.5px;font-family:inherit;color:#475569;background:#fff;border:2px solid #cbd5e1;white-space:nowrap;touch-action:manipulation;box-shadow:0 2px 0 #e2e8f0;}
+.dock-tab:active{transform:scale(.97);}
+.dock-tab.on{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#b84a00;box-shadow:0 2px 0 #b84a00;}
+.dock-pad-host{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;padding:6px 8px 8px;}
+.dock-pad-host[hidden],.dock-tabs[hidden]{display:none !important;}
+/* ---------- resized dock column (32% ~ 48%) ---------- */
+@media (min-width: 960px){
+  .screen.sol2col.dock-resized{grid-template-columns:minmax(0,1fr) var(--dock-w) !important;}
+  .screen.sol2col > .sol-dock{position:relative;}
+}
+.dock-grip{position:absolute;left:-11px;top:50%;transform:translateY(-50%);width:22px;height:76px;border-radius:11px;background:rgba(255,250,243,.94);border:2px solid #fdba74;color:#c2410c;font-weight:900;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:ew-resize;touch-action:none;z-index:6;box-shadow:0 2px 8px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;}
+.dock-grip:active{background:#ffedd5;}
+.sol-dock.dock-under-overlay{visibility:hidden;}
+/* ---------- scratchpad ---------- */
+.pad{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1;gap:5px;color:#0b1930;}
+.pad-bar{display:flex;align-items:center;gap:4px;flex:none;white-space:nowrap;flex-wrap:nowrap;min-width:0;}
+.pad-title{font-size:13.5px;font-weight:900;color:#0b1930;margin-right:1px;white-space:nowrap;}
+.pad-tool{min-height:38px;padding:0 7px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;color:#0b1930;font-weight:900;font-size:12.5px;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;flex:none;touch-action:manipulation;box-shadow:0 2px 0 #e2e8f0;}
+.pad-tool:active{transform:scale(.95);}
+.pad-tool.on{background:linear-gradient(180deg,#ff9a3d,#ff6a00);border-color:#b84a00;color:#fff;box-shadow:0 2px 0 #b84a00;}
+.pad-tool.color{width:30px;padding:0;}
+.pad-tool.color i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(15,23,42,.35);}
+.pad-tool.black i{background:#1e293b;}
+.pad-tool.red i{background:#ef4444;}
+.pad-tool.gridbtn{min-width:62px;}
+.pad-tool.expand{background:linear-gradient(180deg,#ff9a3d,#ff6a00);border-color:#b84a00;color:#fff;box-shadow:0 2px 0 #b84a00;margin-left:auto;}
+.pad-alpha{display:none;align-items:center;gap:6px;margin-left:10px;font-size:12.5px;font-weight:900;color:#334155;}
+.pad.expanded .pad-alpha{display:inline-flex;}
+.pad-alpha input{width:120px;accent-color:#ff6a00;}
+.pad-alpha b{font-size:12px;min-width:34px;text-align:right;color:#0b1930;}
+.pad-wrap{position:relative;flex:1;min-height:0;min-width:0;border-radius:12px;overflow:hidden;border:2px solid #fdba74;background:#fffdf8;box-shadow:inset 0 1px 4px rgba(15,23,42,.08);}
+.pad-paper{position:absolute;inset:0;background-color:#fffaf0;background-image:linear-gradient(to right,rgba(59,130,246,.24) 1px,transparent 1px),linear-gradient(to bottom,rgba(59,130,246,.24) 1px,transparent 1px);background-size:24px 24px;}
+.pad.grid-none .pad-paper{background-image:none;}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;}
+.pad-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;font-size:11.5px;font-weight:900;color:#92400e;white-space:nowrap;overflow:hidden;}
+.pad-foot .pad-hint{overflow:hidden;text-overflow:ellipsis;}
+.pad-peek{min-height:30px;padding:0 9px;border-radius:9px;border:1.5px solid #818cf8;background:#eef2ff;color:#3730a3;font-weight:900;font-size:11.5px;flex:none;font-family:inherit;}
+.pad.expanded .pad-foot,.pad.revealed .pad-foot{display:none !important;}
+/* ---------- ⤢ 크게 translucent overlay ---------- */
+.pad-overlay{position:fixed;inset:0;z-index:74;display:flex;flex-direction:column;padding:8px;background:rgba(8,18,36,.08);}
+.pad-overlay[hidden]{display:none !important;}
+.pad-overlay .pad{flex:1;min-height:0;}
+.pad.expanded .pad-bar{background:rgba(255,250,243,.96);border:2px solid #fdba74;border-radius:13px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,23,42,.28);}
+.pad.expanded .pad-title{font-size:15.5px;}
+.pad.expanded .pad-tool{min-height:42px;font-size:14px;padding:0 11px;}
+.pad.expanded .pad-tool.color{width:36px;padding:0;}
+.pad.expanded .pad-tool.expand{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#1e3a8a;box-shadow:0 2px 0 #1e3a8a;}
+.pad.expanded .pad-wrap{border-radius:14px;border-width:3px;box-shadow:0 8px 26px rgba(15,23,42,.3);background:transparent;}
+</style>
 <script src="data/5-1.js"></script>
 <script src="data/5-2.js"></script>
 <script src="data/6-1.js"></script>
@@ -5879,22 +5949,413 @@ function solStep(title, valueHtml) {
    Narrow screens keep the 💡 popup as before.
    ============================================================ */
 const SOL_DOCK_SCREENS = { u1: 1, u2: 1, u3: 1, u4: 1, u5: 1, u6: 1, derby: 1 };
+
+/* ============================================================
+   v5.3.3 — ✏️ 모눈 연습장 (S-Pen scratchpad, persistent strokes)
+   - Strokes live in a world coordinate system (height-normalized: y 0..1 = one pane height, x same unit).
+   - View fitting: union(base paper rect of the current container, stroke bbox) center-fit to the canvas aspect
+     (uniform scale → aspect-true "contain"). Pane ↔ ⤢ 크게 overlay ↔ [💡 풀이]/[✏️ 내 메모] never lose,
+     crop or stretch a single stroke; every redraw is DPR-crisp.
+   - Persisted prefs: eagles_pad_grid_v1 (16/24/34/0 px) · eagles_pad_alpha_v1 (25~95%, default 68)
+   ============================================================ */
+const PadUI = {
+  GRID_KEY: 'eagles_pad_grid_v1', ALPHA_KEY: 'eagles_pad_alpha_v1',
+  GRIDS: [['narrow', 16, '좁게'], ['normal', 24, '보통'], ['wide', 34, '넓게'], ['none', 0, '없음']],
+  COLOR: { black: '#1e293b', red: '#ef4444' },
+  PEN_W: 0.0078, ERASER_W: 0.034,
+  gridIdx: 1, alpha: 68, tool: 'pen', color: 'black',
+  strokes: [], cur: null, expanded: false, revealed: false,
+  el: null, padHost: null, paper: null, canvas: null, ctx: null,
+  overlay: null, gridBtn: null, alphaInput: null, alphaVal: null, expandBtn: null,
+  view: { x: 0, y: 0, w: 0.7, h: 1 }, dpr: 1,
+
+  init() {
+    if (this.el) return;
+    try {
+      const g = localStorage.getItem(this.GRID_KEY);
+      if (g != null && g !== '') {
+        const gi = this.GRIDS.findIndex(o => String(o[1]) === String(g) || o[0] === String(g));
+        if (gi >= 0) this.gridIdx = gi;
+      }
+      const a = Number(localStorage.getItem(this.ALPHA_KEY));
+      if (a >= 25 && a <= 95) this.alpha = Math.round(a);
+    } catch (e) {}
+    const el = document.createElement('div');
+    el.id = 'eagles-pad'; el.className = 'pad';
+    el.innerHTML = `
+      <div class="pad-bar">
+        <span class="pad-title">✏️ 연습장</span>
+        <button type="button" class="pad-tool color black on" data-pad="pen-black" data-pen="black" aria-label="검정 펜" title="검정 펜"><i></i></button>
+        <button type="button" class="pad-tool color red" data-pad="pen-red" data-pen="red" aria-label="빨강 펜" title="빨강 펜"><i></i></button>
+        <button type="button" class="pad-tool" data-pad="eraser" aria-label="지우개" title="지우개">지우개</button>
+        <button type="button" class="pad-tool" data-pad="clear" aria-label="비우기" title="비우기">비우기</button>
+        <button type="button" class="pad-tool gridbtn" data-pad="grid" id="pad-grid-btn" aria-label="모눈 칸 크기" title="모눈 칸 크기">▦ 보통</button>
+        <span class="pad-alpha"><label for="pad-alpha-input">투명도</label><input type="range" id="pad-alpha-input" min="25" max="95" step="1" value="${this.alpha}"><b id="pad-alpha-val">${this.alpha}%</b></span>
+        <button type="button" class="pad-tool expand" data-pad="expand" id="pad-expand-btn" aria-label="연습장 크게 열기">⤢ 크게</button>
+      </div>
+      <div class="pad-wrap">
+        <div class="pad-paper"></div>
+        <canvas id="eagles-pad-canvas" aria-label="모눈 연습장 캔버스"></canvas>
+      </div>
+      <div class="pad-foot">
+        <span class="pad-hint">답 제출 후 → [💡 자세한 풀이] / [✏️ 내 메모]</span>
+        <button type="button" class="pad-peek" id="sol-dock-peek">👀 미리 풀이 보기</button>
+      </div>`;
+    this.el = el;
+    this.paper = el.querySelector('.pad-paper');
+    this.canvas = el.querySelector('#eagles-pad-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.gridBtn = el.querySelector('#pad-grid-btn');
+    this.alphaInput = el.querySelector('#pad-alpha-input');
+    this.alphaVal = el.querySelector('#pad-alpha-val');
+    this.expandBtn = el.querySelector('#pad-expand-btn');
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('#sol-dock-peek')) { try { SolDock.peekNow(); } catch (err) {} return; }
+      const b = e.target.closest('[data-pad]');
+      if (!b) return;
+      const a = b.getAttribute('data-pad');
+      if (a === 'pen-black') this.setTool('pen', 'black');
+      else if (a === 'pen-red') this.setTool('pen', 'red');
+      else if (a === 'eraser') this.setTool(this.tool === 'eraser' ? 'pen' : 'eraser', this.color);
+      else if (a === 'clear') this.clear();
+      else if (a === 'grid') this.cycleGrid();
+      else if (a === 'expand') this.setExpanded(!this.expanded);
+    });
+    this.alphaInput.addEventListener('input', () => { this.setAlpha(Number(this.alphaInput.value), true); });
+    const cv = this.canvas;
+    cv.addEventListener('pointerdown', (e) => this._down(e));
+    cv.addEventListener('pointermove', (e) => this._move(e));
+    cv.addEventListener('pointerup', (e) => this._up(e));
+    cv.addEventListener('pointercancel', (e) => this._up(e));
+    cv.addEventListener('lostpointercapture', () => { if (this.cur) this._up(null); });
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    try {
+      this._ro = new ResizeObserver(() => { this._syncSize(); });
+      this._ro.observe(cv);
+    } catch (e) {}
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.expanded) this.setExpanded(false); });
+    this._applyGrid();
+    this._applyAlpha();
+    this._syncToolBtns();
+  },
+
+  /* ---------- prefs ---------- */
+  _applyGrid() {
+    const g = this.GRIDS[this.gridIdx];
+    this.el.classList.toggle('grid-none', g[1] <= 0);
+    this.paper.style.backgroundSize = g[1] + 'px ' + g[1] + 'px';
+    this.paper.setAttribute('data-grid', String(g[1]));
+    this.el.setAttribute('data-grid', g[0]);
+    if (this.gridBtn) this.gridBtn.textContent = '▦ ' + g[2];
+  },
+  cycleGrid() {
+    this.gridIdx = (this.gridIdx + 1) % this.GRIDS.length;
+    this._applyGrid();
+    try { localStorage.setItem(this.GRID_KEY, String(this.GRIDS[this.gridIdx][1])); } catch (e) {}
+  },
+  setGridPx(px) {
+    const gi = this.GRIDS.findIndex(o => String(o[1]) === String(px) || o[0] === String(px));
+    if (gi < 0) return;
+    this.gridIdx = gi; this._applyGrid();
+    try { localStorage.setItem(this.GRID_KEY, String(this.GRIDS[gi][1])); } catch (e) {}
+  },
+  _applyAlpha() {
+    /* 투명도(transparency): 68% = 종이 알파 0.32 → 뒤의 문제가 그대로 비쳐 보임 · 25% = 0.75(진하게) · 95% = 0.05(거의 유리) */
+    const a = this.expanded ? Math.round((1 - this.alpha / 100) * 100) / 100 : 1;
+    this.paper.style.backgroundColor = 'rgba(255,250,240,' + a + ')';
+    this.paper.setAttribute('data-alpha', String(this.expanded ? this.alpha : 100));
+    if (this.alphaInput) this.alphaInput.value = String(this.alpha);
+    if (this.alphaVal) this.alphaVal.textContent = this.alpha + '%';
+  },
+  setAlpha(a, persist) {
+    if (!(a >= 25)) a = 25; if (a > 95) a = 95;
+    this.alpha = Math.round(a);
+    this._applyAlpha();
+    if (persist) { try { localStorage.setItem(this.ALPHA_KEY, String(this.alpha)); } catch (e) {} }
+  },
+  _syncToolBtns() {
+    const q = (s) => this.el.querySelector(s);
+    const pb = q('[data-pad="pen-black"]'), pr = q('[data-pad="pen-red"]'), er = q('[data-pad="eraser"]');
+    if (pb) pb.classList.toggle('on', this.tool === 'pen' && this.color === 'black');
+    if (pr) pr.classList.toggle('on', this.tool === 'pen' && this.color === 'red');
+    if (er) er.classList.toggle('on', this.tool === 'eraser');
+  },
+  setTool(tool, color) {
+    this.tool = tool === 'eraser' ? 'eraser' : 'pen';
+    if (color && this.COLOR[color]) this.color = color;
+    this._syncToolBtns();
+  },
+  setRevealed(on) {
+    this.revealed = !!on;
+    if (this.el) this.el.classList.toggle('revealed', this.revealed);
+    this._syncDockBehind();
+  },
+  /* while the pad floats in the overlay, an EMPTY dock shell behind it would look like a white split panel →
+     hide it until content (the revealed solution on the [✏️ 내 메모] tab) is actually worth seeing through */
+  _syncDockBehind() {
+    const dk = document.getElementById('sol-dock');
+    if (dk) dk.classList.toggle('dock-under-overlay', !!(this.expanded && !this.revealed));
+  },
+
+  /* ---------- attach / expand ---------- */
+  _ensureOverlay() {
+    if (this.overlay) return this.overlay;
+    const ov = document.createElement('div');
+    ov.id = 'pad-overlay'; ov.className = 'pad-overlay'; ov.hidden = true;
+    (document.getElementById('app') || document.body).appendChild(ov);
+    this.overlay = ov;
+    return ov;
+  },
+  attach(host) {
+    if (!host) return;
+    this.padHost = host;
+    if (!this.expanded && this.el.parentNode !== host) host.appendChild(this.el);
+    this._kick();
+  },
+  _kick() { const self = this; requestAnimationFrame(() => { try { self._syncSize(); } catch (e) {} }); },
+  setExpanded(on) {
+    on = !!on;
+    if (on === this.expanded) { this._applyAlpha(); this._kick(); return; }
+    this.expanded = on;
+    if (this.expanded) {
+      const ov = this._ensureOverlay();
+      ov.hidden = false;
+      ov.appendChild(this.el);
+    } else {
+      const host = this.padHost || document.getElementById('dock-pad-host');
+      if (host) host.appendChild(this.el);
+      if (this.overlay) this.overlay.hidden = true;
+    }
+    this.el.classList.toggle('expanded', this.expanded);
+    this.expandBtn.textContent = this.expanded ? '⤡ 접기' : '⤢ 크게';
+    this.expandBtn.setAttribute('aria-label', this.expanded ? '연습장 접기' : '연습장 크게 열기');
+    this._applyAlpha();
+    this._syncDockBehind();
+    this._kick();
+    if (typeof SolDock !== 'undefined' && SolDock.el) {
+      try { SolDock.lastSig = ''; SolDock.refresh(true); } catch (e) {}
+    }
+  },
+  clear() {
+    this.strokes = [];
+    this.cur = null;
+    if (this.ctx && this.canvas) {
+      this.computeView();
+      this.redraw();
+    }
+  },
+
+  /* ---------- view fitting (uniform contain) ---------- */
+  _contentBBox() {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const st of this.strokes) for (const p of st.pts) {
+      if (p.x < x0) x0 = p.x; if (p.y < y0) y0 = p.y; if (p.x > x1) x1 = p.x; if (p.y > y1) y1 = p.y;
+    }
+    if (!isFinite(x0)) return null;
+    const pad = 0.015;
+    return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+  },
+  computeView() {
+    const r = this.canvas.getBoundingClientRect();
+    const A = (r.width > 2 && r.height > 2) ? (r.width / r.height) : 0.7;
+    let bx0 = 0, by0 = 0, bx1 = A, by1 = 1;
+    const bb = this._contentBBox();
+    if (bb) { bx0 = Math.min(bx0, bb.x0); by0 = Math.min(by0, bb.y0); bx1 = Math.max(bx1, bb.x1); by1 = Math.max(by1, bb.y1); }
+    let w = bx1 - bx0, h = by1 - by0;
+    if (w / h > A) h = w / A; else w = h * A;
+    const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
+    this.view = { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
+  },
+  _syncSize() {
+    const cv = this.canvas; if (!cv) return;
+    const r = cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    this.dpr = Math.min(3, window.devicePixelRatio || 1);
+    const w = Math.max(2, Math.round(r.width * this.dpr)), h = Math.max(2, Math.round(r.height * this.dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    this.computeView();
+    this.redraw();
+  },
+  redraw() {
+    const ctx = this.ctx; if (!ctx) return;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); ctx.restore();
+    for (const st of this.strokes) {
+      if (st.pts.length === 1) { this._drawDot(st, st.pts[0]); continue; }
+      for (let i = 0; i < st.pts.length - 1; i++) this._drawSeg(st, i);
+    }
+  },
+
+  /* ---------- drawing ---------- */
+  _style(ctx, st) {
+    const s = this.canvas.height / Math.max(0.0001, this.view.h);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1, (st.eraser ? this.ERASER_W : this.PEN_W) * s);
+    if (st.eraser) { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; }
+    else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = this.COLOR[st.color] || this.COLOR.black; ctx.fillStyle = ctx.strokeStyle; }
+  },
+  _drawDot(st, p) {
+    const ctx = this.ctx; if (!ctx) return;
+    const s = this.canvas.height / Math.max(0.0001, this.view.h);
+    ctx.save(); this._style(ctx, st);
+    ctx.beginPath(); ctx.arc((p.x - this.view.x) * s, (p.y - this.view.y) * s, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  },
+  _drawSeg(st, i) {
+    const ctx = this.ctx; if (!ctx) return;
+    const a = st.pts[i], b = st.pts[i + 1]; if (!b) return;
+    const s = this.canvas.height / Math.max(0.0001, this.view.h);
+    const px = (x) => (x - this.view.x) * s, py = (y) => (y - this.view.y) * s;
+    const p0 = st.pts[i - 1];
+    const isLast = i === st.pts.length - 2;
+    ctx.save(); this._style(ctx, st);
+    ctx.beginPath();
+    if (p0) {
+      ctx.moveTo(px((p0.x + a.x) / 2), py((p0.y + a.y) / 2));
+      ctx.quadraticCurveTo(px(a.x), py(a.y), px((a.x + b.x) / 2), py((a.y + b.y) / 2));
+      if (isLast) ctx.lineTo(px(b.x), py(b.y));
+    } else {
+      ctx.moveTo(px(a.x), py(a.y));
+      ctx.lineTo(px(b.x), py(b.y));
+    }
+    ctx.stroke();
+    ctx.restore();
+  },
+  _pt(e) {
+    const r = this.canvas.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    return { x: this.view.x + nx * this.view.w, y: this.view.y + ny * this.view.h };
+  },
+  _down(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (this.cur) return;
+    if (this.canvas.width < 2 || this.canvas.height < 2) this._syncSize();
+    const p = this._pt(e); if (!p) return;
+    try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const st = { pid: e.pointerId, tool: this.tool, eraser: this.tool === 'eraser', color: this.color, pts: [p] };
+    this.cur = st; this.strokes.push(st);
+    this._drawDot(st, p);
+    if (e.cancelable) e.preventDefault();
+  },
+  _move(e) {
+    const st = this.cur; if (!st) return;
+    if (st.pid != null && e.pointerId !== st.pid) return;
+    let evs = [e];
+    try { if (e.getCoalescedEvents) { const c = e.getCoalescedEvents(); if (c && c.length) evs = c; } } catch (err) {}
+    for (const ev of evs) {
+      const p = this._pt(ev); if (!p) continue;
+      const last = st.pts[st.pts.length - 1];
+      if (last && Math.hypot(p.x - last.x, p.y - last.y) < 0.0006) continue;
+      st.pts.push(p); this._drawSeg(st, st.pts.length - 2);
+    }
+    if (e.cancelable) e.preventDefault();
+  },
+  _up(e) {
+    if (!this.cur) return;
+    this.cur = null;
+    if (e && e.pointerId != null) { try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {} }
+  },
+
+  /* ---------- QA / debug ---------- */
+  info() {
+    const r = this.canvas ? this.canvas.getBoundingClientRect() : { width: 0, height: 0 };
+    const cr = this.canvas ? this.canvas.getBoundingClientRect() : null;
+    let ink = 0;
+    try {
+      if (this.canvas && this.canvas.width > 1 && this.canvas.height > 1) {
+        const d = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height).data;
+        for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 0) ink++;
+      }
+    } catch (e) {}
+    return {
+      attached: !!(this.el && this.el.isConnected), parentId: this.el && this.el.parentNode ? this.el.parentNode.id : '',
+      mode: this.expanded ? 'expanded' : 'pane', expanded: this.expanded, revealed: this.revealed,
+      strokes: this.strokes.length, points: this.strokes.reduce((n, s) => n + s.pts.length, 0),
+      ink: ink, gridPx: this.GRIDS[this.gridIdx][1], gridKey: this.GRIDS[this.gridIdx][0], gridLabel: this.gridBtn ? this.gridBtn.textContent : '',
+      gridCss: this.paper ? this.paper.style.backgroundSize : '', gridClass: this.el ? this.el.className : '',
+      alpha: this.alpha, paperAlpha: this.paper ? this.paper.getAttribute('data-alpha') : '', paperBg: this.paper ? this.paper.style.backgroundColor : '',
+      tool: this.tool, color: this.color,
+      canvasW: this.canvas ? this.canvas.width : 0, canvasH: this.canvas ? this.canvas.height : 0,
+      cssW: Math.round(r.width), cssH: Math.round(r.height),
+      view: Object.assign({}, this.view), dpr: this.dpr,
+      storedGrid: (function () { try { return localStorage.getItem('eagles_pad_grid_v1'); } catch (e) { return null; } })(),
+      storedAlpha: (function () { try { return localStorage.getItem('eagles_pad_alpha_v1'); } catch (e) { return null; } })()
+    };
+  }
+};
+PadUI.init();
+
 const SolDock = {
-  el: null, body: null, state: null, lastSig: '', peeked: '',
+  el: null, body: null, state: null, head: null, tabs: null, padHost: null, grip: null,
+  lastSig: '', peeked: '', dockTab: 'sol', lastQKey: '', solSig: '', _dockPct: null,
   ensure() {
     if (this.el) return this.el;
     const el = document.createElement('aside');
     el.id = 'sol-dock'; el.className = 'sol-dock'; el.hidden = true;
-    el.setAttribute('aria-label', '자세한 풀이');
-    el.innerHTML = `<div class="sol-dock-head"><span class="sol-dock-title">💡 자세한 풀이</span><span class="sol-dock-state" id="sol-dock-state"></span></div><div class="sol-dock-body" id="sol-dock-body"></div>`;
-    this.el = el; this.body = el.querySelector('.sol-dock-body'); this.state = el.querySelector('.sol-dock-state');
+    el.setAttribute('aria-label', '자세한 풀이 · 연습장');
+    el.innerHTML = `<div class="dock-tabs" id="dock-tabs" role="tablist" hidden>`
+      + `<button type="button" class="dock-tab on" data-docktab="sol" role="tab" aria-selected="true">💡 자세한 풀이</button>`
+      + `<button type="button" class="dock-tab" data-docktab="memo" role="tab" aria-selected="false">✏️ 내 메모</button></div>`
+      + `<div class="sol-dock-head"><span class="sol-dock-title">💡 자세한 풀이</span><span class="sol-dock-state" id="sol-dock-state"></span></div>`
+      + `<div class="sol-dock-body" id="sol-dock-body"></div>`
+      + `<div class="dock-pad-host" id="dock-pad-host" hidden></div>`
+      + `<div class="dock-grip" id="dock-grip" title="좌우로 끌어서 연습장 크기 조절 (32%~48%)" aria-label="연습장 칸 크기 조절">⋮</div>`;
+    this.el = el;
+    this.head = el.querySelector('.sol-dock-head');
+    this.body = el.querySelector('.sol-dock-body');
+    this.state = el.querySelector('.sol-dock-state');
+    this.tabs = el.querySelector('#dock-tabs');
+    this.padHost = el.querySelector('#dock-pad-host');
+    this.grip = el.querySelector('#dock-grip');
+    this.tabs.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-docktab]'); if (!b) return;
+      this.setTab(b.getAttribute('data-docktab'));
+      try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (err) {}
+    });
+    this._wireGrip();
     return el;
+  },
+  setTab(tab) {
+    this.dockTab = tab === 'memo' ? 'memo' : 'sol';
+    this.lastSig = '';
+    this.refresh(true);
+  },
+  peekNow() {
+    this.peeked = this.sig();
+    this.dockTab = 'sol';
+    this.lastSig = '';
+    this.refresh(true);
+  },
+  _wireGrip() {
+    const g = this.grip; let drag = false;
+    const move = (ev) => {
+      if (!drag) return;
+      const scr = this.el.parentNode; if (!scr || !scr.getBoundingClientRect) return;
+      const r = scr.getBoundingClientRect();
+      if (r.width < 200) return;
+      const pct = Math.round(((r.right - ev.clientX) / r.width) * 1000) / 10;
+      this.applyDockWidth(scr, clamp(pct, 32, 48));
+    };
+    g.addEventListener('pointerdown', (ev) => { drag = true; try { g.setPointerCapture(ev.pointerId); } catch (e) {} ev.preventDefault(); });
+    g.addEventListener('pointermove', move);
+    g.addEventListener('pointerup', (ev) => { drag = false; try { g.releasePointerCapture(ev.pointerId); } catch (e) {} });
+    g.addEventListener('pointercancel', () => { drag = false; });
+  },
+  applyDockWidth(scr, pct) {
+    if (!scr) return;
+    this._dockPct = pct;
+    scr.classList.add('dock-resized');
+    scr.style.setProperty('--dock-w', pct.toFixed(1) + '%');
+    PadUI._kick();
   },
   onScreen(name) {
     const el = this.ensure();
+    try { PadUI.setExpanded(false); PadUI.clear(); PadUI.setRevealed(false); } catch (e) {}
+    this.lastQKey = ''; this.dockTab = 'sol'; this.peeked = ''; this.solSig = '';
     if (!SOL_DOCK_SCREENS[name]) { el.hidden = true; this.lastSig = ''; return; }
     const scr = document.getElementById('screen-' + name);
     if (scr && el.parentNode !== scr) scr.appendChild(el);
+    if (scr && this._dockPct != null) this.applyDockWidth(scr, this._dockPct);
     el.hidden = false;
     this.lastSig = '';
     this.refresh(true);
@@ -5924,6 +6385,30 @@ const SolDock = {
     }
     return false;
   },
+  live() {
+    switch (currentScreen) {
+      case 'u1': return !!U1.active && U1.phase !== 'idle';
+      case 'u2': return !!U2.active && U2.phase !== 'idle';
+      case 'u3': return !!U3.active && U3.phase !== 'idle';
+      case 'u4': return !!U4.active && U4.phase !== 'idle';
+      case 'u5': return !!U5.active && U5.phase !== 'idle';
+      case 'u6': return !!U6.active && U6.phase !== 'idle';
+      case 'derby': return Derby.phase === 'play';
+    }
+    return false;
+  },
+  qKey() {
+    switch (currentScreen) {
+      case 'u1': return 'u1|' + U1.idx;
+      case 'u2': return 'u2|' + U2.stage + '|' + U2.pitchIdx;
+      case 'u3': return 'u3|' + U3.idx;
+      case 'u4': return 'u4|' + U4.stage + '|' + U4.idx;
+      case 'u5': return 'u5|' + U5.stage + '|' + U5.idx;
+      case 'u6': return 'u6|' + U6.stage + '|' + U6.idx;
+      case 'derby': return 'd|' + Derby.idx;
+    }
+    return currentScreen;
+  },
   buildHTML() {
     if (currentScreen === 'derby') {
       const q = Derby.cur; if (!q) return '';
@@ -5941,27 +6426,60 @@ const SolDock = {
     const base = this.sig();
     const ans = this.answered();
     const peek = this.peeked === base;
-    const sig = base + '|' + (ans ? 'A' : '-') + '|' + (peek ? 'P' : '');
+    const liveQ = this.live();
+    const qk = scr + '#' + this.qKey();
+    if (qk !== this.lastQKey) {
+      /* moving to the next question — clear the scratchpad cleanly and default to [💡 자세한 풀이] */
+      this.lastQKey = qk;
+      this.dockTab = 'sol';
+      this.solSig = '';
+      PadUI.clear();
+    }
+    const revealed = (ans || peek) && liveQ;
+    const sig = base + '|' + (ans ? 'A' : '-') + '|' + (peek ? 'P' : '') + '|' + (liveQ ? 'L' : '-') + '|' + this.dockTab;
     if (!force && sig === this.lastSig) return;
     this.lastSig = sig;
-    if (scr === 'derby' && Derby.phase !== 'play') {
+    if (!liveQ) {
+      this.tabs.hidden = true; this.head.hidden = false; this.body.hidden = false; this.padHost.hidden = true;
+      PadUI.setRevealed(false);
       this.state.textContent = '';
-      this.body.innerHTML = `<div class="sol-dock-idle"><div class="sol-dock-idle-ico">💡</div><div>${Derby.phase === 'end' ? '라운드가 끝났어요!<br>다시 도전하면 여기에 풀이가 또 펼쳐져요.' : '원하는 단원과 난이도를 고르고<br>⚾ 더비를 시작하면 여기에 풀이가 펼쳐져요!'}</div></div>`;
+      if (scr === 'derby' && Derby.phase !== 'play') {
+        this.body.innerHTML = `<div class="sol-dock-idle"><div class="sol-dock-idle-ico">💡</div><div>${Derby.phase === 'end' ? '라운드가 끝났어요!<br>다시 도전하면 여기에 풀이가 또 펼쳐져요.' : '원하는 단원과 난이도를 고르고<br>⚾ 더비를 시작하면 여기에 풀이가 펼쳐져요!'}</div></div>`;
+      } else {
+        this.body.innerHTML = `<div class="sol-dock-idle"><div class="sol-dock-idle-ico">💡</div><div>문제가 시작되면 여기에<br><b>💡 자세한 풀이</b> · <b>✏️ 모눈 연습장</b>이 펼쳐져요!</div></div>`;
+      }
       return;
     }
-    if (!ans && !peek) {
-      this.state.textContent = '답을 고르면 열려요';
-      this.body.innerHTML = `<div class="sol-dock-idle"><div class="sol-dock-idle-ico">🔒</div><div>답을 고르면 <b>단계별 자세한 풀이</b>가<br>여기에 바로 나타나요!</div><button type="button" class="sol-dock-peek" id="sol-dock-peek">👀 답 보기 전에 미리 풀이 보기</button></div>`;
-      const pk = this.body.querySelector('#sol-dock-peek');
-      if (pk) pk.addEventListener('click', () => { SFX.swoosh(); this.peeked = this.sig(); this.lastSig = ''; this.refresh(true); });
-      return;
+    /* question is live — the tab row / pad is the whole header here (no duplicate 💡 title row) */
+    this.tabs.hidden = !revealed;
+    /* while the pad floats in the ⤢ 크게 overlay on the [✏️ 내 메모] tab, the revealed solution stays open beneath it
+       so the kid can compare handwriting directly against the solution through the translucent grid */
+    const showSol = revealed && (this.dockTab === 'sol' || PadUI.expanded);
+    this.head.hidden = true;
+    this.body.hidden = !showSol;
+    if (!showSol) { if (this.body.innerHTML) this.body.innerHTML = ''; this.solSig = ''; }
+    this.padHost.hidden = showSol;
+    PadUI.attach(this.padHost);
+    PadUI.setRevealed(revealed);
+    PadUI._kick();
+    if (!revealed) { this.state.textContent = ''; return; }
+    this.tabs.querySelectorAll('[data-docktab]').forEach(b => {
+      const on = b.getAttribute('data-docktab') === this.dockTab;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (showSol) {
+      const solSig = base + (ans ? 'A' : 'P');
+      if (solSig !== this.solSig) {
+        const html = this.buildHTML();
+        if (html) {
+          this.solSig = solSig;
+          this.state.textContent = ans ? '✅ 답 공개' : '👀 미리 보기';
+          this.body.innerHTML = html;
+          this.body.scrollTop = 0;
+          try { termizeRoot(this.body); } catch (e) {}
+        }
+      }
     }
-    const html = this.buildHTML();
-    if (!html) return;
-    this.state.textContent = ans ? '✅ 답 공개' : '👀 미리 보기';
-    this.body.innerHTML = html;
-    this.body.scrollTop = 0;
-    try { termizeRoot(this.body); } catch (e) {}
   },
   init() {
     this.ensure();
@@ -5972,7 +6490,7 @@ const SolDock = {
         if (queued) return; queued = true;
         requestAnimationFrame(() => { queued = false; try { this.refresh(false); } catch (e) {} });
       });
-      this._obs.observe(document.getElementById('app') || document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+      this._obs.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
     } catch (e) {}
     window.addEventListener('resize', () => { this.lastSig = ''; try { this.refresh(true); } catch (e) {} });
   }
@@ -10097,34 +10615,45 @@ initGame();
 
 
 /* ============================================================
-   v5.2 — ⚾ 파워프로군 스타일 선수 꾸미기 (PowerPro SD avatar)
+   v5.3.3 — ⚾ 파워프로군 스타일 선수 꾸미기 (Option A안 · 동글동글 심플 체형)
    - window.AvatarConfig  (localStorage: eagles_avatar_v1)
    - window.renderPowerProSVG(cfg, { pose:'portrait'|'stance'|'swing' })
      pure inline SVG · zero photo bytes · zero external URLs
    - 🎨 선수 꾸미기 tab in the player card, live preview, 🎲 랜덤 · 💾 저장
-   - wired to: lobby avatar, player-card avatar, Home Run Derby batter,
-     and every unit's hit celebration (StadiumView canvas sprite)
+   - v5.3.3 changes:
+     · 동글 머리(r=24) + 캡슐 몸통 + 떠 있는 동근 흰 손 + 타원 신발(흰 앞코)
+     · 머리 전체를 감싸는 9가지 헤어 (two-pass 실루엣 → 내부 이음선 0)
+     · 눈매 7종 (동글·반짝·씩씩·날카로운·웃음·시크·윙크) — 흰자 테두리 없는 미니멀 점/선
+     · 수염 5종 (없음·콧수염·카이저·염소·덥수룩) — 머리색과 자동 연동
+     · 성별 버튼 제거 (모든 옵션 자유 조합 · 예전 gender 필드는 조용히 무시)
+     · 배트 크게 · 뒤쪽 어깨 뒤로 비스듬히 (stance) · 황금 스윙 아크 (swing)
    ============================================================ */
 (function initPowerProAvatar() {
   'use strict';
 
   const PP_STORE = 'eagles_avatar_v1';
-  const PP_KEYS = ['gender', 'capStyle', 'capColor', 'hairStyle', 'hairColor', 'eyeStyle', 'acc', 'uniformColor', 'shoeColor', 'batColor'];
-  const PP_OUT = '#152a52';
+  const PP_OUT = '#16223a';
   const PP_SKIN = '#ffe0c2';
+  const PP_INK = '#1b2336';
+  const PP_VIS = '#8a3a22';
+  /* key order = customizer order (no gender chip — v5.3.3) */
+  const PP_KEYS = ['capStyle', 'capColor', 'hairStyle', 'hairColor', 'eyeStyle', 'beard', 'acc', 'uniformColor', 'shoeColor', 'batColor'];
+  /* legacy eye ids → v5.3.3 7-style ids (old saves never break) */
+  const PP_EYE_LEGACY = { oval: 'round', happy: 'smile', determined: 'brave', round: 'round', sparkle: 'sparkle', brave: 'brave', sharp: 'sharp', smile: 'smile', cool: 'cool', wink: 'wink' };
+  const PP_EYE_ALIAS = { round: 'round', sparkle: 'sparkle', brave: 'brave', sharp: 'sharp', smile: 'smile', cool: 'cool', wink: 'wink' };
   const PP_OPTIONS = {
-    gender: [['boy', '👦 남자'], ['girl', '👧 여자']],
     capStyle: [['front', '앞으로'], ['back', '뒤집어'], ['none', '안 씀']],
     capColor: [['navy', '네이비'], ['orange', '오렌지'], ['red', '레드'], ['green', '그린'], ['black', '블랙'], ['sky', '하늘']],
     hairStyle: [['short', '숏컷'], ['bangs', '일자 앞머리'], ['spiky', '삐죽 스포츠'], ['side', '가르마 옆머리'], ['curly', '뽀글 웨이브'], ['bob', '동글 단발'], ['ponytail', '포니테일'], ['twintail', '양갈래'], ['afro', '아프로']],
     hairColor: [['black', '검정'], ['darkbrown', '진갈색'], ['chestnut', '밤색'], ['gold', '금발']],
-    eyeStyle: [['oval', '기본 세로 눈'], ['happy', '반짝 웃는 눈'], ['determined', '불꽃 투지 눈'], ['sharp', '날카로운 매눈'], ['round', '동글 순한 눈'], ['cool', '시크 반감은 눈']],
+    eyeStyle: [['round', '동글'], ['sparkle', '반짝'], ['brave', '씩씩'], ['sharp', '날카로운'], ['smile', '웃음'], ['cool', '시크'], ['wink', '윙크']],
+    beard: [['none', '없음'], ['mustache', '콧수염'], ['kaiser', '카이저 수염'], ['goatee', '염소수염'], ['full', '덥수룩 턱수염']],
     acc: [['none', '없음'], ['glasses', '안경'], ['headband', '머리띠'], ['bandage', '밴드'], ['sunglasses', '선글라스']],
     uniformColor: [['orange-navy', '오렌지-네이비'], ['navy-white', '네이비-화이트'], ['red-white', '레드-화이트'], ['green-cream', '그린-크림'], ['black-gold', '블랙-골드']],
     shoeColor: [['orange', '오렌지'], ['navy', '네이비'], ['red', '레드'], ['white', '화이트']],
     batColor: [['wood', '나무'], ['black', '블랙'], ['gold', '골드']]
   };
-  const PP_DEFAULT = { gender: 'boy', capStyle: 'front', capColor: 'navy', hairStyle: 'short', hairColor: 'darkbrown', eyeStyle: 'oval', acc: 'none', uniformColor: 'orange-navy', shoeColor: 'orange', batColor: 'wood' };
+  const PP_DEFAULT = { gender: 'boy', capStyle: 'front', capColor: 'navy', hairStyle: 'short', hairColor: 'darkbrown', eyeStyle: 'round', beard: 'none', acc: 'none', uniformColor: 'orange-navy', shoeColor: 'orange', batColor: 'wood' };
 
   const PP_CAPS = {
     navy: { main: '#1c3a6c', dark: '#12294e', brim: '#ff7a1f', brimD: '#d95e0c' },
@@ -10142,9 +10671,9 @@ initGame();
   };
   const PP_UNIS = {
     'orange-navy': { main: '#ff7a1f', dark: '#d95e0c', accent: '#1c3a6c', hem: '#ffffff', emblem: '#ffffff' },
-    'navy-white': { main: '#1c3a6c', dark: '#12294e', accent: '#ffffff', hem: '#ffffff', emblem: '#ffffff' },
-    'red-white': { main: '#d93b36', dark: '#a72a26', accent: '#ffffff', hem: '#ffffff', emblem: '#ffffff' },
-    'green-cream': { main: '#2f9e63', dark: '#1e7547', accent: '#fff3d6', hem: '#fff3d6', emblem: '#fff3d6' },
+    'navy-white': { main: '#1c3a6c', dark: '#12294e', accent: '#ff7a1f', hem: '#ffffff', emblem: '#ffffff' },
+    'red-white': { main: '#d93b36', dark: '#a72a26', accent: '#1c3a6c', hem: '#ffffff', emblem: '#ffffff' },
+    'green-cream': { main: '#2f9e63', dark: '#1e7547', accent: '#1c3a6c', hem: '#fff3d6', emblem: '#fff3d6' },
     'black-gold': { main: '#2a2f3a', dark: '#151a23', accent: '#e8b923', hem: '#e8b923', emblem: '#e8b923' }
   };
   const PP_SHOES = { orange: '#ff7a1f', navy: '#1c3a6c', red: '#d93b36', white: '#f2f5fb' };
@@ -10163,10 +10692,14 @@ initGame();
   const PP_FLAME = 'M16 5 C21 10 24 13 22 20 C21 17 19 16 18 15 C19 19 17 24 14 26 C11 24 8 21 9 17 C11 19 12 18 12 15 C12 12 14 8 16 5 Z';
 
   /* ---------- config state ---------- */
+  function ppLegacyEye(v) { return PP_EYE_LEGACY[v] || PP_EYE_LEGACY[PP_EYE_ALIAS[v]] || null; }
   function ppSanitize(raw) {
+    raw = (raw && typeof raw === 'object') ? raw : {};
     const out = {};
+    out.gender = raw.gender === 'girl' ? 'girl' : 'boy'; /* legacy field — ignored by UI, preserved for old saves */
     PP_KEYS.forEach(k => {
-      const v = raw && raw[k];
+      let v = raw[k];
+      if (k === 'eyeStyle') { const e = ppLegacyEye(v) || ppLegacyEye(raw.eyes); out.eyeStyle = e || PP_DEFAULT.eyeStyle; return; }
       out[k] = PP_OPTIONS[k].some(o => o[0] === v) ? v : PP_DEFAULT[k];
     });
     return out;
@@ -10174,14 +10707,36 @@ initGame();
   function ppLoadStored() {
     try { return JSON.parse(localStorage.getItem(PP_STORE) || 'null'); } catch (e) { return null; }
   }
-  const ppCfg = ppSanitize(ppLoadStored());
-  function ppPersist() { try { localStorage.setItem(PP_STORE, JSON.stringify(ppCfg)); } catch (e) {} }
+  const ppRaw0 = ppLoadStored();
+  /* only write back optional/legacy keys when the stored JSON already had them (or the user picked them)
+     → legacy saves (gender / eyeStyle only, no beard/eyes) keep their EXACT stored shape for save-code round-trips */
+  const ppFlags = {
+    gender: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'gender' in ppRaw0),
+    beard: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'beard' in ppRaw0),
+    eyes: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'eyes' in ppRaw0)
+  };
+  const ppCfg = ppSanitize(ppRaw0);
+  function ppStoredObj() {
+    const o = {};
+    o.capStyle = ppCfg.capStyle; o.capColor = ppCfg.capColor; o.hairStyle = ppCfg.hairStyle; o.hairColor = ppCfg.hairColor;
+    o.eyeStyle = ppCfg.eyeStyle; o.acc = ppCfg.acc; o.uniformColor = ppCfg.uniformColor; o.shoeColor = ppCfg.shoeColor; o.batColor = ppCfg.batColor;
+    if (ppFlags.gender) o.gender = ppCfg.gender;
+    if (ppFlags.beard || ppCfg.beard !== 'none') o.beard = ppCfg.beard;
+    if (ppFlags.eyes) o.eyes = ppCfg.eyeStyle;
+    return o;
+  }
+  function ppPersist() { try { localStorage.setItem(PP_STORE, JSON.stringify(ppStoredObj())); } catch (e) {} }
   function ppHairCol(cfg) { return PP_HAIR[cfg.hairColor] || PP_HAIR.darkbrown; }
   function ppUniform(cfg) { return PP_UNIS[cfg.uniformColor] || PP_UNIS['orange-navy']; }
 
   /* ============================================================
      SVG drawing parts (viewBox 0 0 220 220)
+     Geometry (Option A안 — cute round silhouette):
+       head circle (110,87) r=24 · body capsule x84..136 y126..188 rx=20
+       hands white circles r=12 · shoe pills 34×15 at y=197
      ============================================================ */
+  let ppClipSeq = 0;
+
   function ppStarPts(cx, cy, R, r, n, rot) {
     const pts = [];
     for (let i = 0; i < n * 2; i++) {
@@ -10192,243 +10747,211 @@ initGame();
     return pts.join(' ');
   }
 
+  /* bold wooden bat (knob at +y, barrel up) — clearly visible behind the rear shoulder */
   function ppBatSVG(colorKey, len) {
     const b = PP_BATS[colorKey] || PP_BATS.wood;
-    const st = `stroke="${PP_OUT}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"`;
-    const hEnd = -len * 0.30;
+    const st = `stroke="${PP_OUT}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+    const hTop = -len * 0.42;
     let s = '';
-    // handle
-    s += `<rect x="-4.5" y="${hEnd}" width="9" height="${(-hEnd + 8).toFixed(1)}" rx="4.5" fill="${b.main}" ${st}/>`;
-    // knob
-    s += `<ellipse cx="0" cy="12" rx="9" ry="5" fill="${b.dark}" ${st}/>`;
-    // grip tape rings
-    for (let i = 0; i < 3; i++) s += `<line x1="-3.6" y1="${5 - i * 7}" x2="3.6" y2="${3 - i * 7}" stroke="${b.light}" stroke-width="2.2" stroke-linecap="round"/>`;
-    // barrel
-    s += `<path d="M-4.5,${hEnd.toFixed(1)} L-8,${(hEnd - 11).toFixed(1)} L-8.6,${-len + 16} Q-8.6,${-len} 0,${-len} Q8.6,${-len} 8.6,${-len + 16} L8,${(hEnd - 11).toFixed(1)} L4.5,${hEnd.toFixed(1)} Z" fill="${b.main}" ${st}/>`;
-    // highlight stripe
-    s += `<line x1="-3.6" y1="${(hEnd - 15).toFixed(1)}" x2="-4" y2="${-len + 15}" stroke="${b.light}" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>`;
+    s += `<rect x="-4.2" y="${hTop.toFixed(1)}" width="8.4" height="${(-hTop + 6).toFixed(1)}" rx="4.2" fill="${b.main}" ${st}/>`;
+    s += `<ellipse cx="0" cy="7" rx="6.6" ry="4" fill="${b.dark}" ${st}/>`;
+    s += `<path d="M-4.2,${hTop.toFixed(1)} L-7,${(hTop - 14).toFixed(1)} L-7,${-len + 9} Q-7,${-len} 0,${-len} Q7,${-len} 7,${-len + 9} L7,${(hTop - 14).toFixed(1)} L4.2,${hTop.toFixed(1)} Z" fill="${b.main}" ${st}/>`;
+    s += `<line x1="-2.2" y1="${(hTop - 16).toFixed(1)}" x2="-2.2" y2="${-len + 13}" stroke="${b.light}" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+    s += `<line x1="-2" y1="${(hTop + 4).toFixed(1)}" x2="2" y2="${(hTop - 14).toFixed(1)}" stroke="${b.light}" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>`;
     return s;
   }
 
-  function ppShoeSVG(main) {
-    const white = /^#f/i.test(main);
-    const lace = white ? '#9fb2cf' : '#ffffff';
-    const st = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
+  /* soft pill shoe with a clean white toe cap */
+  function ppShoeSVG(color, cx) {
+    return `<g transform="translate(${cx},197)">`
+      + `<rect x="-17" y="-7.5" width="34" height="15" rx="7.5" fill="${color}" stroke="${PP_OUT}" stroke-width="3"/>`
+      + `<path d="M2,-7.5 L9.5,-7.5 A7.5,7.5 0 0 1 9.5,7.5 L2,7.5 Z" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3" stroke-linejoin="round"/>`
+      + `</g>`;
+  }
+
+  /* round floating white hand (bean/ball circle — no boxy gloves) */
+  function ppHandSVG(x, y) {
+    return `<circle cx="${x}" cy="${y}" r="12" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3"/>`;
+  }
+
+  /* body: smooth rounded capsule (rx=20) — jersey top + accent stripe + pants bottom + emblem dot */
+  function ppTorsoSVG(uni, uid) {
+    const cid = 'ppbody' + uid;
     let s = '';
-    [-17, -6, 5, 15].forEach(x => { s += `<rect x="${x}" y="6.5" width="6.5" height="6.5" rx="2.4" fill="#1c3a6c"/>`; });
-    s += `<path d="M-22,3 Q-24,-9 -11,-11 L9,-12 Q21,-12 22,-1 Q22,7 15,8 L-16,8 Q-22,8 -22,3 Z" fill="${main}" ${st} stroke-width="5"/>`;
-    s += `<path d="M7,-12 Q22,-12 22,-1 Q22,7 14,8 L6,8 Z" fill="#ffffff" ${st} stroke-width="4.5"/>`;
-    s += `<path d="M-14,-4 L-1,-4" stroke="${lace}" stroke-width="3" stroke-linecap="round"/>`;
-    s += `<path d="M-12,1 L1,1" stroke="${lace}" stroke-width="3" stroke-linecap="round"/>`;
-    s += `<path d="M-20,1 Q-17,-4 -11,-5" fill="none" stroke="${white ? '#1c3a6c' : '#ffffff'}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+    s += `<defs><clipPath id="${cid}"><rect x="84" y="126" width="52" height="62" rx="20"/></clipPath></defs>`;
+    s += `<g clip-path="url(#${cid})">`;
+    s += `<rect x="84" y="126" width="52" height="62" fill="${uni.main}"/>`;
+    s += `<rect x="84" y="170" width="52" height="20" fill="${uni.hem}"/>`;
+    s += `<rect x="84" y="163" width="52" height="7" fill="${uni.accent}"/>`;
+    s += `<path d="M88,138 Q92,130 101,128" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".35"/>`;
+    s += `</g>`;
+    s += `<rect x="84" y="126" width="52" height="62" rx="20" fill="none" stroke="${PP_OUT}" stroke-width="3"/>`;
+    s += `<circle cx="97" cy="143" r="4.2" fill="${uni.hem}"/>`;
     return s;
   }
 
-  function ppGloveSVG(uni) {
-    const st = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
-    let s = '';
-    s += `<rect x="-9" y="10" width="18" height="9" rx="4" fill="${uni.accent}" ${st} stroke-width="4.5"/>`;
-    s += `<path d="M-14,-2 Q-17,-16 -4,-18 Q8,-20 13,-11 Q17,-6 16,1 Q15,12 6,16 Q-5,19 -12,12 Q-16,5 -14,-2 Z" fill="#ffffff" ${st} stroke-width="5"/>`;
-    s += `<path d="M15,-3 Q25,-1 22,8 Q19,14 12,10" fill="#ffffff" ${st} stroke-width="4.5"/>`;
-    s += `<path d="M-4,-17 Q-6,-9 -4,-2" fill="none" stroke="${PP_OUT}" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>`;
-    s += `<path d="M4,-18 Q3,-10 5,-2" fill="none" stroke="${PP_OUT}" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>`;
-    s += `<rect x="-9" y="-9" width="12" height="9" rx="3" fill="#e3ecfa" ${st} stroke-width="2.4"/>`;
-    return s;
+  /* ---------- hair (two-pass silhouette: navy outline strokes behind, solid fill on top → zero seams) ---------- */
+  function ppHairUnion(shapes, fill, sw) {
+    const s = shapes.join('');
+    const w = sw || 6;
+    return `<g fill="${PP_OUT}" stroke="${PP_OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${s}</g>`
+      + `<g fill="${fill}">${s}</g>`;
   }
+  const PP_HELMET = '<path d="M83,95 C80,66 93,54 110,54 C127,54 140,66 137,95 C134,84 126,79 110,78 C94,79 86,84 83,95 Z"/>';
+  const PP_CURLY_CIRCLES = [[110, 62, 13], [91, 68, 12], [129, 68, 12], [84, 85, 10], [136, 85, 10], [88, 100, 8.5], [132, 100, 8.5], [98, 76, 11], [122, 76, 11]];
+  const PP_AFRO_CIRCLES = [[110, 58, 20], [89, 66, 16], [131, 66, 16], [80, 86, 13], [140, 86, 13], [86, 104, 10], [134, 104, 10], [97, 74, 13], [123, 74, 13]];
+  function ppCircles(list) { return list.map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`); }
 
-  function ppTorsoSVG(uni) {
-    const st = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
-    let s = '';
-    s += `<path d="M84,124 Q110,116 136,124 Q150,128 152,144 L150,168 Q149,176 138,176 L82,176 Q71,176 70,168 L68,144 Q70,128 84,124 Z" fill="${uni.main}" ${st} stroke-width="5.5"/>`;
-    s += `<path d="M71.4,165 L148.6,165 L150,168 Q149,176 138,176 L82,176 Q71,176 70,168 Z" fill="${uni.hem}" ${st} stroke-width="4.5"/>`;
-    s += `<path d="M70,145 Q70,130 84,124 L93,127 Q81,132 79,148 Z" fill="${uni.accent}" ${st} stroke-width="4"/>`;
-    s += `<path d="M150,145 Q150,130 136,124 L127,127 Q139,132 141,148 Z" fill="${uni.accent}" ${st} stroke-width="4"/>`;
-    s += `<path d="M96,119 L124,119 L110,141 Z" fill="${uni.accent}" ${st} stroke-width="4"/>`;
-    s += `<path d="M103,120 L117,120 L110,131 Z" fill="#ffffff"/>`;
-    s += `<line x1="110" y1="140" x2="110" y2="165" stroke="${uni.accent}" stroke-width="3.6"/>`;
-    s += `<circle cx="110" cy="147" r="2.4" fill="${uni.hem}"/><circle cx="110" cy="156" r="2.4" fill="${uni.hem}"/><circle cx="110" cy="164" r="2.4" fill="${uni.hem}"/>`;
-    s += `<path d="${PP_FLAME}" transform="translate(113,136) scale(0.78)" fill="${uni.emblem}"/>`;
-    return s;
-  }
-
-  /* ---------- hair ---------- */
   function ppHairBackSVG(cfg) {
     const hs = cfg.hairStyle, c = ppHairCol(cfg);
-    const F = `fill="${c.main}" stroke="${PP_OUT}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
-    const tie = `<ellipse cx="66" cy="100" rx="7.5" ry="10" transform="rotate(20 66 100)" fill="#ff7a1f" stroke="${PP_OUT}" stroke-width="4"/>`;
-    if (hs === 'bob') {
-      return `<path d="M51,90 Q48,46 110,44 Q172,46 169,90 L170,120 Q172,142 154,144 L66,144 Q48,142 50,120 Z" ${F}/>`;
-    }
     if (hs === 'ponytail') {
-      return `<path d="M148,92 Q180,84 192,106 Q202,128 190,154 Q186,164 176,168 Q184,148 176,132 Q162,116 144,108 Z" ${F}/>`
-        + `<ellipse cx="158" cy="100" rx="8" ry="11" transform="rotate(-24 158 100)" fill="#ff7a1f" stroke="${PP_OUT}" stroke-width="4"/>`;
+      const tail = '<path d="M90,82 Q68,72 58,88 Q50,102 58,124 Q64,112 74,102 Q84,94 92,90 Z"/>';
+      return ppHairUnion([tail], c.main)
+        + `<ellipse cx="88" cy="86" rx="5.5" ry="8" fill="#ff7a1f" stroke="${PP_OUT}" stroke-width="2.6"/>`;
     }
     if (hs === 'twintail') {
-      const tail = `<path d="M66,96 Q34,92 28,118 Q24,140 34,160 Q40,146 52,136 Q62,124 68,110 Z" ${F}/>` + tie;
-      return `<g>${tail}</g><g transform="translate(220,0) scale(-1,1)">${tail}</g>`;
-    }
-    if (hs === 'afro') {
-      const puffs = [[110, 84, 52], [72, 66, 28], [148, 66, 28], [56, 96, 26], [164, 96, 26], [76, 118, 24], [144, 118, 24], [110, 42, 30]];
-      let s = `<circle cx="110" cy="86" r="60" ${F}/>`;
-      s += puffs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`).join('');
-      s += `<path d="M62,58 Q70,48 82,46" stroke="${c.hl}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/><path d="M140,46 Q152,50 158,60" stroke="${c.hl}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
-      return s;
-    }
-    if (hs === 'curly') {
-      return `<circle cx="57" cy="92" r="14" ${F}/><circle cx="163" cy="92" r="14" ${F}/>`;
+      const tail = '<path d="M90,82 Q68,74 60,90 Q54,104 60,122 Q66,110 76,102 Q84,96 92,90 Z"/>';
+      const t = ppHairUnion([tail], c.main);
+      return `<g>${t}</g><g transform="translate(220,0) scale(-1,1)">${t}</g>`
+        + `<ellipse cx="88" cy="86" rx="5" ry="7.5" fill="#ff7a1f" stroke="${PP_OUT}" stroke-width="2.6"/>`
+        + `<ellipse cx="132" cy="86" rx="5" ry="7.5" fill="#ff7a1f" stroke="${PP_OUT}" stroke-width="2.6"/>`;
     }
     return '';
   }
 
   function ppHairFrontSVG(cfg) {
     const hs = cfg.hairStyle, c = ppHairCol(cfg), capOn = cfg.capStyle !== 'none';
-    const F = `fill="${c.main}" stroke="${PP_OUT}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
-    const shine = (d) => `<path d="${d}" stroke="${c.hl}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/>`;
-    let s = '';
+    if (capOn) {
+      /* under a cap only the side hair peeking out below the cap edge stays: bob / curly / afro wrap the head,
+         the other styles are fully tucked (clean, no ear blobs) */
+      if (hs === 'bob') return ppHairUnion(['<ellipse cx="84.5" cy="98" rx="6" ry="12"/>', '<ellipse cx="135.5" cy="98" rx="6" ry="12"/>'], c.main, 2.6);
+      if (hs === 'curly') return ppHairUnion(['<circle cx="84" cy="91" r="6.5"/>', '<circle cx="136" cy="91" r="6.5"/>', '<circle cx="87.5" cy="102" r="6"/>', '<circle cx="132.5" cy="102" r="6"/>'], c.main, 2.6);
+      if (hs === 'afro') return ppHairUnion(['<circle cx="82" cy="91" r="8.5"/>', '<circle cx="138" cy="91" r="8.5"/>', '<circle cx="86" cy="103" r="7"/>', '<circle cx="134" cy="103" r="7"/>'], c.main, 2.6);
+      return '';
+    }
     if (hs === 'spiky') {
-      /* v5.3 — solid spiky crown: one closed silhouette filled hairColor from the spike tips down to a clean
-         hairline arc (zero gaps = a headband/skin can never peek through the bangs as bald scalp) */
-      s += `<path d="M58,92 L44,54 L66,62 L76,28 L95,50 L110,20 L124,50 L144,30 L154,62 L176,54 L162,90 Q146,68 110,66 Q74,68 58,92 Z" ${F}/>`
-        + shine('M88,46 Q100,38 114,42');
-      return s;
-    }
-    if (!capOn) {
-      if (hs === 'curly') {
-        [[110, 48, 22], [86, 56, 16], [136, 56, 16], [66, 72, 14], [154, 72, 14], [110, 30, 14]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`; });
-      } else if (hs === 'afro') {
-        /* full puff comes from the back-hair layer */
-      } else {
-        s += `<path d="M60,90 Q56,42 110,40 Q164,42 160,90 Q150,70 110,68 Q70,70 60,90 Z" ${F}/>`;
-        if (hs === 'short') s += `<path d="M102,44 Q110,30 124,40 Q115,39 110,48 Z" ${F}/>`;
-        if (hs === 'side') s += `<path d="M100,42 Q128,32 146,48 Q122,42 104,54 Z" ${F}/>`;
-        if (hs === 'bob') s += shine('M82,58 Q100,50 122,52');
-        if (hs === 'ponytail') s += `<path d="M118,44 Q140,50 152,76" stroke="${c.hl}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".7"/>`;
-        if (hs === 'twintail') s += `<path d="M104,46 Q86,54 76,78" stroke="${c.hl}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M116,46 Q134,54 144,78" stroke="${c.hl}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".7"/>`;
+      /* rounded spike bumps wrapping the whole head — one seamless cloud silhouette (no crown triangles) */
+      const shapes = [PP_HELMET];
+      for (let i = 0; i < 7; i++) {
+        const deg = 190 + i * (160 / 6);
+        const a = (deg * Math.PI) / 180;
+        const x = (110 + 26 * Math.cos(a)).toFixed(1), y = (86 + 26 * Math.sin(a)).toFixed(1);
+        shapes.push(`<ellipse cx="${x}" cy="${y}" rx="6.2" ry="9.6" transform="rotate(${(deg + 90).toFixed(1)} ${x} ${y})"/>`);
       }
+      return ppHairUnion(shapes, c.main);
     }
-    if (hs === 'short') {
-      s += `<path d="M64,90 Q68,66 108,64 Q148,64 156,86 Q140,74 122,80 Q110,72 98,82 Q82,76 64,90 Z" ${F}/>`
-        + `<path d="M62,84 Q58,98 64,108 Q69,98 69,88 Z" ${F}/><path d="M158,84 Q162,98 156,108 Q151,98 151,88 Z" ${F}/>`
-        + shine('M88,76 Q100,70 114,72');
-    } else if (hs === 'bangs') {
-      s += `<path d="M62,88 Q64,60 110,60 Q156,60 158,88 L158,92 Q150,95 144,91 L140,94 Q132,96 126,90 L122,94 Q110,97 98,94 L94,90 Q88,96 80,94 L76,91 Q68,95 62,92 Z" ${F}/>`
-        + `<path d="M62,86 Q60,100 66,108 Q71,98 70,88 Z" ${F}/><path d="M158,86 Q160,100 154,108 Q149,98 150,88 Z" ${F}/>`
-        + shine('M86,72 Q108,68 130,70');
-    } else if (hs === 'side') {
-      s += `<path d="M118,62 Q86,62 62,92 Q66,72 88,62 Q104,56 118,62 Z" ${F}/>`
-        + `<path d="M118,62 Q140,62 156,86 Q142,70 122,68 Z" ${F}/>`
-        + `<path d="M62,86 Q58,100 64,108 Q69,98 69,88 Z" ${F}/>`
-        + `<path d="M96,68 Q78,78 68,94" stroke="${c.hl}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
-    } else if (hs === 'curly') {
-      [[72, 82, 13], [90, 73, 14], [110, 69, 15], [130, 73, 14], [148, 82, 13]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`; });
-      s += `<path d="M84,64 Q88,58 96,58" stroke="${c.hl}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`;
-    } else if (hs === 'bob') {
-      s += `<path d="M62,86 Q64,60 110,60 Q156,60 158,86 Q152,80 144,84 Q136,80 128,86 Q110,82 92,86 Q78,80 62,90 Z" ${F}/>`
-        + `<path d="M60,80 Q54,104 60,126 Q68,120 70,100 Q70,90 66,82 Z" ${F}/>`
-        + `<path d="M160,80 Q166,104 160,126 Q152,120 150,100 Q150,90 154,82 Z" ${F}/>`;
-    } else if (hs === 'ponytail') {
-      s += `<path d="M64,88 Q68,62 110,60 Q152,62 156,86 Q146,74 126,74 Q112,78 100,72 Q82,74 64,88 Z" ${F}/>`
-        + `<path d="M62,86 Q59,100 65,108 Q70,98 69,88 Z" ${F}/>`;
-    } else if (hs === 'twintail') {
-      s += `<path d="M62,86 Q66,60 110,60 Q154,60 158,86 Q146,78 132,82 Q122,76 110,82 Q98,76 88,82 Q74,78 62,90 Z" ${F}/>`
-        + `<path d="M62,86 Q59,100 65,108 Q70,98 69,88 Z" ${F}/><path d="M158,86 Q161,100 155,108 Q150,98 151,88 Z" ${F}/>`;
-    } else if (hs === 'afro') {
-      [[88, 72, 10], [110, 68, 11], [132, 72, 10]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`; });
+    if (hs === 'curly') return ppHairUnion(ppCircles(PP_CURLY_CIRCLES), c.main);
+    if (hs === 'afro') return ppHairUnion(ppCircles(PP_AFRO_CIRCLES), c.main);
+    if (hs === 'bangs') {
+      return ppHairUnion([PP_HELMET, '<path d="M84,86 Q85,69 110,68 Q135,69 136,86 L131,88.5 L126,84.5 L121,88.5 L115,84.5 L110,88.5 L105,84.5 L99,88.5 L94,84.5 L89,88.5 Z"/>'], c.main);
     }
-    return s;
+    if (hs === 'side') {
+      return ppHairUnion([PP_HELMET, '<ellipse cx="101" cy="80" rx="21" ry="10" transform="rotate(-14 101 80)"/>', '<ellipse cx="128" cy="80" rx="9" ry="10"/>'], c.main)
+        + `<path d="M114,68 Q97,73 86,92" fill="none" stroke="${c.hl}" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;
+    }
+    if (hs === 'bob') {
+      return ppHairUnion([PP_HELMET, '<ellipse cx="85" cy="99" rx="8.5" ry="14"/>', '<ellipse cx="135" cy="99" rx="8.5" ry="14"/>',
+        '<path d="M85,86 Q86,70 110,69 Q134,70 135,86 Q130,83.5 124,85.5 Q118,82.5 110,85.5 Q102,82.5 96,85.5 Q90,83.5 85,86 Z"/>'], c.main);
+    }
+    if (hs === 'ponytail' || hs === 'twintail') return ppHairUnion([PP_HELMET], c.main);
+    /* short (default) — helmet + little quiff tuft wrapping the top */
+    return ppHairUnion([PP_HELMET, '<ellipse cx="113" cy="57" rx="11" ry="6" transform="rotate(-10 113 57)"/>'], c.main);
   }
 
-  /* ---------- cap ---------- */
+  /* ---------- cap (front visor / backward snapback / none) ---------- */
   function ppCapSVG(cfg, side) {
     const style = cfg.capStyle;
     if (style === 'none') return '';
     const c = PP_CAPS[cfg.capColor] || PP_CAPS.navy;
     const hair = ppHairCol(cfg);
     const S = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
-    const flame = (tx, ty, sc, col, rot) => `<path d="${PP_FLAME}" transform="translate(${tx},${ty}) scale(${sc})${rot ? ` rotate(${rot} 16 16)` : ''}" fill="${col}"/>`;
-    const crown = `<path d="M56,88 C52,48 78,22 110,22 C142,22 168,48 164,86 C150,70 132,64 110,64 C88,64 70,70 56,88 Z" fill="${c.main}" ${S} stroke-width="5.5"/>`
-      + `<ellipse cx="111" cy="24" rx="8.5" ry="4.8" fill="${c.brim}" ${S} stroke-width="4"/>`
-      + `<path d="M109,27 C95,42 92,56 97,68" fill="none" stroke="${c.dark}" stroke-width="3" opacity=".9"/>`
-      + `<path d="M113,27 C127,42 130,56 125,68" fill="none" stroke="${c.dark}" stroke-width="3" opacity=".9"/>`;
+    const crown = `<path d="M83,84 C80,62 93,55 110,55 C127,55 140,62 137,84 C131,78 121,76 110,76 C99,76 89,78 83,84 Z" fill="${c.main}" ${S} stroke-width="3"/>`
+      + `<ellipse cx="110" cy="56.5" rx="5.5" ry="3" fill="${c.brim}" ${S} stroke-width="2.4"/>`
+      + `<circle cx="110" cy="67" r="3.4" fill="${c.brim}"/>`;
     if (style === 'front') {
-      /* 앞으로: curved visor sweeping across the front forehead + centred flame
-         (3/4 side poses push the visor RIGHT toward the pitcher) */
+      /* 앞으로: curved visor sweeping across the front forehead (3/4 poses push it RIGHT toward the pitcher) */
       const vx = side ? 14 : 0;
-      const visor = `<g transform="translate(${vx},0)"><path d="M60,70 C74,82 146,82 160,70 C147,55 73,55 60,70 Z" fill="${c.brim}" ${S} stroke-width="5"/>`
-        + `<path d="M80,74 Q110,80 140,74" fill="none" stroke="${c.brimD}" stroke-width="2.6" opacity=".65"/>`
-        + `<path d="M76,67 Q110,60 144,67" fill="none" stroke="#ffffff" stroke-width="2.2" opacity=".35"/></g>`;
-      return `<g>${crown}${flame(94.5 + (side ? 9 : 0), 26, 0.95, '#ffffff')}${visor}</g>`;
+      const visor = `<g transform="translate(${vx},0)"><path d="M82,81 Q110,72 138,81 Q131,85.6 110,85.6 Q89,85.6 82,81 Z" fill="${c.brim}" ${S} stroke-width="2.8"/>`
+        + `<path d="M95,82 Q110,85 125,82" fill="none" stroke="${c.brimD}" stroke-width="1.8" stroke-linecap="round" opacity=".6"/></g>`;
+      return `<g>${crown}${visor}</g>`;
     }
-    /* 뒤집어(뒤로 쓰기): no side brim — iconic backward snapback arch cutout + strap across forehead
-       (3/4 side poses push the back opening/strap LEFT, away from the pitcher) */
+    /* 뒤집어: backward snapback — arch cutout showing hair + strap across the forehead (3/4 poses push it LEFT) */
     const bx = side ? -9 : 0;
-    const archGap = `<g transform="translate(${bx},0)"><path d="M90,80 L90,68 Q90,51 110,51 Q130,51 130,68 L130,80 Z" fill="${hair.main}" ${S} stroke-width="4.5"/>`
-      + `<path d="M98,64 Q105,58 112,60" fill="none" stroke="${hair.hl}" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g>`;
-    const strap = `<g transform="translate(${bx},0)"><rect x="85" y="64" width="50" height="12" rx="6" fill="${c.brim}" ${S} stroke-width="4"/>`
-      + `<circle cx="110" cy="70" r="4.2" fill="${c.main}" ${S} stroke-width="3"/>`
-      + `<circle cx="93" cy="70" r="1.6" fill="${c.brimD}"/><circle cx="127" cy="70" r="1.6" fill="${c.brimD}"/></g>`;
-    return `<g>${crown}${archGap}${strap}${flame(101 + (side ? -6 : 0), 26, 0.72, c.brim)}</g>`;
+    const archGap = `<g transform="translate(${bx},0)"><path d="M99,76 Q99,64 110,64 Q121,64 121,76 Z" fill="${hair.main}" ${S} stroke-width="2.6"/>`
+      + `<path d="M103,71 Q106,67 110,67" fill="none" stroke="${hair.hl}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g>`;
+    const strap = `<g transform="translate(${bx},0)"><rect x="93" y="74" width="34" height="8" rx="4" fill="${c.brim}" ${S} stroke-width="2.6"/>`
+      + `<circle cx="110" cy="78" r="2.6" fill="${c.main}" ${S} stroke-width="2"/></g>`;
+    return `<g>${crown}${archGap}${strap}</g>`;
   }
 
-  /* ---------- face ---------- */
-  function ppFaceFeaturesSVG(cfg, side) {
-    const ink = '#1b2336';
-    const girl = cfg.gender === 'girl';
-    const eye = cfg.eyeStyle;
-    const browW = girl ? 3.2 : 4.4;
-    const gBrow = (eye === 'oval' || eye === 'round' || eye === 'happy')
-      ? `<path d="M-10,-17 Q0,-22 10,-16" fill="none" stroke="${ink}" stroke-width="${browW}" stroke-linecap="round"/>` : '';
-    let one = '';
-    if (eye === 'happy') {
-      one = `<path d="M-11,3 Q0,-13 11,3" fill="none" stroke="${ink}" stroke-width="5.6" stroke-linecap="round"/>`
-        + (girl ? `<path d="M-11,2 L-15,-2" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>` : '');
-    } else if (eye === 'determined') {
-      one = `<path d="M-14,-17 L11,-9" stroke="${ink}" stroke-width="5.6" stroke-linecap="round"/>`
-        + `<ellipse cx="0" cy="1" rx="10" ry="10.8" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.8"/>`
-        + `<ellipse cx="1" cy="1.8" rx="5.6" ry="7.4" fill="${ink}"/>`
-        + `<circle cx="-2.2" cy="-2.8" r="2" fill="#fff"/>`
-        + `<circle cx="2.2" cy="2.6" r="2.4" fill="#ffd84a"/>`;
-    } else if (eye === 'sharp') {
-      one = `<path d="M-15,-14 L12,-8" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`
-        + `<path d="M-13.5,-1 L-7,-8 L6,-8 L14,-1 L8,4.5 L-6,5.5 Z" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.6" stroke-linejoin="round"/>`
-        + `<ellipse cx="1.2" cy="-1" rx="3.6" ry="6.4" fill="${ink}" transform="rotate(-14 1.2 -1)"/>`
-        + `<circle cx="-0.8" cy="-3.4" r="1.6" fill="#fff"/>`
-        + `<path d="M-13.5,-1 L-18.5,-5" stroke="${PP_OUT}" stroke-width="3.6" stroke-linecap="round"/>`
-        + (girl ? `<path d="M-13,-3 L-18,-8" stroke="${PP_OUT}" stroke-width="3" stroke-linecap="round"/>` : '');
-    } else if (eye === 'round') {
-      one = `<circle cx="0" cy="0" r="11" fill="#ffffff" stroke="${PP_OUT}" stroke-width="4"/>`
-        + `<circle cx="0.6" cy="0.8" r="6.8" fill="${ink}"/>`
-        + `<circle cx="-2.6" cy="-2.6" r="3" fill="#fff"/>`
-        + `<circle cx="3.2" cy="3.6" r="1.7" fill="#fff" opacity=".95"/>`
-        + (girl ? `<path d="M-9,-7 L-14,-10 M-11,-3 L-16,-4" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : '');
-    } else if (eye === 'cool') {
-      one = `<path d="M-11.5,-3.5 L11.5,-6 Q11,7.5 0,9.5 Q-10,8 -11.5,-3.5 Z" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.6" stroke-linejoin="round"/>`
-        + `<ellipse cx="0.6" cy="1.8" rx="4.4" ry="5.8" fill="${ink}"/>`
-        + `<circle cx="-1.4" cy="0.2" r="1.7" fill="#fff"/>`
-        + `<path d="M-13.5,-4.5 L13.5,-6.5" stroke="${ink}" stroke-width="5.4" stroke-linecap="round"/>`
-        + `<path d="M-10,-15 L9,-14" stroke="${ink}" stroke-width="3.6" stroke-linecap="round" opacity=".9"/>`;
-    } else {
-      one = `<ellipse cx="0" cy="0" rx="9.5" ry="12.5" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.8"/>`
-        + `<ellipse cx="0.4" cy="0.8" rx="5.8" ry="9.2" fill="${ink}"/>`
-        + `<circle cx="-2.4" cy="-4" r="2.4" fill="#fff"/>`
-        + `<circle cx="2.2" cy="3.6" r="1.2" fill="#fff" opacity=".85"/>`
-        + (girl ? `<path d="M-8,-7 L-13,-10" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : '');
+  /* ---------- 7 minimalist eye styles ---------- */
+  function ppEyeSVG(style, side) {
+    const F = PP_INK, sx = side === 'R' ? -1 : 1;
+    switch (style) {
+      case 'sparkle':
+        return `<ellipse cx="0" cy="0.4" rx="4.3" ry="5.1" fill="${F}"/><circle cx="-1.5" cy="-1.8" r="1.5" fill="#ffffff"/>`;
+      case 'brave':
+        return `<path d="M${(-5 * sx).toFixed(1)},-6.2 L${(4.4 * sx).toFixed(1)},-4.4" fill="none" stroke="${F}" stroke-width="2.7" stroke-linecap="round"/>`
+          + `<circle cx="0" cy="0.6" r="3.8" fill="${F}"/>`;
+      case 'sharp':
+        return `<path d="M${(-6 * sx).toFixed(1)},-5.2 L${(5 * sx).toFixed(1)},-0.8" fill="none" stroke="${F}" stroke-width="3" stroke-linecap="round"/>`
+          + `<path d="M${(-4.2 * sx).toFixed(1)},1.4 Q0,-2.2 ${(4.2 * sx).toFixed(1)},0.6 Q0,2.9 ${(-4.2 * sx).toFixed(1)},1.4 Z" fill="${F}"/>`;
+      case 'smile':
+        return `<path d="M-4.5,1.8 Q0,-4.4 4.5,1.8" fill="none" stroke="${F}" stroke-width="3" stroke-linecap="round"/>`;
+      case 'cool':
+        return `<path d="M-5,-5 L5,-5" fill="none" stroke="${F}" stroke-width="2.6" stroke-linecap="round"/>`
+          + `<path d="M-4.6,-1.2 L4.6,-1.2" fill="none" stroke="${F}" stroke-width="2.6" stroke-linecap="round"/>`
+          + `<path d="M-4.2,0 A4.2,4.4 0 0 0 4.2,0 Z" fill="${F}"/>`;
+      case 'wink':
+        return side === 'L'
+          ? `<circle cx="0" cy="0.6" r="3.8" fill="${F}"/>`
+          : `<path d="M-3.4,-3.2 L3.2,0.4 L-3.4,4" fill="none" stroke="${F}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      default:
+        return `<circle cx="0" cy="0.6" r="3.8" fill="${F}"/>`;
     }
-    one = gBrow + one;
+  }
+
+  /* ---------- face: 7 eyes + 5 beards (beard synced with hairColor) ---------- */
+  function ppFaceFeaturesSVG(cfg, side) {
+    const eye = ppLegacyEye(cfg.eyeStyle) || 'round';
+    const beard = PP_OPTIONS.beard.some(o => o[0] === cfg.beard) ? cfg.beard : 'none';
+    const hc = ppHairCol(cfg);
     let s = '';
-    s += `<g transform="translate(88,99)">${one}</g>`;
-    s += `<g transform="translate(220,0) scale(-1,1)"><g transform="translate(88,99)">${one}</g></g>`;
-    s += `<ellipse cx="77" cy="114" rx="8.5" ry="5" fill="#ff9d8a" opacity="${girl ? 0.85 : 0.7}"/><ellipse cx="143" cy="114" rx="8.5" ry="5" fill="#ff9d8a" opacity="${girl ? 0.85 : 0.7}"/>`;
-    s += `<path d="M97,113 Q110,116 123,113 Q122,126 110,127.5 Q98,126 97,113 Z" fill="#7c2a21" stroke="${PP_OUT}" stroke-width="4" stroke-linejoin="round"/>`;
-    s += `<path d="M104,122.5 Q110,120 116,122.5 Q114,126.5 110,127 Q106,126.5 104,122.5 Z" fill="#ff7a70"/>`;
+    if (side) {
+      s += `<ellipse cx="90" cy="103" rx="4.6" ry="2.8" fill="#ff9d8a" opacity=".55"/><ellipse cx="123" cy="103" rx="3.2" ry="2.6" fill="#ff9d8a" opacity=".55"/>`;
+    } else {
+      s += `<ellipse cx="90" cy="103" rx="4.6" ry="2.8" fill="#ff9d8a" opacity=".55"/><ellipse cx="130" cy="103" rx="4.6" ry="2.8" fill="#ff9d8a" opacity=".55"/>`;
+    }
+    if (beard === 'full') {
+      s += `<path d="M85,92 Q86,109 100,112.5 Q110,116 120,112.5 Q134,109 135,92 Q129,101 122,103 Q117,101 110,101 Q103,101 98,103 Q91,101 85,92 Z" fill="${hc.main}"/>`;
+    }
+    s += `<g transform="translate(99,94)">${ppEyeSVG(eye, 'L')}</g>`;
+    s += `<g transform="translate(121,94)">${ppEyeSVG(eye, 'R')}</g>`;
+    if (beard === 'full') {
+      s += `<ellipse cx="110" cy="105.5" rx="7.6" ry="4.6" fill="${PP_SKIN}"/>`;
+      s += `<path d="M104,104.6 Q110,109.8 116,104.6" fill="none" stroke="${PP_VIS}" stroke-width="2.4" stroke-linecap="round"/>`;
+    } else {
+      s += `<path d="M104.5,102.4 Q110,107.2 115.5,102.4" fill="none" stroke="${PP_VIS}" stroke-width="2.5" stroke-linecap="round"/>`;
+    }
+    if (beard === 'mustache') {
+      s += `<path d="M110,99.2 Q104,95.6 98,99 Q104,101 110,100.2 Q116,101 122,99 Q116,95.6 110,99.2 Z" fill="${hc.main}"/>`;
+    } else if (beard === 'kaiser') {
+      s += `<path d="M110,99.4 Q103,95 96,97.6 Q90,100 87,94" fill="none" stroke="${hc.main}" stroke-width="4.4" stroke-linecap="round"/>`;
+      s += `<path d="M110,99.4 Q117,95 124,97.6 Q130,100 133,94" fill="none" stroke="${hc.main}" stroke-width="4.4" stroke-linecap="round"/>`;
+      s += `<ellipse cx="110" cy="99" rx="3.4" ry="2.4" fill="${hc.main}"/>`;
+    } else if (beard === 'goatee') {
+      s += `<path d="M105,99.4 Q110,96.8 115,99.4" fill="none" stroke="${hc.main}" stroke-width="2.8" stroke-linecap="round"/>`;
+      s += `<path d="M104.5,106 Q110,114.5 115.5,106 Q110,108.5 104.5,106 Z" fill="${hc.main}"/>`;
+    }
     if (cfg.acc === 'bandage') {
-      s += `<g transform="rotate(-18 136 119)"><rect x="128" y="115.5" width="16" height="7" rx="3" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.8"/><rect x="132.5" y="111" width="7" height="16" rx="3" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.8"/></g>`;
+      s += `<g transform="rotate(-18 128 108)"><rect x="121" y="104.5" width="14" height="6" rx="2.6" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.2"/><rect x="125" y="100.5" width="6" height="14" rx="2.6" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.2"/></g>`;
     }
     if (side) {
-      /* 3/4 side profile facing RIGHT — eyes, brows, cheeks and mouth all lock right onto the incoming pitch,
-         plus a small nose bump on the right edge of the face */
-      return `<g transform="translate(9,0)">${s}</g>`
-        + `<path d="M148,99 Q158,104 150,110" fill="${PP_SKIN}" stroke="${PP_OUT}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+      /* 3/4 side profile facing RIGHT — face shifts right toward the pitch (inner -4.2 keeps the v5.3.3 r=24 head balanced),
+         plus a small nose bump on the right edge */
+      /* small nose bump on the right face edge — drawn UNDER the face features so it never cuts across cheek/eye */
+      return `<path d="M148,99 Q158,104 150,110" transform="translate(-17,-2)" fill="${PP_SKIN}" stroke="${PP_OUT}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`
+        + `<g transform="translate(9,0)"><g transform="translate(-6.5,0)">${s}</g></g>`;
     }
     return s;
   }
@@ -10436,34 +10959,30 @@ initGame();
   function ppHeadGroupSVG(cfg, side) {
     const S = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
     let s = '';
-    const afro = cfg.hairStyle === 'afro';
-    if (!afro) {
-      s += `<ellipse cx="59" cy="97" rx="9" ry="11" fill="${PP_SKIN}" ${S} stroke-width="5"/><path d="M57,93 Q61,96 59,102" fill="none" stroke="${PP_OUT}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
-      if (!side) s += `<ellipse cx="161" cy="97" rx="9" ry="11" fill="${PP_SKIN}" ${S} stroke-width="5"/><path d="M163,93 Q159,96 161,102" fill="none" stroke="${PP_OUT}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
-    }
-    s += `<ellipse cx="110" cy="86" rx="50" ry="44" fill="${PP_SKIN}" ${S} stroke-width="5.5"/>`;
+    s += `<circle cx="88" cy="92" r="4" fill="${PP_SKIN}" ${S} stroke-width="2.4"/>`;
+    if (!side) s += `<circle cx="132" cy="92" r="4" fill="${PP_SKIN}" ${S} stroke-width="2.4"/>`;
+    s += `<circle cx="110" cy="87" r="24" fill="${PP_SKIN}" ${S} stroke-width="3"/>`;
     s += ppHairFrontSVG(cfg);
     s += ppCapSVG(cfg, side);
     if (cfg.acc === 'headband') {
-      /* continuous band across the forehead, sitting just below the hairline (never showing through gaps) */
-      s += `<path d="M64,88 Q110,64 156,88 L154,100 Q110,76 66,100 Z" fill="#ff7a1f" ${S} stroke-width="4.5"/>`;
-      s += `<path d="M68,92 Q110,69 152,92" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity=".9"/>`;
+      s += `<path d="M86,85 Q110,76 134,85 L133,91 Q110,82 87,91 Z" fill="#ff7a1f" ${S} stroke-width="2.6"/>`;
+      s += `<path d="M90,86.5 Q110,79 130,86.5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>`;
     }
     s += ppFaceFeaturesSVG(cfg, side);
-    const gShift = side ? ' translate(9,0)' : '';
+    const gShift = side ? 'translate(2.5,0)' : 'translate(0,0)';
     if (cfg.acc === 'glasses') {
-      const gs = 'stroke="#33415c" stroke-width="3.2" stroke-linejoin="round"';
-      s += `<g transform="${gShift.trim() || 'translate(0,0)'}"><circle cx="88" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/><circle cx="132" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/>`;
-      s += `<path d="M104,97 Q110,92 116,97" fill="none" ${gs}/>`;
-      s += `<path d="M72,97 L61,94 M148,97 L159,94" fill="none" ${gs}/>`;
-      s += `<path d="M79,93 Q84,88 91,88 M123,93 Q128,88 135,88" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/></g>`;
+      const gs = 'stroke="#33415c" stroke-width="2.8" stroke-linejoin="round"';
+      s += `<g transform="${gShift}"><circle cx="99" cy="94" r="10" fill="rgba(255,255,255,0.22)" ${gs}/><circle cx="121" cy="94" r="10" fill="rgba(255,255,255,0.22)" ${gs}/>`
+        + `<path d="M109,93 Q110,91.4 111,93" fill="none" ${gs}/>`
+        + `<path d="M89,93 L86,91 M131,93 L134,91" fill="none" ${gs}/>`
+        + `<path d="M93,90 Q96,87 100,87 M117,90 Q120,87 124,87" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></g>`;
     }
     if (cfg.acc === 'sunglasses') {
-      s += `<g transform="${gShift.trim() || 'translate(0,0)'}"><rect x="70" y="89" width="36" height="20" rx="9" fill="#1a2233" stroke="${PP_OUT}" stroke-width="4" transform="rotate(-4 88 99)"/>`;
-      s += `<rect x="114" y="89" width="36" height="20" rx="9" fill="#1a2233" stroke="${PP_OUT}" stroke-width="4" transform="rotate(4 132 99)"/>`;
-      s += `<path d="M106,97 Q110,94 114,97" stroke="${PP_OUT}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
-      s += `<path d="M70,98 L61,95 M150,98 L159,95" stroke="${PP_OUT}" stroke-width="4" stroke-linecap="round"/>`;
-      s += `<path d="M78,96 L86,93 M122,96 L130,93" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85"/></g>`;
+      s += `<g transform="${gShift}"><rect x="88" y="86" width="21" height="15" rx="7" fill="#1a2233" stroke="${PP_OUT}" stroke-width="3" transform="rotate(-4 98 93)"/>`
+        + `<rect x="111" y="86" width="21" height="15" rx="7" fill="#1a2233" stroke="${PP_OUT}" stroke-width="3" transform="rotate(4 122 93)"/>`
+        + `<path d="M108,92 Q110,90.4 112,92" stroke="${PP_OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        + `<path d="M88,93 L86,91 M132,93 L134,91" stroke="${PP_OUT}" stroke-width="2.8" stroke-linecap="round"/>`
+        + `<path d="M93,92 L98,90 M116,92 L121,90" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".85"/></g>`;
     }
     return s;
   }
@@ -10473,33 +10992,33 @@ initGame();
     const uni = ppUniform(cfg);
     const shoe = PP_SHOES[cfg.shoeColor] || PP_SHOES.orange;
     const swinging = pose === 'swing';
+    const uid = ++ppClipSeq;
     let s = '';
-    s += `<ellipse cx="110" cy="208" rx="60" ry="9" fill="rgba(10,20,40,0.16)"/>`;
+    s += `<ellipse cx="110" cy="205" rx="52" ry="7.5" fill="rgba(10,20,40,0.18)"/>`;
     s += ppHairBackSVG(cfg);
-    s += ppTorsoSVG(uni);
-    if (!swinging) s += `<g transform="translate(172,140) rotate(-60)">${ppBatSVG(cfg.batColor, 158)}</g>`;
-    s += `<g transform="translate(82,192) rotate(-6)">${ppShoeSVG(shoe)}</g><g transform="translate(138,192) rotate(6)">${ppShoeSVG(shoe)}</g>`;
+    if (!swinging) s += `<g transform="translate(80,160) rotate(-26)">${ppBatSVG(cfg.batColor, 112)}</g>`;
+    s += ppTorsoSVG(uni, uid);
+    s += ppShoeSVG(shoe, 91) + ppShoeSVG(shoe, 129);
     if (swinging) {
-      s += `<path d="M90,168 Q182,174 214,94" fill="none" stroke="#ffe1ad" stroke-width="7" stroke-linecap="round" opacity="0.8"/>`;
-      s += `<path d="M110,172 Q176,170 206,110" fill="none" stroke="#ff8c2b" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`;
+      /* bold golden swing arc from the rear shoulder sweeping up-right toward the ball */
+      s += `<path d="M54,176 Q140,194 204,140" fill="none" stroke="#ffe1ad" stroke-width="9" stroke-linecap="round" opacity=".85"/>`;
+      s += `<path d="M76,181 Q142,187 196,146" fill="none" stroke="#ff8c2b" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>`;
     }
     s += ppHeadGroupSVG(cfg, true); /* stance & swing = 3/4 side profile facing RIGHT toward the pitcher */
     if (swinging) {
-      s += `<g transform="translate(132,134) rotate(58)">${ppBatSVG(cfg.batColor, 96)}</g>`;
-      s += `<polygon points="${ppStarPts(205, 86, 12, 4.2, 4, 0.35)}" fill="#ffe23a" stroke="#ff8c2b" stroke-width="2.5" stroke-linejoin="round"/>`;
-      s += `<circle cx="191" cy="101" r="2.6" fill="#ffe23a"/><circle cx="196" cy="68" r="2.2" fill="#ffe23a"/><circle cx="214" cy="104" r="2" fill="#ffe23a"/>`;
-      s += `<g transform="translate(140,132) rotate(24)">${ppGloveSVG(uni)}</g>`;
-      s += `<g transform="translate(50,150) rotate(-14)">${ppGloveSVG(uni)}</g>`;
+      s += `<g transform="translate(130,152) rotate(56)">${ppBatSVG(cfg.batColor, 94)}</g>`;
+      s += `<polygon points="${ppStarPts(194, 80, 11, 4, 4, 0.35)}" fill="#ffe23a" stroke="#ff8c2b" stroke-width="2.2" stroke-linejoin="round"/>`;
+      s += `<circle cx="180" cy="94" r="2.4" fill="#ffe23a"/><circle cx="184" cy="66" r="2" fill="#ffe23a"/><circle cx="204" cy="98" r="1.9" fill="#ffe23a"/>`;
+      s += ppHandSVG(137, 150) + ppHandSVG(56, 166);
     } else {
-      s += `<g transform="translate(50,152) rotate(-12)">${ppGloveSVG(uni)}</g>`;
-      s += `<g transform="translate(176,133) rotate(24)">${ppGloveSVG(uni)}</g>`;
+      s += ppHandSVG(153, 157) + ppHandSVG(67, 164);
     }
     return s;
   }
 
-  let ppClipSeq = 0;
   function ppPortraitInnerSVG(cfg) {
-    const id = 'ppclip' + (++ppClipSeq);
+    const uid = ++ppClipSeq;
+    const id = 'ppclip' + uid;
     const uni = ppUniform(cfg);
     let s = '';
     s += `<defs><clipPath id="${id}"><circle cx="110" cy="110" r="108"/></clipPath></defs>`;
@@ -10516,9 +11035,9 @@ initGame();
     [[36, 50, 3], [182, 56, 2.6], [30, 128, 2.4], [190, 120, 3], [58, 30, 2.2], [164, 32, 2.4]].forEach(([x, y, r]) => {
       s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity=".6"/>`;
     });
-    s += `<g transform="translate(110,112) scale(1.24) translate(-110,-86)">`;
+    s += `<g transform="translate(110,121) scale(2.25) translate(-110,-86)">`;
     s += ppHairBackSVG(cfg);
-    s += ppTorsoSVG(uni);
+    s += ppTorsoSVG(uni, uid);
     s += ppHeadGroupSVG(cfg);
     s += `</g>`;
     s += `<path d="M0,197 Q110,174 220,197 L220,220 L0,220 Z" fill="#ff7a1f"/>`;
@@ -10540,38 +11059,64 @@ initGame();
   /* ============================================================
      AvatarConfig (live, persisted to localStorage: eagles_avatar_v1)
      ============================================================ */
+  function ppGetPublic() { return Object.assign({}, ppCfg, { eyes: ppCfg.eyeStyle }); }
   const AvatarConfig = {
     OPTIONS: PP_OPTIONS,
     DEFAULTS: Object.assign({}, PP_DEFAULT),
-    get() { return Object.assign({}, ppCfg); },
-    set(patch) { ppPatch(patch, true); return Object.assign({}, ppCfg); },
-    save() { ppPersist(); return Object.assign({}, ppCfg); },
-    reload() { Object.assign(ppCfg, ppSanitize(ppLoadStored())); ppRefreshUI(); return Object.assign({}, ppCfg); },
+    get() { return ppGetPublic(); },
+    set(patch) { ppPatch(patch, true, false); return ppGetPublic(); },
+    save() { ppPersist(); return ppGetPublic(); },
+    reload() {
+      const raw = ppLoadStored();
+      ppFlags.gender = !!(raw && typeof raw === 'object' && 'gender' in raw);
+      ppFlags.beard = !!(raw && typeof raw === 'object' && 'beard' in raw);
+      ppFlags.eyes = !!(raw && typeof raw === 'object' && 'eyes' in raw);
+      Object.assign(ppCfg, ppSanitize(raw)); ppRefreshUI(); return ppGetPublic();
+    },
     random() {
       const r = {};
       PP_KEYS.forEach(k => { r[k] = PP_OPTIONS[k][Math.floor(Math.random() * PP_OPTIONS[k].length)][0]; });
-      ppPatch(r, true);
-      return Object.assign({}, ppCfg);
+      ppPatch(r, true, true);
+      return ppGetPublic();
     },
     toSVG(opts) { return renderPowerProSVG(ppCfg, opts); }
   };
   PP_KEYS.forEach(k => Object.defineProperty(AvatarConfig, k, {
     get() { return ppCfg[k]; },
-    set(v) { ppPatch({ [k]: v }, true); },
+    set(v) { ppPatch({ [k]: v }, true, true); },
     enumerable: true
   }));
+  Object.defineProperty(AvatarConfig, 'eyes', {
+    get() { return ppCfg.eyeStyle; },
+    set(v) { ppPatch({ eyes: v }, true, true); },
+    enumerable: true
+  });
   window.AvatarConfig = AvatarConfig;
 
-  function ppPatch(patch, silent) {
+  function ppPatch(patch, silent, explicit) {
     if (!patch || typeof patch !== 'object') return;
     let changed = false;
-    if (patch.gender && patch.gender !== ppCfg.gender && !('hairStyle' in patch)) {
-      if (patch.gender === 'girl' && ppCfg.hairStyle === 'short') { ppCfg.hairStyle = 'ponytail'; changed = true; }
-      else if (patch.gender === 'boy' && ppCfg.hairStyle === 'ponytail') { ppCfg.hairStyle = 'short'; changed = true; }
+    if (explicit && ('eyeStyle' in patch || 'eyes' in patch)) ppFlags.eyes = true;
+    if (explicit && 'beard' in patch) ppFlags.beard = true;
+    if ('eyes' in patch) {
+      const e = ppLegacyEye(patch.eyes);
+      if (e && ppCfg.eyeStyle !== e) { ppCfg.eyeStyle = e; changed = true; }
     }
     PP_KEYS.forEach(k => {
-      if (k in patch && PP_OPTIONS[k].some(o => o[0] === patch[k]) && ppCfg[k] !== patch[k]) { ppCfg[k] = patch[k]; changed = true; }
+      if (!(k in patch)) return;
+      if (k === 'eyeStyle') {
+        const e = ppLegacyEye(patch.eyeStyle);
+        if (e && ppCfg.eyeStyle !== e) { ppCfg.eyeStyle = e; changed = true; }
+        return;
+      }
+      if (PP_OPTIONS[k].some(o => o[0] === patch[k]) && ppCfg[k] !== patch[k]) { ppCfg[k] = patch[k]; changed = true; }
     });
+    /* legacy gender field in an old save/payload: keep quietly (never drives any option).
+       Receiving a legacy payload that carries `gender` marks the shape as legacy so the exact keys round-trip. */
+    if ('gender' in patch && (patch.gender === 'boy' || patch.gender === 'girl')) {
+      ppFlags.gender = true;
+      if (ppCfg.gender !== patch.gender) { ppCfg.gender = patch.gender; changed = true; }
+    }
     if (!changed) return;
     ppPersist();
     ppRefreshUI();
@@ -10628,12 +11173,12 @@ initGame();
   }
   function ppCustomizerHTML() {
     const groups = [
-      ['gender', '👦👧 성별', ''],
       ['capStyle', '🧢 모자 쓰는 법', ''],
       ['capColor', '🎨 모자 색', ''],
       ['hairStyle', '💇 헤어스타일', '9가지'],
       ['hairColor', '🎨 머리색', ''],
-      ['eyeStyle', '👀 눈매', '6가지 표정'],
+      ['eyeStyle', '👀 눈매', '7가지 표정'],
+      ['beard', '🧔 수염', '4가지 · 머리색 연동'],
       ['acc', '✨ 액세서리', ''],
       ['uniformColor', '👕 유니폼', ''],
       ['shoeColor', '👟 신발', ''],
@@ -10698,7 +11243,7 @@ initGame();
         const chip = e.target.closest('[data-ppkey]');
         if (chip) {
           const k = chip.getAttribute('data-ppkey'), v = chip.getAttribute('data-ppval');
-          ppPatch({ [k]: v }, false);
+          ppPatch({ [k]: v }, false, true);
           try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (err) {}
           return;
         }
@@ -10747,9 +11292,12 @@ initGame();
     if (heroMain) heroMain.innerHTML = renderPowerProSVG(ppCfg, { pose: 'stance' });
     const heroCircle = document.getElementById('pc-hero-circle');
     if (heroCircle) heroCircle.innerHTML = renderPowerProSVG(ppCfg, { pose: 'portrait' });
+    const titleMascot = document.getElementById('title-mascot');
+    if (titleMascot && !titleMascot.querySelector('svg')) titleMascot.innerHTML = renderPowerProSVG(ppCfg, { pose: 'portrait' });
     if (typeof window.__refreshCareerHero === 'function') { try { window.__refreshCareerHero(); } catch (e) {} }
     document.querySelectorAll('#pc-custom [data-ppkey]').forEach(ch => {
-      const on = ppCfg[ch.getAttribute('data-ppkey')] === ch.getAttribute('data-ppval');
+      const k = ch.getAttribute('data-ppkey');
+      const on = (k === 'eyeStyle' ? ppCfg.eyeStyle : ppCfg[k]) === ch.getAttribute('data-ppval');
       ch.classList.toggle('on', on);
       ch.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -10886,7 +11434,8 @@ initGame();
       let stored = null;
       try { stored = localStorage.getItem(PP_STORE); } catch (e) {}
       return {
-        cfg: Object.assign({}, ppCfg),
+        cfg: ppGetPublic(),
+        flags: Object.assign({}, ppFlags),
         stored: stored,
         lobbySvg: q('#lobby-avatar-btn .avatar-clip svg.pp-svg'),
         pcAvatarSvg: q('#player-card-modal .pc-avatar .avatar-clip svg.pp-svg'),
@@ -10895,6 +11444,7 @@ initGame();
         previewBig: q('#pp-prev-big svg.pp-svg'),
         previewPortrait: q('#pp-prev-portrait svg.pp-svg'),
         chipCount: document.querySelectorAll('#pc-custom [data-ppkey]').length,
+        genderChip: q('#pc-custom [data-ppkey="gender"]'),
         sprites: Array.from(ppSpriteCache.values()).map(sp => ({ pose: sp.pose, ready: sp.ready, failed: sp.failed })),
         lastBatter: window.__ppLastBatter || null
       };
@@ -13181,6 +13731,18 @@ return QRCode;
       if (currentScreen === 'weak') { const q = Weak.cur; return q ? q.sol : ''; }
       return _solBuild.call(this);
     };
+    /* v5.3.3 — scratchpad live-question detection + per-question key for new screens */
+    const _solLive = SolDock.live, _solQKey = SolDock.qKey;
+    SolDock.live = function () {
+      if (currentScreen === 'tournament') return Tournament.phase === 'play';
+      if (currentScreen === 'weak') return Weak.phase === 'play';
+      return _solLive.call(this);
+    };
+    SolDock.qKey = function () {
+      if (currentScreen === 'tournament') return 'tn|' + Tournament.round + '|' + Tournament.idx;
+      if (currentScreen === 'weak') return 'wk|' + Weak.idx;
+      return _solQKey.call(this);
+    };
   }
 
   /* ============================================================
@@ -14028,6 +14590,128 @@ return QRCode;
       state: function () { return { pending: !!pendingHashSave, hash: String(location.hash || ''), modalOpen: qrIsOpen(), confirmOpen: !!(document.getElementById('save-hash-modal') && !document.getElementById('save-hash-modal').hidden) }; }
     };
   }
+
+
+/* ============================================================
+   v5.3.3 — ⛶ 전체화면 (첫 탭 자동 전체화면 · 헤더 토글 버튼 · 독립형 meta) + QA hooks
+   ============================================================ */
+(function initEaglesV533() {
+  'use strict';
+
+  const Fs = {
+    supported() { const el = document.documentElement; return !!(el && (el.requestFullscreen || el.webkitRequestFullscreen)); },
+    active() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+    touch() {
+      try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0; }
+      catch (e) { return false; }
+    },
+    req() {
+      const el = document.documentElement; if (!el) return;
+      try {
+        const p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (e) {}
+    },
+    exit() {
+      try {
+        const p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (e) {}
+    },
+    toggle() { if (this.active()) this.exit(); else this.req(); },
+    sync() {
+      const on = this.active();
+      document.querySelectorAll('.fs-btn').forEach(b => {
+        b.textContent = on ? '⤡' : '⛶';
+        b.setAttribute('aria-label', on ? '전체화면 끄기' : '전체화면 켜기');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('on', on);
+      });
+    }
+  };
+  window.__eaglesFs = Fs;
+
+  /* ⛶ button right beside every mute button (lobby + all game headers) */
+  function injectFsButtons() {
+    document.querySelectorAll('.icon-btn[id$="-mute"]').forEach(m => {
+      if (m.nextElementSibling && m.nextElementSibling.classList && m.nextElementSibling.classList.contains('fs-btn')) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'icon-btn fs-btn';
+      b.id = m.id.replace(/-mute$/, '') + '-fs';
+      b.textContent = '⛶';
+      b.setAttribute('aria-label', '전체화면 켜기');
+      b.setAttribute('title', '전체화면 켜기/끄기');
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (er) {}
+        Fs.toggle();
+      });
+      m.insertAdjacentElement('afterend', b);
+    });
+    Fs.sync();
+  }
+  injectFsButtons();
+  document.addEventListener('fullscreenchange', () => Fs.sync());
+  document.addEventListener('webkitfullscreenchange', () => Fs.sync());
+  window.addEventListener('resize', () => { try { PadUI._kick(); } catch (e) {} });
+
+  /* first tap on the title stage → request fullscreen on touch / coarse-pointer tablets (rejections swallowed) */
+  const tStage = document.getElementById('title-stage');
+  if (tStage) tStage.addEventListener('click', function () {
+    if (Fs.active() || !Fs.touch()) return;
+    Fs.req();
+  });
+
+  /* ---------- QA / debug hooks ---------- */
+  if (window.__eagles) {
+    const api = window.__eagles;
+    api.v533 = {
+      fs: function () {
+        return {
+          active: Fs.active(), touch: Fs.touch(), supported: Fs.supported(),
+          buttons: Array.from(document.querySelectorAll('.fs-btn')).map(b => ({ id: b.id, text: b.textContent, label: b.getAttribute('aria-label'), visible: b.offsetParent !== null })),
+          metas: {
+            mobileWebApp: (document.querySelector('meta[name="mobile-web-app-capable"]') || {}).content || '',
+            appleWebApp: (document.querySelector('meta[name="apple-mobile-web-app-capable"]') || {}).content || '',
+            themeColor: (document.querySelector('meta[name="theme-color"]') || {}).content || ''
+          }
+        };
+      },
+      pad: function () { return PadUI.info(); },
+      dock: function () {
+        const el = document.getElementById('sol-dock');
+        const tabs = document.getElementById('dock-tabs');
+        const host = document.getElementById('dock-pad-host');
+        const onTab = tabs ? tabs.querySelector('.dock-tab.on') : null;
+        const scr = el && el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('screen') ? el.parentNode : null;
+        return {
+          visible: !!(el && !el.hidden && el.offsetParent !== null),
+          parentId: el && el.parentNode ? el.parentNode.id : '',
+          tabsHidden: !tabs || tabs.hidden, tab: SolDock.dockTab,
+          activeTab: onTab ? onTab.textContent.trim() : '',
+          headHidden: !!(SolDock.head && SolDock.head.hidden),
+          bodyHidden: !!(SolDock.body && SolDock.body.hidden),
+          padHostShown: !!(host && !host.hidden),
+          stateChip: (document.getElementById('sol-dock-state') || {}).textContent || '',
+          bodyText: (document.getElementById('sol-dock-body') || {}).textContent || '',
+          bodySteps: document.querySelectorAll('#sol-dock-body .sol-step').length,
+          dockPct: SolDock._dockPct, dockVar: scr ? scr.style.getPropertyValue('--dock-w') : '',
+          dockResized: !!(scr && scr.classList.contains('dock-resized')),
+          grip: !!document.getElementById('dock-grip'),
+          padInPane: PadUI.el ? PadUI.el.parentNode === host : false,
+          padInOverlay: PadUI.el ? PadUI.el.parentNode === PadUI.overlay : false
+        };
+      },
+      _solDock: SolDock, _pad: PadUI,
+      refreshDock: function (force) { SolDock.lastSig = ''; SolDock.refresh(force !== false); return this.dock(); },
+      setDockPct: function (pct) {
+        const el = document.getElementById('sol-dock');
+        if (el && el.parentNode) SolDock.applyDockWidth(el.parentNode, Math.max(32, Math.min(48, Number(pct) || 40)));
+        return SolDock._dockPct;
+      }
+    };
+  }
+})();
 
 })();
 })();
