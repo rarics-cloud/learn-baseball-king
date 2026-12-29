@@ -1344,7 +1344,8 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         </svg>
         <div>
           <div class="logo-title">불꽃 <b>이글스</b> 수학 홈런왕</div>
-          <div class="logo-sub">초5 1학기 수학 · 1~6단원</div>
+          <div class="logo-sub" id="logo-sub">초5 1학기 수학 · 1~6단원</div>
+          <div class="lobby-season-badge" id="lobby-season-badge" hidden>📘 4학년 핵심 복습</div>
         </div>
       </div>
       <div class="head-stats">
@@ -1724,8 +1725,26 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .sem-head-title{font-size:clamp(24px,3.4vw,38px);font-weight:900;color:#fff;letter-spacing:-.6px;}
 .sem-head-title b{color:#ff9a3d;}
 .sem-head-sub{font-size:clamp(12.5px,1.5vw,16px);font-weight:800;color:#9fb2cf;margin-top:3px;}
-.sem-grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);padding:clamp(8px,2vh,18px) clamp(12px,4vw,54px);align-content:center;min-height:0;}
-@media (max-width: 880px){ .sem-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;} }
+.sem-grid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);padding:clamp(8px,2vh,18px) clamp(12px,3vw,40px);align-content:center;min-height:0;}
+@media (max-width: 960px){
+  .sem-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:8px 12px 10px;align-content:start;}
+  .sem-grid .sem-card{grid-column:span 2;min-height:0;padding:8px 8px 9px;border-radius:18px;gap:2px;}
+  .sem-grid .sem-card:nth-child(4){grid-column:2 / span 2;}
+  .sem-grid .sem-card:nth-child(5){grid-column:4 / span 2;}
+  .sem-grid .sem-short{font-size:clamp(30px,5.2vw,52px);}
+  .sem-grid .sem-desc:not(.sem-sub){display:none;}
+  .sem-grid .sem-label{font-size:clamp(14px,1.9vw,19px);}
+  .sem-grid .sem-go{min-height:34px;padding:0 12px;font-size:clamp(13px,1.7vw,16px);margin-top:2px;}
+  .sem-grid .sem-badge{font-size:10px;right:6px;top:6px;padding:2px 8px;}
+  .sem-grid .sem-desc{font-size:clamp(10px,1.25vw,12px);line-height:1.22;}
+}
+.lobby-season-badge{display:inline-block;margin-top:2px;background:linear-gradient(180deg,#38bdf8,#2563eb);color:#fff;font-weight:900;font-size:12.5px;padding:1px 10px;border-radius:999px;border:2px solid #93c5fd;box-shadow:0 2px 0 #1e40af;white-space:nowrap;}
+.lobby-season-badge[hidden]{display:none !important;}
+.sem-desc.sem-sub{color:#c2410c;font-weight:900;font-size:clamp(12px,1.35vw,15px);}
+.unit-map.units-4{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;}
+@media (max-width: 880px){
+  .unit-map.units-4{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:minmax(150px,auto);}
+}
 .sem-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
   min-height:clamp(150px,30vh,270px);border-radius:22px;padding:14px 12px;background:linear-gradient(180deg,#fffaf3,#ffe9d2);color:#0b1930;
   border:3.5px solid #ff8c2b;box-shadow:0 7px 0 rgba(0,0,0,.3),0 14px 28px rgba(0,0,0,.35);cursor:pointer;transition:transform .1s;font-family:inherit;}
@@ -2149,7 +2168,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.5</span></div>
+    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.6</span></div>
   </div>
 </section>
 
@@ -2158,7 +2177,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   <header class="sem-head">
     <div>
       <div class="sem-head-title">⚾ <b>학습야구왕</b> — 학년·학기 선택</div>
-      <div class="sem-head-sub">도전할 학기를 골라라! (5-1 완성 · 나머지는 준비 중)</div>
+      <div class="sem-head-sub">도전할 학기를 골라라! (4학년 복습·5-1 완성 · 나머지는 준비 중)</div>
     </div>
   </header>
   <div class="sem-grid" id="sem-grid"></div>
@@ -2362,6 +2381,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .pad.expanded .pad-wrap{border-radius:14px;border-width:3px;box-shadow:0 8px 26px rgba(15,23,42,.3);background:transparent;}
 </style>
 <script src="data/5-1.js"></script>
+<script src="data/4-review.js"></script>
 <script src="data/5-2.js"></script>
 <script src="data/6-1.js"></script>
 <script src="data/6-2.js"></script>
@@ -2385,6 +2405,66 @@ const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 
 /* ---------- persistent state ---------- */
 const STORAGE_KEY = 'eagles_math_5_1_v1';
+/* ---------- v5.6 학기별 시즌 분리 저장 ----------
+   시즌(학기)마다 따로 쌓이는 학습 기록: stars · atBats · hits · homeRuns · maxDistance · bestStreak · totalAttempts ·
+   deepHits · deepAttempts · championships · cupHistory · unitStats · diffStats · wrongLog · adapt · revenge · lastUnit
+   계정 공용(모든 학기 공유): player · 아바타(eagles_avatar_v1) · locker · missions · parent · mute */
+const SEASON_KEYS = ['stars', 'hits', 'atBats', 'homeRuns', 'maxDistance', 'bestStreak', 'wrongLog', 'unitStats', 'diffStats', 'championships', 'championshipCount', 'cupHistory', 'deepHits', 'deepAttempts', 'totalAttempts', 'lastUnit', 'adapt', 'revenge'];
+const SEASON_ORDER = ['4-review', '5-1', '5-2', '6-1', '6-2'];
+function blankSeasonBucket() {
+  return {
+    stars: {}, hits: 0, atBats: 0, homeRuns: 0, maxDistance: 0, bestStreak: 0, wrongLog: [], unitStats: {}, diffStats: {},
+    championships: 0, championshipCount: 0, cupHistory: [], deepHits: 0, deepAttempts: 0, totalAttempts: 0, lastUnit: 1,
+    adapt: { unit: 0, wrong: 0, kboRight: 0, nudgeShown: false }, revenge: { count: 0, pending: [] }
+  };
+}
+function cloneJSON(o) { try { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); } catch (e) { return undefined; } }
+function takeSeasonSnapshot(src) { const b = blankSeasonBucket(); SEASON_KEYS.forEach(k => { const v = cloneJSON(src[k]); if (v !== undefined) b[k] = v; }); return b; }
+function applySeasonToTop(dst, semId) {
+  const def = blankSeasonBucket();
+  const b = (dst.seasons && dst.seasons[semId]) || def;
+  SEASON_KEYS.forEach(k => { const v = cloneJSON(b[k]); dst[k] = (v === undefined) ? def[k] : v; });
+  dst.championships = dst.championshipCount;
+}
+function normalizeSeasonBucket(src) {
+  const b = blankSeasonBucket();
+  if (!src || typeof src !== 'object') return b;
+  ['hits', 'atBats', 'homeRuns', 'maxDistance', 'bestStreak', 'deepHits', 'deepAttempts', 'totalAttempts'].forEach(k => { b[k] = Math.max(0, Number(src[k]) || 0); });
+  b.championshipCount = Math.max(0, Math.floor(Number(src.championshipCount) || Number(src.championships) || 0));
+  b.championships = b.championshipCount;
+  if (Array.isArray(src.cupHistory)) b.cupHistory = src.cupHistory.slice(0, 30);
+  b.lastUnit = Math.max(1, Math.floor(Number(src.lastUnit) || 1));
+  if (src.diffStats && typeof src.diffStats === 'object') {
+    Object.keys(src.diffStats).forEach(uk => {
+      const u = Number(uk); if (!(u >= 1 && u <= 12)) return;
+      const ds0 = src.diffStats[uk]; if (!ds0 || typeof ds0 !== 'object') return;
+      const ds = {};
+      ['basic', 'appl', 'deep'].forEach(d => { const x = ds0[d]; ds[d] = { hits: Math.max(0, Number(x && x.hits) || 0), attempts: Math.max(0, Number(x && x.attempts) || 0) }; });
+      b.diffStats[u] = ds;
+    });
+  }
+  if (src.unitStats && typeof src.unitStats === 'object') {
+    Object.keys(src.unitStats).forEach(uk => {
+      const u = Number(uk); if (!(u >= 1 && u <= 12)) return;
+      const s0 = src.unitStats[uk]; if (s0 && typeof s0 === 'object') b.unitStats[u] = { hits: Math.max(0, Number(s0.hits) || 0), attempts: Math.max(0, Number(s0.attempts) || 0), hr: Math.max(0, Number(s0.hr) || 0) };
+    });
+  }
+  if (src.stars && typeof src.stars === 'object') { Object.keys(src.stars).forEach(k => { const v = Number(src.stars[k]); if (v >= 0 && v <= 3) b.stars[k] = Math.max(0, Math.floor(v)); }); }
+  if (Array.isArray(src.wrongLog)) b.wrongLog = src.wrongLog.slice(0, 40);
+  {
+    const A0 = (src.adapt && typeof src.adapt === 'object') ? src.adapt : {};
+    b.adapt = { unit: Math.max(0, Math.min(12, Math.floor(Number(A0.unit) || 0))), wrong: Math.max(0, Math.min(99, Math.floor(Number(A0.wrong) || 0))), kboRight: Math.max(0, Math.min(99, Math.floor(Number(A0.kboRight) || 0))), nudgeShown: !!A0.nudgeShown };
+  }
+  {
+    const R0 = (src.revenge && typeof src.revenge === 'object') ? src.revenge : {};
+    const pend = Array.isArray(R0.pending) ? R0.pending.slice(0, 8).map(x => (x && typeof x === 'object') ? ({
+      unit: Math.max(1, Math.min(12, Math.floor(Number(x.unit) || 1))), tier: (x.tier === 'hard' || x.tier === 'deep') ? x.tier : 'easy',
+      sig: String(x.sig || '').slice(0, 200), ts: Math.max(0, Math.floor(Number(x.ts) || 0))
+    }) : null).filter(Boolean) : [];
+    b.revenge = { count: Math.max(0, Math.floor(Number(R0.count) || 0)), pending: pend };
+  }
+  return b;
+}
 function defaultSave() {
   return {
     v: 2,
@@ -2407,7 +2487,9 @@ function defaultSave() {
     missions: { date: '', warmup: 0, revenge: 0, challenge: 0, totalDays: 0, lastCompleteDate: '', luckyDate: '', luckyUsed: false, luckyReward: '' },
     parent: { pin: '', rewards: ['아이스크림', '저녁 메뉴 선택권', '주말 캐치볼', '보드게임 한 판'], coupons: [] },
     revenge: { count: 0, pending: [] },
-    adapt: { unit: 0, wrong: 0, kboRight: 0, nudgeShown: false }
+    adapt: { unit: 0, wrong: 0, kboRight: 0, nudgeShown: false },
+    activeSeason: '5-1',
+    seasons: { '5-1': blankSeasonBucket() }
   };
 }
 function ensureDiffStats(u) {
@@ -2425,14 +2507,9 @@ function loadSave() {
     if (!raw) return d;
     const p = JSON.parse(raw);
     if (p && typeof p === 'object') {
-      for (const k of Object.keys(d)) {
-        if (k === 'wrongLog' || k === 'stars' || k === 'player' || k === 'unitStats' || k === 'diffStats' || k === 'cupHistory') continue;
-        if (k === 'locker' || k === 'missions' || k === 'parent' || k === 'revenge' || k === 'adapt' || k === 'championshipCount') continue; /* v5.4 normalized below */
-        if (p[k] !== undefined && typeof p[k] === typeof d[k]) d[k] = p[k];
-      }
+      /* 계정 공용 값만 바로 복사 (학습 기록은 아래 seasons에서 복원) */
+      if (typeof p.mute === 'boolean') d.mute = p.mute;
       /* ---------- v5.4 state (backward compatible: old v5.3 saves get defaults) ---------- */
-      d.championshipCount = Math.max(0, Math.floor(Number(p.championshipCount) || Number(p.championships) || 0));
-      d.championships = d.championshipCount;
       {
         const L0 = (p.locker && typeof p.locker === 'object') ? p.locker : {};
         const flagMap = (o, ids) => { const out = {}; if (o && typeof o === 'object') ids.forEach(id => { if (o[id]) out[id] = 1; }); return out; };
@@ -2471,56 +2548,62 @@ function loadSave() {
         const pin = String(P0.pin || '').replace(/\D/g, '').slice(0, 4);
         d.parent = { pin: pin.length === 4 ? pin : '', rewards: rewards, coupons: coupons };
       }
-      {
-        const R0 = (p.revenge && typeof p.revenge === 'object') ? p.revenge : {};
-        const pend = Array.isArray(R0.pending) ? R0.pending.slice(0, 8).map(x => (x && typeof x === 'object') ? ({
-          unit: Math.max(1, Math.min(6, Math.floor(Number(x.unit) || 1))), tier: (x.tier === 'hard' || x.tier === 'deep') ? x.tier : 'easy',
-          sig: String(x.sig || '').slice(0, 200), ts: Math.max(0, Math.floor(Number(x.ts) || 0))
-        }) : null).filter(Boolean) : [];
-        d.revenge = { count: Math.max(0, Math.floor(Number(R0.count) || 0)), pending: pend };
-      }
-      {
-        const A0 = (p.adapt && typeof p.adapt === 'object') ? p.adapt : {};
-        d.adapt = { unit: Math.max(0, Math.min(6, Math.floor(Number(A0.unit) || 0))), wrong: Math.max(0, Math.min(99, Math.floor(Number(A0.wrong) || 0))), kboRight: Math.max(0, Math.min(99, Math.floor(Number(A0.kboRight) || 0))), nudgeShown: !!A0.nudgeShown };
-      }
       if (p.player && typeof p.player === 'object') {
         if (typeof p.player.name === 'string' && p.player.name.trim()) d.player.name = p.player.name.trim().slice(0, 12);
         if (typeof p.player.num === 'string' && p.player.num.trim()) d.player.num = p.player.num.trim().slice(0, 4);
         if (typeof p.player.teamName === 'string' && p.player.teamName.trim()) d.player.teamName = p.player.teamName.trim().slice(0, 16);
       }
-      if (p.diffStats && typeof p.diffStats === 'object') {
-        for (let u = 1; u <= 6; u++) {
-          const ds0 = p.diffStats[u] || p.diffStats[String(u)];
-          if (!ds0 || typeof ds0 !== 'object') continue;
-          const ds = {};
-          ['basic', 'appl', 'deep'].forEach(d => {
-            const x = ds0[d];
-            ds[d] = { hits: Math.max(0, Number(x && x.hits) || 0), attempts: Math.max(0, Number(x && x.attempts) || 0) };
-          });
-          d.diffStats[u] = ds;
-        }
+      /* ---------- v5.6 학기별 시즌 분리 저장 + 구 세이브(v5.3~v5.5 평면 저장) 자동 이전 ---------- */
+      const seasons = {};
+      if (p.seasons && typeof p.seasons === 'object') {
+        Object.keys(p.seasons).forEach(k => { if (/^[0-9A-Za-z_-]{1,16}$/.test(k)) seasons[k] = normalizeSeasonBucket(p.seasons[k]); });
       }
-      if (Array.isArray(p.cupHistory)) d.cupHistory = p.cupHistory.slice(0, 30);
-      d.championships = Math.max(0, Math.floor(Number(d.championships) || 0));
-      d.deepHits = Math.max(0, Math.floor(Number(d.deepHits) || 0));
-      d.deepAttempts = Math.max(0, Math.floor(Number(d.deepAttempts) || 0));
-      if (p.unitStats && typeof p.unitStats === 'object') {
-        for (let u = 1; u <= 6; u++) {
-          const s0 = p.unitStats[u] || p.unitStats[String(u)];
-          if (s0 && typeof s0 === 'object') d.unitStats[u] = { hits: Math.max(0, Number(s0.hits) || 0), attempts: Math.max(0, Number(s0.attempts) || 0), hr: Math.max(0, Number(s0.hr) || 0) };
-        }
-      }
-      if (p.stars && typeof p.stars === 'object') {
-        for (const k of Object.keys(p.stars)) { const v = Number(p.stars[k]); if (v >= 0 && v <= 3) d.stars[k] = Math.max(0, Math.floor(v)); }
-      }
-      if (Array.isArray(p.wrongLog)) d.wrongLog = p.wrongLog.slice(0, 40);
+      if (!seasons['5-1']) seasons['5-1'] = normalizeSeasonBucket(p.seasons ? null : p); /* 평면 세이브 → 5-1로 100% 이전 */
+      d.seasons = seasons;
+      d.activeSeason = (typeof p.activeSeason === 'string' && seasons[p.activeSeason]) ? p.activeSeason : '5-1';
+      applySeasonToTop(d, d.activeSeason);
     }
   } catch (e) { /* corrupted storage -> fresh defaults */ }
   return d;
 }
 let save = loadSave();
-function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {} }
+function persist() {
+  try {
+    /* 활성 학기의 최상위 기록을 seasons[active]에 즉시 스냅샷한 뒤 저장 */
+    if (!save.seasons || typeof save.seasons !== 'object') save.seasons = { '5-1': blankSeasonBucket() };
+    const act = save.activeSeason || '5-1';
+    save.seasons[act] = takeSeasonSnapshot(save);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+  } catch (e) {}
+}
+/* ---------- v5.6 학기(시즌) 전환 API ---------- */
+window.EaglesSeason = {
+  ORDER: SEASON_ORDER.slice(),
+  active() { return save.activeSeason || '5-1'; },
+  isReview() { return this.active() === '4-review'; },
+  data(id) { const D = window.EAGLES_SEMESTERS || {}; return D[id || this.active()] || D['5-1'] || null; },
+  unitCount() { const d = this.data(); const n = d && Array.isArray(d.units) && d.units.length ? d.units.length : 6; return Math.max(1, Math.min(12, n)); },
+  units() { const n = this.unitCount(), out = []; for (let i = 1; i <= n; i++) out.push(i); return out; },
+  unitTitle(n) { const d = this.data(); return (d && d.derbyUnitTitles && d.derbyUnitTitles[n]) || (d && d.units && d.units[n - 1] && d.units[n - 1].title) || (n + '단원'); },
+  snapshot() { return { active: save.activeSeason || '5-1', seasons: Object.keys(save.seasons || {}), top: { hits: save.hits, atBats: save.atBats, deepHits: save.deepHits, championshipCount: save.championshipCount } }; },
+  set(semId) {
+    const D = window.EAGLES_SEMESTERS || {};
+    const s = D[semId]; if (!s || s.status !== 'open') return false;
+    const cur = save.activeSeason || '5-1';
+    if (cur !== semId) {
+      save.seasons = save.seasons || {};
+      save.seasons[cur] = takeSeasonSnapshot(save);
+      if (!save.seasons[semId]) save.seasons[semId] = blankSeasonBucket();
+      save.activeSeason = semId;
+      applySeasonToTop(save, semId);
+    }
+    persist();
+    if (typeof window.__eaglesSeasonRefresh === 'function') { try { window.__eaglesSeasonRefresh(); } catch (e) {} }
+    return true;
+  }
+};
 function addWrong(entry) {
+  if (!Array.isArray(save.wrongLog)) save.wrongLog = [];
   const e = Object.assign({ ts: Date.now() }, entry);
   save.wrongLog.unshift(e);
   if (save.wrongLog.length > 40) save.wrongLog.length = 40;
@@ -2724,6 +2807,18 @@ function totalU6Stars() { return [1, 2].reduce((t, st) => t + (save.stars[U6_STA
 
 function lobbyCardInner(u) {
   const num = `<div class="unit-num">${u.num}</div>`;
+  if (u.id && u.id.charAt(0) === 'r') {
+    /* v5.6 — 4학년 핵심 복습 단원 카드 (1~4단원) */
+    return `${num}
+      <div class="unit-kicker">${u.kicker} · 4학년 복습</div>
+      <div class="unit-title">${u.title}</div>
+      <div class="unit-desc">${u.desc}</div>
+      <div class="unit-mech">${u.mech}</div>
+      <div class="unit-foot">
+        <span class="u2-total">📘 개념 카드 → ⚾ 연습</span>
+        <button class="unit-enter" type="button" data-enter="${u.id}">입장 ▶</button>
+      </div>`;
+  }
   if (u.id === 'u1') {
     return `${num}
       <div class="unit-kicker">${u.kicker} · PLAYABLE</div>
@@ -2813,14 +2908,34 @@ function lobbyCardInner(u) {
     <div class="unit-mech"><span class="mech-lab">예정:</span> ${u.mech}</div>`;
 }
 
+function lobbyUnitsForSeason() {
+  const R = window.EAGLES_4REVIEW;
+  if (window.EaglesSeason && window.EaglesSeason.isReview() && R && R.unitsMeta) return R.unitsMeta;
+  return UNITS;
+}
+function updateSeasonChrome() {
+  const S = window.EaglesSeason; if (!S) return;
+  const d = S.data() || {};
+  const sub = document.getElementById('logo-sub');
+  if (sub) sub.textContent = d.logoSub || d.title || '초5 1학기 수학 · 1~6단원';
+  const badge = document.getElementById('lobby-season-badge');
+  if (badge) {
+    if (S.isReview()) { badge.hidden = false; badge.textContent = '📘 ' + (d.badgeLabel || d.label || '4학년 핵심 복습'); }
+    else { badge.hidden = true; badge.textContent = ''; }
+  }
+  document.body.dataset.season = S.active();
+}
 function renderLobby() {
   $('#stat-avg').textContent = fmtAvg(save.hits, save.atBats);
   $('#stat-hr').textContent = String(save.homeRuns);
   $('#stat-dist').textContent = `${save.maxDistance}m`;
   syncMuteButtons();
+  updateSeasonChrome();
   const map = $('#unit-map');
   map.innerHTML = '';
-  UNITS.forEach(u => {
+  const units = lobbyUnitsForSeason();
+  map.classList.toggle('units-4', units.length === 4);
+  units.forEach(u => {
     const card = document.createElement('div');
     card.className = 'unit-card ' + (u.playable ? 'playable' : 'soon');
     card.dataset.unit = u.id;
@@ -2846,6 +2961,17 @@ function toggleMute() { save.mute = !save.mute; persist(); syncMuteButtons(); }
 
 /* ---------- concept note ---------- */
 const CONCEPT_UNIT_LABELS = SEM51.conceptLabels;;
+function conceptCardsFor(unitKey) {
+  if (typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[unitKey]) return CONCEPT_CARDS[unitKey];
+  const R = window.EAGLES_4REVIEW;
+  if (R && R.concepts && R.concepts[unitKey]) return R.concepts[unitKey];
+  return [];
+}
+function conceptUnitLabel(unitKey) {
+  if (CONCEPT_UNIT_LABELS && CONCEPT_UNIT_LABELS[unitKey]) return CONCEPT_UNIT_LABELS[unitKey];
+  const R = window.EAGLES_4REVIEW;
+  return (R && R.labels && R.labels[unitKey]) || unitKey;
+}
 const Concept = {
   unit: 'u1', idx: 0, stage: 1,
   solved: {},
@@ -2858,7 +2984,7 @@ const Concept = {
     this.render();
     showScreen('concept');
   },
-  cards() { return CONCEPT_CARDS[this.unit]; },
+  cards() { return conceptCardsFor(this.unit); },
   render() { renderConcept(); }
 };
 const CONCEPT_CARDS = {
@@ -2895,7 +3021,7 @@ function renderConcept() {
   const unit = Concept.unit;
   const cards = Concept.cards();
   const card = cards[Concept.idx];
-  $('#concept-unit-label').textContent = CONCEPT_UNIT_LABELS[unit] || '1단원';
+  $('#concept-unit-label').textContent = conceptUnitLabel(unit) || '1단원';
   const dots = $('#concept-dots'); dots.innerHTML = '';
   cards.forEach((c, i) => { const d = document.createElement('span'); d.className = 'cdot' + (i === Concept.idx ? ' on' : (i < Concept.idx ? ' done' : '')); dots.appendChild(d); });
   const tabs = $('#concept-tabs');
@@ -2930,6 +3056,11 @@ function renderConcept() {
 }
 function openConcept(unit, stage) { Concept.open(unit, stage); }
 function startConceptGame() {
+  if (Concept.unit && Concept.unit.charAt(0) === 'r') {
+    const n = Number(Concept.unit.slice(1)) || 1;
+    if (typeof window.__startReviewPractice === 'function') window.__startReviewPractice(n);
+    return;
+  }
   if (Concept.unit === 'u1') startU1();
   else if (Concept.unit === 'u2') startU2(Concept.stage);
   else if (Concept.unit === 'u3') startU3();
@@ -3308,10 +3439,33 @@ function josa(val, pair) {
    + 1-line easy meaning + super tiny concrete example)
    ============================================================ */
 const TERMS_LIST = (SEM51 && SEM51.terms) || [];;
+/* v5.6 — 다른 학기(4-review 등)의 용어도 합쳐 자동 태깅·태그 팝오버에 사용 */
+const ALL_TERMS_LIST = (function () {
+  const out = TERMS_LIST.slice(); const seen = {};
+  TERMS_LIST.forEach(t => { seen[t.term] = 1; });
+  Object.keys(window.EAGLES_SEMESTERS || {}).forEach(id => {
+    const s = window.EAGLES_SEMESTERS[id]; if (!s || !Array.isArray(s.terms)) return;
+    s.terms.forEach(t => { if (t && t.term && !seen[t.term]) { seen[t.term] = 1; out.push(t); } });
+  });
+  return out;
+})();
+function activeTermsList() {
+  try {
+    const S = window.EaglesSeason; if (S) { const d = S.data(); if (d && Array.isArray(d.terms) && d.terms.length && S.active() !== '5-1') return d.terms; }
+  } catch (e) {}
+  return TERMS_LIST;
+}
+function glossaryUnitCountNow() { return (window.EaglesSeason && typeof window.EaglesSeason.unitCount === 'function') ? window.EaglesSeason.unitCount() : 6; }
+function glossaryUnitTitleNow(u) {
+  try {
+    const S = window.EaglesSeason; if (S) { const d = S.data(); if (d && d.glossaryUnitTitles && d.glossaryUnitTitles[u]) return d.glossaryUnitTitles[u]; if (d && d.conceptLabels) { const k = (S.isReview && S.isReview() ? 'r' : 'u') + u; if (d.conceptLabels[k]) return d.conceptLabels[k]; } }
+  } catch (e) {}
+  return (typeof GLOSSARY_UNIT_TITLES !== 'undefined' && GLOSSARY_UNIT_TITLES[u]) || (u + '단원');
+}
 const TERMS = {};
-TERMS_LIST.forEach(t => { TERMS[t.term] = t; });
+ALL_TERMS_LIST.forEach(t => { TERMS[t.term] = t; });
 const TERM_LOOKUP_NOSPACE = {};
-TERMS_LIST.forEach(t => { TERM_LOOKUP_NOSPACE[t.term.replace(/\s+/g, '')] = t.term; });
+ALL_TERMS_LIST.forEach(t => { TERM_LOOKUP_NOSPACE[t.term.replace(/\s+/g, '')] = t.term; });
 
 /* 헷갈리는 짝! — 2-column contrast cards + 자주 하는 실수 주의 칩 */
 const TERM_PAIRS = [
@@ -3409,21 +3563,29 @@ const Glossary = {
   render() {
     const chips = $('#gl-chips'), body = $('#gl-body');
     if (!chips || !body) return;
-    chips.innerHTML = GLOSSARY_CHIPS.map(c => `<button type="button" class="gl-chip ${this.filter === c.id ? 'on' : ''}" data-chip="${c.id}">${c.label}</button>`).join('');
+    const termList = activeTermsList();
+    const cnt = glossaryUnitCountNow();
+    const isRev = !!(window.EaglesSeason && window.EaglesSeason.isReview && window.EaglesSeason.isReview());
+    const chipDefs = [{ id: 'all', label: '전체' }];
+    for (let i = 1; i <= cnt; i++) chipDefs.push({ id: String(i), label: i + '단원' });
+    if (!isRev) chipDefs.push({ id: 'pair', label: '헷갈리는 짝!' });
+    let f = this.filter;
+    if (f === 'pair' && isRev) f = 'all';
+    if (f !== 'all' && f !== 'pair' && !(Number(f) >= 1 && Number(f) <= cnt)) f = 'all';
+    chips.innerHTML = chipDefs.map(c => `<button type="button" class="gl-chip ${f === c.id ? 'on' : ''}" data-chip="${c.id}">${c.label}</button>`).join('');
     chips.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => { SFX.swoosh(); this.setFilter(b.dataset.chip); }));
-    const f = this.filter;
     let html = '';
     if (f === 'all' || f === 'pair') {
-      html += `<div class="gl-sec"><div class="gl-sec-title">🤔 헷갈리는 짝! — 나란히 비교하며 비밀 해독</div><div class="gl-pairs">${TERM_PAIRS.map(p => pairCardHTML(p, f === 'pair')).join('')}</div></div>`;
+      if (!isRev) html += `<div class="gl-sec"><div class="gl-sec-title">🤔 헷갈리는 짝! — 나란히 비교하며 비밀 해독</div><div class="gl-pairs">${TERM_PAIRS.map(p => pairCardHTML(p, f === 'pair')).join('')}</div></div>`;
     }
     if (f === 'all') {
-      for (let u = 1; u <= 6; u++) {
-        html += `<div class="gl-sec"><div class="gl-sec-title">${GLOSSARY_UNIT_TITLES[u]}</div><div class="gl-grid">${TERMS_LIST.filter(t => t.unit === u).map(termCardHTML).join('')}</div></div>`;
+      for (let u = 1; u <= cnt; u++) {
+        html += `<div class="gl-sec"><div class="gl-sec-title">${glossaryUnitTitleNow(u)}</div><div class="gl-grid">${termList.filter(t => t.unit === u).map(termCardHTML).join('')}</div></div>`;
       }
     } else if (f !== 'pair') {
       const u = Number(f);
       const ps = TERM_PAIRS.filter(p => p.units.indexOf(u) >= 0);
-      html += `<div class="gl-sec"><div class="gl-sec-title">${GLOSSARY_UNIT_TITLES[u]} — 핵심 용어 ${TERMS_LIST.filter(t => t.unit === u).length}개</div><div class="gl-grid">${TERMS_LIST.filter(t => t.unit === u).map(termCardHTML).join('')}</div></div>`;
+      html += `<div class="gl-sec"><div class="gl-sec-title">${glossaryUnitTitleNow(u)} — 핵심 용어 ${termList.filter(t => t.unit === u).length}개</div><div class="gl-grid">${termList.filter(t => t.unit === u).map(termCardHTML).join('')}</div></div>`;
       if (ps.length) html += `<div class="gl-sec"><div class="gl-sec-title">🤔 이 단원의 헷갈리는 짝!</div><div class="gl-pairs">${ps.map(p => pairCardHTML(p, false)).join('')}</div></div>`;
     }
     body.innerHTML = html;
@@ -3436,7 +3598,7 @@ const Glossary = {
     feedback, prompts — without ever touching game state)
    ============================================================ */
 const TERM_REGEX = (() => {
-  const pats = TERMS_LIST.map(t => t.term.split(/\s+/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s?'));
+  const pats = ALL_TERMS_LIST.map(t => t.term.split(/\s+/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s?'));
   // longest first so 최대공약수 wins over 공약수, 기약분수 wins over 약분, 단위넓이 wins over 넓이
   const uniq = Array.from(new Set(pats)).sort((a, b) => b.replace(/\\s\?/g, '').length - a.replace(/\\s\?/g, '').length);
   return new RegExp('(' + uniq.join('|') + ')', 'g');
@@ -5978,14 +6140,18 @@ function fracFrameHTML(opt) {
 const ConceptOverlay = {
   open: false, unit: 'u1', idx: 0,
   openFor(unit) {
-    const names = { u1: '1단원 · 자연수의 혼합 계산', u2: '2단원 · 약수와 배수', u3: '3단원 · 규칙과 대응', u4: '4단원 · 약분과 통분', u5: '5단원 · 분수의 덧셈과 뺄셈', u6: '6단원 · 다각형의 둘레와 넓이' };
-    this.unit = unit; this.idx = 0; this.open = true;
-    $('#co-unit-name').textContent = names[unit] || unit;
+    let key = String(unit == null ? 'u1' : unit);
+    const rv = !!(window.EaglesSeason && window.EaglesSeason.isReview && window.EaglesSeason.isReview());
+    const m = key.match(/(\d+)/);
+    if (rv && m) key = 'r' + m[1];
+    const names = rv ? ((window.EAGLES_4REVIEW && window.EAGLES_4REVIEW.labels) || {}) : { u1: '1단원 · 자연수의 혼합 계산', u2: '2단원 · 약수와 배수', u3: '3단원 · 규칙과 대응', u4: '4단원 · 약분과 통분', u5: '5단원 · 분수의 덧셈과 뺄셈', u6: '6단원 · 다각형의 둘레와 넓이' };
+    this.unit = key; this.idx = 0; this.open = true;
+    $('#co-unit-name').textContent = names[key] || key;
     $('#concept-overlay').hidden = false;
     this.render();
   },
   render() {
-    const cards = (typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[this.unit]) || [];
+    const cards = (typeof conceptCardsFor === 'function' ? conceptCardsFor(this.unit) : ((typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[this.unit]) || []));
     const body = $('#co-body'); if (!body) return;
     if (this.idx >= cards.length) this.idx = 0;
     body.innerHTML = '';
@@ -6010,7 +6176,7 @@ function wireConceptOverlay() {
   });
   const cl = $('#co-close'); if (cl) cl.addEventListener('click', () => { SFX.swoosh(); ConceptOverlay.close(); });
   const prev = $('#co-prev'); if (prev) prev.addEventListener('click', () => { if (ConceptOverlay.idx > 0) { ConceptOverlay.idx--; ConceptOverlay.render(); } });
-  const next = $('#co-next'); if (next) next.addEventListener('click', () => { const cards = CONCEPT_CARDS[ConceptOverlay.unit] || []; if (ConceptOverlay.idx < cards.length - 1) { ConceptOverlay.idx++; ConceptOverlay.render(); } });
+  const next = $('#co-next'); if (next) next.addEventListener('click', () => { const cards = (typeof conceptCardsFor === 'function' ? conceptCardsFor(ConceptOverlay.unit) : (CONCEPT_CARDS[ConceptOverlay.unit] || [])); if (ConceptOverlay.idx < cards.length - 1) { ConceptOverlay.idx++; ConceptOverlay.render(); } });
   const ov = $('#concept-overlay');
   if (ov) ov.addEventListener('click', (e) => { if (e.target === ov) ConceptOverlay.close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ConceptOverlay.open) ConceptOverlay.close(); });
@@ -10491,6 +10657,14 @@ const DERBY_Q = {
   6: { easy: function () { return derbyU6Gen(false); }, hard: function () { return derbyU6Gen(true); } }
 };
 
+function derbySeasonUnits() { return (window.EaglesSeason && typeof window.EaglesSeason.units === 'function') ? window.EaglesSeason.units() : [1, 2, 3, 4, 5, 6]; }
+function derbyUnitTitle(n) { return (window.EaglesSeason && typeof window.EaglesSeason.unitTitle === 'function') ? window.EaglesSeason.unitTitle(n) : (DERBY_UNIT_TITLES[n] || (n + '단원')); }
+function derbyGenForUnit(unit, diff) {
+  if (window.EaglesSeason && window.EaglesSeason.isReview && window.EaglesSeason.isReview() && window.EAGLES_4REVIEW && typeof window.EAGLES_4REVIEW.gen === 'function') {
+    return function () { return window.EAGLES_4REVIEW.gen(Number(unit), diff === 'hard' ? 'hard' : 'easy'); };
+  }
+  return DERBY_Q[unit][diff];
+}
 function genDerbyProblems(units, diff, count, prevSig) {
   let probs = [], sig = '', guard = 0;
   do {
@@ -10498,7 +10672,7 @@ function genDerbyProblems(units, diff, count, prevSig) {
     const order = shuffle(units.slice());
     for (let i = 0; i < count; i++) {
       const unit = i < order.length ? order[i] : pick(units);
-      const gen = DERBY_Q[unit][diff];
+      const gen = derbyGenForUnit(unit, diff);
       let q = gen();
       let tries = 0;
       while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) q = gen();
@@ -10512,11 +10686,12 @@ function genDerbyProblems(units, diff, count, prevSig) {
 function derbyLeagueLabel() { return Derby.diff === 'hard' ? 'NPB' : 'KBO'; }
 function renderDerbySetup(msg) {
   const chips = $('#derby-unit-chips');
-  chips.innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="derby-chip ${Derby.units.indexOf(n) >= 0 ? 'on' : ''}" data-unit="${n}">${n}단원</button>`).join('');
+  const us = derbySeasonUnits();
+  chips.innerHTML = us.map(n => `<button type="button" class="derby-chip ${Derby.units.indexOf(n) >= 0 ? 'on' : ''}" data-unit="${n}">${n}단원</button>`).join('');
   chips.querySelectorAll('.derby-chip').forEach(b => b.addEventListener('click', () => toggleDerbyUnit(Number(b.dataset.unit))));
   const all = $('#derby-all-btn');
-  all.classList.toggle('on', Derby.units.length === 6);
-  all.onclick = () => { Derby.units = [1, 2, 3, 4, 5, 6]; SFX.swoosh(); renderDerbySetup(''); };
+  all.classList.toggle('on', Derby.units.length === us.length);
+  all.onclick = () => { Derby.units = us.slice(); SFX.swoosh(); renderDerbySetup(''); };
   $$('#derby-diff-chips .derby-diff').forEach(b => {
     b.classList.toggle('on', b.dataset.diff === Derby.diff);
     b.onclick = () => { Derby.diff = b.dataset.diff; SFX.swoosh(); renderDerbySetup(''); };
@@ -10576,7 +10751,7 @@ function startDerbyRound() {
 function loadDerbyPitch() {
   const q = Derby.problems[Derby.idx]; if (!q) return;
   Derby.cur = q; Derby.locked = false;
-  $('#derby-unit-tag').textContent = `${q.unit}단원 · ${DERBY_UNIT_TITLES[q.unit]}`;
+  $('#derby-unit-tag').textContent = `${q.unit}단원 · ${derbyUnitTitle(q.unit)}`;
   $('#derby-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
   const wrap = $('#derby-opts');
   wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
@@ -12916,6 +13091,23 @@ return QRCode;
   const TEAM_RANK_LABELS = ['10위', '9위', '8위', '7위', '6위', '5위(가을야구!)', '4위', '3위', '2위', '1위 🏆'];
   const MAX_SCORE = 120;
 
+  /* ===== v5.6 — 활성 학기(시즌) 도우미 ===== */
+  function seasonApi() { return window.EaglesSeason || null; }
+  function unitCountNow() { return seasonApi() ? seasonApi().unitCount() : 6; }
+  function unitsNow() { return seasonApi() ? seasonApi().units() : [1, 2, 3, 4, 5, 6]; }
+  function isReviewSeason() { return !!(seasonApi() && seasonApi().isReview()); }
+  function unitTitleOf(n) { return seasonApi() ? seasonApi().unitTitle(n) : (DERBY_UNIT_TITLES[n] || (n + '단원')); }
+  function reviewMod() { return window.EAGLES_4REVIEW || null; }
+  function storyGenNow(unit) {
+    if (isReviewSeason()) { const R = reviewMod(); return (R && typeof R.story === 'function') ? R.story(unit) : null; }
+    const ST = window.EaglesStory; return (ST && typeof ST.gen === 'function') ? ST.gen(unit) : null;
+  }
+  function conceptCardsNow(unitNum) {
+    const key = (isReviewSeason() ? 'r' : 'u') + unitNum;
+    if (isReviewSeason()) { const R = reviewMod(); return (R && R.concepts && R.concepts[key]) || []; }
+    return (typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[key]) || [];
+  }
+
   function playerTeamName() { return (save.player && save.player.teamName) || '불꽃 독수리'; }
   function computeCareer() {
     const atBats = Number(save.atBats) || 0;
@@ -12987,7 +13179,7 @@ return QRCode;
   }
   function weakestUnits() {
     const out = [];
-    for (let u = 1; u <= 6; u++) {
+    for (const u of unitsNow()) {
       const a = unitTierAccuracy(u);
       if (a.attempts > 0) out.push({ unit: u, hits: a.hits, attempts: a.attempts, acc: a.acc, tier: a.weakTier, tierAcc: a.weakTierAcc });
     }
@@ -12999,7 +13191,7 @@ return QRCode;
     if (!wk.length) return { text: '오늘의 코치 진단: 첫 문제를 풀고 나만의 기록을 만들자! ⚾ 1단원부터 시작해 봐!', unit: 1, mode: 'weak', cta: '💪 1단원 약점 보완' };
     const w = wk[0];
     const pct = Math.round(w.acc * 100);
-    const nm = DERBY_UNIT_TITLES[w.unit] || (w.unit + '단원');
+    const nm = unitTitleOf(w.unit) || (w.unit + '단원');
     if (w.acc < 0.65) return { text: `오늘의 코치 진단: ${w.unit}단원(${nm}) 정답률 ${pct}% — 지금이 보완 골든타임! 💪`, unit: w.unit, mode: 'weak', cta: `💪 ${w.unit}단원 약점 보완` };
     if (w.acc < 0.85) return { text: `오늘의 코치 진단: ${w.unit}단원(${nm}) 정답률 ${pct}% — 조금만 더 다지면 강점! 💪`, unit: w.unit, mode: 'weak', cta: `💪 ${w.unit}단원 약점 보완` };
     return { text: `오늘의 코치 진단: 전 단원 강점! 🔥 ${w.unit}단원 MLB 심화에 도전해 볼까?`, unit: w.unit, mode: 'tourney', cta: '🔥 토너먼트 MLB 심화 도전' };
@@ -13413,11 +13605,20 @@ return QRCode;
     6: [deepU6Cutout, deepU6CrossPath, deepU6SameArea]
   };
   function deepGen(unit, variant) {
+    if (isReviewSeason()) {
+      const R = reviewMod();
+      if (R && typeof R.deep === 'function') return R.deep(Number(unit), variant == null ? null : Number(variant));
+      return null;
+    }
     const arr = DEEP_GENS[unit]; if (!arr || !arr.length) return null;
     const fn = (variant != null && arr[variant % arr.length]) ? arr[variant % arr.length] : arr[Math.floor(Math.random() * arr.length)];
     return fn();
   }
   function genQ(unit, tier) {
+    if (isReviewSeason()) {
+      const R = reviewMod();
+      if (R && typeof R.gen === 'function') { const q = R.gen(Number(unit), tier); if (q) return q; }
+    }
     if (tier === 'deep') return deepGen(unit);
     const g = DERBY_Q[unit]; const f = g[tier === 'hard' ? 'hard' : 'easy'];
     return f();
@@ -13435,13 +13636,17 @@ return QRCode;
   function renderSemester() {
     const grid = document.getElementById('sem-grid'); if (!grid) return;
     const data = window.EAGLES_SEMESTERS || {};
-    grid.innerHTML = SEM_ORDER.map(id => {
+    const order = (window.EaglesSeason && Array.isArray(window.EaglesSeason.ORDER)) ? window.EaglesSeason.ORDER : SEM_ORDER;
+    grid.innerHTML = order.map(id => {
       const s = data[id] || { id: id, label: id, status: 'coming', desc: '' };
       const open = s.status === 'open';
+      const shortTxt = s.short || id;
+      const subTxt = (id === '4-review' && s.subtitle) ? `<div class="sem-desc sem-sub">${escapeHtml(s.subtitle)}</div>` : '';
       return `<button type="button" class="sem-card ${open ? 'open' : 'coming'}" data-sem="${id}" ${open ? '' : 'aria-disabled="true"'}>
-        <div class="sem-badge">${open ? 'OPEN' : '준비 중'}</div>
-        <div class="sem-short">${id}</div>
+        <div class="sem-badge">${open ? (s.badge || 'OPEN') : '준비 중'}</div>
+        <div class="sem-short">${escapeHtml(shortTxt)}</div>
         <div class="sem-label">${escapeHtml(s.label || id)}</div>
+        ${subTxt}
         <div class="sem-desc">${escapeHtml(s.desc || '')}</div>
         <div class="sem-go">${open ? '입장 ▶' : '준비 중 🔒'}</div>
       </button>`;
@@ -13450,8 +13655,11 @@ return QRCode;
       const id = btn.dataset.sem;
       const s = (window.EAGLES_SEMESTERS || {})[id];
       const msg = document.getElementById('sem-msg');
-      if (s && s.status === 'open') { SFX.batCrack(0.5); if (msg) msg.textContent = ''; showScreen('lobby'); }
-      else {
+      if (s && s.status === 'open') {
+        SFX.batCrack(0.5); if (msg) msg.textContent = '';
+        if (window.EaglesSeason) window.EaglesSeason.set(id);
+        showScreen('lobby');
+      } else {
         SFX.wrong(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
         if (msg) msg.textContent = `${id} ${s ? s.label : ''}는 아직 준비 중이에요! 5-1부터 차근차근! ⚾`;
       }
@@ -13474,13 +13682,14 @@ return QRCode;
     view: null, lastResult: null
   };
   function tourneySelectedUnits() {
-    const arr = Array.isArray(Tournament.units) ? Tournament.units.filter(n => n >= 1 && n <= 6) : [];
+    const maxU = unitCountNow();
+    const arr = Array.isArray(Tournament.units) ? Tournament.units.filter(n => n >= 1 && n <= maxU) : [];
     const uniq = Array.from(new Set(arr)).sort((a, b) => a - b);
-    return uniq.length ? uniq : [1, 2, 3, 4, 5, 6];
+    return uniq.length ? uniq : unitsNow();
   }
   function tourneyUnitsLabel() {
     const u = tourneySelectedUnits();
-    return u.length === 6 ? '전 단원' : u.join('·') + '단원';
+    return u.length === unitCountNow() ? '전 단원' : u.join('·') + '단원';
   }
   function pickTourneyRoundUnits(count) {
     const pool = tourneySelectedUnits();
@@ -13583,14 +13792,15 @@ return QRCode;
     const uWrap = $('#tourney-unit-chips');
     if (uWrap) {
       const sel = tourneySelectedUnits();
-      const isAll = sel.length === 6;
+      const us = unitsNow();
+      const isAll = sel.length === us.length;
       uWrap.innerHTML =
         `<button type="button" class="derby-chip ${isAll ? 'on' : ''}" data-tunit="all">전체</button>` +
-        [1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="derby-chip ${sel.indexOf(n) >= 0 ? 'on' : ''}" data-tunit="${n}">${n}단원</button>`).join('');
+        us.map(n => `<button type="button" class="derby-chip ${sel.indexOf(n) >= 0 ? 'on' : ''}" data-tunit="${n}">${n}단원</button>`).join('');
       uWrap.querySelectorAll('[data-tunit]').forEach(b => b.addEventListener('click', () => {
         const val = b.dataset.tunit;
         if (val === 'all') {
-          Tournament.units = [1, 2, 3, 4, 5, 6];
+          Tournament.units = unitsNow();
           SFX.swoosh(); renderTourneySetup(''); return;
         }
         const n = Number(val);
@@ -13639,15 +13849,15 @@ return QRCode;
     /* v5.5 — 📝 문장제 ON: 선택 단원 안에서만 문장제·서술형 출제.
        🔥 심화와 함께 ON이면 보스 타석(마지막 bossN타석)은 심화, 나머지 타석은 문장제! */
     const ST = window.EaglesStory;
-    const storyOn = !!(Tournament.story && ST && typeof ST.gen === 'function');
+    const storyOn = !!(Tournament.story && (isReviewSeason() ? !!reviewMod() : (ST && typeof ST.gen === 'function')));
     for (let i = 0; i < def.count; i++) {
       const u = units[i]; const qTier = tiers[i] || 'easy';
       const bossSlot = Tournament.deep && qTier === 'deep' && i >= def.count - bossN;
       const storySlot = storyOn && !bossSlot;
       let q = null, tries = 0;
       if (storySlot) {
-        try { q = ST.gen(u); } catch (e) { q = null; }
-        while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) { try { q = ST.gen(u); } catch (e) { q = null; break; } }
+        try { q = storyGenNow(u); } catch (e) { q = null; }
+        while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) { try { q = storyGenNow(u); } catch (e) { q = null; break; } }
         if (!q) { q = genQ(u, 'easy'); }
       } else {
         q = genQ(u, qTier);
@@ -13700,7 +13910,7 @@ return QRCode;
     const qt = q._tier || tourneyTier();
     const lbq = $('#tourney-league-badge'); if (lbq) { lbq.textContent = (q._boss ? '👹 ' : '') + tierBadgeText(qt); lbq.classList.toggle('mlb', qt !== 'easy'); lbq.classList.toggle('story', qt === 'story'); }
     const ltq = $('#tourney-league-tag'); if (ltq) { ltq.textContent = (q._boss ? '👹 보스 구종 · ' : '') + tierLabelText(qt); ltq.classList.toggle('mlb', qt !== 'easy'); ltq.classList.toggle('story', qt === 'story'); }
-    const ut = $('#tourney-unit-tag'); if (ut) ut.textContent = `${q.unit}단원 · ${DERBY_UNIT_TITLES[q.unit] || ''}`;
+    const ut = $('#tourney-unit-tag'); if (ut) ut.textContent = `${q.unit}단원 · ${unitTitleOf(q.unit)}`;
     $('#tourney-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#tourney-opts');
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
@@ -13913,7 +14123,7 @@ return QRCode;
     const diag = coachDiagnosis();
     const dEl = $('#weak-diagnosis'); if (dEl) dEl.textContent = diag.text;
     const chips = $('#weak-unit-chips'); if (chips) {
-      chips.innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+      chips.innerHTML = unitsNow().map(n => {
         const a = unitTierAccuracy(n);
         const pct = a.attempts ? Math.round(a.acc * 100) + '%' : '도전 전';
         return `<button type="button" class="derby-chip weak-unit-chip ${Weak.unit === n ? 'on' : ''}" data-wunit="${n}">${n}단원 <span class="wu-pct">${pct}</span></button>`;
@@ -13936,9 +14146,9 @@ return QRCode;
     renderWeakConcept();
   }
   function renderWeakConcept() {
-    const cards = (CONCEPT_CARDS && CONCEPT_CARDS['u' + Weak.unit]) || [];
+    const cards = conceptCardsNow(Weak.unit);
     const title = $('#weak-concept-title');
-    if (title) title.textContent = `📘 ${Weak.unit}단원 핵심 개념 카드 · ${DERBY_UNIT_TITLES[Weak.unit] || ''}`;
+    if (title) title.textContent = `📘 ${Weak.unit}단원 핵심 개념 카드 · ${unitTitleOf(Weak.unit)}`;
     const tabs = $('#weak-concept-tabs');
     if (tabs) {
       tabs.innerHTML = cards.map((c, i) => `<button type="button" class="wctab ${i === Weak.conceptIdx ? 'on' : ''}" data-wctab="${i}">개념 ${i + 1}</button>`).join('');
@@ -13958,7 +14168,7 @@ return QRCode;
     $('#weak-setup').hidden = true; $('#weak-concept').hidden = true; $('#weak-play').hidden = false; $('#weak-end').hidden = true;
     const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.diff !== 'easy'); }
     const lt = $('#weak-league-tag'); if (lt) { lt.textContent = weakDiffLabel(); lt.classList.toggle('mlb', Weak.diff !== 'easy'); }
-    const ut = $('#weak-unit-tag'); if (ut) ut.textContent = `${Weak.unit}단원 · ${DERBY_UNIT_TITLES[Weak.unit] || ''}`;
+    const ut = $('#weak-unit-tag'); if (ut) ut.textContent = `${Weak.unit}단원 · ${unitTitleOf(Weak.unit)}`;
     SFX.batCrack(0.6);
     loadWeakQuestion();
   }
@@ -13971,16 +14181,13 @@ return QRCode;
     const V54 = window.EaglesV54;
     let q = null;
     if (Weak.diff === 'story') {
-      /* v5.5 — 📝 문장제 전용: 선택한 단원의 문장제·서술형만 출제 */
-      const ST = window.EaglesStory;
-      if (ST && typeof ST.gen === 'function') {
-        try { q = ST.gen(Weak.unit); } catch (e) { q = null; }
-        let tries = 0;
-        while (q && Weak.lastStorySig && dqSig(q) === Weak.lastStorySig && tries++ < 20) {
-          try { q = ST.gen(Weak.unit); } catch (e) { q = null; break; }
-        }
-        if (q) { q._tier = 'story'; Weak.lastStorySig = dqSig(q); }
+      /* v5.5 — 📝 문장제 전용: 선택한 단원의 문장제·서술형만 출제 (v5.6 — 4-review는 자체 문장제 풀) */
+      try { q = storyGenNow(Weak.unit); } catch (e) { q = null; }
+      let tries = 0;
+      while (q && Weak.lastStorySig && dqSig(q) === Weak.lastStorySig && tries++ < 20) {
+        try { q = storyGenNow(Weak.unit); } catch (e) { q = null; break; }
       }
+      if (q) { q._tier = 'story'; Weak.lastStorySig = dqSig(q); }
       Weak.revenge = null;
       if (!q) q = genQ(Weak.unit, 'easy');
     } else {
@@ -14331,8 +14538,8 @@ return QRCode;
     const scouting = document.createElement('div');
     scouting.className = 'pc-section'; scouting.id = 'pc-scouting';
     let mrows = '';
-    for (let u = 1; u <= 6; u++) {
-      mrows += `<tr data-matrix-unit="${u}"><td>${u}단원 · ${escapeHtml(DERBY_UNIT_TITLES[u] || '')}</td>` + TIER_LIST.map(t => {
+    for (const u of unitsNow()) {
+      mrows += `<tr data-matrix-unit="${u}"><td>${u}단원 · ${escapeHtml(unitTitleOf(u))}</td>` + TIER_LIST.map(t => {
         const cell = scoutingCell(u, t.key);
         if (!cell.attempts) return `<td><span class="pc-mcell none"><span class="pct">–</span><span class="pc-badge new">도전 전</span></span></td>`;
         return `<td><span class="pc-mcell"><span class="pct">${cell.pct}%</span><span class="pc-badge ${cell.cls}">${cell.status}</span></span></td>`;
@@ -14383,7 +14590,29 @@ return QRCode;
     _origShowScreen(name);
     if (name === 'title') updateTitleMascot();
     if (name === 'semester') renderSemester();
-    if (name === 'lobby') updateLobbyCareer();
+    if (name === 'lobby') { updateSeasonChrome(); updateLobbyCareer(); }
+  };
+
+  /* ===== v5.6 — 학기(시즌) 전환 시 새 학기 기준으로 모든 화면 다시 그리기 ===== */
+  function onSeasonChanged() {
+    const us = unitsNow();
+    Tournament.units = us.slice(); Tournament.active = false; Tournament.phase = 'setup'; Tournament.cur = null;
+    Tournament.baseDiff = 'easy'; Tournament.deep = false; Tournament.story = false;
+    Weak.unit = 1; Weak.diff = 'easy'; Weak.active = false; Weak.phase = 'setup'; Weak.revenge = null; Weak.lastStorySig = '';
+    try { if (typeof Derby !== 'undefined' && Derby) { Derby.units = us.slice(); Derby.active = false; Derby.phase = 'setup'; Derby.lastSig = ''; } } catch (e) {}
+    updateSeasonChrome();
+    try { renderLobby(); } catch (e) {}
+    try { updateLobbyCareer(); } catch (e) {}
+    try { refreshCareerHero(); } catch (e) {}
+    try { if (window.EaglesV54 && typeof window.EaglesV54.refresh === 'function') window.EaglesV54.refresh(); } catch (e) {}
+    try { if (typeof Glossary !== 'undefined' && Glossary && Glossary.open) Glossary.setFilter('all'); } catch (e) {}
+    try { if (typeof ConceptOverlay !== 'undefined' && ConceptOverlay && ConceptOverlay.open) ConceptOverlay.close(); } catch (e) {}
+  }
+  window.__eaglesSeasonRefresh = onSeasonChanged;
+  window.__startReviewPractice = function (unitNum) {
+    Weak.revenge = null; Weak.lastStorySig = '';
+    openWeak(Number(unitNum) || 1, 'easy');
+    startWeakPractice();
   };
 
   function wireV53() {
@@ -14509,7 +14738,7 @@ return QRCode;
       career: function () { const c = computeCareer(); return Object.assign({}, c, { coach: coachDiagnosis(), maxScore: MAX_SCORE, teams: 10 }); },
       matrix: function () {
         const out = [];
-        for (let u = 1; u <= 6; u++) { const row = { unit: u }; TIER_LIST.forEach(t => { row[t.key] = scoutingCell(u, t.key); }); out.push(row); }
+        for (const u of unitsNow()) { const row = { unit: u }; TIER_LIST.forEach(t => { row[t.key] = scoutingCell(u, t.key); }); out.push(row); }
         return out;
       },
       weakest: function () { return weakestUnits(); },
@@ -15245,7 +15474,8 @@ return QRCode;
   }
   function bestUnitGrade() {
     let best = { unit: 1, grade: '-', acc: 0, attempts: 0, ok: false };
-    for (let u = 1; u <= 6; u++) { const g = unitGrade(u); if (g.attempts > 0 && (g.ok && !best.ok || g.acc > best.acc)) best = g; }
+    const us = (window.EaglesSeason && typeof window.EaglesSeason.units === 'function') ? window.EaglesSeason.units() : [1, 2, 3, 4, 5, 6];
+    for (const u of us) { const g = unitGrade(u); if (g.attempts > 0 && (g.ok && !best.ok || g.acc > best.acc)) best = g; }
     return best;
   }
 
@@ -15661,7 +15891,7 @@ return QRCode;
     }
     refreshChampUI();
   }
-  function recentUnit() { const u = Number(save.lastUnit); return (u >= 1 && u <= 6) ? u : 1; }
+  function recentUnit() { const u = Number(save.lastUnit); const mx = (window.EaglesSeason && typeof window.EaglesSeason.unitCount === 'function') ? window.EaglesSeason.unitCount() : 6; return (u >= 1 && u <= mx) ? u : 1; }
   function missionShortcut(key) {
     const a = api53(); if (!a) return;
     try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (e) {}
