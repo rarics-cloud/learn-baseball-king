@@ -4501,7 +4501,7 @@ function u6dRotateHelper(svg, piece, geo, st, root) {
     onMove(dx, dy) { piece.style.transform = `translate(${dx + geo.s.x}px,${dy + geo.s.y}px) rotate(180deg)`; },
     onEnd(dx, dy) {
       const dist = Math.hypot(dx - snapDx, dy - snapDy);
-      if (dist < 90) {
+      if (dist < 115) {
         step = 3; st.step = 3;
         piece.style.transition = 'transform .3s cubic-bezier(.2,1.4,.4,1)';
         piece.style.transform = `translate(${geo.t.x}px,${geo.t.y}px) rotate(180deg)`;
@@ -4550,7 +4550,7 @@ function u6dTri(root, st) {
     ${step === 2 ? `<text class="u6d-hint" x="350" y="110" text-anchor="middle">이 조각을 끌어 점선 자리에 붙이세요!</text>` : ''}
     ${step >= 3 ? `<text class="u6d-hint" x="240" y="34" text-anchor="middle">찰칵! 평행사변형 완성 → 삼각형 1개는 정확히 절반(÷2)!</text>` : ''}
     ${u6Arc(g.A[0], g.A[1], g.B[0], g.B[1], 26, '6 cm', 'strong')}
-    ${u6Arc(g.C[0], g.C[1], g.C[1], g.B[1], -26, '4 cm', 'hot')}
+    ${u6Arc(g.C[0], g.C[1], g.C[0], g.B[1], -26, '4 cm', 'hot')}
   </svg>`;
 }
 /* ---- trapezoid ---- */
@@ -4560,13 +4560,13 @@ function u6dTrapGeom() {
   const cx = (BL[0] + BR[0] + TR[0] + TL[0]) / 4, cy = (BL[1] + BR[1] + TR[1] + TL[1]) / 4; // (150,140)
   const M = [(BR[0] + TR[0]) / 2, (BR[1] + TR[1]) / 2]; // (240,140)
   const t = { x: 2 * (M[0] - cx), y: 2 * (M[1] - cy) }; // (180,0)
-  const s = { x: 424, y: 26 }; // staging (inside viewBox)
+  const s = { x: 396, y: 20 }; // staging (comfortably inside viewBox)
   const partner = P.map(p => [2 * M[0] - p[0], 2 * M[1] - p[1]]);
   return { P, cx, cy, t, s, partner };
 }
 function u6dTrap(root, st) {
   const g = u6dTrapGeom();
-  const W = 700, H = 278;
+  const W = 720, H = 290;
   const pstr = g.P.map(p => p.join(',')).join(' ');
   const partnerPts = g.partner.map(p => p.join(',')).join(' ');
   const step = st.step || 0;
@@ -5716,16 +5716,16 @@ function u6AttachDrag(svg, el, opt) {
   /* --- Pointer Events (primary) --- */
   el.addEventListener('pointerdown', (ev) => {
     if (ev.button != null && ev.button !== 0 && ev.pointerType === 'mouse') return;
-    start(ev.clientX, ev.clientY, ev.pointerId, ev.pointerType === 'touch');
+    start(ev.clientX, ev.clientY, ev.pointerId, false);
     if (ev.cancelable) ev.preventDefault();
   });
   el.addEventListener('pointermove', (ev) => {
-    if (!active || usingTouch) return; // touchmove handles touch-move so Android never scrolls
+    if (!active) return;
     move(ev.clientX, ev.clientY, ev.pointerId);
     if (ev.cancelable) ev.preventDefault();
   });
-  el.addEventListener('pointerup', (ev) => { if (!usingTouch) { end(ev.clientX, ev.clientY); if (ev.cancelable) ev.preventDefault(); } });
-  el.addEventListener('pointercancel', (ev) => { if (!usingTouch) end(ev.clientX, ev.clientY); });
+  el.addEventListener('pointerup', (ev) => { if (active && !usingTouch) { end(ev.clientX, ev.clientY); if (ev.cancelable) ev.preventDefault(); } });
+  el.addEventListener('pointercancel', (ev) => { if (active && !usingTouch) end(ev.clientX, ev.clientY); });
   /* --- Touch Events fallback (Android WebView / Samsung Internet) --- */
   el.addEventListener('touchstart', (ev) => {
     if (ev.cancelable) ev.preventDefault();
