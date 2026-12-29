@@ -1960,11 +1960,11 @@
 
   /* ---------- 4-① : 📐 삼각형 세 각의 합 180° — 세 각을 직선 위로 모으기 (드래그) ---------- */
   function cardR4a(root) {
-    var W = 560, H = 310, R = 46, BY = 262, BX = 280;
+    var W = 560, H = 328, R = 68, BY = 286, BX = 280;
     var V = [
-      { x: 240, y: 24, nm: 'ㄱ', col: '#f97316' },
-      { x: 100, y: 220, nm: 'ㄴ', col: '#16a34a' },
-      { x: 460, y: 220, nm: 'ㄷ', col: '#2563eb' }
+      { x: 240, y: 18, nm: 'ㄱ', col: '#f97316' },
+      { x: 96, y: 198, nm: 'ㄴ', col: '#16a34a' },
+      { x: 464, y: 198, nm: 'ㄷ', col: '#2563eb' }
     ];
     function normDeg(a) { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; }
     var defs = [];
@@ -1979,7 +1979,7 @@
       var th = theta * Math.PI / 180;
       var ex = (R * Math.cos(th)).toFixed(2), ey = (-R * Math.sin(th)).toFixed(2);
       var dpath = 'M 0 0 L ' + R + ' 0 A ' + R + ' ' + R + ' 0 0 0 ' + ex + ' ' + ey + ' Z';
-      var lx = (R * 0.52 * Math.cos(th / 2)).toFixed(1), ly = (-R * 0.52 * Math.sin(th / 2) + 4).toFixed(1);
+      var lx = (R * 0.58 * Math.cos(th / 2)).toFixed(1), ly = (-R * 0.58 * Math.sin(th / 2)).toFixed(1);
       defs.push({ i: i, nm: W0.nm, col: W0.col, phi: phi, theta: theta, deg: 0, shown: false, d: dpath, lx: lx, ly: ly,
         st: { x: W0.x, y: W0.y, rot: phi }, tg: { x: BX, y: BY, rot: 0 }, p: 0, settled: false, token: 0 });
     }
@@ -1998,13 +1998,13 @@
     h += '<svg viewBox="0 0 ' + W + ' ' + H + '" class="r4-svg r4-tri180-svg" aria-label="삼각형의 세 각 조각을 직선 위로 모으기">';
     h += '<polygon class="r4-tri-outline" points="' + V.map(function (v) { return v.x + ',' + v.y; }).join(' ') + '"/>';
     for (var d0 = 0; d0 < 3; d0++) h += '<path class="r4-ghost" d="' + defs[d0].d + '" transform="translate(' + defs[d0].tg.x + ' ' + BY + ') rotate(' + defs[d0].tg.rot.toFixed(2) + ')"/>';
-    h += '<line class="r4-baseline" x1="205" y1="' + BY + '" x2="355" y2="' + BY + '"/>';
+    h += '<line class="r4-baseline" x1="186" y1="' + BY + '" x2="374" y2="' + BY + '"/>';
     h += '<text class="r4-baseline-lab" x="280" y="' + (BY + 26) + '" text-anchor="middle" data-r4a="sum">직선 = 180°</text>';
     for (var j = 0; j < 3; j++) {
       var D = defs[j];
       h += '<g class="r4-wedge" data-w="' + j + '" data-p="0" data-settled="0" transform="translate(' + D.st.x + ' ' + D.st.y + ') rotate(' + D.st.rot.toFixed(2) + ')">' +
         '<path d="' + D.d + '" fill="' + D.col + '" stroke="' + D.col + '" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<text x="' + D.lx + '" y="' + D.ly + '" text-anchor="middle" class="r4-wedge-lab" data-r4a="wlab' + j + '">' + D.nm + '</text></g>';
+        '<text x="' + D.lx + '" y="' + D.ly + '" text-anchor="middle" dominant-baseline="central" class="r4-wedge-lab" data-r4a="wlab' + j + '" transform="rotate(' + (-D.st.rot).toFixed(2) + ' ' + D.lx + ' ' + D.ly + ')">' + D.nm + '</text></g>';
     }
     for (var t0 = 0; t0 < 3; t0++) h += '<text class="r4-vname" x="' + (V[t0].x + (t0 === 1 ? -22 : t0 === 2 ? 22 : 0)) + '" y="' + (V[t0].y + (t0 === 0 ? 48 : 24)) + '" text-anchor="middle">' + V[t0].nm + '</text>';
     h += '</svg>';
@@ -2042,6 +2042,8 @@
       var x = lerpN(D.st.x, D.tg.x, p), y = lerpN(D.st.y, D.tg.y, p), rot = lerpN(D.st.rot, D.tg.rot, p);
       gs[i].setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') rotate(' + rot.toFixed(2) + ')');
       gs[i].setAttribute('data-p', p <= 0.002 ? '0' : (p >= 0.998 ? '1' : p.toFixed(2)));
+      var lab = wrap.querySelector('[data-r4a="wlab' + i + '"]');
+      if (lab) lab.setAttribute('transform', 'rotate(' + (-rot).toFixed(2) + ' ' + D.lx + ' ' + D.ly + ')');
     }
     function refreshState() {
       var moved = 0; for (var k = 0; k < 3; k++) if (defs[k].settled) moved++;
@@ -2383,7 +2385,7 @@
         var out = '', ds = [];
         for (var i = 0; i < s.length; i++) {
           var ch = s.charAt(i);
-          if (ch === '.') { out += '<circle class="r5-dot" cx="' + XD + '" cy="' + (y - 10) + '" r="5.5"/>'; }
+          if (ch === '.') { out += '<circle class="r5-dot" cx="' + XD + '" cy="' + (y + 13) + '" r="5.5"/>'; }
           else { ds.push(ch); }
         }
         /* 정수부 마지막 자리 = 일의 자리(X0), 소수부는 X1, X2 */
