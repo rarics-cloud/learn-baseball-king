@@ -11973,7 +11973,25 @@ initGame();
   function importSaveFromTextarea() {
     const ta = document.getElementById('pc-savecode');
     const msg = document.getElementById('pc-savecode-msg');
+    if (ta && ta.hidden) {
+      ta.hidden = false;
+      ta.value = '';
+      try { ta.focus(); } catch (e) {}
+      if (msg) {
+        msg.className = 'pc-savecode-msg';
+        msg.textContent = '아래 칸에 저장 코드를 붙여넣은 뒤 [📥 코드 불러오기]를 한 번 더 누르세요!';
+      }
+      return { ok: false, opened: true };
+    }
     const raw = ta ? ta.value : '';
+    if (!String(raw || '').trim()) {
+      if (ta) { try { ta.focus(); } catch (e) {} }
+      if (msg) {
+        msg.className = 'pc-savecode-msg warn';
+        msg.textContent = '입력 칸이 비어 있어요. 저장 코드를 붙여넣은 뒤 다시 눌러 주세요!';
+      }
+      return { ok: false, empty: true };
+    }
     const p = parseSaveCode(raw);
     if (!p) {
       if (msg) { msg.className = 'pc-savecode-msg warn'; msg.textContent = '앗! 저장 코드를 읽을 수 없어요. 코드 전체를 다시 붙여넣어 주세요.'; }
@@ -12093,7 +12111,7 @@ initGame();
         <button class="pc-save-btn" id="pc-save-export" type="button">📤 저장 코드 복사</button>
         <button class="pc-save-btn imp" id="pc-save-import" type="button">📥 코드 불러오기</button>
       </div>
-      <textarea class="pc-savecode" id="pc-savecode" hidden placeholder="여기에 저장 코드를 붙여넣고 [📥 코드 불러오기]를 누르세요" spellcheck="false" autocomplete="off"></textarea>
+      <textarea class="pc-savecode" id="pc-savecode" placeholder="여기에 저장 코드를 붙여넣고 [📥 코드 불러오기]를 누르세요" spellcheck="false" autocomplete="off"></textarea>
       <div class="pc-savecode-msg" id="pc-savecode-msg"></div>`;
     const foot = body.querySelector('.pc-foot');
     if (foot && foot.parentNode === body) {
