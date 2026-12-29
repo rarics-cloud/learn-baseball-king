@@ -2505,6 +2505,107 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   .r4-ctrl-row{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:6px !important;}
   .r4-ctrl-row .r4-btn{white-space:nowrap !important;min-height:40px !important;}
   .concept-foot{flex:none !important;padding:10px 10px 16px !important;gap:8px !important;}
+
+  /* 6) v5.7.5: Unit 6 (and all game bodies) stack cleanly vertically on phone portrait! */
+  #screen-u1:not([hidden]),#screen-u2:not([hidden]),#screen-u3:not([hidden]),#screen-u4:not([hidden]),#screen-u5:not([hidden]),#screen-u6:not([hidden]),#screen-weak:not([hidden]),#screen-tourney:not([hidden]){
+    display:block !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    padding-bottom:24px !important;
+  }
+  .u6-body,.u3-body,.u4-body,.u5-body,.derby-body{
+    display:flex !important;
+    flex-direction:column !important;
+    gap:10px !important;
+    padding:6px 10px 24px !important;
+    height:auto !important;
+    min-height:0 !important;
+    flex:none !important;
+    overflow:visible !important;
+  }
+  .u6-left{
+    flex:none !important;
+    width:100% !important;
+    min-height:190px !important;
+    max-height:240px !important;
+    padding:8px !important;
+    box-sizing:border-box !important;
+  }
+  .u6-svg{width:100% !important;height:auto !important;max-height:220px !important;}
+  .u6-right{
+    flex:none !important;
+    width:100% !important;
+    padding:12px 12px 14px !important;
+    gap:10px !important;
+    overflow:visible !important;
+    box-sizing:border-box !important;
+  }
+  .u6-prompt{font-size:18px !important;line-height:1.35 !important;word-break:keep-all !important;}
+  .u6-subq{font-size:13px !important;}
+  .u6-choices{grid-template-columns:1fr 1fr !important;gap:8px !important;width:100% !important;}
+  .u6-choice{min-height:48px !important;font-size:17px !important;padding:6px 8px !important;white-space:normal !important;}
+  .u6-hint,.u6-formula{font-size:13px !important;line-height:1.45 !important;word-break:keep-all !important;}
+
+  /* 7) v5.7.5: Weak & Tourney setup difficulty chips — clean 2x2 grid inside card! */
+  .derby-setup-card,#weak-setup .derby-setup-card,#tourney-setup .derby-setup-card{
+    padding:14px 12px !important;
+    margin:0 8px !important;
+    max-width:calc(100vw - 16px) !important;
+    box-sizing:border-box !important;
+    overflow:visible !important;
+  }
+  .derby-setup-row,#weak-setup .derby-setup-row,#tourney-setup .derby-setup-row{
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:8px !important;
+    width:100% !important;
+  }
+  .derby-chips,#weak-unit-chips,#tourney-unit-chips{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:6px !important;
+    width:100% !important;
+  }
+  .derby-chip{min-width:0 !important;width:100% !important;padding:8px 6px !important;font-size:13px !important;box-sizing:border-box !important;}
+  .derby-diffs,#weak-diff-chips,#tourney-diff-chips,#derby-diff-chips{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+    width:100% !important;
+    box-sizing:border-box !important;
+  }
+  .derby-diff,#weak-diff-chips .derby-diff,#tourney-diff-chips .derby-diff{
+    min-width:0 !important;
+    width:100% !important;
+    min-height:52px !important;
+    padding:6px 8px !important;
+    box-sizing:border-box !important;
+  }
+  .derby-diff b{font-size:16px !important;}
+  .derby-diff small{font-size:11px !important;}
+  .derby-setup .stadium-wrap,#weak-setup .stadium-wrap,#tourney-setup .stadium-wrap{margin:6px 8px 10px !important;}
+  #weak-canvas,#tourney-canvas,#derby-canvas{height:160px !important;}
+
+  /* 8) v5.7.5: Fullscreen hit overlay keeps crisp widescreen proportion on portrait phone! */
+  #hit-overlay{background:rgba(7,16,33,.94) !important;}
+  #hit-canvas{
+    top:50% !important;
+    bottom:auto !important;
+    transform:translateY(-50%) !important;
+    width:100% !important;
+    height:min(58vw, 290px) !important;
+  }
+  #hit-banner{top:calc(50% - min(29vw,145px) - 56px) !important;font-size:clamp(30px,9vw,46px) !important;}
+  #hit-sub{
+    top:calc(50% + min(29vw,145px) + 14px) !important;
+    bottom:auto !important;
+    max-width:92vw !important;
+    white-space:normal !important;
+    text-align:center !important;
+    font-size:13.5px !important;
+    line-height:1.4 !important;
+    padding:6px 12px !important;
+  }
 }
 </style>
 <script src="data/5-1.js"></script>
