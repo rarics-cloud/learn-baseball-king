@@ -1603,8 +1603,8 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         <div class="derby-setup-row">
           <span class="derby-setup-lab">난이도</span>
           <div class="derby-diffs" id="derby-diff-chips">
-            <button type="button" class="derby-diff" data-diff="easy"><b>KBO</b><small>보통</small></button>
-            <button type="button" class="derby-diff" data-diff="hard"><b>MLB 🔥</b><small>어려움</small></button>
+            <button type="button" class="derby-diff" data-diff="easy"><b>KBO</b><small>기본</small></button>
+            <button type="button" class="derby-diff" data-diff="hard"><b>NPB</b><small>응용</small></button>
           </div>
         </div>
         <div class="derby-setup-msg" id="derby-setup-msg"></div>
@@ -1866,6 +1866,40 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .deep-toggle small{font-size:11.5px;font-weight:900;color:#92400e;}
 .deep-toggle.on{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
 .deep-toggle.on small{color:#fde047;}
+/* v5.5 — 📝 문장제 토글 (파란색) · 약점 보완 4버튼 한 줄 */
+.deep-toggle.story-toggle{border-color:#0ea5e9;background:#f0f9ff;color:#0369a1;box-shadow:0 3px 0 #0ea5e9;}
+.deep-toggle.story-toggle input{accent-color:#0284c7;}
+.deep-toggle.story-toggle small{color:#075985;}
+.deep-toggle.story-toggle.on{background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#bae6fd;color:#fff;box-shadow:0 4px 0 #075985;}
+.deep-toggle.story-toggle.on small{color:#e0f2fe;}
+.derby-diff[data-wdiff="story"].on{background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#bae6fd;box-shadow:0 4px 0 #075985;}
+.derby-league-badge.story{background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#bae6fd;color:#fff;}
+.derby-league-tag.story{background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#bae6fd;color:#fff;}
+#weak-diff-chips{gap:8px;}
+#weak-diff-chips .derby-diff{min-width:126px;padding:4px 12px;}
+/* v5.5 — 토너먼트 토글 2개는 한 묶음으로 같은 줄 유지 + 1280 태블릿에서 칩·토글이 한 줄에 들어가게 압축 */
+.tourney-toggles{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;}
+#tourney-setup .derby-setup-row{gap:6px;}
+#tourney-setup .derby-diff{min-width:96px;padding:4px 12px;}
+#tourney-setup .deep-toggle{min-height:50px;padding:0 10px;font-size:14.5px;gap:5px;}
+#tourney-setup .deep-toggle small{font-size:10px;}
+#tourney-setup .deep-toggle input{width:20px;height:20px;}
+.story-tbl{margin:2px auto 0;border-collapse:collapse;font-weight:900;color:#0b1930;}
+.story-tbl th,.story-tbl td{border:2px solid #cbd5e1;padding:1px 12px;font-size:17px;text-align:center;min-width:46px;}
+.story-tbl th{background:#132645;color:#ffd76a;}
+@media (max-height: 480px){
+  #weak-diff-chips{gap:6px;flex:1 1 100%;}
+  #weak-diff-chips .derby-diff{flex:1 1 0;min-width:0;max-width:150px;min-height:48px;padding:2px 8px;}
+  #weak-diff-chips .derby-diff b{font-size:15px;}
+  #weak-diff-chips .derby-diff small{font-size:10.5px;}
+  #tourney-setup .derby-diff{min-width:90px;min-height:48px;padding:2px 10px;}
+  #tourney-setup .derby-diff b{font-size:16px;}
+  #tourney-setup .deep-toggle{min-height:44px;padding:0 9px;font-size:13.5px;gap:4px;}
+  #tourney-setup .deep-toggle input{width:18px;height:18px;}
+  #tourney-setup .deep-toggle small{font-size:9.5px;}
+  .tourney-toggles{gap:5px;}
+  .story-tbl th,.story-tbl td{font-size:14px;padding:0 8px;min-width:36px;}
+}
 .derby-diff[data-tdiff="hard"].on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
 .derby-diff[data-tdiff="easy"].on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#93c5fd;box-shadow:0 4px 0 #1e3a8a;}
 .derby-diff.dimmed{opacity:.4;}
@@ -2115,7 +2149,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.4</span></div>
+    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.5</span></div>
   </div>
 </section>
 
@@ -2160,12 +2194,18 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         <span class="derby-setup-lab">난이도</span>
         <div class="derby-diffs" id="tourney-diff-chips">
           <button type="button" class="derby-diff" data-tdiff="easy"><b>KBO</b><small>기본</small></button>
-          <button type="button" class="derby-diff" data-tdiff="hard"><b>MLB 🔥</b><small>응용</small></button>
+          <button type="button" class="derby-diff" data-tdiff="hard"><b>NPB</b><small>응용</small></button>
         </div>
-        <label class="deep-toggle" id="tourney-deep-label" for="tourney-deep-check">
-          <input type="checkbox" id="tourney-deep-check">
-          <span>🔥 심화</span><small>경시대회·최상위 사고력!</small>
-        </label>
+        <div class="tourney-toggles">
+          <label class="deep-toggle" id="tourney-deep-label" for="tourney-deep-check">
+            <input type="checkbox" id="tourney-deep-check">
+            <span>MLB 🔥</span><small>심화·경시대회!</small>
+          </label>
+          <label class="deep-toggle story-toggle" id="tourney-story-label" for="tourney-story-check">
+            <input type="checkbox" id="tourney-story-check">
+            <span>📝 문장제</span><small>서술형·실생활!</small>
+          </label>
+        </div>
       </div>
       <div class="derby-setup-msg" id="tourney-setup-msg"></div>
       <button type="button" class="btn-orange xbig" id="tourney-start-btn">🏆 토너먼트 시작!</button>
@@ -2218,8 +2258,9 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         <span class="derby-setup-lab">난이도</span>
         <div class="derby-diffs" id="weak-diff-chips">
           <button type="button" class="derby-diff" data-wdiff="easy"><b>KBO</b><small>기본</small></button>
-          <button type="button" class="derby-diff" data-wdiff="hard"><b>MLB 🔥</b><small>응용</small></button>
-          <button type="button" class="derby-diff" data-wdiff="deep"><b>🔥 심화</b><small>사고력</small></button>
+          <button type="button" class="derby-diff" data-wdiff="hard"><b>NPB</b><small>응용</small></button>
+          <button type="button" class="derby-diff" data-wdiff="deep"><b>MLB 🔥</b><small>심화</small></button>
+          <button type="button" class="derby-diff" data-wdiff="story"><b>📝 문장제</b><small>서술형</small></button>
         </div>
       </div>
       <div class="derby-setup-msg" id="weak-setup-msg"></div>
@@ -10098,7 +10139,7 @@ function initPlayerCard() {
 }
 
 /* ============================================================
-   ⚾ 홈런 더비 — KBO(보통) / MLB 🔥(어려움) + 단원 다중 선택
+   ⚾ 홈런 더비 — KBO(기본) / NPB(응용) + 단원 다중 선택
    ============================================================ */
 const DERBY_UNIT_TITLES = SEM51.derbyUnitTitles;;
 const Derby = {
@@ -10468,7 +10509,7 @@ function genDerbyProblems(units, diff, count, prevSig) {
   } while (sig === prevSig && guard < 10);
   return { probs: probs, sig: sig };
 }
-function derbyLeagueLabel() { return Derby.diff === 'hard' ? 'MLB 🔥' : 'KBO'; }
+function derbyLeagueLabel() { return Derby.diff === 'hard' ? 'NPB' : 'KBO'; }
 function renderDerbySetup(msg) {
   const chips = $('#derby-unit-chips');
   chips.innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="derby-chip ${Derby.units.indexOf(n) >= 0 ? 'on' : ''}" data-unit="${n}">${n}단원</button>`).join('');
@@ -10481,7 +10522,7 @@ function renderDerbySetup(msg) {
     b.onclick = () => { Derby.diff = b.dataset.diff; SFX.swoosh(); renderDerbySetup(''); };
   });
   const sel = Derby.units.slice().sort((a, b2) => a - b2);
-  $('#derby-setup-msg').textContent = msg || `선택: ${sel.map(n => n + '단원').join(', ')} · ${Derby.diff === 'hard' ? 'MLB 🔥 어려움' : 'KBO 보통'}`;
+  $('#derby-setup-msg').textContent = msg || `선택: ${sel.map(n => n + '단원').join(', ')} · ${Derby.diff === 'hard' ? 'NPB 응용' : 'KBO 기본'}`;
   $('#derby-setup-msg').style.color = msg ? '#b91c1c' : '#1d4ed8';
 }
 function toggleDerbyUnit(n) {
@@ -10527,7 +10568,7 @@ function startDerbyRound() {
   Derby.phase = 'play';
   $('#derby-setup').hidden = true; $('#derby-play').hidden = false; $('#derby-end').hidden = true;
   const lb = $('#derby-league-badge'); lb.textContent = derbyLeagueLabel(); lb.classList.toggle('mlb', Derby.diff === 'hard');
-  const lt = $('#derby-league-tag'); lt.textContent = Derby.diff === 'hard' ? 'MLB 🔥 어려움' : 'KBO 보통'; lt.classList.toggle('mlb', Derby.diff === 'hard');
+  const lt = $('#derby-league-tag'); lt.textContent = Derby.diff === 'hard' ? 'NPB 응용' : 'KBO 기본'; lt.classList.toggle('mlb', Derby.diff === 'hard');
   SFX.batCrack(0.7);
   updateDerbyHud();
   loadDerbyPitch();
@@ -10609,7 +10650,7 @@ function nextDerbyPitch() {
 function endDerby() {
   Derby.phase = 'end'; Derby.locked = false;
   const avg = fmtAvg(Derby.hits, Derby.pitches);
-  const league = Derby.diff === 'hard' ? 'MLB 🔥 어려움' : 'KBO 보통';
+  const league = Derby.diff === 'hard' ? 'NPB 응용' : 'KBO 기본';
   const unitsTxt = Derby.units.slice().sort((a, b) => a - b).map(n => n + '단원').join(', ');
   const end = $('#derby-end');
   end.innerHTML = `<div class="derby-end-card">
@@ -12917,8 +12958,8 @@ return QRCode;
      ============================================================ */
   const TIER_LIST = [
     { key: 'basic', label: 'KBO 기본', short: 'KBO', badge: 'KBO' },
-    { key: 'appl', label: 'MLB 응용', short: 'MLB', badge: 'MLB 🔥' },
-    { key: 'deep', label: '심화 🔥', short: '심화', badge: '심화 🔥' }
+    { key: 'appl', label: 'NPB 응용', short: 'NPB', badge: 'NPB' },
+    { key: 'deep', label: 'MLB 심화 🔥', short: 'MLB', badge: 'MLB 🔥' }
   ];
   function tierStat(unit, tier) {
     const ds = (save.diffStats && save.diffStats[String(unit)]) || null;
@@ -12961,7 +13002,7 @@ return QRCode;
     const nm = DERBY_UNIT_TITLES[w.unit] || (w.unit + '단원');
     if (w.acc < 0.65) return { text: `오늘의 코치 진단: ${w.unit}단원(${nm}) 정답률 ${pct}% — 지금이 보완 골든타임! 💪`, unit: w.unit, mode: 'weak', cta: `💪 ${w.unit}단원 약점 보완` };
     if (w.acc < 0.85) return { text: `오늘의 코치 진단: ${w.unit}단원(${nm}) 정답률 ${pct}% — 조금만 더 다지면 강점! 💪`, unit: w.unit, mode: 'weak', cta: `💪 ${w.unit}단원 약점 보완` };
-    return { text: `오늘의 코치 진단: 전 단원 강점! 🔥 ${w.unit}단원 심화에 도전해 볼까?`, unit: w.unit, mode: 'tourney', cta: '🔥 토너먼트 심화 도전' };
+    return { text: `오늘의 코치 진단: 전 단원 강점! 🔥 ${w.unit}단원 MLB 심화에 도전해 볼까?`, unit: w.unit, mode: 'tourney', cta: '🔥 토너먼트 MLB 심화 도전' };
   }
 
   /* ============================================================
@@ -13381,7 +13422,7 @@ return QRCode;
     const g = DERBY_Q[unit]; const f = g[tier === 'hard' ? 'hard' : 'easy'];
     return f();
   }
-  function tierKeyForStat(tier) { return tier === 'deep' ? 'deep' : tier === 'hard' ? 'hard' : 'easy'; }
+  function tierKeyForStat(tier) { return tier === 'deep' ? 'deep' : (tier === 'hard' || tier === 'story') ? 'hard' : 'easy'; }
 
   /* ============================================================
      Entry flow — title → semester → lobby
@@ -13426,7 +13467,7 @@ return QRCode;
     { key: 'final', name: '결승', count: 5, need: 3 }
   ];
   const Tournament = {
-    active: false, phase: 'setup', baseDiff: 'easy', deep: false,
+    active: false, phase: 'setup', baseDiff: 'easy', deep: false, story: false,
     units: [1, 2, 3, 4, 5, 6],
     round: 0, matches: null, problems: [], idx: 0, locked: false, cur: null,
     correct: 0, opp: 0, streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [],
@@ -13451,10 +13492,24 @@ return QRCode;
     return out;
   }
   function tourneyTier() { return Tournament.deep ? 'deep' : Tournament.baseDiff; }
-  function tourneyTierLabel() { const t = tourneyTier(); return Tournament.deep ? 'KBO·MLB + 🔥 심화(보스 구종)' : t === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
-  function tourneyBadge() { const t = tourneyTier(); return Tournament.deep ? '심화 🔥' : t === 'hard' ? 'MLB 🔥' : 'KBO'; }
-  function tierBadgeText(t) { return t === 'deep' ? '심화 🔥' : t === 'hard' ? 'MLB 🔥' : 'KBO'; }
-  function tierLabelText(t) { return t === 'deep' ? '심화 🔥 (보스 구종)' : t === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
+  function tourneyBaseLabel() { return Tournament.baseDiff === 'hard' ? 'NPB 응용' : 'KBO 기본'; }
+  /* v5.5 — 📝 문장제 토글: 단독이면 전 타석 문장제, MLB 심화와 함께면 일반 타석 문장제 + 보스 타석 MLB 심화 */
+  /* v5.5 — 난이도 표시 명칭: KBO(기본) · NPB(응용) · MLB 🔥(심화) — 내부 키(easy/hard/deep, basic/appl/deep)는 그대로 */
+  function tourneyTierLabel() {
+    const base = tourneyBaseLabel();
+    if (Tournament.deep && Tournament.story) return `${base} + 📝 문장제 + MLB 심화(보스 구종)`;
+    if (Tournament.story) return `${base} + 📝 문장제`;
+    if (Tournament.deep) return 'KBO·NPB + MLB 심화(보스 구종)';
+    return base;
+  }
+  function tourneyBadge() {
+    if (Tournament.deep && Tournament.story) return '📝+MLB 🔥';
+    if (Tournament.story) return '문장제 📝';
+    if (Tournament.deep) return 'MLB 🔥';
+    return Tournament.baseDiff === 'hard' ? 'NPB' : 'KBO';
+  }
+  function tierBadgeText(t) { return t === 'story' ? '문장제 📝' : t === 'deep' ? 'MLB 🔥' : t === 'hard' ? 'NPB' : 'KBO'; }
+  function tierLabelText(t) { return t === 'story' ? '📝 문장제·서술형' : t === 'deep' ? 'MLB 심화 🔥 (보스 구종)' : t === 'hard' ? 'NPB 응용' : 'KBO 기본'; }
   /* v5.4 토너먼트 라운드 곡선: 8강 KBO 위주 → 4강 KBO+MLB 혼합 → 결승 MLB 위주
      🔥 심화 ON 이면 각 라운드 마지막 타석에 보스 구종(심화) 1~2문제 */
   function tourneyRoundTiers(round, baseDiff, deep) {
@@ -13550,17 +13605,23 @@ return QRCode;
       }));
     }
     $$('#tourney-diff-chips .derby-diff').forEach(b => {
-      b.classList.toggle('on', b.dataset.tdiff === Tournament.baseDiff && !Tournament.deep);
-      b.classList.toggle('dimmed', Tournament.deep);
+      b.classList.toggle('on', b.dataset.tdiff === Tournament.baseDiff && !Tournament.deep && !Tournament.story);
+      b.classList.toggle('dimmed', Tournament.deep || Tournament.story);
     });
     const chk = $('#tourney-deep-check'); if (chk) chk.checked = !!Tournament.deep;
     const lab = $('#tourney-deep-label'); if (lab) lab.classList.toggle('on', !!Tournament.deep);
-    const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = tourneyBadge(); lb.classList.toggle('mlb', tourneyTier() !== 'easy'); }
+    const schk = $('#tourney-story-check'); if (schk) schk.checked = !!Tournament.story;
+    const slab = $('#tourney-story-label'); if (slab) slab.classList.toggle('on', !!Tournament.story);
+    const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = tourneyBadge(); lb.classList.toggle('mlb', tourneyTier() !== 'easy' || !!Tournament.story); }
     const chip = $('#tourney-round-chip'); if (chip) chip.textContent = '8강';
     const sc = $('#tourney-score-chip'); if (sc) sc.textContent = '0 : 0';
     const pg = $('#tourney-progress'); if (pg) pg.textContent = '문제 1 / 3';
     const sm = $('#tourney-setup-msg');
-    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `단원: ${tourneyUnitsLabel()} · 난이도: ${tourneyTierLabel()} · 8강→4강→결승 (2/3/3문제↑ 맞히면 우승!)`; }
+    if (sm) {
+      const storyNote = Tournament.story ? (Tournament.deep ? ' · 일반 타석 📝 문장제 + 보스 타석 👹 MLB 심화' : ' · 모든 타석 📝 문장제·서술형') : '';
+      sm.style.color = msg ? '#b91c1c' : '#1d4ed8';
+      sm.textContent = msg || `단원: ${tourneyUnitsLabel()} · 난이도: ${tourneyTierLabel()}${storyNote} · 8강→4강→결승 (2/3/3문제↑ 맞히면 우승!)`;
+    }
   }
   function startTournament() {
     Tournament.matches = newBracket();
@@ -13575,13 +13636,26 @@ return QRCode;
     const units = pickTourneyRoundUnits(def.count);
     const probs = [];
     const bossN = def.count >= 4 ? 2 : 1;
+    /* v5.5 — 📝 문장제 ON: 선택 단원 안에서만 문장제·서술형 출제.
+       🔥 심화와 함께 ON이면 보스 타석(마지막 bossN타석)은 심화, 나머지 타석은 문장제! */
+    const ST = window.EaglesStory;
+    const storyOn = !!(Tournament.story && ST && typeof ST.gen === 'function');
     for (let i = 0; i < def.count; i++) {
       const u = units[i]; const qTier = tiers[i] || 'easy';
-      let q = genQ(u, qTier), tries = 0;
-      while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) q = genQ(u, qTier);
+      const bossSlot = Tournament.deep && qTier === 'deep' && i >= def.count - bossN;
+      const storySlot = storyOn && !bossSlot;
+      let q = null, tries = 0;
+      if (storySlot) {
+        try { q = ST.gen(u); } catch (e) { q = null; }
+        while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) { try { q = ST.gen(u); } catch (e) { q = null; break; } }
+        if (!q) { q = genQ(u, 'easy'); }
+      } else {
+        q = genQ(u, qTier);
+        while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) q = genQ(u, qTier);
+      }
       if (q) {
-        q._tier = qTier;
-        q._boss = Tournament.deep && qTier === 'deep' && i >= def.count - bossN;
+        q._tier = (storySlot && q.meta && q.meta.story) ? 'story' : qTier;
+        q._boss = !storySlot && Tournament.deep && qTier === 'deep' && i >= def.count - bossN;
         probs.push(q);
       }
     }
@@ -13612,9 +13686,9 @@ return QRCode;
   }
   function loadTourneyQuestion() {
     let q = Tournament.problems[Tournament.idx]; if (!q) return;
-    /* v5.4 적응형: 같은 단원 2연속 오답 → 라벨은 그대로, 다음 문제 숫자만 살짝 완화 */
+    /* v5.4 적응형: 같은 단원 2연속 오답 → 라벨은 그대로, 다음 문제 숫자만 살짝 완화 (📝 문장제는 원래 문장제 그대로 유지) */
     const V54 = window.EaglesV54;
-    if (V54 && !q._eased && V54.shouldEase(q.unit)) {
+    if (V54 && !q._eased && q._tier !== 'story' && V54.shouldEase(q.unit)) {
       const origTier = q._tier || tourneyTier();
       const eq = genEasedQ(q.unit, origTier);
       if (eq && dqSig(eq) !== dqSig(q)) {
@@ -13624,15 +13698,16 @@ return QRCode;
     }
     Tournament.cur = q; Tournament.locked = false;
     const qt = q._tier || tourneyTier();
-    const lbq = $('#tourney-league-badge'); if (lbq) { lbq.textContent = (q._boss ? '👹 ' : '') + tierBadgeText(qt); lbq.classList.toggle('mlb', qt !== 'easy'); }
-    const ltq = $('#tourney-league-tag'); if (ltq) { ltq.textContent = (q._boss ? '👹 보스 구종 · ' : '') + tierLabelText(qt); ltq.classList.toggle('mlb', qt !== 'easy'); }
+    const lbq = $('#tourney-league-badge'); if (lbq) { lbq.textContent = (q._boss ? '👹 ' : '') + tierBadgeText(qt); lbq.classList.toggle('mlb', qt !== 'easy'); lbq.classList.toggle('story', qt === 'story'); }
+    const ltq = $('#tourney-league-tag'); if (ltq) { ltq.textContent = (q._boss ? '👹 보스 구종 · ' : '') + tierLabelText(qt); ltq.classList.toggle('mlb', qt !== 'easy'); ltq.classList.toggle('story', qt === 'story'); }
     const ut = $('#tourney-unit-tag'); if (ut) ut.textContent = `${q.unit}단원 · ${DERBY_UNIT_TITLES[q.unit] || ''}`;
     $('#tourney-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#tourney-opts');
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
     wrap.querySelectorAll('.derby-opt').forEach(b => b.addEventListener('click', () => onTourneyPick(Number(b.dataset.i), b)));
     const hint = $('#tourney-hint'); hint.className = 'derby-hint';
-    hint.textContent = (q._boss ? '👹 보스 구종! ' : '') + (q._eased ? '📘 살짝 몸풀기 문제 — 어렵지 않아! ⚾' : '정답이라고 생각하는 보기를 눌러라! ⚾');
+    const baseHint = qt === 'story' ? '📝 문장제·서술형 — 문제를 끝까지 읽고 알맞은 답을 골라라! ⚾' : '정답이라고 생각하는 보기를 눌러라! ⚾';
+    hint.textContent = (q._boss ? '👹 보스 구종! ' : '') + (q._eased ? '📘 살짝 몸풀기 문제 — 어렵지 않아! ⚾' : baseHint);
     $('#tourney-next').hidden = true; $('#tourney-outcome').hidden = true; $('#tourney-distance').hidden = true;
     const solb = $('#tourney-sol-btn'); if (solb) solb.classList.remove('attention');
     try { termizeRoot($('#tourney-play')); } catch (e) {}
@@ -13645,6 +13720,7 @@ return QRCode;
     const o = q.opts[i]; if (!o) return;
     Tournament.locked = true; Tournament.pitches++;
     const tier = q._tier || tourneyTier(); const statTier = tierKeyForStat(tier);
+    const v54Tier = tier === 'story' ? 'easy' : tier;
     const V54 = window.EaglesV54;
     const opts = Array.from(document.querySelectorAll('#tourney-opts .derby-opt'));
     opts.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
@@ -13652,14 +13728,14 @@ return QRCode;
     if (o.ok) {
       SFX.correct(); FX.correct(btn, { badge: '쾅!' });
       Tournament.correct++; Tournament.hits++; Tournament.streak++;
-      const hit = V54 ? V54.hitFor({ mode: 'tournament', tier: tier, streak: Tournament.streak, revenge: false, unit: q.unit })
+      const hit = V54 ? V54.hitFor({ mode: 'tournament', tier: v54Tier, streak: Tournament.streak, revenge: false, unit: q.unit })
         : { kind: 'single', dist: 56 + rand(0, 10), bonus: 0, label: '안타!' };
       const kind = hit.kind, dist = hit.dist, label = hit.label;
       if (kind === 'homer') { Tournament.homers++; }
       if (dist > Tournament.maxDist) Tournament.maxDist = dist;
       save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Tournament.streak > save.bestStreak) save.bestStreak = Tournament.streak;
       persist();
-      if (V54) V54.setCtx({ mode: 'tournament', tier: tier, streak: Tournament.streak, hr: kind === 'homer', kind: kind, unit: q.unit, q: q });
+      if (V54) V54.setCtx({ mode: 'tournament', tier: v54Tier, streak: Tournament.streak, hr: kind === 'homer', kind: kind, unit: q.unit, q: q });
       recordProblemStat(q.unit, true, kind === 'homer', statTier);
       const v = getTourneyView(); v.resizeNow(); v.hit(kind, dist);
       if (kind === 'homer') setTimeout(() => { if (Tournament.active && currentScreen === 'tournament') SFX.homer(); }, 180);
@@ -13671,7 +13747,7 @@ return QRCode;
       Tournament.opp++; Tournament.streak = 0;
       SFX.wrong(); FX.wrong(btn, { badge: '아웃!' });
       save.atBats++; persist();
-      if (V54) V54.setCtx({ mode: 'tournament', tier: tier, streak: 0, hr: false, ok: false, unit: q.unit, q: q });
+      if (V54) V54.setCtx({ mode: 'tournament', tier: v54Tier, streak: 0, hr: false, ok: false, unit: q.unit, q: q });
       recordProblemStat(q.unit, false, false, statTier);
       oc.textContent = '아웃!'; oc.hidden = false; oc.classList.remove('big');
       dEl.hidden = true;
@@ -13799,12 +13875,15 @@ return QRCode;
   const Weak = {
     active: false, phase: 'setup', unit: 1, diff: 'easy', idx: 0, cur: null, locked: false,
     streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [], view: null, conceptIdx: 0, sessionDone: 0,
-    revenge: null /* v5.4 계단식 오답 복수전: { entry, stage: 'warmup' | 'final' } */
+    revenge: null, /* v5.4 계단식 오답 복수전: { entry, stage: 'warmup' | 'final' } */
+    lastStorySig: '' /* v5.5 📝 문장제 전용: 직전 문장제 중복 방지 */
   };
   function getWeakView() { if (!Weak.view) Weak.view = new StadiumView($('#weak-canvas'), 'derby'); return Weak.view; }
-  function weakDiffLabel() { return Weak.diff === 'deep' ? '심화 🔥' : Weak.diff === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
-  function weakBadge() { return Weak.diff === 'deep' ? '심화 🔥' : Weak.diff === 'hard' ? 'MLB 🔥' : 'KBO'; }
-  function weakTierForStat() { return Weak.diff === 'deep' ? 'deep' : Weak.diff === 'hard' ? 'hard' : 'easy'; }
+  function weakDiffLabel() { return Weak.diff === 'story' ? '문장제 📝' : Weak.diff === 'deep' ? 'MLB 심화 🔥' : Weak.diff === 'hard' ? 'NPB 응용' : 'KBO 기본'; }
+  function weakBadge() { return Weak.diff === 'story' ? '문장제 📝' : Weak.diff === 'deep' ? 'MLB 🔥' : Weak.diff === 'hard' ? 'NPB' : 'KBO'; }
+  /* v5.5 — 📝 문장제는 응용(appl) 버킷으로 안전하게 기록 (diffStats·computeCareer 구조 유지) */
+  function weakTierForStat() { return Weak.diff === 'story' ? 'hard' : Weak.diff === 'deep' ? 'deep' : Weak.diff === 'hard' ? 'hard' : 'easy'; }
+  function weakV54Tier() { return Weak.diff === 'story' ? 'easy' : Weak.diff; }
   function autoWeakSelection() {
     const wk = weakestUnits();
     if (wk.length) {
@@ -13890,20 +13969,35 @@ return QRCode;
   function loadWeakQuestion() {
     Weak.idx++;
     const V54 = window.EaglesV54;
-    /* v5.4 계단식 오답 복수전: 대기 중인 오답과 같은 단원·난이도면 → 쉬운 몸풀기(warmup) → 원래 난이도(final) */
-    if (!Weak.revenge && V54) {
-      const pend = V54.peekRevenge(Weak.unit, Weak.diff);
-      if (pend) Weak.revenge = { entry: pend, stage: 'warmup' };
-    }
     let q = null;
-    if (Weak.revenge && Weak.revenge.stage === 'warmup') {
-      q = genEasedQ(Weak.unit, Weak.diff); if (q) { q._v54Revenge = 'warmup'; q._eased = true; }
-    } else if (Weak.revenge && Weak.revenge.stage === 'final') {
-      q = genQ(Weak.unit, Weak.diff); if (q) { q._v54Revenge = 'final'; q._tier = Weak.diff; }
-    } else if (V54 && V54.shouldEase(Weak.unit)) {
-      q = genEasedQ(Weak.unit, Weak.diff); if (q) { q._eased = true; q._tier = Weak.diff; }
+    if (Weak.diff === 'story') {
+      /* v5.5 — 📝 문장제 전용: 선택한 단원의 문장제·서술형만 출제 */
+      const ST = window.EaglesStory;
+      if (ST && typeof ST.gen === 'function') {
+        try { q = ST.gen(Weak.unit); } catch (e) { q = null; }
+        let tries = 0;
+        while (q && Weak.lastStorySig && dqSig(q) === Weak.lastStorySig && tries++ < 20) {
+          try { q = ST.gen(Weak.unit); } catch (e) { q = null; break; }
+        }
+        if (q) { q._tier = 'story'; Weak.lastStorySig = dqSig(q); }
+      }
+      Weak.revenge = null;
+      if (!q) q = genQ(Weak.unit, 'easy');
+    } else {
+      /* v5.4 계단식 오답 복수전: 대기 중인 오답과 같은 단원·난이도면 → 쉬운 몸풀기(warmup) → 원래 난이도(final) */
+      if (!Weak.revenge && V54) {
+        const pend = V54.peekRevenge(Weak.unit, Weak.diff);
+        if (pend) Weak.revenge = { entry: pend, stage: 'warmup' };
+      }
+      if (Weak.revenge && Weak.revenge.stage === 'warmup') {
+        q = genEasedQ(Weak.unit, Weak.diff); if (q) { q._v54Revenge = 'warmup'; q._eased = true; }
+      } else if (Weak.revenge && Weak.revenge.stage === 'final') {
+        q = genQ(Weak.unit, Weak.diff); if (q) { q._v54Revenge = 'final'; q._tier = Weak.diff; }
+      } else if (V54 && V54.shouldEase(Weak.unit)) {
+        q = genEasedQ(Weak.unit, Weak.diff); if (q) { q._eased = true; q._tier = Weak.diff; }
+      }
+      if (!q) q = genQ(Weak.unit, Weak.diff);
     }
-    if (!q) q = genQ(Weak.unit, Weak.diff);
     if (!q) return;
     Weak.cur = q; Weak.locked = false;
     $('#weak-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
@@ -13914,6 +14008,7 @@ return QRCode;
     if (q._v54Revenge === 'warmup') hint.textContent = '🔁 복수전 몸풀기 — 방금 틀린 유형을 쉬운 숫자로 한 번! ⚾';
     else if (q._v54Revenge === 'final') hint.textContent = '🔥 이제 원래 난이도! 맞히면 복수 성공! 설욕 홈런!! ⚾';
     else if (q._eased) hint.textContent = '📘 살짝 몸풀기 문제 — 어렵지 않아! (부담 없이 계속 연습!) ⚾';
+    else if (Weak.diff === 'story') hint.textContent = '📝 문장제·서술형 — 문제를 차분히 읽고 알맞은 답을 골라라! ⚾';
     else hint.textContent = '정답이라고 생각하는 보기를 눌러라! (부담 없이 계속 연습!) ⚾';
     $('#weak-next').hidden = true; $('#weak-outcome').hidden = true; $('#weak-distance').hidden = true;
     const solb = $('#weak-sol-btn'); if (solb) solb.classList.remove('attention');
@@ -13927,6 +14022,7 @@ return QRCode;
     const o = q.opts[i]; if (!o) return;
     Weak.locked = true; Weak.pitches++;
     const statTier = weakTierForStat();
+    const v54Tier = weakV54Tier();
     const V54 = window.EaglesV54;
     const revStage = q._v54Revenge || '';
     const opts = Array.from(document.querySelectorAll('#weak-opts .derby-opt'));
@@ -13937,14 +14033,14 @@ return QRCode;
       Weak.hits++;
       Weak.streak++;
       const isRevFinal = revStage === 'final';
-      const hit = V54 ? V54.hitFor({ mode: 'weak', tier: Weak.diff, streak: Weak.streak, revenge: isRevFinal, unit: Weak.unit })
+      const hit = V54 ? V54.hitFor({ mode: 'weak', tier: v54Tier, streak: Weak.streak, revenge: isRevFinal, unit: Weak.unit })
         : { kind: 'single', dist: 56 + rand(0, 10), bonus: 0, label: '안타!' };
       const kind = hit.kind, dist = hit.dist, label = hit.label;
       if (kind === 'homer') Weak.homers++;
       if (dist > Weak.maxDist) Weak.maxDist = dist;
       save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Weak.streak > save.bestStreak) save.bestStreak = Weak.streak;
       persist();
-      if (V54) V54.setCtx({ mode: 'weak', tier: Weak.diff, streak: Weak.streak, hr: kind === 'homer', kind: kind, unit: Weak.unit, q: q, revengeFinal: isRevFinal });
+      if (V54) V54.setCtx({ mode: 'weak', tier: v54Tier, streak: Weak.streak, hr: kind === 'homer', kind: kind, unit: Weak.unit, q: q, revengeFinal: isRevFinal });
       recordProblemStat(q.unit, true, kind === 'homer', statTier);
       const v = getWeakView(); v.resizeNow(); v.hit(kind, dist);
       if (kind === 'homer') setTimeout(() => { if (Weak.active && currentScreen === 'weak') SFX.homer(); }, 180);
@@ -13959,7 +14055,7 @@ return QRCode;
       Weak.streak = 0;
       SFX.wrong(); FX.wrong(btn, { badge: '괜찮아!' });
       save.atBats++; persist();
-      if (V54) V54.setCtx({ mode: 'weak', tier: Weak.diff, streak: 0, hr: false, ok: false, unit: Weak.unit, q: q, revengeStage: revStage });
+      if (V54) V54.setCtx({ mode: 'weak', tier: v54Tier, streak: 0, hr: false, ok: false, unit: Weak.unit, q: q, revengeStage: revStage });
       recordProblemStat(q.unit, false, false, statTier);
       if (Weak.revenge) Weak.revenge.stage = 'warmup'; /* 틀리면 다시 쉬운 몸풀기부터 */
       oc.textContent = '아쉽! 다음엔 쾅!'; oc.hidden = false; oc.classList.remove('big');
@@ -14230,8 +14326,8 @@ return QRCode;
     careerPanel.innerHTML = `${gradeBadgeHTML(c)}${salaryTagHTML(c, 'lg')}<span class="role-tag">${escapeHtml(c.role)}</span>
       <span class="cap">리그 ${escapeHtml(c.rankLabel)} · 종합 점수 ${c.score} / ${MAX_SCORE}</span>
       <div class="bar"><i style="width:${Math.round(c.score / MAX_SCORE * 100)}%"></i></div>` +
-      (c.deepGateLocked ? `<div class="cap" style="margin-top:6px;color:#b91c1c;font-weight:900">🔒 S·SS 승급 조건: 🔥 심화 문제 1개 이상 정답!</div>` :
-       c.deepHits < 1 ? `<div class="cap" style="margin-top:6px;color:#9a3412">💡 S·SS 등급은 🔥 심화 문제를 풀어야 승급돼요!</div>` : '');
+      (c.deepGateLocked ? `<div class="cap" style="margin-top:6px;color:#b91c1c;font-weight:900">🔒 S·SS 승급 조건: MLB 심화(🔥) 문제 1개 이상 정답!</div>` :
+       c.deepHits < 1 ? `<div class="cap" style="margin-top:6px;color:#9a3412">💡 S·SS 등급은 MLB 심화(🔥) 문제를 풀어야 승급돼요!</div>` : '');
     const scouting = document.createElement('div');
     scouting.className = 'pc-section'; scouting.id = 'pc-scouting';
     let mrows = '';
@@ -14306,6 +14402,8 @@ return QRCode;
     $$('#tourney-diff-chips .derby-diff').forEach(b => b.addEventListener('click', () => { Tournament.baseDiff = b.dataset.tdiff === 'hard' ? 'hard' : 'easy'; Tournament.deep = false; SFX.swoosh(); renderTourneySetup(''); }));
     const dchk = document.getElementById('tourney-deep-check');
     if (dchk) dchk.addEventListener('change', () => { Tournament.deep = !!dchk.checked; SFX.swoosh(); renderTourneySetup(''); });
+    const schk = document.getElementById('tourney-story-check');
+    if (schk) schk.addEventListener('change', () => { Tournament.story = !!schk.checked; SFX.swoosh(); renderTourneySetup(''); });
     const tnext = document.getElementById('tourney-next'); if (tnext) tnext.addEventListener('click', nextTourneyQuestion);
     const tsol = document.getElementById('tourney-sol-btn'); if (tsol) tsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Tournament.cur ? Tournament.cur.sol : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
     /* weak */
@@ -14344,25 +14442,53 @@ return QRCode;
     Weak.revenge = p ? { entry: p, stage: 'warmup' } : null;
     startWeakPractice();
   }
+  /* v5.5 — 한 단계씩 난이도 올리기: KBO(easy) → NPB 응용(hard) → MLB 🔥 심화(deep)
+     (함수 이름 switchToMlb는 기존 호출부 호환용) 반환값: 'hard' | 'deep' | false */
   function switchToMlb() {
     if (Tournament.active && currentScreen === 'tournament') {
-      Tournament.baseDiff = 'hard';
+      if (Tournament.deep) return false;
+      if (Tournament.baseDiff !== 'hard') {
+        /* KBO → NPB 응용 */
+        Tournament.baseDiff = 'hard';
+        for (let i = Tournament.idx + 1; i < Tournament.problems.length; i++) {
+          const p = Tournament.problems[i]; if (p && p._tier === 'easy') {
+            let nq = genQ(p.unit, 'hard'), tries = 0;
+            while (nq && tries++ < 10 && dqSig(nq) === dqSig(p)) nq = genQ(p.unit, 'hard');
+            if (nq) { nq._tier = 'hard'; nq._boss = false; Tournament.problems[i] = nq; }
+          }
+        }
+        const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = 'NPB'; lb.classList.add('mlb'); }
+        const lt = $('#tourney-league-tag'); if (lt) { lt.textContent = 'NPB 응용'; lt.classList.add('mlb'); }
+        return 'hard';
+      }
+      /* NPB 응용 → MLB 🔥 심화 */
+      Tournament.deep = true;
       for (let i = Tournament.idx + 1; i < Tournament.problems.length; i++) {
-        const p = Tournament.problems[i]; if (p && p._tier === 'easy') {
-          let nq = genQ(p.unit, 'hard'), tries = 0;
-          while (nq && tries++ < 10 && dqSig(nq) === dqSig(p)) nq = genQ(p.unit, 'hard');
-          if (nq) { nq._tier = 'hard'; nq._boss = false; Tournament.problems[i] = nq; }
+        const p = Tournament.problems[i]; if (p && p._tier !== 'deep') {
+          let nq = null, tries = 0;
+          try { nq = genQ(p.unit, 'deep'); } catch (e) { nq = null; }
+          while (nq && tries++ < 10 && dqSig(nq) === dqSig(p)) nq = genQ(p.unit, 'deep');
+          if (nq) { nq._tier = 'deep'; nq._boss = true; Tournament.problems[i] = nq; }
         }
       }
       const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = 'MLB 🔥'; lb.classList.add('mlb'); }
-      const lt = $('#tourney-league-tag'); if (lt) { lt.textContent = 'MLB 🔥 응용'; lt.classList.add('mlb'); }
-      return true;
+      const lt = $('#tourney-league-tag'); if (lt) { lt.textContent = 'MLB 심화 🔥'; lt.classList.add('mlb'); }
+      return 'deep';
     }
     if (Weak.active && currentScreen === 'weak') {
+      if (Weak.diff === 'story' || Weak.diff === 'deep') return false;
+      if (Weak.diff === 'hard') {
+        /* NPB 응용 → MLB 🔥 심화 */
+        Weak.diff = 'deep';
+        const lb2 = $('#weak-league-badge'); if (lb2) { lb2.textContent = 'MLB 🔥'; lb2.classList.add('mlb'); }
+        const lt2 = $('#weak-league-tag'); if (lt2) { lt2.textContent = 'MLB 심화 🔥'; lt2.classList.add('mlb'); }
+        return 'deep';
+      }
+      /* KBO → NPB 응용 */
       Weak.diff = 'hard';
-      const lb = $('#weak-league-badge'); if (lb) { lb.textContent = 'MLB 🔥'; lb.classList.add('mlb'); }
-      const lt = $('#weak-league-tag'); if (lt) { lt.textContent = 'MLB 🔥 응용'; lt.classList.add('mlb'); }
-      return true;
+      const lb = $('#weak-league-badge'); if (lb) { lb.textContent = 'NPB'; lb.classList.add('mlb'); }
+      const lt = $('#weak-league-tag'); if (lt) { lt.textContent = 'NPB 응용'; lt.classList.add('mlb'); }
+      return 'hard';
     }
     return false;
   }
@@ -14395,11 +14521,12 @@ return QRCode;
         const q = Tournament.cur;
         return {
           active: Tournament.active, phase: Tournament.phase, round: Tournament.round, roundName: TOURNEY_ROUNDS[Tournament.round].name,
-          baseDiff: Tournament.baseDiff, deep: Tournament.deep, tier: tourneyTier(), tierLabel: tourneyTierLabel(),
+          baseDiff: Tournament.baseDiff, deep: Tournament.deep, story: !!Tournament.story, tier: tourneyTier(), tierLabel: tourneyTierLabel(), badge: tourneyBadge(),
           tiers: Tournament.problems.map(p => p._tier || ''), bosses: Tournament.problems.map(p => !!p._boss), eased: Tournament.problems.map(p => !!p._eased),
+          storyFlags: Tournament.problems.map(p => !!(p.meta && p.meta.story)), tmpls: Tournament.problems.map(p => (p.meta && p.meta.tmpl) || ''),
           correct: Tournament.correct, opp: Tournament.opp, need: TOURNEY_ROUNDS[Tournament.round].need, count: TOURNEY_ROUNDS[Tournament.round].count,
-          idx: Tournament.idx, problems: Tournament.problems.map(p => ({ unit: p.unit, sig: dqSig(p), kind: p.meta ? p.meta.kind : '', ansTxt: p.ansText, tier: p._tier || '', boss: !!p._boss, eased: !!p._eased })), locked: Tournament.locked,
-          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, meta: q.meta || null, tier: q._tier || '', boss: !!q._boss, eased: !!q._eased } : null,
+          idx: Tournament.idx, problems: Tournament.problems.map(p => ({ unit: p.unit, sig: dqSig(p), kind: p.meta ? p.meta.kind : '', story: !!(p.meta && p.meta.story), tmpl: (p.meta && p.meta.tmpl) || '', ansTxt: p.ansText, tier: p._tier || '', boss: !!p._boss, eased: !!p._eased })), locked: Tournament.locked,
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, meta: q.meta || null, story: !!(q.meta && q.meta.story), tmpl: (q.meta && q.meta.tmpl) || '', tier: q._tier || '', boss: !!q._boss, eased: !!q._eased } : null,
           opponent: Tournament.opponent ? teamShort(Tournament.opponent) : '', bracket: Tournament.matches ? JSON.parse(JSON.stringify(Tournament.matches)) : null,
           nextVisible: !((document.getElementById('tourney-next') || { hidden: true }).hidden),
           endVisible: !((document.getElementById('tourney-end') || { hidden: true }).hidden),
@@ -14412,10 +14539,10 @@ return QRCode;
       weak: function () {
         const q = Weak.cur;
         return {
-          active: Weak.active, phase: Weak.phase, unit: Weak.unit, diff: Weak.diff, idx: Weak.idx, locked: Weak.locked,
+          active: Weak.active, phase: Weak.phase, unit: Weak.unit, diff: Weak.diff, storyMode: Weak.diff === 'story', idx: Weak.idx, locked: Weak.locked,
           streak: Weak.streak, hits: Weak.hits, pitches: Weak.pitches, homers: Weak.homers, maxDist: Weak.maxDist,
           revengeStage: Weak.revenge ? Weak.revenge.stage : '',
-          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, kind: q.meta ? q.meta.kind : '', revenge: q._v54Revenge || '', eased: !!q._eased, tier: q._tier || Weak.diff } : null,
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, kind: q.meta ? q.meta.kind : '', story: !!(q.meta && q.meta.story), tmpl: (q.meta && q.meta.tmpl) || '', revenge: q._v54Revenge || '', eased: !!q._eased, tier: q._tier || Weak.diff } : null,
           setupVisible: !((document.getElementById('weak-setup') || { hidden: true }).hidden),
           conceptVisible: !((document.getElementById('weak-concept') || { hidden: true }).hidden),
           playVisible: !((document.getElementById('weak-play') || { hidden: true }).hidden),
@@ -15140,15 +15267,15 @@ return QRCode;
     const salaryHit = c.gradeIdx >= 4; /* C+ = 1억 원 */
     const bats = [
       { id: 'golden', name: '황금 배트', emoji: '🥇', cur: salaryHit ? 1 : 0, target: 1, curTxt: '연봉 1억 원 (현재 ' + c.salary + ')' },
-      { id: 'flame', name: '불꽃 배트', emoji: '🔥', cur: hardHomers, target: 1, curTxt: 'MLB 첫 홈런 (' + hardHomers + ' / 1)' },
+      { id: 'flame', name: '불꽃 배트', emoji: '🔥', cur: hardHomers, target: 1, curTxt: 'NPB 첫 홈런 (' + hardHomers + ' / 1)' },
       { id: 'lightning', name: '번개 배트', emoji: '⚡', cur: bestCombo, target: 5, curTxt: '5연타 콤보 (' + bestCombo + ' / 5)' },
       { id: 'dokkaebi', name: '도깨비 방망이', emoji: '👺', cur: rev, target: 5, curTxt: '오답 복수전 5회 (' + rev + ' / 5)' },
       { id: 'ice', name: '얼음 배트', emoji: '❄️', cur: best.ok ? 1 : 0, target: 1, curTxt: '단원 1개 A 등급+ (' + (best.attempts ? (best.grade === '-' ? Math.round(best.acc * 100) + '% · ' + best.attempts + '문제 (4문제부터 등급)' : '최고 ' + best.grade + ' · ' + Math.round(best.acc * 100) + '%') : '도전 전') + ')' },
       { id: 'dragon', name: '전설의 용 배트', emoji: '🐉', cur: cups, target: 1, curTxt: '토너먼트 우승 (' + cups + ' / 1)' }
     ];
     const trails = [
-      { id: 'flame', name: '불꽃 꼬리', emoji: '🔥', cur: hardHits, target: 5, curTxt: 'MLB 5안타 (' + hardHits + ' / 5)' },
-      { id: 'lightning', name: '번개 잔상', emoji: '⚡', cur: deepHits, target: 3, curTxt: '🔥 심화 3정답 (' + deepHits + ' / 3)' },
+      { id: 'flame', name: '불꽃 꼬리', emoji: '🔥', cur: hardHits, target: 5, curTxt: 'NPB 5안타 (' + hardHits + ' / 5)' },
+      { id: 'lightning', name: '번개 잔상', emoji: '⚡', cur: deepHits, target: 3, curTxt: 'MLB 심화 3정답 (' + deepHits + ' / 3)' },
       { id: 'rainbow', name: '무지개 혜성', emoji: '🌈', cur: maxD, target: 140, curTxt: '최고 비거리 140m+ (' + maxD + 'm)' },
       { id: 'dokkaebi', name: '도깨비불', emoji: '👻', cur: rev, target: 10, curTxt: '오답 복수전 10회 (' + rev + ' / 10)' }
     ];
@@ -15252,6 +15379,8 @@ return QRCode;
      ============================================================ */
   let pendingCtx = null;
   let lastAnswerInfo = null;
+  let hardRight = 0;         /* v5.5 — NPB 응용 5연속 정답 카운트 (세션 메모리, 저장 안 함) */
+  let hardNudgeShown = false; /* v5.5 — NPB → MLB 🔥 심화 제안은 세션당 한 번 */
   function setCtx(ctx) { pendingCtx = ctx || null; }
 
   function shouldEase(unit) {
@@ -15298,6 +15427,7 @@ return QRCode;
     if (Number(a.unit) === unit) { if (hit) a.wrong = 0; else a.wrong = (Number(a.wrong) || 0) + 1; }
     else { a.unit = unit; a.wrong = hit ? 0 : 1; }
     if (tier === 'easy' && hit) a.kboRight = (Number(a.kboRight) || 0) + 1; else a.kboRight = 0;
+    if (tier === 'hard') { if (hit) hardRight++; else hardRight = 0; } else hardRight = 0;
 
     /* locker counters */
     const L = save.locker;
@@ -15339,10 +15469,18 @@ return QRCode;
     } else {
       clearPulseHint(mode);
     }
-    if ((mode === 'tournament' || mode === 'weak') && tier === 'easy' && hit && (a.kboRight || 0) >= 5 && !a.nudgeShown) {
-      a.nudgeShown = true; persist();
-      showNudgeToast(mode);
-      flags.nudge = true;
+    /* v5.5 — 타격감 넛지: KBO → NPB 응용(저장·한 번) · NPB 응용 → MLB 🔥 심화(세션당 한 번) */
+    const ni = (mode === 'tournament' || mode === 'weak') ? nudgeInfo(mode) : null;
+    if (ni && hit) {
+      if (ni.tier === 'easy' && (a.kboRight || 0) >= 5 && !a.nudgeShown) {
+        a.nudgeShown = true; persist();
+        showNudgeToast(mode);
+        flags.nudge = true;
+      } else if (ni.tier === 'hard' && hardRight >= 5 && !hardNudgeShown) {
+        hardNudgeShown = true;
+        showNudgeToast(mode);
+        flags.nudge = true;
+      }
     }
     if (dayCompleted) {
       v54Toast('🎉 오늘의 미션 3개 완성! 이제 ⚾ 럭키볼을 뽑을 수 있어요!', 5200);
@@ -15397,7 +15535,27 @@ return QRCode;
     bannerTimer = setTimeout(function () { const x = $id('v54-soft-banner'); if (x) x.hidden = true; }, 9000);
   }
   let nudgeTimer = 0;
+  /* v5.5 — 난이도 표시 명칭: KBO(기본) → NPB(응용) → MLB 🔥(심화) — 내부 키는 easy/hard/deep 그대로 */
+  function nudgeInfo(mode) {
+    const a = api53();
+    let tier = 'easy';
+    try {
+      if (mode === 'tournament') {
+        const t = a && a.tourney ? a.tourney() : null;
+        if (!t || t.story) return null;          /* 📝 문장제 모드에서는 난이도 제안 안 함 */
+        tier = t.tier === 'deep' ? 'deep' : (t.tier === 'hard' ? 'hard' : 'easy');
+      } else if (mode === 'weak') {
+        const w = a && a.weak ? a.weak() : null;
+        if (!w || w.diff === 'story') return null; /* 📝 문장제 모드에서는 난이도 제안 안 함 */
+        tier = w.diff === 'deep' ? 'deep' : (w.diff === 'hard' ? 'hard' : 'easy');
+      } else return null;
+    } catch (e) { return null; }
+    if (tier === 'deep') return null;
+    if (tier === 'hard') return { tier: 'hard', next: 'deep', btn: 'MLB 심화로 올리기 🔥', keep: 'NPB 유지', msg: '지금 타격감 미쳤다! MLB 심화로 올려서 140m+ 홈런 쳐볼래요?' };
+    return { tier: 'easy', next: 'hard', btn: 'NPB로 올리기', keep: 'KBO 유지', msg: '지금 타격감 미쳤다! NPB 응용으로 올려서 120m+ 홈런 쳐볼래요?' };
+  }
   function showNudgeToast(mode) {
+    const info = nudgeInfo(mode) || { tier: 'easy', next: 'hard', btn: 'NPB로 올리기', keep: 'KBO 유지', msg: '지금 타격감 미쳤다! NPB 응용으로 올려서 120m+ 홈런 쳐볼래요?' };
     let t = $id('v54-nudge-toast');
     if (!t) {
       t = document.createElement('div'); t.id = 'v54-nudge-toast'; t.className = 'v54-nudge-toast'; t.setAttribute('role', 'status');
@@ -15407,16 +15565,21 @@ return QRCode;
         const kind = act.getAttribute('data-v54-nudge');
         if (kind === 'switch') {
           const a = api53();
-          let ok = false;
-          if (a && typeof a.switchToMlb === 'function') ok = a.switchToMlb();
-          if (ok) { v54Toast('🔥 MLB 난이도로 올렸어요! 이제 120m+ 홈런을 쳐보자!', 3600); try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (er) {} }
+          let res = false;
+          if (a && typeof a.switchToMlb === 'function') res = a.switchToMlb();
+          if (res) {
+            const deep = res === 'deep';
+            v54Toast(deep ? '🔥 MLB 심화로 올렸어요! 이제 140m+ 홈런을 쳐보자!' : '🔥 NPB 응용으로 올렸어요! 이제 120m+ 홈런을 쳐보자!', 3600);
+            try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (er) {}
+          }
         }
         t.hidden = true; clearTimeout(nudgeTimer);
       });
     }
-    t.innerHTML = '<span class="v54-nt-ico">🔥</span><span class="v54-nt-txt">지금 타격감 미쳤다! MLB 올려서 130m+ 홈런 쳐볼래요?</span>'
-      + '<span class="v54-nt-btns"><button type="button" class="v54-nt-btn go" id="v54-nudge-switch" data-v54-nudge="switch">MLB로 올리기 🔥</button>'
-      + '<button type="button" class="v54-nt-btn keep" id="v54-nudge-keep" data-v54-nudge="keep">KBO 유지</button></span>';
+    t.setAttribute('data-nudge-tier', info.tier);
+    t.innerHTML = '<span class="v54-nt-ico">🔥</span><span class="v54-nt-txt">' + info.msg + '</span>'
+      + '<span class="v54-nt-btns"><button type="button" class="v54-nt-btn go" id="v54-nudge-switch" data-v54-nudge="switch">' + info.btn + '</button>'
+      + '<button type="button" class="v54-nt-btn keep" id="v54-nudge-keep" data-v54-nudge="keep">' + info.keep + '</button></span>';
     t.hidden = false;
     clearTimeout(nudgeTimer);
     nudgeTimer = setTimeout(function () { const x = $id('v54-nudge-toast'); if (x) x.hidden = true; }, 12000);
@@ -15441,7 +15604,7 @@ return QRCode;
     const items = [
       { key: 'warmup', icon: '🏃', name: '몸풀기', desc: '아무 단원 5문제', cur: Number(m.warmup) || 0, target: 5 },
       { key: 'revenge', icon: '🔁', name: '복수전', desc: '약점 보완 · 오답 복수 2문제' + (pend ? ' (오답 대기 ' + pend + ')' : ''), cur: Number(m.revenge) || 0, target: 2 },
-      { key: 'challenge', icon: '🔥', name: '도전', desc: 'MLB 또는 심화 1문제 · 틀려도 OK!', cur: Number(m.challenge) || 0, target: 1 }
+      { key: 'challenge', icon: '🔥', name: '도전', desc: 'NPB 또는 MLB 심화 1문제 · 틀려도 OK!', cur: Number(m.challenge) || 0, target: 1 }
     ];
     const allDone = items.every(function (it) { return it.cur >= it.target; });
     return { items: items, allDone: allDone, luckyUsed: !!m.luckyUsed, totalDays: Number(m.totalDays) || 0, luckyReward: m.luckyReward || '' };
@@ -16313,6 +16476,823 @@ return QRCode;
   }
 
   initV54();
+})();
+
+
+/* ============================================================
+   v5.5 — 📝 문장제·서술형 12종 (1~6단원 × 2템플릿)
+   window.EaglesStory.gen(unit) → 표준 문항 객체
+   { unit, q, opts(4개·정답 1개), ansIdx, ansText, ansHtml, sol, vis, meta:{story:true,...} }
+   - 실전 문장제(shop·pack·cycle·predict·compare·addsub·garden)
+   - 서술형(essay: 식 세우기 · 풀이 단계 · 공식 고르기)
+   ============================================================ */
+(function initEaglesV55Story() {
+  'use strict';
+
+  /* ---------- formatting & math helpers ---------- */
+  function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fr(n, d, cls) { return fracHTML(n, d, cls || 'sm'); }
+  function gcd(a, b) { return gcdOf(a, b); }
+  function lcm(a, b) { return lcmOf(a, b); }
+  function rat(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcdOf(Math.abs(n), d) || 1; return { n: n / g, d: d / g }; }
+  function ratAdd(x, y) { return rat(x.n * y.d + y.n * x.d, x.d * y.d); }
+  function ratSub(x, y) { return rat(x.n * y.d - y.n * x.d, x.d * y.d); }
+  function ratEq(x, y) { return x.n * y.d === y.n * x.d; }
+  function ratVal(x) { return x.n / x.d; }
+  function ratHtml(x, cls) {
+    if (x.n <= 0) return '0';
+    if (x.n % x.d === 0) return String(x.n / x.d);
+    const w = Math.floor(x.n / x.d), r = x.n % x.d;
+    if (w === 0) return fracHTML(r, x.d, cls || 'sm');
+    return mixedHTML(w, r, x.d, cls || 'sm');
+  }
+  function ratTxt(x) {
+    if (x.n <= 0) return '0';
+    if (x.n % x.d === 0) return String(x.n / x.d);
+    const w = Math.floor(x.n / x.d), r = x.n % x.d;
+    return w === 0 ? (r + '/' + x.d) : (w + ' ' + r + '/' + x.d);
+  }
+  function unitJoin(numStr, unit) {
+    if (!unit) return numStr;
+    return /^[A-Za-z]/.test(unit) ? (numStr + ' ' + unit) : (numStr + unit);
+  }
+  function rw(x, cls, unitH, unitT) {
+    unitH = unitH || ''; unitT = unitT || '';
+    return { h: unitJoin(ratHtml(x, cls), unitH), txt: unitJoin(ratTxt(x), unitT) };
+  }
+  function nw(v, unitH, unitT) {
+    unitH = unitH == null ? '' : unitH; unitT = unitT == null ? unitH : unitT;
+    return { h: unitJoin(comma(v), unitH), txt: unitJoin(comma(v), unitT) };
+  }
+  function nws(vals, unitH, unitT) {
+    return vals.filter(v => v > 0).map(v => nw(v, unitH, unitT));
+  }
+  function makeOpts(correct, wrongs) {
+    const out = [Object.assign({ ok: true }, correct)];
+    const seenT = {}; const seenH = {};
+    seenT[String(correct.txt)] = 1; seenH[String(correct.h)] = 1;
+    for (let i = 0; i < wrongs.length && out.length < 4; i++) {
+      const w = wrongs[i]; if (!w) continue;
+      const t = String(w.txt), h = String(w.h);
+      if (seenT[t] || seenH[h]) continue;
+      seenT[t] = 1; seenH[h] = 1;
+      out.push(Object.assign({ ok: false }, w));
+    }
+    if (out.length < 4) throw new Error('EaglesStory: 보기 4개를 만들지 못했습니다 — ' + correct.txt);
+    return out;
+  }
+  function numOpts(ans, cands, unitH, unitT) {
+    const wrongs = shuffle(cands.slice());
+    const fill = [ans + 1, ans + 2, ans + 3, ans - 1, ans - 2, ans + 10, ans * 2, ans + 5, ans + 4, ans - 5, ans + 20, ans * 3, ans + 15];
+    for (let i = 0; i < fill.length; i++) if (fill[i] > 0) wrongs.push(nw(fill[i], unitH, unitT));
+    return makeOpts(nw(ans, unitH, unitT), wrongs);
+  }
+  function ratOpts(ansRat, candRats, cls, unitH, unitT) {
+    const wrongs = shuffle(candRats.filter(r => r && r.n > 0 && r.d > 0 && !ratEq(r, ansRat)).map(r => rw(r, cls, unitH, unitT)));
+    const fill = [rat(ansRat.n + 1, ansRat.d), rat(ansRat.n - 1, ansRat.d), rat(ansRat.n + ansRat.d, ansRat.d), rat(ansRat.n + 2, ansRat.d), rat(ansRat.n * 2 + 1, ansRat.d)];
+    for (let i = 0; i < fill.length; i++) if (fill[i].n > 0) wrongs.push(rw(fill[i], cls, unitH, unitT));
+    return makeOpts(rw(ansRat, cls, unitH, unitT), wrongs);
+  }
+  function ruleTable(xs, ys) {
+    return `<table class="story-tbl"><tbody><tr><th>□</th>${xs.map(x => `<td>${comma(x)}</td>`).join('')}</tr><tr><th>△</th>${ys.map(y => `<td>${comma(y)}</td>`).join('')}</tr></tbody></table>`;
+  }
+  function storyMake(unit, q, opts, sol, vis, meta) {
+    if (!opts || opts.length !== 4) throw new Error('EaglesStory: opts.length !== 4');
+    if (opts.filter(o => o.ok).length !== 1) throw new Error('EaglesStory: 정답은 정확히 1개여야 합니다');
+    const shuffled = shuffle(opts.slice());
+    const ansIdx = shuffled.findIndex(o => o.ok);
+    const ans = shuffled[ansIdx];
+    return {
+      unit: unit, q: q, opts: shuffled, ansIdx: ansIdx,
+      ansText: ans.txt != null ? String(ans.txt) : String(ans.h).replace(/<[^>]+>/g, ''),
+      ansHtml: ans.h, sol: sol, vis: vis || '',
+      meta: Object.assign({ story: true, kind: 'story' }, meta || {})
+    };
+  }
+
+  /* ============================================================
+     UNIT 1 — 자연수의 혼합 계산
+     ============================================================ */
+  const U1_SHOP_ITEMS = [
+    { name: '공책', unit: '권' }, { name: '연필', unit: '자루' }, { name: '지우개', unit: '개' },
+    { name: '색종이', unit: '장' }, { name: '사탕', unit: '개' }, { name: '초콜릿', unit: '개' }
+  ];
+  function u1_story_shop() {
+    const variant = pick(['change', 'discount', 'allowance']);
+    if (variant === 'change') {
+      const two = shuffle(U1_SHOP_ITEMS).slice(0, 2);
+      const it1 = two[0], it2 = two[1];
+      const a = rand(6, 15) * 100, b = rand(2, 8) * 100;
+      const n = rand(2, 5), m = rand(2, 5);
+      const total = a * n + b * m;
+      let money = (Math.floor(total / 1000) + 1) * 1000;
+      if (money - total < 100) money += 1000;
+      const change = money - total;
+      const trapNoParen = money - a * n + b * m;
+      const q = `${it1.name} 한 ${it1.unit}에 ${comma(a)}원이고, ${it2.name} 한 ${it2.unit}에 ${comma(b)}원이에요.<br>${it1.name} ${n}${it1.unit}${josa(it1.unit, '과/와')} ${it2.name} ${m}${it2.unit}${josa(it2.unit, '을/를')} 사고 ${comma(money)}원을 냈어요. 거스름돈은 얼마일까요?`;
+      const cands = nws([trapNoParen, total, money - a * n, money - b * m, a * n - b * m, money - total + b], '원');
+      let sol = solStep('① 물건값 구하기', `${it1.name}: ${comma(a)} × ${n} = <b>${comma(a * n)}원</b><br>${it2.name}: ${comma(b)} × ${m} = <b>${comma(b * m)}원</b>`);
+      sol += solStep('② 전체 물건값 (괄호!)', `(${comma(a)} × ${n} + ${comma(b)} × ${m}) = ${comma(a * n)} + ${comma(b * m)} = <b>${comma(total)}원</b>`);
+      sol += solStep('③ 거스름돈', `${comma(money)} − ${comma(total)} = <b>${comma(change)}원</b>`);
+      sol += `<div class="sol-why">💡 계산 순서: ① 괄호 안 → ② 곱셈·나눗셈 → ③ 덧셈·뺄셈. 물건값을 모두 더한 뒤 한꺼번에 빼요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 ${comma(money)} − ${comma(a)} × ${n} + ${comma(b)} × ${m}로 계산하면 ${it2.name} 값을 빼는 대신 더해서 ${comma(trapNoParen)}원이 돼요!</div>`;
+      sol += `<div class="sol-final">정답: ${comma(money)} − (${comma(a)} × ${n} + ${comma(b)} × ${m}) = ${comma(change)}원</div>`;
+      return storyMake(1, q, numOpts(change, cands, '원'), sol, '', { tmpl: 'u1_story_shop', variant: variant, answer: change });
+    }
+    if (variant === 'discount') {
+      const it = pick([{ name: '소시지', unit: '묶음' }, { name: '요구르트', unit: '묶음' }, { name: '빵', unit: '봉지' }, { name: '사과', unit: '봉지' }, { name: '우유', unit: '갑' }]);
+      const a = rand(3, 8) * 500;
+      const b = pick([100, 200, 300, 400, 500]);
+      const k = rand(2, 5);
+      const ans = (a - b) * k;
+      const q = `가게에서 ${it.name} 한 ${it.unit}에 ${comma(a)}원인 것을 ${k}${it.unit} 샀어요.<br>오늘만 ${it.unit}마다 ${comma(b)}원씩 할인해 준대요. 모두 얼마를 내야 할까요?`;
+      const cands = nws([a - b * k, a * k - b, a * k, ans + b, ans - b, a - b], '원');
+      let sol = solStep('① 할인 후 한 묶음의 값', `${comma(a)} − ${comma(b)} = <b>${comma(a - b)}원</b>`);
+      sol += solStep('② 모두 낼 돈 (괄호!)', `(${comma(a)} − ${comma(b)}) × ${k} = ${comma(a - b)} × ${k} = <b>${comma(ans)}원</b>`);
+      sol += `<div class="sol-why">💡 할인 후 한 묶음의 값을 먼저 구한 뒤 묶음 수를 곱해요. 그래서 괄호가 꼭 필요해요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 ${comma(a)} − ${comma(b)} × ${k}로 계산하면 곱셈을 먼저 해서 할인 금액이 ${comma(b * k)}원(할인 ${comma(b)}원 × ${k}번)이 돼 버려요! ${comma(a)} × ${k} − ${comma(b)}처럼 할인을 한 번만 빼도 틀려요.</div>`;
+      sol += `<div class="sol-final">정답: (${comma(a)} − ${comma(b)}) × ${k} = ${comma(ans)}원</div>`;
+      return storyMake(1, q, numOpts(ans, cands, '원'), sol, '', { tmpl: 'u1_story_shop', variant: variant, answer: ans });
+    }
+    /* allowance: (money − a × n) ÷ k */
+    let money, a, n, k, ans = -1, tries = 0;
+    do {
+      money = pick([5000, 6000, 8000, 10000]);
+      a = rand(8, 20) * 100;
+      n = rand(2, 4);
+      k = rand(2, 4);
+      tries++;
+      if (money <= a * n) { ans = -1; continue; }
+      ans = (money - a * n) / k;
+    } while ((!Number.isInteger(ans) || ans <= 0) && tries < 400);
+    if (!Number.isInteger(ans) || ans <= 0) { money = 10000; a = 1500; n = 2; k = 4; ans = (money - a * n) / k; }
+    const noParen = ((a * n) % k === 0) ? (money - (a * n) / k) : -1;
+    const q = `지우는 용돈 ${comma(money)}원을 받았어요. 그중 한 권에 ${comma(a)}원인 책 ${n}권을 사고, 남은 돈을 ${k}일 동안 똑같이 나누어 쓰려고 해요.<br>하루에 쓸 수 있는 돈은 얼마일까요?`;
+    const cands = nws([noParen, money - a * n, a * n, ans + k, ans - k, money / k], '원');
+    let sol = solStep('① 책값', `${comma(a)} × ${n} = <b>${comma(a * n)}원</b>`);
+    sol += solStep('② 남은 돈 (괄호!)', `(${comma(money)} − ${comma(a)} × ${n}) = ${comma(money)} − ${comma(a * n)} = <b>${comma(money - a * n)}원</b>`);
+    sol += solStep('③ 하루에 쓸 돈', `(${comma(money)} − ${comma(a)} × ${n}) ÷ ${k} = ${comma(money - a * n)} ÷ ${k} = <b>${comma(ans)}원</b>`);
+    sol += `<div class="sol-why">💡 괄호 안(남은 돈)을 먼저 구하고 나눗셈을 해야 해요.</div>`;
+    sol += (noParen > 0)
+      ? `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 ${comma(money)} − ${comma(a)} × ${n} ÷ ${k}로 계산하면 나눗셈을 먼저 해서 ${comma(noParen)}원이 돼요!</div>`
+      : `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 쓰면 나눗셈(÷${k})을 먼저 계산하게 돼요. 남은 돈을 먼저 구한 뒤 나눠야 해요!</div>`;
+    sol += `<div class="sol-final">정답: (${comma(money)} − ${comma(a)} × ${n}) ÷ ${k} = ${comma(ans)}원</div>`;
+    return storyMake(1, q, numOpts(ans, cands, '원'), sol, '', { tmpl: 'u1_story_shop', variant: variant, answer: ans });
+  }
+
+  function u1_essay_expr() {
+    const variant = pick(['div', 'discount', 'bag']);
+    if (variant === 'div') {
+      let money, a, n, b, tries = 0;
+      do {
+        money = pick([5000, 6000, 8000, 10000]);
+        a = rand(6, 15) * 100; n = rand(2, 4); b = pick([500, 600, 800, 1000, 1200]);
+        tries++;
+      } while ((money - a * n <= 0 || (money - a * n) % b !== 0) && tries < 400);
+      if (money - a * n <= 0 || (money - a * n) % b !== 0) { money = 10000; a = 1000; n = 3; b = 1000; }
+      const val = (money - a * n) / b;
+      const expr = `(${comma(money)} − ${comma(a)} × ${n}) ÷ ${comma(b)}`;
+      const cands = [`${comma(money)} − ${comma(a)} × ${n} ÷ ${comma(b)}`, `${comma(money)} ÷ ${comma(b)} − ${comma(a)} × ${n}`, `(${comma(money)} − ${comma(a)}) × ${n} ÷ ${comma(b)}`, `${comma(money)} − ${comma(a)} × ${n}`];
+      const opts = makeOpts({ h: expr, txt: expr }, cands.map(s => ({ h: s, txt: s })));
+      const q = `선생님이 ${comma(money)}원을 내고 한 자루에 ${comma(a)}원인 연필 ${n}자루를 샀어요.<br>남은 돈으로 한 권에 ${comma(b)}원인 공책을 사려고 해요. 최대 몇 권까지 살 수 있을까요? 그 식으로 알맞은 것은?`;
+      let sol = solStep('① 먼저 구할 것', `연필 ${n}자루 값 → ${comma(a)} × ${n} = <b>${comma(a * n)}원</b>`);
+      sol += solStep('② 남은 돈 (괄호!)', `${comma(money)} − ${comma(a)} × ${n} = <b>${comma(money - a * n)}원</b>`);
+      sol += solStep('③ 남은 돈으로 살 수 있는 공책 수', `(${comma(money)} − ${comma(a)} × ${n}) ÷ ${comma(b)} = ${comma(money - a * n)} ÷ ${comma(b)} = <b>${val}권</b>`);
+      sol += `<div class="sol-why">💡 남은 돈을 먼저 한 덩어리로 묶어야 해요. 그래서 <b>괄호</b>가 필요해요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 ${comma(money)} − ${comma(a)} × ${n} ÷ ${comma(b)}로 쓰면 나눗셈을 먼저 해서 순서가 달라져요! ${comma(b)}원으로 나누는 것은 <b>남은 돈 전체</b>예요.</div>`;
+      sol += `<div class="sol-final">정답: ${expr} = ${val}권</div>`;
+      return storyMake(1, q, opts, sol, '', { tmpl: 'u1_essay_expr', variant: variant, answer: val, expression: expr });
+    }
+    if (variant === 'discount') {
+      const a = rand(10, 40) * 100;
+      const b = pick([100, 200, 300, 400, 500]);
+      const n = rand(2, 5);
+      const val = (a - b) * n;
+      const expr = `(${comma(a)} − ${comma(b)}) × ${n}`;
+      const cands = [`${comma(a)} − ${comma(b)} × ${n}`, `${comma(a)} × ${n} − ${comma(b)}`, `${comma(a)} × (${n} − ${comma(b)})`, `${comma(a)} × ${n}`];
+      const opts = makeOpts({ h: expr, txt: expr }, cands.map(s => ({ h: s, txt: s })));
+      const q = `한 개에 ${comma(a)}원인 장난감을 ${n}개 사려고 해요.<br>오늘은 한 개에 ${comma(b)}원씩 할인해서 판대요. 낼 돈을 구하는 식으로 알맞은 것은?`;
+      let sol = solStep('① 할인 후 한 개의 값', `${comma(a)} − ${comma(b)} = <b>${comma(a - b)}원</b>`);
+      sol += solStep('② 식 세우기', `(${comma(a)} − ${comma(b)}) × ${n}`);
+      sol += solStep('③ 계산', `${comma(a - b)} × ${n} = <b>${comma(val)}원</b>`);
+      sol += `<div class="sol-why">💡 한 개에 얼마씩 할인되는지 먼저 구하고, 산 개수를 곱해요. 그래서 괄호가 필요해요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 ${comma(a)} − ${comma(b)} × ${n}로 쓰면 ${comma(b)} × ${n}만큼 빼서 ${comma(a - b * n)}원이 돼요. ${comma(a)} × ${n} − ${comma(b)}는 할인을 한 번만 뺀 식이라 틀려요!</div>`;
+      sol += `<div class="sol-final">정답: ${expr} = ${comma(val)}원</div>`;
+      return storyMake(1, q, opts, sol, '', { tmpl: 'u1_essay_expr', variant: variant, answer: val, expression: expr });
+    }
+    /* bag: (a + b) × c */
+    const a = rand(3, 9), b = rand(3, 9), c = rand(2, 6);
+    const val = (a + b) * c;
+    const expr = `(${a} + ${b}) × ${c}`;
+    const raw = [
+      { s: `${a} + ${b} × ${c}`, v: a + b * c },
+      { s: `${a} × ${c} + ${b}`, v: a * c + b },
+      { s: `${a} × ${b} + ${c}`, v: a * b + c },
+      { s: `${a} × ${b} × ${c}`, v: a * b * c },
+      { s: `${a} + ${b} + ${c}`, v: a + b + c }
+    ].filter(x => x.v !== val).map(x => ({ h: x.s, txt: x.s }));
+    const opts = makeOpts({ h: expr, txt: expr }, raw);
+    const q = `한 봉지에 빨간 사탕 ${a}개와 파란 사탕 ${b}개가 들어 있어요.<br>이런 봉지가 ${c}봉지 있을 때 사탕은 모두 몇 개일까요? 그 식으로 알맞은 것은?`;
+    let sol = solStep('① 한 봉지에 든 사탕 수 (괄호!)', `${a} + ${b} = <b>${a + b}개</b>`);
+    sol += solStep('② 식 세우기', `(${a} + ${b}) × ${c}`);
+    sol += solStep('③ 계산', `${a + b} × ${c} = <b>${val}개</b>`);
+    sol += `<div class="sol-why">💡 한 봉지에 든 사탕 수를 먼저 묶어야 해요. 그래서 괄호가 필요해요!</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 ${a} + ${b} × ${c}로 쓰면 ${b} × ${c}를 먼저 계산해서 ${a + b * c}개가 돼요!</div>`;
+    sol += `<div class="sol-final">정답: ${expr} = ${val}개</div>`;
+    return storyMake(1, q, opts, sol, '', { tmpl: 'u1_essay_expr', variant: variant, answer: val, expression: expr });
+  }
+
+  /* ============================================================
+     UNIT 2 — 약수와 배수
+     ============================================================ */
+  const U2_GCD_PAIRS = [[12, 18], [16, 24], [18, 27], [24, 36], [15, 25], [14, 21], [20, 30], [24, 40], [18, 30], [28, 42], [30, 45], [32, 48], [27, 36], [21, 28], [30, 42], [40, 60], [36, 48], [45, 60]];
+  const U2_PACK_ITEMS = [['사탕', '초콜릿'], ['귤', '사과'], ['연필', '지우개'], ['구슬', '딱지'], ['도토리', '밤'], ['딸기', '포도']];
+  function u2_story_pack() {
+    const variant = pick(['share', 'tile', 'ribbon']);
+    const pr = pick(U2_GCD_PAIRS);
+    const a = Math.min(pr[0], pr[1]), b = Math.max(pr[0], pr[1]);
+    const g = gcd(a, b), lc = lcm(a, b);
+    const cands = nws([lc, a, b, g + 1, g * 2, g - 1, a + b, g + 2], variant === 'share' ? '명' : 'cm');
+    const baseSol = solStep('① 구하는 것', `두 수를 <b>둘 다</b> 남김없이 나누어떨어지게 하는 가장 큰 수 = <b>최대공약수</b>`)
+      + solStep('② 두 수의 약수', `${a}의 약수: ${divisors(a).join(', ')}<br>${b}의 약수: ${divisors(b).join(', ')}`)
+      + solStep('③ 최대공약수', `공약수 ${commonDivs(a, b).join(', ')} 중 가장 큰 수 = <b>${g}</b>`);
+    const why = `<div class="sol-why">💡 남김없이 똑같이 나누기, 빈틈없이 붙이기, 가장 크게/길게 자르기 → <b>최대공약수</b>!</div>`;
+    const trap = `<div class="sol-trap">🚨 실수 포인트: 최소공배수 ${lc}는 '다시 함께 만나는' 상황에서 쓰는 수예요. '최대'·'남김없이'가 나오는 상황은 최대공약수!</div>`;
+    if (variant === 'share') {
+      const it = pick(U2_PACK_ITEMS);
+      const q = `${it[0]} ${a}개와 ${it[1]} ${b}개를 친구들에게 남김없이 똑같이 나누어 주려고 해요.<br>최대 몇 명에게 나누어 줄 수 있을까요?`;
+      let sol = baseSol + solStep('④ 확인', `${a} ÷ ${g} = ${a / g}, ${b} ÷ ${g} = ${b / g} → 남는 것 없이 똑같이 나눠져요!`);
+      sol += why + trap + `<div class="sol-final">정답: ${g}명</div>`;
+      return storyMake(2, q, numOpts(g, cands, '명'), sol, '', { tmpl: 'u2_story_pack', variant: variant, answer: g });
+    }
+    if (variant === 'tile') {
+      const q = `가로 ${a} cm, 세로 ${b} cm인 직사각형 모양의 벽에 같은 크기의 정사각형 타일을 빈틈없이 붙이려고 해요.<br>가장 큰 정사각형 타일을 쓰려면 한 변의 길이는 몇 cm일까요?`;
+      let sol = baseSol + solStep('④ 확인', `가로 ${a} ÷ ${g} = ${a / g}개, 세로 ${b} ÷ ${g} = ${b / g}개 → 타일 ${(a / g) * (b / g)}개로 빈틈없이 붙어요!`);
+      sol += why + trap + `<div class="sol-final">정답: ${g} cm</div>`;
+      return storyMake(2, q, numOpts(g, cands, 'cm'), sol, '', { tmpl: 'u2_story_pack', variant: variant, answer: g });
+    }
+    const q = `길이가 ${a} cm인 끈과 ${b} cm인 끈을 남는 부분 없이 같은 길이로 자르려고 해요.<br>가장 길게 자를 때 한 도막의 길이는 몇 cm일까요?`;
+    let sol = baseSol + solStep('④ 확인', `${a} ÷ ${g} = ${a / g}도막, ${b} ÷ ${g} = ${b / g}도막 → 남는 부분 없이 똑같이 잘려요!`);
+    sol += why + trap + `<div class="sol-final">정답: ${g} cm</div>`;
+    return storyMake(2, q, numOpts(g, cands, 'cm'), sol, '', { tmpl: 'u2_story_pack', variant: variant, answer: g });
+  }
+
+  const U2_LCM_PAIRS = [[4, 6], [6, 8], [8, 12], [10, 15], [12, 18], [8, 10], [6, 9], [9, 12], [10, 12], [12, 15], [14, 21], [15, 20], [6, 10], [4, 10], [8, 14], [5, 6], [9, 15], [10, 20], [6, 12], [8, 20], [12, 16], [16, 24], [7, 8], [9, 10]];
+  function fmtClock(totalMin) {
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
+    return m === 0 ? `오전 ${h}시` : `오전 ${h}시 ${m}분`;
+  }
+  function u2_story_cycle() {
+    const variant = pick(['bus', 'light', 'train']);
+    const pr = pick(U2_LCM_PAIRS);
+    const a = Math.min(pr[0], pr[1]), b = Math.max(pr[0], pr[1]);
+    const L = lcm(a, b);
+    const baseSol = solStep('① 구하는 것', `${a}의 배수이면서 ${b}의 배수인 수 → 공배수 중 가장 작은 수 = <b>최소공배수</b>`)
+      + solStep('② 배수 나열', `${a}의 배수: ${multiples(a, L).join(', ')} …<br>${b}의 배수: ${multiples(b, L).join(', ')} …`)
+      + solStep('③ 최소공배수', `공배수 ${L}, ${L * 2}, ${L * 3} … 중 가장 작은 수 = <b>${L}</b>`);
+    const why = `<div class="sol-why">💡 같은 주기가 다시 맞는 때 = <b>최소공배수</b>! ${a}와 ${b}의 최소공배수는 ${L}이에요.</div>`;
+    const trap = (a * b === L)
+      ? `<div class="sol-trap">🚨 실수 포인트: ${a}와 ${b}는 공약수가 1뿐이라 곱한 값 ${L}이 바로 최소공배수예요. 공약수가 있는 두 수라면 곱한 값보다 먼저 만나는 수가 있어요!</div>`
+      : `<div class="sol-trap">🚨 실수 포인트: ${a} × ${b} = ${a * b}로 곱하면 안 돼요! 두 수에 공약수가 있으면 더 작은 수 ${L}에서 먼저 만나요.</div>`;
+    const candNums = Array.from(new Set([a * b, a + b, L * 2, L + a, L - a, L + b, L + 1, L - 1, L + 5, L + 10, L + 20])).filter(v => v > 0 && v !== L);
+    if (variant === 'bus') {
+      const label = fmtClock(9 * 60 + L);
+      const times = Array.from(new Set(candNums)).map(v => fmtClock(9 * 60 + v)).filter(t => t !== label);
+      const opts = makeOpts({ h: label, txt: label }, times.map(t => ({ h: t, txt: t })));
+      const q = `A 버스는 ${a}분마다, B 버스는 ${b}분마다 출발해요.<br>오전 9시에 두 버스가 함께 출발했어요. 다음으로 다시 함께 출발하는 시각은 언제일까요?`;
+      let sol = baseSol + solStep('④ 시각 구하기', `오전 9시 + ${L}분 = <b>${label}</b>`);
+      sol += why + trap + `<div class="sol-final">정답: ${label}</div>`;
+      return storyMake(2, q, opts, sol, '', { tmpl: 'u2_story_cycle', variant: variant, answer: label });
+    }
+    if (variant === 'light') {
+      const q = `빨간 불은 ${a}초마다, 파란 불은 ${b}초마다 켜져요.<br>두 불이 방금 함께 켜졌어요. 다음으로 다시 함께 켜지는 것은 몇 초 후일까요?`;
+      let sol = baseSol + solStep('④ 확인', `처음 함께 켜진 때부터 ${L}초 후에 다시 함께 켜져요!`);
+      sol += why + trap + `<div class="sol-final">정답: ${L}초 후</div>`;
+      return storyMake(2, q, numOpts(L, nws(candNums, '초 후'), '초 후'), sol, '', { tmpl: 'u2_story_cycle', variant: variant, answer: L });
+    }
+    const q = `A 전동차는 출발역에서 ${a}번째 역마다, B 전동차는 ${b}번째 역마다 정차해요.<br>두 전동차가 출발역에서 동시에 출발했을 때, 처음으로 다시 같은 역에서 정차하는 곳은 출발역에서 몇 번째 역일까요?`;
+    let sol = baseSol + solStep('④ 확인', `출발역부터 세어 ${L}번째 역에서 처음으로 다시 만나요!`);
+    sol += why + trap + `<div class="sol-final">정답: ${L}번째 역</div>`;
+    return storyMake(2, q, numOpts(L, nws(candNums, '번째 역'), '번째 역'), sol, '', { tmpl: 'u2_story_cycle', variant: variant, answer: L });
+  }
+
+  /* ============================================================
+     UNIT 3 — 규칙과 대응
+     ============================================================ */
+  function u3_essay_rule() {
+    const variant = pick(['box', 'bag', 'fee']);
+    if (variant === 'box') {
+      const a = rand(3, 8);
+      const vis = ruleTable([1, 2, 3, 4], [a, 2 * a, 3 * a, 4 * a]);
+      const correct = `△ = □ × ${a}`;
+      const cands = [`△ = □ + ${a}`, `△ = □ − ${a}`, `△ = ${a} ÷ □`, `△ = □ ÷ ${a}`, `△ = ${a} − □`];
+      const opts = makeOpts({ h: correct, txt: correct }, cands.map(s => ({ h: s, txt: s })));
+      const q = `한 상자에 공이 ${a}개씩 들어 있어요. 상자가 □개일 때 공은 모두 △개예요.<br>□와 △의 관계를 바르게 나타낸 식은?`;
+      let sol = solStep('① 표에서 규칙 찾기', `□가 1, 2, 3, 4로 커질 때 △는 ${a}, ${2 * a}, ${3 * a}, ${4 * a} → □의 ${a}배!`);
+      sol += solStep('② 식 세우기', `△ = □ × ${a}`);
+      sol += solStep('③ 확인', `□ = 3이면 3 × ${a} = ${3 * a} → 표의 값과 같아요!`);
+      sol += `<div class="sol-why">💡 □가 1 커질 때 △가 ${a}씩 커지고, □ = 1일 때 △ = ${a}이므로 □의 ${a}배예요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: △ = □ + ${a}로 쓰면 □ = 2일 때 ${2 + a}가 되어 표의 ${2 * a}와 달라요!</div>`;
+      sol += `<div class="sol-final">정답: ${correct}</div>`;
+      return storyMake(3, q, opts, sol, vis, { tmpl: 'u3_essay_rule', variant: variant, answer: correct });
+    }
+    if (variant === 'bag') {
+      const a = rand(5, 10), b = rand(2, a - 2);
+      const vis = ruleTable([1, 2, 3, 4], [a - b, 2 * a - b, 3 * a - b, 4 * a - b]);
+      const correct = `△ = □ × ${a} − ${b}`;
+      const cands = [`△ = □ × ${a} + ${b}`, `△ = (□ − ${b}) × ${a}`, `△ = (□ + ${b}) × ${a}`, `△ = □ + ${a} − ${b}`, `△ = ${a} × ${b} − □`];
+      const opts = makeOpts({ h: correct, txt: correct }, cands.map(s => ({ h: s, txt: s })));
+      const q = `한 봉지에 사탕이 ${a}개씩 들어 있어요. 봉지 □개를 열어 사탕 ${b}개를 먹었더니 남은 사탕은 △개예요.<br>□와 △의 관계를 바르게 나타낸 식은?`;
+      let sol = solStep('① 표에서 규칙 찾기', `□ = 1 → ${a - b} = 1 × ${a} − ${b}<br>□ = 2 → ${2 * a - b} = 2 × ${a} − ${b}<br>→ □의 ${a}배에서 ${b}씩 빼요!`);
+      sol += solStep('② 식 세우기', correct);
+      sol += solStep('③ 확인', `□ = 3이면 3 × ${a} − ${b} = ${3 * a - b} → 표의 값과 같아요!`);
+      sol += `<div class="sol-why">💡 봉지 수 × 한 봉지의 사탕 수로 전체를 구한 뒤, 먹은 ${b}개를 빼요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: (□ − ${b}) × ${a}로 쓰면 □ = 1일 때 (1 − ${b}) × ${a}가 되어 표의 ${a - b}와 달라요!</div>`;
+      sol += `<div class="sol-final">정답: ${correct}</div>`;
+      return storyMake(3, q, opts, sol, vis, { tmpl: 'u3_essay_rule', variant: variant, answer: correct });
+    }
+    const a = pick([1000, 1500, 2000, 2500, 3000]), b = pick([500, 1000, 1500]);
+    const vis = ruleTable([1, 2, 3, 4], [a + b, 2 * a + b, 3 * a + b, 4 * a + b]);
+    const correct = `△ = □ × ${comma(a)} + ${comma(b)}`;
+    const cands = [`△ = □ × ${comma(b)} + ${comma(a)}`, `△ = (□ + ${comma(a)}) × ${comma(b)}`, `△ = □ + ${comma(a)} + ${comma(b)}`, `△ = □ × ${comma(a)} − ${comma(b)}`, `△ = □ × ${comma(b)} − ${comma(a)}`];
+    const opts = makeOpts({ h: correct, txt: correct }, cands.map(s => ({ h: s, txt: s })));
+    const q = `놀이공원 입장료는 한 명에 ${comma(a)}원이고, 주차비는 ${comma(b)}원이에요.<br>□명이 놀이공원에 갈 때 내야 하는 돈은 △원이에요. □와 △의 관계를 바르게 나타낸 식은?`;
+    let sol = solStep('① 표에서 규칙 찾기', `□ = 1 → ${comma(a + b)} = 1 × ${comma(a)} + ${comma(b)}<br>□ = 2 → ${comma(2 * a + b)} = 2 × ${comma(a)} + ${comma(b)} → □의 ${comma(a)}배에 ${comma(b)}원을 더해요!`);
+    sol += solStep('② 식 세우기', correct);
+    sol += solStep('③ 확인', `□ = 3이면 3 × ${comma(a)} + ${comma(b)} = ${comma(3 * a + b)} → 표의 값과 같아요!`);
+    sol += `<div class="sol-why">💡 사람 수 × 입장료로 입장료 합을 구하고, 여기에 주차비 ${comma(b)}원을 더해요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 입장료와 주차비를 바꿔 쓰거나, □ × ${comma(b)} + ${comma(a)}처럼 주차비에 사람 수를 곱하면 안 돼요. 주차비는 한 번만 내요!</div>`;
+    sol += `<div class="sol-final">정답: ${correct}</div>`;
+    return storyMake(3, q, opts, sol, vis, { tmpl: 'u3_essay_rule', variant: variant, answer: correct });
+  }
+
+  function u3_story_predict() {
+    const variant = pick(['saving', 'ticket', 'notebook']);
+    if (variant === 'saving') {
+      const a = pick([300, 500, 800, 1000, 1500, 2000]), b = pick([1000, 2000, 3000, 5000]), N = pick([8, 9, 10, 12, 15]);
+      const vis = ruleTable([1, 2, 3, 4], [a + b, 2 * a + b, 3 * a + b, 4 * a + b]);
+      const ans = N * a + b;
+      const q = `저금통에 원래 ${comma(b)}원이 있었어요. 오늘부터 매일 ${comma(a)}원씩 □일 동안 저금하면 저금통에 모두 △원이 돼요.<br>표를 보고 □ = ${N}일 때 △는 얼마일까요?`;
+      const cands = nws([N * a, (N + 1) * a + b, (N - 1) * a + b, N * a + b + a, N * (a + b)], '원');
+      let sol = solStep('① 표에서 규칙 찾기', `□ = 1 → ${comma(a + b)} = 1 × ${comma(a)} + ${comma(b)}<br>□ = 2 → ${comma(2 * a + b)} = 2 × ${comma(a)} + ${comma(b)}<br>→ △ = □ × ${comma(a)} + ${comma(b)}`);
+      sol += solStep('② □ = ' + N + ' 대입', `△ = ${N} × ${comma(a)} + ${comma(b)}`);
+      sol += solStep('③ 곱셈 먼저 계산', `${N} × ${comma(a)} = ${comma(N * a)} → ${comma(N * a)} + ${comma(b)} = <b>${comma(ans)}원</b>`);
+      sol += `<div class="sol-why">💡 원래 있던 ${comma(b)}원에 매일 ${comma(a)}원씩 ${N}일 모은 돈을 더해요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ${N} + ${comma(a)} + ${comma(b)}처럼 곱하지 않고 더하면 안 돼요! 매일 ${comma(a)}원씩 → ${N} × ${comma(a)}예요.</div>`;
+      sol += `<div class="sol-final">정답: ${comma(ans)}원</div>`;
+      return storyMake(3, q, numOpts(ans, cands, '원'), sol, vis, { tmpl: 'u3_story_predict', variant: variant, answer: ans });
+    }
+    if (variant === 'ticket') {
+      const a = pick([3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000]), b = pick([500, 1000, 1500]), N = pick([8, 10, 12, 15, 20]);
+      const vis = ruleTable([1, 2, 3, 4], [a - b, 2 * a - b, 3 * a - b, 4 * a - b]);
+      const ans = N * a - b;
+      const q = `인터넷으로 놀이공원 자유이용권을 예매하면 한 장에 ${comma(b)}원을 할인해 줘요. 티켓 한 장의 원래 가격은 ${comma(a)}원이에요.<br>□장을 예매할 때 낼 돈을 △원이라고 해요. 표를 보고 □ = ${N}일 때 △는 얼마일까요?`;
+      const cands = nws([N * a, N * a + b, (N - 1) * a - b, (N + 1) * a - b, N * (a - b)], '원');
+      let sol = solStep('① 표에서 규칙 찾기', `□ = 1 → ${comma(a - b)} = 1 × ${comma(a)} − ${comma(b)}<br>□ = 2 → ${comma(2 * a - b)} = 2 × ${comma(a)} − ${comma(b)}<br>→ △ = □ × ${comma(a)} − ${comma(b)}`);
+      sol += solStep('② □ = ' + N + ' 대입', `△ = ${N} × ${comma(a)} − ${comma(b)}`);
+      sol += solStep('③ 곱셈 먼저 계산', `${N} × ${comma(a)} = ${comma(N * a)} → ${comma(N * a)} − ${comma(b)} = <b>${comma(ans)}원</b>`);
+      sol += `<div class="sol-why">💡 티켓 ${N}장의 원래 값을 구한 뒤, 할인 ${comma(b)}원을 <b>한 번만</b> 빼요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: □ × ${comma(b)}로 ${N}번 할인하면 안 돼요! 할인은 전체에서 한 번만! ${N} × ${comma(a - b)}처럼 먼저 빼고 곱해도 값이 달라요.</div>`;
+      sol += `<div class="sol-final">정답: ${comma(ans)}원</div>`;
+      return storyMake(3, q, numOpts(ans, cands, '원'), sol, vis, { tmpl: 'u3_story_predict', variant: variant, answer: ans });
+    }
+    const c = pick([1, 2]), a = pick([2, 3, 4, 5]), N = pick([10, 12, 15, 18, 20]);
+    const vis = ruleTable([c + 1, c + 2, c + 3, c + 4], [a, 2 * a, 3 * a, 4 * a]);
+    const ans = (N - c) * a;
+    const q = `교실에 학생이 □명 있었어요. 그중 ${c}명이 먼저 집에 갔고, 남은 학생에게 공책을 한 명당 ${a}권씩 나누어 주면 공책은 모두 △권이에요.<br>표를 보고 □ = ${N}일 때 △는 얼마일까요?`;
+    const cands = nws([N * a, (N - c) * a + a, (N - c) * a - a, (N - c) + a, N * a - c], '권');
+    let sol = solStep('① 표에서 규칙 찾기', `□ = ${c + 1} → ${a} = (${c + 1} − ${c}) × ${a}<br>□ = ${c + 2} → ${2 * a} = (${c + 2} − ${c}) × ${a}<br>→ △ = (□ − ${c}) × ${a}`);
+    sol += solStep('② □ = ' + N + ' 대입', `△ = (${N} − ${c}) × ${a}`);
+    sol += solStep('③ 괄호 먼저 계산', `(${N} − ${c}) = ${N - c} → ${N - c} × ${a} = <b>${ans}권</b>`);
+    sol += `<div class="sol-why">💡 먼저 남은 학생 수(□ − ${c})를 구하고, 한 명당 ${a}권씩 곱해요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 ${N} × ${a} − ${c}로 계산하면 전혀 다른 값 ${N * a - c}이 돼요! 남은 학생 수를 먼저 구해야 해요.</div>`;
+    sol += `<div class="sol-final">정답: ${ans}권</div>`;
+    return storyMake(3, q, numOpts(ans, cands, '권'), sol, vis, { tmpl: 'u3_story_predict', variant: variant, answer: ans });
+  }
+
+  /* ============================================================
+     UNIT 4 — 약분과 통분
+     ============================================================ */
+  const STORY_NAMES = ['지우', '민수', '서연', '도윤', '하은', '시우', '유나', '지호', '수아', '예준', '하린', '준서', '지민', '태윤', '서아', '은우'];
+  const U4_DENOM_TRIPLES = [[2, 3, 4], [3, 4, 6], [4, 6, 8], [2, 5, 10], [3, 5, 6], [4, 5, 10], [6, 8, 12], [3, 4, 8], [5, 6, 10], [2, 3, 8], [3, 6, 8], [4, 8, 12], [5, 8, 10], [6, 10, 15], [4, 10, 20], [3, 5, 15], [2, 7, 14], [3, 4, 12], [5, 10, 20], [4, 5, 20], [6, 9, 18], [8, 10, 20], [3, 8, 12], [2, 6, 9], [2, 4, 5], [3, 10, 15], [2, 8, 12]];
+  const U4_MIX_POOL = [
+    { dec: '0.2', n: 1, d: 5 }, { dec: '0.4', n: 2, d: 5 }, { dec: '0.5', n: 1, d: 2 }, { dec: '0.6', n: 3, d: 5 },
+    { dec: '0.25', n: 1, d: 4 }, { dec: '0.75', n: 3, d: 4 }, { dec: '0.8', n: 4, d: 5 }, { dec: '0.7', n: 7, d: 10 },
+    { dec: '0.9', n: 9, d: 10 }, { dec: '0.45', n: 9, d: 20 }, { dec: '0.35', n: 7, d: 20 }, { dec: '0.52', n: 13, d: 25 },
+    { dec: '0.15', n: 3, d: 20 }, { dec: '0.65', n: 13, d: 20 }, { dec: '0.3', n: 3, d: 10 }, { dec: '0.1', n: 1, d: 10 },
+    { dec: '0.85', n: 17, d: 20 }, { dec: '0.24', n: 6, d: 25 }, { dec: '0.36', n: 9, d: 25 }, { dec: '0.55', n: 11, d: 20 }
+  ];
+  function u4_story_compare() {
+    const variant = pick(['frac3', 'mix3']);
+    const names = shuffle(STORY_NAMES).slice(0, 3);
+    if (variant === 'frac3') {
+      const ds = pick(U4_DENOM_TRIPLES);
+      let ns = [1, 1, 1], ok = false;
+      for (let t = 0; t < 400 && !ok; t++) {
+        ns = [rand(1, ds[0] - 1), rand(1, ds[1] - 1), rand(1, ds[2] - 1)];
+        const v = [ns[0] / ds[0], ns[1] / ds[1], ns[2] / ds[2]];
+        ok = v[0] !== v[1] && v[1] !== v[2] && v[0] !== v[2];
+      }
+      if (!ok) ns = [1, 1, ds[2] - 1];
+      const L = lcm(lcm(ds[0], ds[1]), ds[2]);
+      const ws = ns.map((n, i) => n * (L / ds[i]));
+      let win = 0; for (let i = 1; i < 3; i++) if (ws[i] > ws[win]) win = i;
+      const q = `같은 크기의 우유 컵이 있어요. ${names[0]}${josa(names[0], '은/는')} 한 컵의 ${fr(ns[0], ds[0])}만큼, ${names[1]}${josa(names[1], '은/는')} 한 컵의 ${fr(ns[1], ds[1])}만큼, ${names[2]}${josa(names[2], '은/는')} 한 컵의 ${fr(ns[2], ds[2])}만큼 마셨어요.<br>누가 가장 많이 마셨을까요?`;
+      const wrongNames = names.filter((x, i) => i !== win).map(x => ({ h: x, txt: x }));
+      wrongNames.push({ h: '셋이 똑같이 마셨어요', txt: '셋이 똑같이 마셨어요' });
+      const opts = makeOpts({ h: names[win], txt: names[win] }, wrongNames);
+      let sol = solStep('① 공통 분모 정하기', `${ds[0]}, ${ds[1]}, ${ds[2]}의 최소공배수 = <b>${L}</b>`);
+      sol += solStep('② 통분', `${fr(ns[0], ds[0])} = ${fr(ws[0], L)} · ${fr(ns[1], ds[1])} = ${fr(ws[1], L)} · ${fr(ns[2], ds[2])} = ${fr(ws[2], L)}`);
+      sol += solStep('③ 분자 비교', `${ws[0]} vs ${ws[1]} vs ${ws[2]} → 가장 큰 분자는 <b>${ws[win]}</b> → ${names[win]}`);
+      sol += `<div class="sol-why">💡 분모가 다르면 칸 크기가 달라서 <b>통분</b>한 뒤 분자로 비교해요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 분모가 큰 분수가 무조건 큰 게 아니에요! 꼭 통분해서 분자로 비교하세요.</div>`;
+      sol += `<div class="sol-final">정답: ${names[win]}</div>`;
+      return storyMake(4, q, opts, sol, '', { tmpl: 'u4_story_compare', variant: variant, answer: names[win] });
+    }
+    const pool = shuffle(U4_MIX_POOL.slice()).slice(0, 3);
+    const decIdx = rand(0, 2);
+    let win = 0; for (let i = 1; i < 3; i++) if (pool[i].n / pool[i].d > pool[win].n / pool[win].d) win = i;
+    const shown = pool.map((p, i) => i === decIdx ? p.dec : fr(p.n, p.d));
+    const q = `같은 크기의 물병이 있어요. ${names[0]}${josa(names[0], '은/는')} ${shown[0]} L를, ${names[1]}${josa(names[1], '은/는')} ${shown[1]} L를, ${names[2]}${josa(names[2], '은/는')} ${shown[2]} L를 마셨어요.<br>누가 가장 많이 마셨을까요?`;
+    const wrongNames = names.filter((x, i) => i !== win).map(x => ({ h: x, txt: x }));
+    wrongNames.push({ h: '셋이 똑같이 마셨어요', txt: '셋이 똑같이 마셨어요' });
+    const opts = makeOpts({ h: names[win], txt: names[win] }, wrongNames);
+    let sol = solStep('① 세 수를 소수로 나타내기', pool.map(p => `${fr(p.n, p.d)} = ${fr(p.n * 100 / p.d, 100)} = <b>${p.dec}</b>`).join('<br>'));
+    sol += solStep('② 소수 크기 비교', pool.map(p => p.dec).join(' vs ') + ` → <b>${pool[win].dec}</b>가 가장 커요!`);
+    sol += solStep('③ 결론', `가장 많이 마신 사람은 <b>${names[win]}</b>`);
+    sol += `<div class="sol-why">💡 분모가 2, 4, 5, 10, 20, 25이면 분모 100인 분수로 바꿔 소수로 쉽게 나타낼 수 있어요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 소수 자릿수를 맞춰 비교하세요. 0.5와 0.52는 0.50과 0.52로 비교해요!</div>`;
+    sol += `<div class="sol-final">정답: ${names[win]}</div>`;
+    return storyMake(4, q, opts, sol, '', { tmpl: 'u4_story_compare', variant: variant, answer: names[win] });
+  }
+
+  function u4_essay_steps() {
+    const variant = pick(['reduce', 'common']);
+    if (variant === 'reduce') {
+      const basis = pick([[2, 3], [3, 4], [4, 5], [2, 5], [3, 5], [5, 6], [3, 7], [2, 7], [4, 7], [3, 8]]);
+      const p = basis[0], qb = basis[1];
+      const m = pick([6, 8, 10, 12]);
+      const n = p * m, d = qb * m;
+      const rn = p, rd = qb;
+      const wA = { h: `${fr(`${n}÷2`, `${d}÷2`)} = ${fr(n / 2, d / 2)}`, txt: `${n}÷2/${d}÷2 = ${n / 2}/${d / 2}` };
+      const wC = { h: `${fr(`${n}−${m}`, `${d}−${m}`)} = ${fr(n - m, d - m)}`, txt: `${n}−${m}/${d}−${m} = ${n - m}/${d - m}` };
+      const wD = { h: `${fr(`${n}×2`, `${d}×2`)} = ${fr(n * 2, d * 2)}`, txt: `${n}×2/${d}×2 = ${n * 2}/${d * 2}` };
+      const wE = { h: `${fr(`${n}÷${m}`, `${d}÷${m}`)} = ${fr(rn + 1, rd)}`, txt: `${n}÷${m}/${d}÷${m} = ${rn + 1}/${rd}` };
+      const g2cands = divisors(d).filter(x => x >= 2 && x !== 2 && n % x !== 0 && x < d);
+      const g2 = g2cands.length ? pick(g2cands) : 3;
+      const wB = { h: `${fr(`${n}÷2`, `${d}÷${g2}`)} = ${fr(n / 2, d / g2)}`, txt: `${n}÷2/${d}÷${g2} = ${n / 2}/${d / g2}` };
+      const mixed = shuffle([wB, wE]).concat([wA, wC, wD]);
+      const correct = { h: `${fr(`${n}÷${m}`, `${d}÷${m}`)} = ${fr(rn, rd)}`, txt: `${n}÷${m}/${d}÷${m} = ${rn}/${rd}` };
+      const opts = makeOpts(correct, mixed);
+      const q = `${fr(n, d, 'md')}을 기약분수로 나타내려고 해요.<br>바르게 약분한 과정과 결과를 고른 것은?`;
+      let sol = solStep('① 최대공약수 찾기', `${n}과 ${d}의 최대공약수 = <b>${m}</b>`);
+      sol += solStep('② 약분', `${fr(n, d)} = ${fr(`${n}÷${m}`, `${d}÷${m}`)} = ${fr(rn, rd)}`);
+      sol += solStep('③ 확인', `${fr(rn, rd)}은 더 이상 같은 수로 나눌 수 없어요 → 기약분수!`);
+      sol += `<div class="sol-why">💡 분자와 분모를 공약수(가장 편한 건 최대공약수)로 나눠요. 분자·분모를 <b>같은 수</b>로 나눠야 크기가 그대로예요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ${fr(n, d)} = ${fr(n / 2, d / 2)}처럼 한 번만 나누고 멈추면 아직 기약분수가 아니에요. 분자·분모를 서로 다른 수로 나누거나 빼기로 계산하면 절대 안 돼요!</div>`;
+      sol += `<div class="sol-final">정답: ${fr(`${n}÷${m}`, `${d}÷${m}`)} = ${fr(rn, rd)}</div>`;
+      return storyMake(4, q, opts, sol, '', { tmpl: 'u4_essay_steps', variant: variant, answer: `${rn}/${rd}` });
+    }
+    /* common: p/q → 분모 M */
+    const q0 = pick([3, 4, 5, 6, 7, 8]);
+    const p = rand(1, q0 - 1);
+    const k = pick([2, 3, 4, 5]);
+    const M = q0 * k;
+    const correct = { h: `${fr(`${p}×${k}`, `${q0}×${k}`)} = ${fr(p * k, M)}`, txt: `${p}×${k}/${q0}×${k} = ${p * k}/${M}` };
+    const w1 = { h: `${fr(`${p}×${k}`, q0)} = ${fr(p * k, q0)}`, txt: `(${p}×${k})/${q0} = ${p * k}/${q0}` };
+    const w2 = { h: `${fr(p, `${q0}×${k}`)} = ${fr(p, M)}`, txt: `${p}/(${q0}×${k}) = ${p}/${M}` };
+    const w3 = { h: `${fr(`${p}+${k}`, `${q0}+${k}`)} = ${fr(p + k, q0 + k)}`, txt: `${p}+${k}/${q0}+${k} = ${p + k}/${q0 + k}` };
+    const w4 = { h: `${fr(`${p}×${k}`, `${q0}×${k}`)} = ${fr(p * k + 1, M)}`, txt: `${p}×${k}/${q0}×${k} = ${p * k + 1}/${M}` };
+    const opts = makeOpts(correct, shuffle([w1, w2, w3, w4]));
+    const q = `정우는 분수 ${fr(p, q0, 'md')}을 분모가 ${M}인 분수로 바꾸려고 해요.<br>바르게 통분한 과정과 결과를 고른 것은?`;
+    let sol = solStep('① 분모를 ' + M + '로 만들기', `${q0} × ${k} = ${M} → 분모에 ${k}를 곱했어요.`);
+    sol += solStep('② 분자에도 같은 수 곱하기', `${p} × ${k} = <b>${p * k}</b>`);
+    sol += solStep('③ 통분', `${fr(p, q0)} = ${fr(`${p}×${k}`, `${q0}×${k}`)} = ${fr(p * k, M)}`);
+    sol += `<div class="sol-why">💡 분모에 곱한 수를 <b>분자에도 똑같이</b> 곱해야 분수의 크기가 변하지 않아요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 분자에만 곱하거나 분모에만 곱하면 크기가 달라져요. 곱하기 대신 더하기로 바꾸면 절대 안 돼요!</div>`;
+    sol += `<div class="sol-final">정답: ${fr(p, q0)} = ${fr(p * k, M)}</div>`;
+    return storyMake(4, q, opts, sol, '', { tmpl: 'u4_essay_steps', variant: variant, answer: `${p * k}/${M}` });
+  }
+
+  /* ============================================================
+     UNIT 5 — 분수의 덧셈과 뺄셈
+     ============================================================ */
+  const U5_PAIRS = [[3, 4], [2, 3], [4, 6], [3, 5], [4, 5], [5, 6], [6, 8], [2, 5], [3, 8], [4, 8], [5, 10], [6, 9], [4, 10], [2, 7], [3, 7], [6, 10], [2, 9], [3, 10], [4, 12], [5, 8]];
+  function u5_story_addsub() {
+    const variant = pick(['sum', 'mixedSub', 'rest']);
+    const pr = pick(U5_PAIRS);
+    let d1 = pr[0], d2 = pr[1];
+    if (d1 === d2) d2 = d1 + 1 > 10 ? d1 - 1 : d1 + 1;
+    const L = lcm(d1, d2);
+    if (variant === 'sum') {
+      const a = rand(1, d1 - 1), b = rand(1, d2 - 1);
+      const x = ratAdd(rat(a, d1), rat(b, d2));
+      const A = a * (L / d1), B = b * (L / d2);
+      const q = `지우는 케이크 한 개의 ${fr(a, d1)}만큼, 민수는 같은 크기 케이크 한 개의 ${fr(b, d2)}만큼 먹었어요.<br>두 사람이 먹은 케이크는 모두 몇 개일까요?`;
+      const candRats = [rat(a + b, d1 + d2), rat(a + b, d1 * d2), ratSub(x, rat(1, L)), ratAdd(x, rat(1, L)), rat(x.n + 1, x.d), rat(x.n - 1, x.d), rat((A + B), L + 1)];
+      const opts = ratOpts(x, candRats, 'sm', '개');
+      let sol = solStep('① 통분', `${d1}과 ${d2}의 최소공배수 = <b>${L}</b> → ${fr(a, d1)} = ${fr(A, L)} · ${fr(b, d2)} = ${fr(B, L)}`);
+      sol += solStep('② 분자끼리 더하기', `${fr(A, L)} + ${fr(B, L)} = ${fr(A + B, L)}`);
+      sol += solStep('③ 약분·대분수', `${A + B >= L ? '가분수를 대분수로 바꾸면 ' : ''}${fr(A + B, L)} = <b>${ratHtml(x)}</b>개${x.n > x.d ? ` (${x.n} ÷ ${x.d} = ${Math.floor(x.n / x.d)} ··· ${x.n % x.d})` : ''}`);
+      sol += `<div class="sol-why">💡 이분모 분수는 <b>통분</b> 먼저! 분모는 그대로 두고 <b>분자끼리만</b> 더해요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 분모끼리 더해서 ${fr(a + b, d1 + d2)}라고 답하면 안 돼요! 꼭 통분한 뒤 분자끼리 계산해요.</div>`;
+      sol += `<div class="sol-final">정답: ${ratHtml(x)}개</div>`;
+      return storyMake(5, q, opts, sol, '', { tmpl: 'u5_story_addsub', variant: variant, answer: ratTxt(x) });
+    }
+    if (variant === 'mixedSub') {
+      let w1, w2, n1, n2, ok = false;
+      for (let t = 0; t < 400 && !ok; t++) {
+        w1 = pick([2, 3, 4]); w2 = rand(1, w1 - 1);
+        n1 = rand(1, d1 - 1); n2 = rand(1, d2 - 1);
+        ok = (n1 / d1) < (n2 / d2);
+      }
+      if (!ok) { w1 = 3; w2 = 2; n1 = 1; d1 = 4; n2 = 1; d2 = 2; }
+      const LL = lcm(d1, d2);
+      const Aimp = w1 * d1 + n1, Bimp = w2 * d2 + n2;
+      const x1 = rat(Aimp, d1), x2 = rat(Bimp, d2);
+      const ans = ratSub(x1, x2);
+      const cA = Aimp * (LL / d1), cB = Bimp * (LL / d2);
+      const diffN = cA - cB;
+      const q = `물통에 물이 ${mixedHTML(w1, n1, d1, 'sm')} L 있었어요. 그중 ${mixedHTML(w2, n2, d2, 'sm')} L를 사용했어요.<br>남은 물은 몇 L일까요?`;
+      const candRats = [ratAdd(x1, x2), ratSub(x1, rat(w2, 1)), ratSub(rat(w1, 1), x2), rat(ans.n + 1, ans.d), rat(ans.n - 1, ans.d), rat(ans.n + ans.d, ans.d), ratSub(x1, rat(n2, d2 + d1))];
+      const opts = ratOpts(ans, candRats, 'sm', 'L');
+      let sol = solStep('① 대분수를 가분수로', `${mixedHTML(w1, n1, d1)} = ${fr(Aimp, d1)} · ${mixedHTML(w2, n2, d2)} = ${fr(Bimp, d2)}`);
+      sol += solStep('② 통분', `공통 분모 ${LL} → ${fr(Aimp, d1)} = ${fr(cA, LL)} · ${fr(Bimp, d2)} = ${fr(cB, LL)}`);
+      sol += solStep('③ 빼기', `${fr(cA, LL)} − ${fr(cB, LL)} = ${fr(diffN, LL)} = <b>${ratHtml(ans)}</b> L${ans.n > ans.d ? ` (대분수로 바꾸면 ${ratHtml(ans)})` : ''}`);
+      sol += `<div class="sol-why">💡 대분수 뺄셈은 가분수로 바꾼 뒤 통분해요. 분수 부분이 모자라면 받아내림이 필요해요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 분모끼리 빼거나, 받아내림 없이 분수 부분을 먼저 빼려고 하면 안 돼요. 먼저 가분수로 바꾸면 안전해요!</div>`;
+      sol += `<div class="sol-final">정답: ${ratHtml(ans)} L</div>`;
+      return storyMake(5, q, opts, sol, '', { tmpl: 'u5_story_addsub', variant: variant, answer: ratTxt(ans) });
+    }
+    /* rest: 1 − (a/d1 + b/d2) */
+    let a, b, A, B, ok = false;
+    for (let t = 0; t < 400 && !ok; t++) { a = rand(1, d1 - 1); b = rand(1, d2 - 1); A = a * (L / d1); B = b * (L / d2); ok = (A + B) < L; }
+    if (!ok) { d1 = 3; d2 = 4; a = 1; b = 1; A = 4; B = 3; }
+    const LL2 = ok ? L : 12;
+    const sum = rat(A + B, LL2);
+    const ans = ratSub(rat(1, 1), sum);
+    const q = `색종이 한 장의 ${fr(a, d1)}을 접고, 같은 색종이의 ${fr(b, d2)}을 더 접었어요.<br>아직 접지 않은 부분은 색종이 전체의 얼마일까요?`;
+    const candRats = [sum, ratAdd(rat(1, 1), sum), ratSub(rat(1, 1), rat(a, d1)), rat(a + b, d1 + d2), rat(ans.n + 1, ans.d), rat(ans.n - 1, ans.d), rat(ans.n + ans.d, ans.d)];
+    const opts = ratOpts(ans, candRats, 'sm');
+    let sol = solStep('① 접은 부분의 합', `${fr(a, d1)} + ${fr(b, d2)} = ${fr(A, LL2)} + ${fr(B, LL2)} = ${fr(A + B, LL2)}`);
+    sol += solStep('② 남은 부분 (전체 = 1)', `1 − ${fr(A + B, LL2)} = ${fr(LL2, LL2)} − ${fr(A + B, LL2)} = ${fr(LL2 - A - B, LL2)}`);
+    sol += solStep('③ 약분', `${fr(LL2 - A - B, LL2)} = <b>${ratHtml(ans)}</b>`);
+    sol += `<div class="sol-why">💡 전체를 1로 보고, 접은 부분의 합을 먼저 구해서 1에서 빼요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 전체 1을 깜빡하거나, 통분 없이 분자·분모를 따로 빼면 안 돼요!</div>`;
+    sol += `<div class="sol-final">정답: ${ratHtml(ans)}</div>`;
+    return storyMake(5, q, opts, sol, '', { tmpl: 'u5_story_addsub', variant: variant, answer: ratTxt(ans) });
+  }
+
+  function u5_essay_expr() {
+    const variant = pick(['whole', 'minus', 'mixed']);
+    if (variant === 'whole') {
+      const combo = pick([[1, 3, 1, 4], [2, 5, 1, 4], [1, 2, 1, 5], [1, 6, 2, 3], [3, 8, 1, 4], [3, 10, 1, 5], [2, 3, 1, 6], [3, 5, 1, 10], [1, 8, 1, 2], [2, 9, 1, 3], [1, 4, 2, 5], [1, 5, 2, 5]]);
+      const n1 = combo[0], d1 = combo[1], n2 = combo[2], d2 = combo[3];
+      const L = lcm(d1, d2);
+      const A = n1 * (L / d1), B = n2 * (L / d2);
+      const ans = ratSub(rat(1, 1), rat(A + B, L));
+      const f1 = fr(n1, d1, 'inline'), f2 = fr(n2, d2, 'inline');
+      const correct = { h: `1 − (${f1} + ${f2})`, txt: `1 − (${n1}/${d1} + ${n2}/${d2})` };
+      const cands = [
+        { h: `1 − ${f1} + ${f2}`, txt: `1 − ${n1}/${d1} + ${n2}/${d2}` },
+        { h: `${f1} + ${f2}`, txt: `${n1}/${d1} + ${n2}/${d2}` },
+        { h: `1 − ${f1}`, txt: `1 − ${n1}/${d1}` },
+        { h: `${f1} + ${f2} − 1`, txt: `${n1}/${d1} + ${n2}/${d2} − 1` }
+      ];
+      const opts = makeOpts(correct, shuffle(cands));
+      const q = `지우는 가진 돈의 ${fr(n1, d1)}로 공책을 샀고, ${fr(n2, d2)}로 연필을 샀어요.<br>남은 돈은 처음 돈의 얼마인지 구하는 식을 바르게 세운 것은?`;
+      let sol = solStep('① 처음 가진 돈은 전체 1', '가진 돈 전체를 <b>1</b>로 놓아요.');
+      sol += solStep('② 쓴 돈의 합', `${fr(n1, d1)} + ${fr(n2, d2)} = ${fr(A, L)} + ${fr(B, L)} = ${fr(A + B, L)}`);
+      sol += solStep('③ 남은 돈', `1 − (${fr(n1, d1)} + ${fr(n2, d2)}) = ${fr(L, L)} − ${fr(A + B, L)} = ${fr(L - A - B, L)} = <b>${ratHtml(ans)}</b>`);
+      sol += `<div class="sol-why">💡 쓴 돈을 모두 더한 뒤 1에서 빼요. 괄호는 '쓴 돈 전체'를 한 덩어리로 묶어 주는 역할이에요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 괄호 없이 1 − ${fr(n1, d1)} + ${fr(n2, d2)}로 쓰면 연필 산 돈을 빼는 대신 더하게 돼요!</div>`;
+      sol += `<div class="sol-final">정답: 1 − (${fr(n1, d1)} + ${fr(n2, d2)}) = ${ratHtml(ans)}</div>`;
+      return storyMake(5, q, opts, sol, '', { tmpl: 'u5_essay_expr', variant: variant, answer: `1 − (${n1}/${d1} + ${n2}/${d2})` });
+    }
+    if (variant === 'minus') {
+      let d1, d2, a, b, ok = false;
+      for (let t = 0; t < 400 && !ok; t++) {
+        d1 = pick([6, 8, 10, 12]); d2 = pick([3, 4, 5].filter(x => x < d1));
+        a = rand(1, d1 - 1); b = rand(1, d2 - 1);
+        ok = a / d1 > b / d2;
+      }
+      if (!ok) { d1 = 6; d2 = 3; a = 5; b = 1; }
+      const L = lcm(d1, d2);
+      const A = a * (L / d1), B = b * (L / d2);
+      const ans = ratSub(rat(a, d1), rat(b, d2));
+      const correct = { h: `${fr(a, d1, 'inline')} − ${fr(b, d2, 'inline')}`, txt: `${a}/${d1} − ${b}/${d2}` };
+      const cands = [
+        { h: `${fr(a, d1, 'inline')} + ${fr(b, d2, 'inline')}`, txt: `${a}/${d1} + ${b}/${d2}` },
+        { h: `${fr(`${a} − ${b}`, `${d1} − ${d2}`, 'inline')}`, txt: `(${a} − ${b})/(${d1} − ${d2})` },
+        { h: `${fr(b, d2, 'inline')} − ${fr(a, d1, 'inline')}`, txt: `${b}/${d2} − ${a}/${d1}` },
+        { h: `${fr(a, d1, 'inline')} × ${fr(b, d2, 'inline')}`, txt: `${a}/${d1} × ${b}/${d2}` }
+      ];
+      const opts = makeOpts(correct, shuffle(cands));
+      const q = `물통에 물이 ${fr(a, d1)} L 있었어요. 그중 ${fr(b, d2)} L를 사용했어요.<br>남은 물의 양을 구하는 식으로 알맞은 것은?`;
+      let sol = solStep('① 통분', `${d1}과 ${d2}의 최소공배수 = <b>${L}</b> → ${fr(a, d1)} = ${fr(A, L)} · ${fr(b, d2)} = ${fr(B, L)}`);
+      sol += solStep('② 빼기', `${fr(A, L)} − ${fr(B, L)} = ${fr(A - B, L)} = <b>${ratHtml(ans)}</b> L`);
+      sol += `<div class="sol-why">💡 사용한 만큼 빼면 남은 양이에요. 이분모 분수는 <b>통분</b> 먼저!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 분자끼리, 분모끼리 빼서 ${fr(`${a} − ${b}`, `${d1} − ${d2}`)}라고 하면 안 돼요! 분모는 그대로 두고 분자끼리만 빼요.</div>`;
+      sol += `<div class="sol-final">정답: ${fr(a, d1)} − ${fr(b, d2)} = ${ratHtml(ans)} L</div>`;
+      return storyMake(5, q, opts, sol, '', { tmpl: 'u5_essay_expr', variant: variant, answer: `${a}/${d1} − ${b}/${d2}` });
+    }
+    /* mixed − fraction */
+    let w = pick([2, 3]), d1 = pick([3, 4, 5, 6]), n = rand(1, d1 - 1), d2 = pick([2, 3, 4, 5, 6, 8]), b = rand(1, d2 - 1);
+    if (d1 === d2 && n <= b) b = Math.max(1, b - 1);
+    let x1 = rat(w * d1 + n, d1), x2 = rat(b, d2);
+    for (let t = 0; t < 100 && ratSub(x1, x2).n <= 0; t++) { b = Math.max(1, b - 1); x2 = rat(b, d2); }
+    const ans = ratSub(x1, x2);
+    const L = lcm(d1, d2);
+    const Aimp = w * d1 + n;
+    const cA = Aimp * (L / d1), cB = b * (L / d2);
+    const mx = mixedHTML(w, n, d1, 'inline'), f2 = fr(b, d2, 'inline');
+    const correct = { h: `${mx} − ${f2}`, txt: `${w} ${n}/${d1} − ${b}/${d2}` };
+    const cands = [
+      { h: `${mx} + ${f2}`, txt: `${w} ${n}/${d1} + ${b}/${d2}` },
+      { h: `${f2} − ${mx}`, txt: `${b}/${d2} − ${w} ${n}/${d1}` },
+      { h: `${w} − ${fr(n, d1, 'inline')} − ${f2}`, txt: `${w} − ${n}/${d1} − ${b}/${d2}` },
+      { h: `${w} + ${fr(n, d1, 'inline')} + ${f2}`, txt: `${w} + ${n}/${d1} + ${b}/${d2}` }
+    ];
+    const opts = makeOpts(correct, shuffle(cands));
+    const q = `설탕이 ${mixedHTML(w, n, d1,'sm')} kg 있었어요. 그중 ${fr(b, d2)} kg을 사용했어요.<br>남은 설탕의 양을 구하는 식으로 알맞은 것은?`;
+    let sol = solStep('① 대분수를 가분수로', `${mixedHTML(w, n, d1)} = ${fr(Aimp, d1)}`);
+    sol += solStep('② 통분', `공통 분모 ${L} → ${fr(Aimp, d1)} = ${fr(cA, L)} · ${fr(b, d2)} = ${fr(cB, L)}`);
+    sol += solStep('③ 빼기', `${fr(cA, L)} − ${fr(cB, L)} = ${fr(cA - cB, L)} = <b>${ratHtml(ans)}</b> kg`);
+    sol += `<div class="sol-why">💡 대분수는 가분수로 바꾼 뒤 통분해서 빼요. 빼는 양이 분수 부분보다 크면 받아내림이 필요해요!</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 대분수 ${mixedHTML(w, n, d1)}을 ${w} − ${fr(n, d1)}로 바꾸면 안 돼요! ${mixedHTML(w, n, d1)}은 ${w} + ${fr(n, d1)}이에요.</div>`;
+    sol += `<div class="sol-final">정답: ${mixedHTML(w, n, d1)} − ${fr(b, d2)} = ${ratHtml(ans)} kg</div>`;
+    return storyMake(5, q, opts, sol, '', { tmpl: 'u5_essay_expr', variant: variant, answer: `${w} ${n}/${d1} − ${b}/${d2}` });
+  }
+
+  /* ============================================================
+     UNIT 6 — 다각형의 둘레와 넓이
+     ============================================================ */
+  function u6_story_garden() {
+    const variant = pick(['rectPair', 'convert', 'pond']);
+    if (variant === 'rectPair') {
+      let a, b, ok = false;
+      for (let t = 0; t < 100 && !ok; t++) { a = pick([8, 10, 12, 14, 15, 16, 18, 20, 24]); b = pick([4, 5, 6, 7, 8, 9, 10, 12]); ok = a !== b; }
+      const peri = (a + b) * 2, area = a * b;
+      const correctS = `둘레 ${peri} m, 넓이 ${area} m²`;
+      const cands = [
+        `둘레 ${a + b} m, 넓이 ${area} m²`,
+        `둘레 ${peri} m, 넓이 ${peri} m²`,
+        `둘레 ${area} m, 넓이 ${peri} m²`,
+        `둘레 ${peri} m, 넓이 ${a + b} m²`,
+        `둘레 ${a + b + 2} m, 넓이 ${area} m²`
+      ].map(s => ({ h: s, txt: s }));
+      const opts = makeOpts({ h: correctS, txt: correctS }, cands);
+      const q = `가로 ${a} m, 세로 ${b} m인 직사각형 모양의 화단이 있어요.<br>이 화단의 둘레와 넓이를 바르게 구한 것은?`;
+      let sol = solStep('① 둘레', `(가로 + 세로) × 2 = (${a} + ${b}) × 2 = ${a + b} × 2 = <b>${peri} m</b>`);
+      sol += solStep('② 넓이', `가로 × 세로 = ${a} × ${b} = <b>${area} m²</b>`);
+      sol += `<div class="sol-why">💡 직사각형 둘레 = (가로 + 세로) × 2, 넓이 = 가로 × 세로!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 둘레에서 × 2를 빼먹으면 ${a + b} m가 되어 틀려요! 둘레는 한 바퀴(두 변씩 두 번)라서 2배예요.</div>`;
+      sol += `<div class="sol-final">정답: ${correctS}</div>`;
+      return storyMake(6, q, opts, sol, '', { tmpl: 'u6_story_garden', variant: variant, answer: correctS });
+    }
+    if (variant === 'convert') {
+      const a = pick([1, 2, 3, 4]), b = pick([20, 30, 40, 50, 60, 70, 80, 90]);
+      const A = a * 100, area = A * b;
+      const q = `가로 ${a} m, 세로 ${b} cm인 직사각형 모양의 돗자리가 있어요.<br>이 돗자리의 넓이는 몇 cm²일까요?`;
+      const cands = nws([a * b, A + b, (A + b) * 2, area + 100, area - 100, a * 100 + b * 10], 'cm²');
+      let sol = solStep('① 단위 맞추기', `1 m = 100 cm → 가로 ${a} m = <b>${A} cm</b>`);
+      sol += solStep('② 넓이', `${A} × ${b} = <b>${comma(area)} cm²</b>`);
+      sol += `<div class="sol-why">💡 넓이를 구할 때는 가로와 세로의 단위를 <b>같은 cm</b>로 맞춘 뒤 곱해요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 단위를 바꾸지 않고 ${a} × ${b} = ${a * b} cm²로 계산하면 안 돼요! m를 cm로 바꿔야 해요.</div>`;
+      sol += `<div class="sol-final">정답: ${comma(area)} cm²</div>`;
+      return storyMake(6, q, numOpts(area, cands, 'cm²'), sol, '', { tmpl: 'u6_story_garden', variant: variant, answer: area });
+    }
+    /* pond: rectangle − square */
+    let a, b, ok = false;
+    for (let t = 0; t < 100 && !ok; t++) { a = pick([8, 10, 12, 14, 15, 16, 18, 20]); b = pick([6, 7, 8, 9, 10, 12]); ok = a !== b; }
+    const c = pick([2, 3, 4, 5]);
+    const total = a * b, area = total - c * c;
+    const q = `가로 ${a} m, 세로 ${b} m인 직사각형 모양의 화단 가운데에 한 변이 ${c} m인 정사각형 분수대를 놓았어요.<br>분수대를 뺀 화단의 넓이는 몇 m²일까요?`;
+    const cands = nws([total, total + c * c, total - c, (a - c) * (b - c), area + c], 'm²');
+    let sol = solStep('① 화단 전체 넓이', `${a} × ${b} = <b>${total} m²</b>`);
+    sol += solStep('② 분수대 넓이', `${c} × ${c} = <b>${c * c} m²</b>`);
+    sol += solStep('③ 빼기', `${total} − ${c * c} = <b>${area} m²</b>`);
+    sol += `<div class="sol-why">💡 전체 직사각형 넓이에서 정사각형 분수대 넓이를 빼요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: (${a} − ${c}) × (${b} − ${c}) = ${(a - c) * (b - c)}처럼 계산하면 분수대가 모서리에 붙어 있을 때만 맞는 값이에요. 가운데 있을 땐 전체 − 분수대!</div>`;
+    sol += `<div class="sol-final">정답: ${area} m²</div>`;
+    return storyMake(6, q, numOpts(area, cands, 'm²'), sol, '', { tmpl: 'u6_story_garden', variant: variant, answer: area });
+  }
+
+  function u6_essay_formula() {
+    const shape = pick(['tri', 'para', 'rhom', 'trap']);
+    if (shape === 'tri') {
+      let b, h;
+      do { b = pick([6, 8, 10, 12, 14, 16, 18, 20]); h = pick([4, 5, 6, 7, 8, 9, 10, 12]); } while ((b * h) % 2 !== 0);
+      const val = b * h / 2;
+      const expr = `${b} × ${h} ÷ 2`;
+      const raw = [
+        { s: `${b} × ${h}`, v: b * h }, { s: `(${b} + ${h}) ÷ 2`, v: (b + h) / 2 }, { s: `${b} × ${h} × 2`, v: b * h * 2 },
+        { s: `(${b} + ${h}) × 2`, v: (b + h) * 2 }, { s: `${b} + ${h}`, v: b + h }, { s: `${b} × 2 + ${h}`, v: b * 2 + h }
+      ].filter(x => x.v !== val).map(x => ({ h: x.s, txt: x.s }));
+      const opts = makeOpts({ h: expr, txt: expr }, raw);
+      const q = `밑변이 ${b} cm, 높이가 ${h} cm인 삼각형 모양의 깃발이 있어요.<br>깃발의 넓이를 구하는 식으로 알맞은 것은?`;
+      let sol = solStep('① 공식', '삼각형의 넓이 = 밑변 × 높이 ÷ 2');
+      sol += solStep('② 식 세우기', `${b} × ${h} ÷ 2`);
+      sol += solStep('③ 계산', `${b} × ${h} = ${b * h} → ${b * h} ÷ 2 = <b>${val} cm²</b>`);
+      sol += `<div class="sol-why">💡 같은 삼각형 2개를 붙이면 평행사변형이 돼요. 그래서 ÷ 2!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ÷ 2를 빼먹으면 ${b * h} cm²가 되어 실제 넓이의 2배가 돼요!</div>`;
+      sol += `<div class="sol-final">정답: ${expr} = ${val} cm²</div>`;
+      return storyMake(6, q, opts, sol, '', { tmpl: 'u6_essay_formula', variant: shape, answer: expr });
+    }
+    if (shape === 'para') {
+      const b = pick([6, 8, 10, 12, 14, 16, 18, 20]), h = pick([3, 4, 5, 6, 7, 8, 9, 10, 12]);
+      const val = b * h;
+      const expr = `${b} × ${h}`;
+      const raw = [
+        { s: `${b} × ${h} ÷ 2`, v: b * h / 2 }, { s: `(${b} + ${h}) × 2`, v: (b + h) * 2 }, { s: `${b} + ${h}`, v: b + h },
+        { s: `${b} × ${h} × 2`, v: b * h * 2 }, { s: `${b} × 2 + ${h}`, v: b * 2 + h }
+      ].filter(x => x.v !== val).map(x => ({ h: x.s, txt: x.s }));
+      const opts = makeOpts({ h: expr, txt: expr }, raw);
+      const q = `밑변이 ${b} cm, 높이가 ${h} cm인 평행사변형 모양의 화단이 있어요.<br>화단의 넓이를 구하는 식으로 알맞은 것은?`;
+      let sol = solStep('① 공식', '평행사변형의 넓이 = 밑변 × 높이');
+      sol += solStep('② 식 세우기', `${b} × ${h}`);
+      sol += solStep('③ 계산', `${b} × ${h} = <b>${val} cm²</b>`);
+      sol += `<div class="sol-why">💡 평행사변형은 밑변 × 높이! 삼각형과 달리 ÷ 2를 하지 않아요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 삼각형 공식처럼 ÷ 2를 하면 ${b * h / 2} cm²가 되어 절반이 돼요!</div>`;
+      sol += `<div class="sol-final">정답: ${expr} = ${val} cm²</div>`;
+      return storyMake(6, q, opts, sol, '', { tmpl: 'u6_essay_formula', variant: shape, answer: expr });
+    }
+    if (shape === 'rhom') {
+      const d1 = pick([4, 6, 8, 10, 12, 14, 16, 18, 20]);
+      let d2 = pick([4, 6, 8, 10, 12, 14, 16, 18, 20]); if (d2 === d1) d2 = d1 === 20 ? 18 : d1 + 2;
+      const val = d1 * d2 / 2;
+      const expr = `${d1} × ${d2} ÷ 2`;
+      const raw = [
+        { s: `${d1} × ${d2}`, v: d1 * d2 }, { s: `(${d1} + ${d2}) ÷ 2`, v: (d1 + d2) / 2 }, { s: `${d1} × ${d2} × 2`, v: d1 * d2 * 2 },
+        { s: `${d1} + ${d2}`, v: d1 + d2 }, { s: `(${d1} + ${d2}) × 2`, v: (d1 + d2) * 2 }
+      ].filter(x => x.v !== val).map(x => ({ h: x.s, txt: x.s }));
+      const opts = makeOpts({ h: expr, txt: expr }, raw);
+      const q = `두 대각선의 길이가 각각 ${d1} cm, ${d2} cm인 마름모 모양의 연이 있어요.<br>연의 넓이를 구하는 식으로 알맞은 것은?`;
+      let sol = solStep('① 공식', '마름모의 넓이 = 한 대각선 × 다른 대각선 ÷ 2');
+      sol += solStep('② 식 세우기', `${d1} × ${d2} ÷ 2`);
+      sol += solStep('③ 계산', `${d1} × ${d2} = ${d1 * d2} → ${d1 * d2} ÷ 2 = <b>${val} cm²</b>`);
+      sol += `<div class="sol-why">💡 마름모는 두 대각선으로 자르면 직사각형의 절반! 그래서 ÷ 2!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ÷ 2를 빼먹으면 ${d1 * d2} cm²가 되어 실제 넓이의 2배가 돼요!</div>`;
+      sol += `<div class="sol-final">정답: ${expr} = ${val} cm²</div>`;
+      return storyMake(6, q, opts, sol, '', { tmpl: 'u6_essay_formula', variant: shape, answer: expr });
+    }
+    /* trapezoid */
+    let a, b, h;
+    do { a = rand(3, 9); b = rand(10, 20); h = pick([4, 5, 6, 7, 8, 9, 10, 12]); } while (((a + b) * h) % 2 !== 0);
+    const val = (a + b) * h / 2;
+    const expr = `(${a} + ${b}) × ${h} ÷ 2`;
+    const raw = [
+      { s: `(${a} + ${b}) × ${h}`, v: (a + b) * h }, { s: `${a} × ${b} × ${h} ÷ 2`, v: a * b * h / 2 },
+      { s: `(${a} + ${b}) ÷ 2`, v: (a + b) / 2 }, { s: `(${a} + ${b}) × ${h} × 2`, v: (a + b) * h * 2 },
+      { s: `${a} + ${b} + ${h}`, v: a + b + h }, { s: `(${a} + ${b}) × 2 ÷ ${h}`, v: (a + b) * 2 / h }
+    ].filter(x => x.v !== val).map(x => ({ h: x.s, txt: x.s }));
+    const opts = makeOpts({ h: expr, txt: expr }, raw);
+    const q = `윗변이 ${a} cm, 아랫변이 ${b} cm, 높이가 ${h} cm인 사다리꼴 모양의 화단이 있어요.<br>화단의 넓이를 구하는 식으로 알맞은 것은?`;
+    let sol = solStep('① 공식', '사다리꼴의 넓이 = (윗변 + 아랫변) × 높이 ÷ 2');
+    sol += solStep('② 식 세우기', `(${a} + ${b}) × ${h} ÷ 2`);
+    sol += solStep('③ 계산', `${a} + ${b} = ${a + b} → ${a + b} × ${h} = ${(a + b) * h} → ÷ 2 = <b>${val} cm²</b>`);
+    sol += `<div class="sol-why">💡 사다리꼴 2개를 뒤집어 붙이면 평행사변형! 그래서 (윗변 + 아랫변) × 높이 ÷ 2예요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: ÷ 2를 빼먹으면 ${(a + b) * h} cm²가 되어 2배! 괄호로 (윗변 + 아랫변)을 먼저 묶는 것도 잊지 마세요.</div>`;
+    sol += `<div class="sol-final">정답: ${expr} = ${val} cm²</div>`;
+    return storyMake(6, q, opts, sol, '', { tmpl: 'u6_essay_formula', variant: shape, answer: expr });
+  }
+
+  /* ============================================================
+     Registry + generator
+     ============================================================ */
+  const STORY_TEMPLATES = {
+    1: [['u1_story_shop', u1_story_shop], ['u1_essay_expr', u1_essay_expr]],
+    2: [['u2_story_pack', u2_story_pack], ['u2_story_cycle', u2_story_cycle]],
+    3: [['u3_essay_rule', u3_essay_rule], ['u3_story_predict', u3_story_predict]],
+    4: [['u4_story_compare', u4_story_compare], ['u4_essay_steps', u4_essay_steps]],
+    5: [['u5_story_addsub', u5_story_addsub], ['u5_essay_expr', u5_essay_expr]],
+    6: [['u6_story_garden', u6_story_garden], ['u6_essay_formula', u6_essay_formula]]
+  };
+  const STORY_TEMPLATE_IDS = [];
+  for (let u = 1; u <= 6; u++) STORY_TEMPLATES[u].forEach(t => STORY_TEMPLATE_IDS.push({ id: t[0], unit: u }));
+  const lastPick = {};
+  function gen(unit) {
+    const u = Number(unit); const arr = STORY_TEMPLATES[u];
+    if (!arr || !arr.length) return null;
+    let idx = Math.floor(Math.random() * arr.length);
+    if (arr.length > 1 && lastPick[u] === idx) idx = (idx + 1) % arr.length;
+    lastPick[u] = idx;
+    const t = arr[idx];
+    let q = null;
+    try { q = t[1](); } catch (e) { q = null; }
+    if (!q) { const alt = arr[(idx + 1) % arr.length]; q = alt[1](); if (q && !q.meta.tmpl) q.meta.tmpl = alt[0]; }
+    if (q) { if (!q.meta) q.meta = {}; q.meta.story = true; if (!q.meta.tmpl) q.meta.tmpl = t[0]; }
+    return q;
+  }
+  function genTemplate(id) {
+    for (let u = 1; u <= 6; u++) for (let i = 0; i < STORY_TEMPLATES[u].length; i++) if (STORY_TEMPLATES[u][i][0] === id) return STORY_TEMPLATES[u][i][1]();
+    return null;
+  }
+
+  window.EaglesStory = { gen: gen, genTemplate: genTemplate, templates: STORY_TEMPLATE_IDS.slice(), count: STORY_TEMPLATE_IDS.length };
+  if (window.__eagles) {
+    window.__eagles.story = { gen: gen, genTemplate: genTemplate, templates: STORY_TEMPLATE_IDS.slice(), count: STORY_TEMPLATE_IDS.length };
+  }
 })();
 
 })();
