@@ -15101,7 +15101,7 @@ return QRCode;
     const hrs = [
       { id: 'golden', name: '황금 폭죽', emoji: '🎆', cur: L.sfReached ? 1 : 0, target: 1, curTxt: '첫 토너먼트 4강 진출 (' + (L.sfReached ? '달성 ✓' : '도전 전') + ')' },
       { id: 'lightning', name: '번개 낙뢰', emoji: '🌩️', cur: maxD, target: 150, curTxt: '150m+ 장외홈런 (' + maxD + 'm)' },
-      { id: 'smash', name: '전광판 파괴 + 도깨비 쾅!', emoji: '💥', cur: (maxD >= 160 || c.grade === 'SS') ? 1 : 0, target: 1, curTxt: '160m+ 또는 SS 등급 (최고 ' + maxD + 'm · ' + c.grade + ')' },
+      { id: 'smash', name: '전광판 파괴!', emoji: '💥', cur: (maxD >= 160 || c.grade === 'SS') ? 1 : 0, target: 1, curTxt: '160m+ 또는 SS 등급 (최고 ' + maxD + 'm · ' + c.grade + ')' },
       { id: 'festival', name: '불꽃축제', emoji: '🎉', cur: totalDays, target: 7, curTxt: '일일 미션 누적 7일 (' + totalDays + ' / 7)' }
     ];
     return { bat: bats, trail: trails, hr: hrs };
@@ -15870,7 +15870,7 @@ return QRCode;
         ctx.globalAlpha = 1;
       }
     } else if (f.hr === 'smash') {
-      /* 전광판 파괴 + 도깨비 쾅! */
+      /* 전광판 파괴! */
       if (age < 1.9) {
         const cx = W * 0.5, cy = H * 0.20;
         const k = Math.min(1, age / 1.9);
@@ -15891,8 +15891,8 @@ return QRCode;
         ctx.globalAlpha = Math.min(1, ta * 2.2);
         ctx.font = '900 ' + Math.round(34 * k0 * (1 + 0.25 * Math.min(1, age * 5))) + 'px "Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = Math.max(4, 8 * k0); ctx.strokeStyle = '#7a1a00'; ctx.strokeText('💥 전광판 파괴! 도깨비 쾅!', W * 0.5, H * 0.30);
-        ctx.fillStyle = '#ffe23a'; ctx.fillText('💥 전광판 파괴! 도깨비 쾅!', W * 0.5, H * 0.30);
+        ctx.lineWidth = Math.max(4, 8 * k0); ctx.strokeStyle = '#7a1a00'; ctx.strokeText('💥 전광판 파괴!', W * 0.5, H * 0.30);
+        ctx.fillStyle = '#ffe23a'; ctx.fillText('💥 전광판 파괴!', W * 0.5, H * 0.30);
         ctx.restore();
         ctx.globalAlpha = 1;
       }
