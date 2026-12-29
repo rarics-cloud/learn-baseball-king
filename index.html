@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
 <title>학습야구왕</title>
 <style>
 :root{
@@ -1323,8 +1323,9 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 <div id="app">
 
   <!-- ================= LOBBY ================= -->
-  <section class="screen" id="screen-lobby">
+  <section class="screen" id="screen-lobby" hidden>
     <header class="lobby-head">
+      <button class="btn-ghost sem-back" id="lobby-semester-btn" type="button">← 학기 선택</button>
       <div class="logo">
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <defs>
@@ -1344,6 +1345,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         </div>
       </div>
       <div class="head-stats">
+        <div class="lobby-career" id="lobby-career"></div>
         <button class="avatar-btn" id="lobby-avatar-btn" type="button" aria-label="선수 기록 카드 열기" title="선수 기록 카드">
           <span class="avatar-clip"><img id="lobby-avatar-img" alt="선수 프로필 사진" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgMjIwIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjIyMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgbWVldCI+CjxkZWZzPgo8cmFkaWFsR3JhZGllbnQgaWQ9ImFiZyIgY3g9IjUwJSIgY3k9IjMwJSIgcj0iODAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMzQxN2EiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE5MzAiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImFqIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY5YTNkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTg1ZDA0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJhYyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzI0NDU3ZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzMjY0NSIvPjwvbGluZWFyR3JhZGllbnQ+CjxjbGlwUGF0aCBpZD0iYXZjIj48Y2lyY2xlIGN4PSIxMTAiIGN5PSIxMTAiIHI9IjExMCIvPjwvY2xpcFBhdGg+CjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2F2YykiPgo8cmVjdCB3aWR0aD0iMjIwIiBoZWlnaHQ9IjIyMCIgZmlsbD0idXJsKCNhYmcpIi8+CjxjaXJjbGUgY3g9IjM2IiBjeT0iMzYiIHI9IjQuNSIgZmlsbD0iI2ZmZDc2YSIgb3BhY2l0eT0iLjU1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSIyNiIgcj0iMy41IiBmaWxsPSIjZmZkNzZhIiBvcGFjaXR5PSIuNCIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iNTYiIHI9IjMuNSIgZmlsbD0iI2ZmZDc2YSIgb3BhY2l0eT0iLjQiLz4KPGNpcmNsZSBjeD0iMTg0IiBjeT0iMzYiIHI9IjQuNSIgZmlsbD0iI2ZmZDc2YSIgb3BhY2l0eT0iLjU1Ii8+PGNpcmNsZSBjeD0iMTY2IiBjeT0iMjYiIHI9IjMuNSIgZmlsbD0iI2ZmZDc2YSIgb3BhY2l0eT0iLjQiLz48Y2lyY2xlIGN4PSIxOTYiIGN5PSI1NiIgcj0iMy41IiBmaWxsPSIjZmZkNzZhIiBvcGFjaXR5PSIuNCIvPgo8cmVjdCB4PSI5NSIgeT0iMTM2IiB3aWR0aD0iMzAiIGhlaWdodD0iMjgiIHJ4PSIxMCIgZmlsbD0iI2YyYjk4YSIvPgo8cGF0aCBkPSJNMjggMjIwIEMzMiAxNzYgNjQgMTU4IDExMCAxNTggQzE1NiAxNTggMTg4IDE3NiAxOTIgMjIwIFoiIGZpbGw9InVybCgjYWopIi8+CjxwYXRoIGQ9Ik0yNiAyMjAgQzMwIDE4MiA1MCAxNjYgODYgMTYwIEw3OCAyMjAgWiIgZmlsbD0iIzEzMjY0NSIvPgo8cGF0aCBkPSJNMTk0IDIyMCBDMTkwIDE4MiAxNzAgMTY2IDEzNCAxNjAgTDE0MiAyMjAgWiIgZmlsbD0iIzEzMjY0NSIvPgo8cGF0aCBkPSJNODggMTU4IEwxMTAgMTc4IEwxMzIgMTU4IEwxMjQgMTU1IEwxMTAgMTY5IEw5NiAxNTUgWiIgZmlsbD0iI2ZmZmFmMyIvPgo8Y2lyY2xlIGN4PSIxMTAiIGN5PSIyMDIiIHI9IjEyIiBmaWxsPSIjZmZkNzZhIi8+CjxwYXRoIGQ9Ik0xMDYgMTkxIEwxMTQgMTkxIEwxMTQgMjA3IEwxMTggMjA3IEwxMTggMjExIEwxMDcgMjExIEwxMDcgMjA3IEwxMTAgMjA3IEwxMTAgMTk1IEwxMDYgMTk1IFoiIGZpbGw9IiMwYjE5MzAiLz4KPGNpcmNsZSBjeD0iNjUiIGN5PSIxMTQiIHI9IjgiIGZpbGw9IiNmMmI5OGEiLz48Y2lyY2xlIGN4PSIxNTUiIGN5PSIxMTQiIHI9IjgiIGZpbGw9IiNmMmI5OGEiLz4KPGVsbGlwc2UgY3g9IjExMCIgY3k9IjEwOCIgcng9IjQ0IiByeT0iNDIiIGZpbGw9IiNmOGM5YTAiLz4KPHBhdGggZD0iTTY2IDkzIEw3MiA5MyBMNzEgMTE4IEw2NiAxMTQgWiIgZmlsbD0iIzExMTgyNyIvPgo8cGF0aCBkPSJNMTU0IDkzIEwxNDggOTMgTDE0OSAxMTggTDE1NCAxMTQgWiIgZmlsbD0iIzExMTgyNyIvPgo8cGF0aCBkPSJNNjMgODYgQzYxIDQ2IDg0IDI0IDExMCAyNCBDMTM2IDI0IDE1OSA0NiAxNTcgODYgWiIgZmlsbD0idXJsKCNhYykiLz4KPHBhdGggZD0iTTExMCAzNCBDMTE4IDQyIDEyMyA0NyAxMjEgNTcgQzEyMCA1MyAxMTggNTIgMTE2IDUxIEMxMTggNTcgMTE1IDYzIDExMCA2NSBDMTA0IDYzIDEwMCA1NyAxMDIgNTEgQzEwNCA1NCAxMDcgNTMgMTA3IDQ4IEMxMDcgNDIgMTA4IDM3IDExMCAzNCBaIiBmaWxsPSIjZmY5YTNkIi8+CjxwYXRoIGQ9Ik0xMTAgNDQgQzExNCA0OSAxMTYgNTIgMTE1IDU4IEMxMTQgNTUgMTEyIDU1IDExMSA1NCBDMTEyIDU4IDExMCA2MSAxMDggNjIgQzEwNSA2MCAxMDQgNTcgMTA1IDU0IEMxMDcgNTUgMTA4IDUzIDEwOSA1MCBaIiBmaWxsPSIjZmZkNzZhIi8+CjxwYXRoIGQ9Ik02MCA4NCBDNzggNzAgMTQyIDcwIDE2MCA4NCBDMTY5IDkxIDE2MiAxMDAgMTQ4IDk3IEw3MiA5NyBDNTggMTAwIDUxIDkxIDYwIDg0IFoiIGZpbGw9IiNmZjZhMDAiIHN0cm9rZT0iI2I4NGEwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMTEwIiBjeT0iMjciIHI9IjUuNSIgZmlsbD0iI2ZmZDc2YSIgc3Ryb2tlPSIjYjg0YTAwIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTY5IDkzIEwxNTEgOTMgTDE1MSAxMDEgUTE0MCAxMDUgMTMwIDEwMSBRMTIwIDEwNSAxMTAgMTAxIFExMDAgMTA1IDkwIDEwMSBRODAgMTA1IDY5IDEwMSBaIiBmaWxsPSIjMTExODI3Ii8+CjxjaXJjbGUgY3g9Ijg4IiBjeT0iMTE1IiByPSIxNCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMjUpIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSIxMzIiIGN5PSIxMTUiIHI9IjE0IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LC4yNSkiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxwYXRoIGQ9Ik0xMDIgMTE0IFExMTAgMTA5IDExOCAxMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTc0IDExMyBMNjcgMTExIE0xNDYgMTEzIEwxNTMgMTExIiBmaWxsPSJub25lIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxlbGxpcHNlIGN4PSI4OCIgY3k9IjExNSIgcng9IjQiIHJ5PSI1IiBmaWxsPSIjMTMyNjQ1Ii8+PGVsbGlwc2UgY3g9IjEzMiIgY3k9IjExNSIgcng9IjQiIHJ5PSI1IiBmaWxsPSIjMTMyNjQ1Ii8+CjxjaXJjbGUgY3g9Ijg5LjUiIGN5PSIxMTMuMyIgcj0iMS42IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTMzLjUiIGN5PSIxMTMuMyIgcj0iMS42IiBmaWxsPSIjZmZmIi8+CjxjaXJjbGUgY3g9Ijc3IiBjeT0iMTM1IiByPSI1LjUiIGZpbGw9IiNmZjliN2EiIG9wYWNpdHk9Ii41NSIvPjxjaXJjbGUgY3g9IjE0MyIgY3k9IjEzNSIgcj0iNS41IiBmaWxsPSIjZmY5YjdhIiBvcGFjaXR5PSIuNTUiLz4KPHBhdGggZD0iTTk2IDEzNSBRMTEwIDE0NyAxMjQgMTM1IiBmaWxsPSJub25lIiBzdHJva2U9IiM3YzJkMTIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjwvZz4KPC9zdmc+"></span>
           <svg class="avatar-flame" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1930" stroke="#ffd76a" stroke-width="2"/><path d="M16 5 C21 10 24 13 22 20 C21 17 19 16 18 15 C19 19 17 24 14 26 C11 24 8 21 9 17 C11 19 12 18 12 15 C12 12 14 8 16 5 Z" fill="#ff8c2b"/><path d="M15.5 14 C18 17 19 18 18 22 C17 20 16 20 15.5 19 C15 21 14 23 12.5 24 C11 22 10 20 10.5 18 C11.5 19 12 18.5 12 17 C12 15.5 13.5 14 15.5 14 Z" fill="#fde047"/></svg>
@@ -1354,7 +1356,8 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       </div>
       <div class="head-tools">
         <button class="gloss-cta" id="lobby-gloss-btn" type="button">📖 단어 비밀해독집</button>
-        <button class="derby-cta" id="lobby-derby-btn" type="button">⚾ 홈런 더비</button>
+        <button class="derby-cta tourney-cta" id="lobby-tourney-btn" type="button">🏆 토너먼트</button>
+        <button class="weak-cta" id="lobby-weak-btn" type="button">💪 약점 보완</button>
         <button class="icon-btn" id="lobby-mute" type="button" aria-label="소리 켜기/끄기">🔊</button>
       </div>
     </header>
@@ -1687,6 +1690,515 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   <div id="fx-layer" aria-hidden="true"></div>
 
 </div>
+<style id="v53-css">
+/* =====================================================================
+   v5.3 — 타이틀 · 학기 선택 · 🏆 토너먼트 · 💪 약점 보완 · 선수 등급/연봉
+   ===================================================================== */
+/* ---------- title screen ---------- */
+#screen-title{overflow:hidden;}
+.title-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.4vh,14px);cursor:pointer;overflow:hidden;
+  background:radial-gradient(900px 560px at 50% 18%,#22477f 0%,#0e2244 46%,#071021 100%);}
+.title-stage::before{content:"";position:absolute;inset:-20%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,214,106,.06) 0deg 6deg,transparent 6deg 18deg);animation:titleSpin 46s linear infinite;}
+@keyframes titleSpin{to{transform:rotate(360deg);}}
+.title-kicker{position:relative;font-size:clamp(13px,1.8vw,18px);font-weight:900;color:#ffb469;letter-spacing:3px;z-index:1;}
+.title-logo{position:relative;margin:0;font-size:clamp(52px,10vw,112px);font-weight:900;letter-spacing:-3px;line-height:1;z-index:1;
+  background:linear-gradient(180deg,#fff6d8 0%,#ffd76a 46%,#ff8c2b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 rgba(120,45,0,.55)) drop-shadow(0 12px 24px rgba(0,0,0,.5));}
+.title-mascot{position:relative;width:clamp(170px,30vh,300px);aspect-ratio:1;z-index:1;animation:titleBounce 1.7s ease-in-out infinite;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));}
+.title-mascot svg{width:100%;height:100%;display:block;}
+@keyframes titleBounce{0%,100%{transform:translateY(0) rotate(-2.5deg);}50%{transform:translateY(-12px) rotate(2.5deg);}}
+.title-tap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px;animation:titlePulse 1.15s ease-in-out infinite;}
+.title-tap-main{font-size:clamp(34px,5.6vw,62px);font-weight:900;color:#fff;letter-spacing:-1px;text-shadow:0 4px 0 #b84a00,0 0 26px rgba(255,150,40,.85);}
+.title-tap-sub{font-size:clamp(13px,1.7vw,20px);font-weight:900;color:#ffd76a;letter-spacing:5px;}
+@keyframes titlePulse{0%,100%{transform:scale(1);opacity:.94;}50%{transform:scale(1.07);opacity:1;}}
+.title-foot{position:relative;z-index:1;font-size:clamp(12px,1.5vw,16px);font-weight:800;color:#b9c7dd;margin-top:2px;}
+
+/* ---------- semester select ---------- */
+#screen-semester{overflow:auto;background:radial-gradient(1100px 640px at 50% -8%,#1d3a66 0%,#0b1930 58%,#071021 100%);}
+.sem-head{display:flex;align-items:center;justify-content:center;gap:10px;padding:clamp(8px,2vh,20px) 16px 6px;flex:none;text-align:center;}
+.sem-head-title{font-size:clamp(24px,3.4vw,38px);font-weight:900;color:#fff;letter-spacing:-.6px;}
+.sem-head-title b{color:#ff9a3d;}
+.sem-head-sub{font-size:clamp(12.5px,1.5vw,16px);font-weight:800;color:#9fb2cf;margin-top:3px;}
+.sem-grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);padding:clamp(8px,2vh,18px) clamp(12px,4vw,54px);align-content:center;min-height:0;}
+@media (max-width: 880px){ .sem-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;} }
+.sem-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
+  min-height:clamp(150px,30vh,270px);border-radius:22px;padding:14px 12px;background:linear-gradient(180deg,#fffaf3,#ffe9d2);color:#0b1930;
+  border:3.5px solid #ff8c2b;box-shadow:0 7px 0 rgba(0,0,0,.3),0 14px 28px rgba(0,0,0,.35);cursor:pointer;transition:transform .1s;font-family:inherit;}
+.sem-card:active{transform:translateY(3px);}
+.sem-card.open:hover{transform:translateY(-3px);}
+.sem-card.coming{background:linear-gradient(180deg,#1e3a63,#132645);color:#fff;border:2.5px dashed rgba(255,255,255,.28);box-shadow:none;cursor:pointer;}
+.sem-badge{position:absolute;right:10px;top:10px;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:900;letter-spacing:1px;
+  background:#16a34a;color:#fff;border:2px solid #86efac;}
+.sem-card.coming .sem-badge{background:rgba(255,106,0,.16);border-color:#ff8c2b;color:#ffb469;}
+.sem-short{font-size:clamp(46px,7vw,92px);font-weight:900;letter-spacing:-2px;line-height:1;color:#ff6a00;text-shadow:0 3px 0 rgba(180,74,0,.35);}
+.sem-card.coming .sem-short{color:rgba(255,255,255,.28);text-shadow:none;}
+.sem-label{font-size:clamp(17px,2vw,24px);font-weight:900;}
+.sem-desc{font-size:clamp(11.5px,1.2vw,13.5px);font-weight:800;color:#64748b;line-height:1.3;word-break:keep-all;}
+.sem-card.coming .sem-desc{color:#9fb2cf;}
+.sem-go{margin-top:6px;min-height:44px;padding:0 20px;border-radius:13px;font-size:clamp(15px,1.7vw,19px);font-weight:900;display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;box-shadow:0 4px 0 #b84a00;}
+.sem-card.coming .sem-go{background:rgba(255,255,255,.08);color:#cbd5e1;box-shadow:none;border:1.5px solid rgba(255,255,255,.18);}
+.sem-card.shake{animation:shake .36s;}
+.sem-msg{flex:none;text-align:center;min-height:30px;font-size:clamp(13px,1.5vw,16px);font-weight:900;color:#ffd76a;padding:0 16px 10px;}
+.sem-back-sm{position:absolute;left:12px;top:12px;}
+
+/* ---------- lobby v5.3 additions ---------- */
+.weak-cta{background:linear-gradient(180deg,#86efac,#22c55e);color:#063a1e;font-weight:900;font-size:17px;border-radius:14px;min-height:52px;padding:0 16px;box-shadow:0 4px 0 #15803d;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.weak-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #15803d;}
+.tourney-cta{background:linear-gradient(180deg,#ffe07a,#f5a623);}
+.sem-back{font-size:14.5px;min-height:46px;padding:0 12px;}
+.lobby-career{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:3px 10px;min-width:112px;}
+.lobby-career .lc-row{display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.lobby-career .lc-team{font-size:11.5px;font-weight:900;color:#ffd76a;}
+.lobby-career .lc-salary{font-size:12px;font-weight:900;color:#fde68a;}
+.lobby-career .grade-badge{font-size:12.5px;padding:1px 7px;min-width:0;}
+@media (max-width: 1400px){
+  .logo-sub{display:none;}
+  .logo-title{font-size:20px;}
+  .logo svg{width:44px;height:44px;}
+  .lobby-head{gap:9px;padding:6px 14px;}
+  .head-stats{gap:6px;}
+  .head-stats .stat-chip:last-child{display:none;}
+  .stat-chip{min-width:68px;padding:4px 8px;}
+  .stat-chip .v{font-size:17px;}
+  .lobby-career{min-width:98px;padding:2px 8px;}
+  .lobby-career .lc-team{font-size:10.5px;}
+  .lobby-career .grade-badge{font-size:11.5px;padding:1px 6px;}
+  .lobby-career .lc-salary{font-size:11px;}
+  .head-tools .gloss-cta,.head-tools .weak-cta,.head-tools .tourney-cta{font-size:15px;min-height:48px;padding:0 11px;}
+  .icon-btn{width:48px;height:48px;}
+  .sem-back{min-height:44px;padding:0 9px;font-size:13px;}
+}
+@media (max-width: 1240px){ .lobby-career{display:none;} }
+@media (max-width: 1120px){ .head-tools{gap:5px;} .weak-cta,.tourney-cta{font-size:15px;padding:0 11px;} .sem-back{font-size:13px;padding:0 8px;} }
+
+/* ---------- grade badges & salary ---------- */
+.grade-badge{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:3px 12px;border-radius:999px;font-size:19px;font-weight:900;letter-spacing:.5px;color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:0 3px 0 rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap;}
+.grade-badge.sm{font-size:12.5px;min-width:30px;padding:1px 8px;border-width:1.5px;box-shadow:none;}
+.grade-badge.g-d{background:linear-gradient(180deg,#94a3b8,#64748b);}
+.grade-badge.g-dp{background:linear-gradient(180deg,#9fb0c4,#526075);}
+.grade-badge.g-c{background:linear-gradient(180deg,#c98a4b,#8a5622);}
+.grade-badge.g-cp{background:linear-gradient(180deg,#d19a5b,#9a6428);}
+.grade-badge.g-b{background:linear-gradient(180deg,#60a5fa,#2563eb);}
+.grade-badge.g-bp{background:linear-gradient(180deg,#38bdf8,#0369a1);}
+.grade-badge.g-a{background:linear-gradient(180deg,#a78bfa,#6d28d9);}
+.grade-badge.g-ap{background:linear-gradient(180deg,#f472b6,#be185d);}
+.grade-badge.g-s{background:linear-gradient(180deg,#fde047,#f59e0b);color:#7c2d12;text-shadow:none;}
+.grade-badge.g-ss{background:linear-gradient(120deg,#fde047,#ff8c2b 35%,#f472b6 62%,#60a5fa 88%);color:#3b0764;text-shadow:none;border-color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 14px rgba(253,224,71,.85);}
+.salary-tag{display:inline-flex;align-items:center;gap:3px;padding:3px 11px;border-radius:999px;font-weight:900;font-size:15.5px;white-space:nowrap;
+  background:linear-gradient(180deg,#fff7d6,#fde68a);color:#7c2d12;border:2px solid #f59e0b;box-shadow:0 2px 0 #d97706;}
+.salary-tag.lg{font-size:19px;padding:4px 14px;}
+.role-tag{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-weight:900;font-size:12.5px;background:#132645;color:#ffd76a;white-space:nowrap;}
+
+/* ---------- unified sticky player-card hero ---------- */
+.pc-card{position:relative;}
+#pc-hero{flex:none;display:flex;align-items:center;gap:14px;padding:8px 18px 9px;background:#fffaf3;border-bottom:2.5px solid #fdba74;box-shadow:0 6px 14px rgba(11,25,48,.12);z-index:4;flex-wrap:nowrap;min-height:0;}
+.pc-hero-ava{position:relative;flex:none;width:clamp(86px,13vh,112px);height:clamp(86px,13vh,112px);border-radius:18px;border:2.5px solid #93c5fd;overflow:visible;
+  background:radial-gradient(circle at 50% 38%,#e0f2fe 0%,#bae6fd 62%,#7dd3fc 100%);}
+.pc-hero-main{width:100%;height:100%;border-radius:16px;overflow:hidden;display:block;}
+.pc-hero-main svg{width:100%;height:100%;display:block;}
+.pc-hero-circle{position:absolute;right:-10px;bottom:-8px;width:46%;height:46%;border-radius:50%;overflow:hidden;border:3px solid #ff8c2b;background:#132645;box-shadow:0 0 0 2px #fffaf3,0 3px 8px rgba(0,0,0,.25);}
+.pc-hero-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;}
+.pc-hero-name{font-size:clamp(19px,2.4vh,24px);font-weight:900;color:#0b1930;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pc-hero-name .num{color:#c2410c;font-size:.82em;margin-left:2px;}
+.pc-hero-team{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:clamp(13px,1.6vh,15.5px);font-weight:900;color:#c2410c;}
+.pc-hero-team .rank{display:inline-flex;align-items:center;padding:1px 9px;border-radius:999px;background:#132645;color:#ffd76a;font-size:.86em;white-space:nowrap;}
+.pc-hero-team .rank.top{background:linear-gradient(180deg,#fde047,#f59e0b);color:#7c2d12;}
+.pc-hero-grades{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pc-hero-trophy{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:900;font-size:13px;color:#b45309;line-height:1.1;white-space:nowrap;}
+.pc-hero-trophy b{font-size:clamp(18px,2.4vh,24px);color:#7c2d12;}
+.pc-hero-trophy .tcnt{font-size:11.5px;color:#64748b;}
+#pc-body .pc-top .pc-avatar{display:none !important;}
+#pc-body .pc-top{gap:10px;}
+#pc-custom .pp-actionrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7ed;border:2px solid #fdba74;border-radius:16px;padding:8px 12px;}
+#pc-custom .pp-actionrow .pp-actions{margin-left:auto;}
+#pc-custom .pp-actionrow .pp-saved{min-height:0;}
+#pc-custom .pp-actionrow .pp-tip{flex-basis:100%;}
+/* keep the customizer strip sticky too (fallback if hero absent) */
+.pp-stage.pp-sticky{position:sticky;top:0;z-index:5;}
+.pc-section{background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;}
+.pc-section-h{font-size:14.5px;font-weight:900;color:#0b1930;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pc-section-h small{font-size:11.5px;color:#64748b;font-weight:800;}
+.pc-career-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#fff7ed,#fff);border:2px solid #fdba74;border-radius:16px;padding:8px 12px;}
+.pc-career-panel .cap{font-size:14.5px;font-weight:900;color:#7c2d12;}
+.pc-career-panel .bar{flex:1;min-width:120px;height:14px;border-radius:999px;background:#e2e8f0;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);}
+.pc-career-panel .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#facc15,#ff6a00);}
+.pc-matrix{width:100%;border-collapse:collapse;}
+.pc-matrix th{font-size:11.5px;color:#64748b;font-weight:900;padding:2px 4px;text-align:center;}
+.pc-matrix th:first-child{text-align:left;}
+.pc-matrix td{border-top:1.5px solid #e2e8f0;padding:4px 4px;text-align:center;font-weight:900;font-size:13px;color:#0b1930;}
+.pc-matrix td:first-child{text-align:left;font-size:13px;white-space:nowrap;}
+.pc-mcell{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1;}
+.pc-mcell .pct{font-size:13.5px;}
+.pc-mcell .pc-badge{font-size:10.5px;padding:1px 6px;border-width:1px;}
+.pc-mcell.none .pct{color:#94a3b8;font-weight:800;font-size:12px;}
+.pc-coach{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:7px 10px;font-size:14px;font-weight:900;color:#7c2d12;line-height:1.35;}
+.pc-coach .go{min-height:44px;padding:0 14px;border-radius:12px;background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;font-weight:900;font-size:14px;box-shadow:0 3px 0 #b84a00;white-space:nowrap;}
+.pc-savebox{display:flex;flex-direction:column;gap:6px;}
+.pc-save-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.pc-save-btn{min-height:46px;padding:0 14px;border-radius:12px;font-weight:900;font-size:14px;border:2px solid #93c5fd;background:#eff6ff;color:#1e3a8a;box-shadow:0 3px 0 #93c5fd;}
+.pc-save-btn.imp{border-color:#86efac;background:#f0fdf4;color:#166534;box-shadow:0 3px 0 #86efac;}
+.pc-savecode{width:100%;min-height:64px;border:2px solid #cbd5e1;border-radius:10px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#0b1930;background:#f8fafc;resize:vertical;user-select:text;-webkit-user-select:text;word-break:break-all;}
+.pc-savecode-msg{font-size:13px;font-weight:900;color:#15803d;min-height:18px;}
+.pc-savecode-msg.warn{color:#b91c1c;}
+
+/* ---------- 🏆 tournament & 💪 weak (reuse derby layout classes) ---------- */
+#screen-tournament .derby-body,#screen-weak .derby-body{gap:8px;}
+#tourney-canvas,#weak-canvas{display:block;width:100%;height:100%;min-height:260px;flex:1 1 auto;cursor:default;}
+.tourney-bracket{display:flex;gap:8px;justify-content:center;align-items:stretch;flex-wrap:wrap;}
+.tb-col{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:5px 7px;min-width:148px;flex:1;max-width:250px;display:flex;flex-direction:column;gap:5px;}
+.tb-head{font-size:13px;font-weight:900;color:#c2410c;text-align:center;}
+.tb-match{display:flex;flex-direction:column;gap:2px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:3px 5px;}
+.tb-team{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:#0b1930;padding:2px 4px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-team.me{background:#fff7ed;color:#c2410c;}
+.tb-team.win{background:#dcfce7;color:#166534;}
+.tb-team.lose{opacity:.45;text-decoration:line-through;}
+.tb-vs{font-size:9.5px;color:#94a3b8;text-align:center;font-weight:900;line-height:1;}
+.tourney-setup-title{font-size:17px;font-weight:900;color:#0b1930;text-align:center;}
+.tourney-deep-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;}
+.deep-toggle{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 16px;border-radius:14px;border:2.5px solid #f59e0b;background:#fff7ed;font-weight:900;font-size:16.5px;color:#b45309;cursor:pointer;box-shadow:0 3px 0 #f59e0b;user-select:none;}
+.deep-toggle input{width:22px;height:22px;accent-color:#dc2626;margin:0;}
+.deep-toggle small{font-size:11.5px;font-weight:900;color:#92400e;}
+.deep-toggle.on{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
+.deep-toggle.on small{color:#fde047;}
+.derby-diff[data-tdiff="hard"].on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
+.derby-diff[data-tdiff="easy"].on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#93c5fd;box-shadow:0 4px 0 #1e3a8a;}
+.derby-diff.dimmed{opacity:.4;}
+.derby-diff[data-wdiff="deep"].on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
+.derby-diff[data-wdiff="easy"].on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#93c5fd;box-shadow:0 4px 0 #1e3a8a;}
+.derby-diff[data-wdiff="hard"].on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
+.tourney-score-line{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:16px;color:#0b1930;flex-wrap:wrap;}
+.tourney-score-line .me{color:#c2410c;}
+.tourney-score-line .opp{color:#1e3a8a;}
+.tourney-score-line .score{font-size:22px;background:#0b1930;color:#ffd76a;border-radius:10px;padding:1px 10px;}
+.tb-mini{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;font-size:12px;font-weight:900;}
+.tb-mini span{background:#eef2ff;color:#1e3a8a;border:1.5px solid #c7d2fe;border-radius:999px;padding:1px 9px;white-space:nowrap;}
+.tb-mini span.now{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#ffd76a;}
+.tb-mini span.done{background:#dcfce7;color:#166534;border-color:#86efac;}
+.champ-card{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+.champ-trophy{font-size:clamp(56px,12vh,108px);line-height:1;animation:titleBounce 1.3s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(180,110,0,.55));}
+.champ-title{font-size:clamp(28px,4vw,42px);font-weight:900;color:#b45309;letter-spacing:-.6px;text-shadow:0 2px 0 #fde68a;}
+.champ-team{font-size:clamp(16px,2.2vw,22px);font-weight:900;color:#0b1930;}
+.champ-v{display:inline-flex;align-items:center;gap:6px;font-size:clamp(20px,2.8vw,30px);font-weight:900;color:#fff;background:linear-gradient(180deg,#f59e0b,#b45309);border:2.5px solid #fde047;border-radius:999px;padding:3px 18px;box-shadow:0 4px 0 #7c2d12;}
+.champ-sub{font-size:14px;font-weight:900;color:#64748b;}
+.round-result{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+.round-result .rr-ico{font-size:56px;line-height:1;}
+.round-result .rr-title{font-size:clamp(24px,3.4vw,34px);font-weight:900;color:#0b1930;}
+.round-result .rr-score{font-size:20px;font-weight:900;color:#c2410c;}
+.weak-diagnosis{font-size:14px;font-weight:900;color:#7c2d12;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:6px 10px;text-align:center;line-height:1.35;}
+.weak-unit-chip .wu-pct{font-size:10.5px;font-weight:900;opacity:.9;}
+.weak-concept-head{display:flex;flex-direction:column;gap:5px;align-items:center;}
+.weak-concept-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.wctab{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;font-weight:900;font-size:13px;color:#334155;}
+.wctab.on{background:linear-gradient(180deg,#ff9a3d,#ff6a00);border-color:#ffd76a;color:#fff;}
+.weak-concept-card{max-height:44vh;overflow:auto;background:#fff;border-radius:14px;border:2px solid #e2e8f0;padding:6px 12px;text-align:left;color:#1e293b;}
+.weak-concept-card .cc-title{font-size:20px;}
+.weak-concept-foot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;}
+
+/* ---------- v5.3 concept card vertical fit (1280×720 Galaxy Tab usable height, 1280×800) ---------- */
+.concept-head{min-height:54px;padding:6px 16px;}
+.concept-heading{font-size:19px;}
+.concept-tabs{padding:0 16px 6px;}
+.ctab{min-height:46px;font-size:16px;}
+.concept-card{padding:8px 16px 8px;}
+.cc-title{font-size:21px;margin-bottom:2px;}
+.cc-sub{margin-bottom:4px;}
+.viz-box{padding:8px 12px;margin-top:6px;}
+.cc-try{margin-top:6px;padding:6px 12px 6px;}
+.cc-toolbar{margin-top:2px;}
+.concept-foot{padding:6px 16px 8px;min-height:68px;}
+.concept-foot .btn-ghost.big,.concept-foot .btn-navy.big{min-height:52px;font-size:19px;}
+.concept-foot .btn-orange.xbig{min-height:56px;font-size:22px;padding:0 30px;}
+.viz-box svg{max-height:clamp(150px,30vh,280px);height:auto;width:auto;max-width:100%;}
+.viz-grid2 .viz-box svg{max-height:clamp(130px,26vh,250px);}
+@media (max-height: 780px){
+  .concept-card{padding:6px 14px;}
+  .cc-title{font-size:19.5px;}
+  .cc-try{padding:5px 10px;}
+  .try-grid{gap:5px;}
+  .concept-chip{min-height:40px;font-size:15px;}
+  .viz-box svg{max-height:clamp(120px,26vh,210px);}
+  .viz-grid2 .viz-box svg{max-height:clamp(110px,23vh,190px);}
+  .viz-box{padding:6px 10px;}
+  .cc-try-q{font-size:14.5px;margin-bottom:4px;}
+  .concept-foot{min-height:58px;padding:4px 16px 6px;}
+  .concept-head{min-height:48px;padding:4px 14px;}
+  .concept-tabs{padding:0 14px 5px;}
+  .ctab{min-height:42px;font-size:15px;}
+  .concept-foot .btn-ghost.big,.concept-foot .btn-navy.big{min-height:46px;font-size:17px;}
+  .concept-foot .btn-orange.xbig{min-height:50px;font-size:20px;}
+}
+@media (max-height: 640px){
+  .viz-box svg{max-height:clamp(96px,22vh,170px);}
+  .viz-grid2 .viz-box svg{max-height:clamp(90px,20vh,150px);}
+}
+/* v5.3 — single-screen concept fit for tablet usable heights (1280×720 / 1280×800) */
+@media (max-height: 820px){
+  .concept-head{padding:4px 14px;min-height:46px;}
+  .concept-heading{font-size:17px;}
+  .concept-unit{font-size:12px;}
+  .concept-tabs{padding:0 14px 4px;}
+  .ctab{min-height:38px;font-size:14px;}
+  .concept-card{padding:5px 14px;}
+  .cc-title{font-size:18.5px;margin-bottom:1px;}
+  .cc-sub{font-size:12.5px;margin:0 0 2px;}
+  .viz-box{padding:4px 8px;margin-top:3px;border-radius:12px;}
+  .viz-box svg{max-height:clamp(96px,19vh,175px) !important;}
+  .viz-grid2 .viz-box svg{max-height:clamp(88px,17vh,150px) !important;}
+  .viz-cap{font-size:12px;margin-top:2px;}
+  .cc-try{margin-top:3px;padding:4px 10px;border-radius:12px;}
+  .cc-try-q{font-size:13px;margin-bottom:2px;}
+  .try-grid{gap:4px;}
+  .try-grid .concept-chip{min-width:42px;height:38px;font-size:16.5px;}
+  .concept-chip{min-width:36px;height:36px;font-size:15.5px;border-radius:10px;}
+  .try-opt{min-width:84px;height:44px;font-size:20px;border-width:2.5px;box-shadow:0 3px 0 #fdba74;border-radius:12px;}
+  .try-msg{font-size:13.5px;min-height:18px;}
+  .cc-toolbar{margin-top:2px;}
+  .btn-refresh{min-height:36px;font-size:13px;padding:0 12px;}
+  .concept-foot{min-height:48px;padding:3px 14px 4px;}
+  .concept-foot .btn-ghost.big,.concept-foot .btn-navy.big{min-height:38px;font-size:15.5px;padding:0 14px;}
+  .concept-foot .btn-orange.xbig{min-height:42px;font-size:17px;padding:0 22px;}
+  .chips-line{margin:2px 0;gap:4px;}
+  .chips-line .lab{font-size:12px;min-width:66px;}
+  .overlap-line{font-size:13.5px;margin-top:3px;}
+  .gcd-badge{padding:4px 10px;margin-top:3px;font-size:15px;border-radius:12px;}
+  .gcd-badge b{font-size:22px;}
+  .gcd-badge .gcd-note{font-size:11px;}
+  .cc-formula{margin-top:4px;font-size:19px;padding:4px 10px;border-radius:12px;}
+  .ladder-box{gap:3px;}
+  /* U3 concept ② flow machine */
+  .u3-revbox{margin-top:4px;padding:4px 10px;font-size:13px;line-height:1.45;border-radius:12px;}
+  .u3-arch{height:20px;}
+  .u3flow{gap:3px !important;padding:4px 6px !important;border-radius:12px;}
+  .u3flow-cell{min-height:34px !important;font-size:20px !important;border-width:2.5px !important;border-radius:10px !important;}
+  .u3flow-box{min-height:24px !important;font-size:12.5px !important;border-radius:7px !important;}
+  .u3flow-box.calc{font-size:12px !important;}
+  .u3flow-arrow{height:10px !important;font-size:11px !important;}
+  #u3c2-opts{margin-top:4px !important;gap:6px !important;}
+  #u3c2-opts .try-opt{height:40px !important;min-width:70px !important;font-size:19px !important;}
+  .u3-var{font-size:15px !important;padding:2px 6px !important;}
+  .u3-var small{font-size:10px !important;}
+  /* U6 concept ① demos */
+  .u6c1-grid{gap:6px;}
+  .u6c1-side{gap:4px;}
+  .u6-mode-btn{min-height:34px;font-size:12.5px;padding:0 9px;border-width:2px;border-radius:10px;}
+  .u6-formula{font-size:13.5px;padding:3px 8px;border-radius:10px;}
+  .u6-trap{font-size:11.5px;padding:3px 8px;border-radius:10px;line-height:1.3;}
+  .u6-bigviz{padding:2px;}
+  .u6-rect-svg{max-height:118px !important;}
+  .u6-conv-svg{max-width:330px !important;}
+  .u6-conv-svg svg,.u6-demo svg{max-height:128px !important;height:auto;width:auto;}
+  .u6-demo{margin-top:3px !important;padding:3px 6px !important;}
+  .u6-demo-h{font-size:13px !important;margin-bottom:2px !important;}
+  .u6-conv-formula{font-size:13px;padding:3px 8px;}
+  /* U5 concept ① hands-on */
+  .u5h-prompt{font-size:17px;}
+  .u5h-bars{gap:4px;}
+  .u5h-row{padding:4px 8px;gap:8px;border-width:2px;}
+  .u5h-mbtn{min-width:36px;height:34px;font-size:14px;}
+  .u5h-common{font-size:16px;padding:3px 16px;}
+  .u5h-solve{padding:5px 8px;gap:4px;}
+  .u5h-steps{font-size:16px;}
+  .u5c-stage{padding:4px 8px;}
+  #u5c1-host .u5h-row{padding:3px 8px !important;}
+  #u5c1-host .u5h-bars{gap:3px !important;}
+  #u5c1-host .u5h-linkline{min-height:16px !important;font-size:12px !important;}
+  #u5c1-host .u5h-prompt{font-size:15px !important;}
+  .u5c-trap{margin-top:4px !important;padding:3px 8px !important;}
+  .u5c-trap-row{margin-top:2px !important;gap:1px 8px !important;}
+  .u5c-tbar{display:none !important;}
+  .u5c-trap-h{font-size:12.5px !important;}
+}
+/* 1280×720 (Galaxy Tab usable height) — squeeze the last 2 long concept cards into one screen */
+@media (max-height: 745px){
+  .concept-card{padding:4px 14px !important;}
+  .concept-foot{min-height:44px !important;padding:2px 14px 3px !important;}
+  #u5c1-host .u5h-prompt{font-size:14px !important;gap:4px !important;}
+  #u5c1-host .u5h-prompt .frac.md{font-size:24px !important;}
+  #u5c1-host .u5h-row{grid-template-columns:62px minmax(0,1fr) 214px !important;padding:2px 6px !important;gap:6px !important;}
+  #u5c1-host .u5h-mult{flex-wrap:nowrap !important;gap:3px !important;}
+  #u5c1-host .u5h-mbtn{min-width:32px !important;height:28px !important;font-size:12.5px !important;border-radius:8px !important;}
+  #u5c1-host .u5h-frac .frac.sm{font-size:19px !important;}
+  #u5c1-host .u5h-barcol .ff{height:26px !important;}
+  #u5c1-host .u5h-barcol{gap:2px !important;}
+  #u5c1-host .u5h-linkline{min-height:14px !important;font-size:11px !important;}
+  #u5c1-host .u5h-bars{gap:2px !important;}
+  .u5c-trap{padding:2px 7px !important;margin-top:3px !important;border-width:1.6px !important;}
+  .u5c-trap-h{font-size:11.5px !important;line-height:1.28 !important;}
+  .u5c-tlab{font-size:11px !important;line-height:1.25 !important;}
+  #u5c1-taste-btn{min-height:30px !important;font-size:12.5px !important;margin-top:2px !important;}
+  .u5c1-host + .u5c-trap .u4-eqline{font-size:13px !important;}
+  .u3flow-cell{min-height:30px !important;font-size:18px !important;}
+  .u3-arch{height:15px !important;}
+  .u3-revbox{font-size:11.5px !important;line-height:1.32 !important;padding:3px 8px !important;}
+  .u3flow-box{min-height:21px !important;font-size:11.5px !important;}
+  #u3c2-opts .try-opt{height:36px !important;font-size:17px !important;}
+  .concept-card .cc-sub{font-size:11.5px !important;line-height:1.3 !important;}
+}
+/* tournament setup: fill the card with the bracket (stadium returns as soon as play starts) */
+#screen-tournament.tn-setup .derby-stadium{display:none;}
+#screen-tournament.tn-setup .derby-body{justify-content:center;}
+#screen-tournament .derby-play,#screen-weak .derby-play{gap:6px;padding:8px 14px 10px;}
+@media (max-height: 745px){
+  .derby-stadium{min-height:220px !important;max-height:300px !important;}
+  #tourney-canvas,#weak-canvas{min-height:220px !important;}
+  #screen-tournament .derby-play,#screen-weak .derby-play{padding:6px 12px 8px !important;gap:5px !important;}
+  .derby-opt{min-height:56px !important;font-size:22px !important;}
+  .tb-mini span{font-size:11px !important;padding:0 7px !important;}
+  #tourney-setup,#weak-setup,#weak-concept{padding:8px 12px 10px !important;gap:6px !important;}
+}
+</style>
+
+<!-- ================= v5.3 TITLE SCREEN ================= -->
+<section class="screen" id="screen-title" hidden>
+  <div class="title-stage" id="title-stage" role="button" tabindex="0" aria-label="아무 데나 눌러요! 시작하기">
+    <div class="title-kicker">⚾ 초등 수학 학습 게임</div>
+    <h1 class="title-logo">학습야구왕</h1>
+    <div class="title-mascot" id="title-mascot" aria-hidden="true"></div>
+    <div class="title-tap">
+      <span class="title-tap-main">아무 데나 눌러요!</span>
+      <span class="title-tap-sub">TAP TO START</span>
+    </div>
+    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡</div>
+  </div>
+</section>
+
+<!-- ================= v5.3 SEMESTER SELECT ================= -->
+<section class="screen" id="screen-semester" hidden>
+  <header class="sem-head">
+    <div>
+      <div class="sem-head-title">⚾ <b>학습야구왕</b> — 학년·학기 선택</div>
+      <div class="sem-head-sub">도전할 학기를 골라라! (5-1 완성 · 나머지는 준비 중)</div>
+    </div>
+  </header>
+  <div class="sem-grid" id="sem-grid"></div>
+  <div class="sem-msg" id="sem-msg"></div>
+</section>
+
+<!-- ================= v5.3 🏆 TOURNAMENT ================= -->
+<section class="screen sol2col sol2col-derby" id="screen-tournament" hidden>
+  <header class="game-hud">
+    <button class="btn-ghost" id="tourney-back" type="button">◀ 로비</button>
+    <div class="hud-title">🏆 토너먼트<small>8강 → 준결승 → 결승 · 우승 트로피 V를 차지하라!</small></div>
+    <div class="hud-spacer"></div>
+    <div class="hud-chip" id="tourney-round-chip">8강</div>
+    <div class="hud-chip" id="tourney-score-chip">0 : 0</div>
+    <div class="hud-chip" id="tourney-progress">문제 1 / 3</div>
+    <button class="icon-btn" id="tourney-mute" type="button" aria-label="소리 켜기/끄기">🔊</button>
+  </header>
+  <div class="derby-body">
+    <div class="stadium-wrap derby-stadium">
+      <canvas id="tourney-canvas"></canvas>
+      <div class="stadium-banner" id="tourney-outcome" hidden></div>
+      <div class="distance-readout" id="tourney-distance" hidden></div>
+      <div class="derby-league-badge" id="tourney-league-badge">KBO</div>
+    </div>
+    <div class="derby-setup" id="tourney-setup">
+      <div class="tourney-setup-title">🏆 토너먼트 — 8강(3문제) → 준결승(4문제) → 결승(5문제)</div>
+      <div class="tourney-bracket" id="tourney-bracket"></div>
+      <div class="derby-setup-row">
+        <span class="derby-setup-lab">난이도</span>
+        <div class="derby-diffs" id="tourney-diff-chips">
+          <button type="button" class="derby-diff" data-tdiff="easy"><b>KBO</b><small>기본</small></button>
+          <button type="button" class="derby-diff" data-tdiff="hard"><b>MLB 🔥</b><small>응용</small></button>
+        </div>
+        <label class="deep-toggle" id="tourney-deep-label" for="tourney-deep-check">
+          <input type="checkbox" id="tourney-deep-check">
+          <span>🔥 심화</span><small>경시대회·최상위 사고력!</small>
+        </label>
+      </div>
+      <div class="derby-setup-msg" id="tourney-setup-msg"></div>
+      <button type="button" class="btn-orange xbig" id="tourney-start-btn">🏆 토너먼트 시작!</button>
+    </div>
+    <div class="derby-play" id="tourney-play" hidden>
+      <div class="derby-play-bar">
+        <div class="derby-unit-tag" id="tourney-unit-tag">1단원</div>
+        <div class="derby-league-tag" id="tourney-vs-tag">vs 곰돌이</div>
+        <div class="derby-league-tag" id="tourney-league-tag">KBO</div>
+        <div class="derby-unit-tag" id="tourney-score-tag">0 : 0</div>
+      </div>
+      <div class="tb-mini" id="tourney-bracket-mini"></div>
+      <div class="derby-q" id="tourney-q"></div>
+      <div class="derby-opts" id="tourney-opts"></div>
+      <div class="derby-hint" id="tourney-hint"></div>
+      <div class="u6-nextrow">
+        <button class="btn-solution" id="tourney-sol-btn" type="button">💡 자세한 풀이 보기</button>
+        <button class="btn-orange big" id="tourney-next" type="button" hidden>다음 문제 ▶</button>
+      </div>
+    </div>
+    <div class="derby-end" id="tourney-end" hidden></div>
+  </div>
+</section>
+
+<!-- ================= v5.3 💪 WEAK-POINT MODE ================= -->
+<section class="screen sol2col sol2col-derby" id="screen-weak" hidden>
+  <header class="game-hud">
+    <button class="btn-ghost" id="weak-back" type="button">◀ 로비</button>
+    <div class="hud-title">💪 약점 보완<small>핵심 개념 카드 → 부담 없는 홈런 더비 연습!</small></div>
+    <div class="hud-spacer"></div>
+    <div class="hud-chip" id="weak-progress">연습 0문제</div>
+    <div class="hud-chip" id="weak-streak">연속 안타 <b>0</b></div>
+    <button class="icon-btn" id="weak-mute" type="button" aria-label="소리 켜기/끄기">🔊</button>
+  </header>
+  <div class="derby-body">
+    <div class="stadium-wrap derby-stadium">
+      <canvas id="weak-canvas"></canvas>
+      <div class="stadium-banner" id="weak-outcome" hidden></div>
+      <div class="distance-readout" id="weak-distance" hidden></div>
+      <div class="derby-league-badge" id="weak-league-badge">KBO</div>
+    </div>
+    <div class="derby-setup" id="weak-setup">
+      <div class="derby-setup-title">💪 약점 보완 — 약한 단원부터 집중 공략!</div>
+      <div class="weak-diagnosis" id="weak-diagnosis"></div>
+      <div class="derby-setup-row">
+        <span class="derby-setup-lab">단원 선택</span>
+        <div class="derby-chips" id="weak-unit-chips"></div>
+      </div>
+      <div class="derby-setup-row">
+        <span class="derby-setup-lab">난이도</span>
+        <div class="derby-diffs" id="weak-diff-chips">
+          <button type="button" class="derby-diff" data-wdiff="easy"><b>KBO</b><small>기본</small></button>
+          <button type="button" class="derby-diff" data-wdiff="hard"><b>MLB 🔥</b><small>응용</small></button>
+          <button type="button" class="derby-diff" data-wdiff="deep"><b>🔥 심화</b><small>사고력</small></button>
+        </div>
+      </div>
+      <div class="derby-setup-msg" id="weak-setup-msg"></div>
+      <button type="button" class="btn-orange xbig" id="weak-start-btn">📘 개념 카드 → 연습 시작!</button>
+    </div>
+    <div class="derby-setup" id="weak-concept" hidden>
+      <div class="weak-concept-head">
+        <div class="derby-setup-title" id="weak-concept-title">📘 핵심 개념 카드</div>
+        <div class="weak-concept-tabs" id="weak-concept-tabs"></div>
+      </div>
+      <div class="weak-concept-card" id="weak-concept-card"></div>
+      <div class="weak-concept-foot">
+        <button type="button" class="btn-ghost" id="weak-concept-back" style="background:#f1f5f9;color:#0b1930;border-color:#cbd5e1;">◀ 단원 다시 고르기</button>
+        <button type="button" class="btn-orange xbig" id="weak-concept-go">⚾ 연습 시작!</button>
+      </div>
+    </div>
+    <div class="derby-play" id="weak-play" hidden>
+      <div class="derby-play-bar">
+        <div class="derby-unit-tag" id="weak-unit-tag">1단원</div>
+        <div class="derby-league-tag" id="weak-league-tag">KBO</div>
+        <button type="button" class="derby-units-btn" id="weak-stop-btn">⏹ 그만하기</button>
+      </div>
+      <div class="derby-q" id="weak-q"></div>
+      <div class="derby-opts" id="weak-opts"></div>
+      <div class="derby-hint" id="weak-hint"></div>
+      <div class="u6-nextrow">
+        <button class="btn-solution" id="weak-sol-btn" type="button">💡 자세한 풀이 보기</button>
+        <button class="btn-orange big" id="weak-next" type="button" hidden>다음 공 ▶</button>
+      </div>
+    </div>
+    <div class="derby-end" id="weak-end" hidden></div>
+  </div>
+</section>
+<script src="data/5-1.js"></script>
+<script src="data/5-2.js"></script>
+<script src="data/6-1.js"></script>
+<script src="data/6-2.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1713,11 +2225,24 @@ function defaultSave() {
     stars: {},
     hits: 0, atBats: 0, homeRuns: 0, maxDistance: 0, bestStreak: 0,
     wrongLog: [],
-    player: { name: '불꽃 타자', num: '#1' },
+    player: { name: '불꽃 타자', num: '#1', teamName: '불꽃 독수리' },
     unitStats: {},
+    diffStats: {},
+    championships: 0,
+    cupHistory: [],
+    deepHits: 0,
+    deepAttempts: 0,
     totalAttempts: 0,
     mute: false
   };
+}
+function ensureDiffStats(u) {
+  if (!save.diffStats || typeof save.diffStats !== 'object') save.diffStats = {};
+  const k = String(u);
+  let ds = save.diffStats[k];
+  if (!ds || typeof ds !== 'object') ds = save.diffStats[k] = {};
+  ['basic', 'appl', 'deep'].forEach(d => { if (!ds[d] || typeof ds[d] !== 'object') ds[d] = { hits: 0, attempts: 0 }; });
+  return ds;
 }
 function loadSave() {
   const d = defaultSave();
@@ -1727,13 +2252,30 @@ function loadSave() {
     const p = JSON.parse(raw);
     if (p && typeof p === 'object') {
       for (const k of Object.keys(d)) {
-        if (k === 'wrongLog' || k === 'stars' || k === 'player' || k === 'unitStats') continue;
+        if (k === 'wrongLog' || k === 'stars' || k === 'player' || k === 'unitStats' || k === 'diffStats' || k === 'cupHistory') continue;
         if (p[k] !== undefined && typeof p[k] === typeof d[k]) d[k] = p[k];
       }
       if (p.player && typeof p.player === 'object') {
         if (typeof p.player.name === 'string' && p.player.name.trim()) d.player.name = p.player.name.trim().slice(0, 12);
         if (typeof p.player.num === 'string' && p.player.num.trim()) d.player.num = p.player.num.trim().slice(0, 4);
+        if (typeof p.player.teamName === 'string' && p.player.teamName.trim()) d.player.teamName = p.player.teamName.trim().slice(0, 16);
       }
+      if (p.diffStats && typeof p.diffStats === 'object') {
+        for (let u = 1; u <= 6; u++) {
+          const ds0 = p.diffStats[u] || p.diffStats[String(u)];
+          if (!ds0 || typeof ds0 !== 'object') continue;
+          const ds = {};
+          ['basic', 'appl', 'deep'].forEach(d => {
+            const x = ds0[d];
+            ds[d] = { hits: Math.max(0, Number(x && x.hits) || 0), attempts: Math.max(0, Number(x && x.attempts) || 0) };
+          });
+          d.diffStats[u] = ds;
+        }
+      }
+      if (Array.isArray(p.cupHistory)) d.cupHistory = p.cupHistory.slice(0, 30);
+      d.championships = Math.max(0, Math.floor(Number(d.championships) || 0));
+      d.deepHits = Math.max(0, Math.floor(Number(d.deepHits) || 0));
+      d.deepAttempts = Math.max(0, Math.floor(Number(d.deepAttempts) || 0));
       if (p.unitStats && typeof p.unitStats === 'object') {
         for (let u = 1; u <= 6; u++) {
           const s0 = p.unitStats[u] || p.unitStats[String(u)];
@@ -1757,13 +2299,19 @@ function addWrong(entry) {
   persist();
 }
 /* per-unit career stats for ⚾ 선수 기록 카드 (hits = first-try correct, attempts = problems answered, hr = home runs) */
-function recordProblemStat(unitNum, hit, hr) {
+function recordProblemStat(unitNum, hit, hr, diff) {
   const u = String(unitNum);
   if (!save.unitStats) save.unitStats = {};
   const st = save.unitStats[u] || (save.unitStats[u] = { hits: 0, attempts: 0, hr: 0 });
   st.attempts++;
   if (hit) st.hits++;
   if (hr) st.hr++;
+  /* v5.3 scouting matrix: per-unit × per-tier (basic KBO / appl MLB / deep 심화) accuracy */
+  const dk = diff === 'hard' || diff === 'appl' || diff === 'mlb' ? 'appl' : (diff === 'deep' || diff === '심화') ? 'deep' : 'basic';
+  const ds = ensureDiffStats(u);
+  ds[dk].attempts++;
+  if (hit) ds[dk].hits++;
+  if (dk === 'deep') { save.deepAttempts = (Number(save.deepAttempts) || 0) + 1; if (hit) save.deepHits = (Number(save.deepHits) || 0) + 1; }
   save.totalAttempts = (Number(save.totalAttempts) || 0) + 1;
   persist();
 }
@@ -1920,34 +2468,13 @@ function ballButtonSVG(num) {
 
 
 /* ---------- lobby ---------- */
-const U2_STAGES = {
-  1: { key: 'u2-1', num: 1, short: '약수·배수', name: '1관문 · 약수와 배수' },
-  2: { key: 'u2-2', num: 2, short: '공약수·GCD', name: '2관문 · 공약수 & 최대공약수' },
-  3: { key: 'u2-3', num: 3, short: '공배수·LCM', name: '3관문 · 공배수 & 최소공배수' }
-};
-const U3_STAGES = {
-  1: { key: 'u3', num: 1, short: '사인 해독기', name: '감독님 사인 해독기' }
-};
-const U4_STAGES = {
-  1: { key: 'u4-1', num: 1, short: '약분 슬라이스', name: '1관문 · 약분 슬라이스' },
-  2: { key: 'u4-2', num: 2, short: '통분 & 비교', name: '2관문 · 통분 & 크기 비교' }
-};
-const U5_STAGES = {
-  1: { key: 'u5-1', num: 1, short: '통분 덧셈·뺄셈', name: '1관문 · 통분 덧셈·뺄셈' },
-  2: { key: 'u5-2', num: 2, short: '대분수 합·차', name: '2관문 · 대분수 합·차' }
-};
-const U6_STAGES = {
-  1: { key: 'u6-1', num: 1, short: '둘레와 직사각형', name: '1관문 · 둘레와 직사각형' },
-  2: { key: 'u6-2', num: 2, short: '도형 넓이 마스터', name: '2관문 · 도형 넓이 마스터' }
-};
-const UNITS = [
-  { id: 'u1', num: 1, kicker: '1단원', title: '자연수의 혼합 계산', desc: '괄호 → 곱셈·나눗셈 → 덧셈·뺄셈 순서대로 계산!', mech: '⚾ 연속 타격 (순서 탭)', playable: true },
-  { id: 'u2', num: 2, kicker: '2단원', title: '약수와 배수', desc: '약수·배수부터 공약수·최대공약수, 공배수·최소공배수까지!', mech: '🎯 투수 볼 고르기 스나이퍼', playable: true },
-  { id: 'u3', num: 3, kicker: '3단원', title: '규칙과 대응', desc: '규칙을 찾아 □와 △의 관계를 식으로 나타내기', mech: '🕶️ 감독님 사인 해독기', playable: true },
-  { id: 'u4', num: 4, kicker: '4단원', title: '약분과 통분', desc: '분수를 간단히(약분) & 통분해서 크기 비교하기', mech: '🍕 공약수 슬라이스 & 분수 벽돌', playable: true },
-  { id: 'u5', num: 5, kicker: '5단원', title: '분수의 덧셈과 뺄셈', desc: '이분모 분수는 통분해서, 대분수는 받아올림·받아내림으로!', mech: '⚾ 베이스 게이지 합체', playable: true },
-  { id: 'u6', num: 6, kicker: '6단원', title: '다각형의 둘레와 넓이', desc: '둘레와 넓이의 차이부터 평행사변형·삼각형·마름모·사다리꼴 넓이까지!', mech: '📐 모눈 야구장 설계', playable: true }
-];
+const SEM51 = (window.EAGLES_SEMESTERS && window.EAGLES_SEMESTERS['5-1']) || null;
+const U2_STAGES = SEM51.stages.u2;
+const U3_STAGES = SEM51.stages.u3;
+const U4_STAGES = SEM51.stages.u4;
+const U5_STAGES = SEM51.stages.u5;
+const U6_STAGES = SEM51.stages.u6;;
+const UNITS = SEM51 ? SEM51.units : [];;
 function starHTML(n) {
   let s = '';
   for (let i = 0; i < 3; i++) s += `<span class="star ${i < n ? 'on' : ''}">★</span>`;
@@ -2086,14 +2613,7 @@ function syncMuteButtons() {
 function toggleMute() { save.mute = !save.mute; persist(); syncMuteButtons(); }
 
 /* ---------- concept note ---------- */
-const CONCEPT_UNIT_LABELS = {
-  u1: '1단원 · 자연수의 혼합 계산',
-  u2: '2단원 · 약수와 배수',
-  u3: '3단원 · 규칙과 대응',
-  u4: '4단원 · 약분과 통분',
-  u5: '5단원 · 분수의 덧셈과 뺄셈',
-  u6: '6단원 · 다각형의 둘레와 넓이'
-};
+const CONCEPT_UNIT_LABELS = SEM51.conceptLabels;;
 const Concept = {
   unit: 'u1', idx: 0, stage: 1,
   solved: {},
@@ -2555,167 +3075,7 @@ function josa(val, pair) {
    단어 비밀해독집 — glossary data (Hanja secret + memory hook
    + 1-line easy meaning + super tiny concrete example)
    ============================================================ */
-const TERMS_LIST = [
-  /* ---- 1단원 ---- */
-  { term: '혼합 계산', unit: 1, label: '혼합 계산',
-    easy: '덧셈·뺄셈·곱셈·나눗셈이 섞여 있는 계산이에요.',
-    hook: '🚦 신호등 순서대로 출발! 곱셈·나눗셈이 먼저예요.',
-    hanja: '混 섞을 혼 + 合 합할 합', ex: '2 + 3 × 4 = 14 (3 × 4를 먼저!)' },
-  { term: '괄호', unit: 1, label: '괄호',
-    easy: '먼저 계산할 부분을 ( )로 묶어 주는 부호예요.',
-    hook: '👑 괄호는 무조건 1순위 VIP!',
-    hanja: '括 묶을 괄 + 號 부를 호', ex: '(2 + 3) × 4 = 20' },
-  { term: '사칙연산 순서', unit: 1, label: '사칙연산 순서',
-    easy: '괄호 → 곱셈·나눗셈 → 덧셈·뺄셈 순서로 계산해요.',
-    hook: '① 괄호 ② × ÷ ③ + − (같은 순서는 왼쪽부터!)',
-    hanja: '四 넷 사 + 則 법 칙 = +, −, ×, ÷ 네 가지 계산', ex: '10 − 2 × 3 = 4' },
-
-  /* ---- 2단원 ---- */
-  { term: '약수', unit: 2, label: '약수',
-    easy: '어떤 수를 나머지 없이 나누어떨어지게 하는 수예요.',
-    hook: '🔪 12를 토막 내는 "자르는 수"!',
-    hanja: '約 묶을 약 + 數 셀 수', ex: '6의 약수: 1, 2, 3, 6' },
-  { term: '배수', unit: 2, label: '배수',
-    easy: '어떤 수를 1배, 2배, 3배… 한 수예요.',
-    hook: '🐰 그 수만큼 점프해서 착지하는 수!',
-    hanja: '倍 곱할 배 + 數 셀 수', ex: '3의 배수: 3, 6, 9, 12…' },
-  { term: '공약수', unit: 2, label: '공약수',
-    easy: '두 수를 모두 나누어떨어지게 하는 수예요.',
-    hook: '✂️ 둘 다 자를 수 있는 "공통 칼"!',
-    hanja: '共 함께 공 + 約數', ex: '12와 18의 공약수: 1, 2, 3, 6' },
-  { term: '최대공약수', unit: 2, label: '최대공약수',
-    easy: '공약수 중에서 가장 큰 수예요.',
-    hook: '🏆 공통 칼 중 가장 큰 칼! (약수는 큰 것)',
-    hanja: '最大 가장 클 최대 + 公約數', ex: '12와 18 → 6' },
-  { term: '공배수', unit: 2, label: '공배수',
-    easy: '두 수 모두의 배수가 되는 수예요.',
-    hook: '🤝 두 수가 같이 착지하는 수!',
-    hanja: '共 함께 공 + 倍數', ex: '4와 6의 공배수: 12, 24…' },
-  { term: '최소공배수', unit: 2, label: '최소공배수',
-    easy: '공배수 중에서 가장 작은 수예요.',
-    hook: '🚏 두 수가 같이 착지하는 첫 번째 정류장! (배수는 작은 것)',
-    hanja: '最小 가장 작을 최소 + 公倍數', ex: '4와 6 → 12' },
-
-  /* ---- 3단원 ---- */
-  { term: '규칙', unit: 3, label: '규칙',
-    easy: '□와 △ 사이에 늘 똑같이 반복되는 약속이에요.',
-    hook: '🤖 상자에 넣으면 늘 같은 일이 일어나는 약속!',
-    hanja: '規 법 규 + 則 법 칙', ex: '1→3, 2→6, 3→9 → □ × 3' },
-  { term: '대응 관계', unit: 3, label: '대응 관계',
-    easy: '□가 변하면 △도 짝을 이뤄 함께 변하는 관계예요.',
-    hook: '👯 □와 △는 손에 손잡은 짝꿍!',
-    hanja: '對 마주할 대 + 應 응할 응', ex: '□ × 3 = △' },
-
-  /* ---- 4단원 ---- */
-  { term: '크기가 같은 분수', unit: 4, label: '크기가 같은 분수',
-    easy: '분자와 분모에 같은 수를 곱해도 크기는 그대로예요.',
-    hook: '🍕 피자를 더 잘게 자른 것뿐! 양은 그대로!',
-    hanja: '分子(나눌 분·아들 자) · 分母(나눌 분·어미 모)', ex: '1/2 = 2/4 = 3/6' },
-  { term: '약분', unit: 4, label: '약분',
-    easy: '분자와 분모를 공약수로 나눠 더 간단하게 만드는 거예요.',
-    hook: '🔪 위아래를 같은 수로 슬라이스! (÷ 나누기)',
-    hanja: '約 줄일 약 + 分 나눌 분', ex: '6/8 → ÷2 → 3/4' },
-  { term: '기약분수', unit: 4, label: '기약분수',
-    easy: '더 이상 약분할 수 없는 분수예요.',
-    hook: '🍕 더 못 자르는 막내 분수!',
-    hanja: '旣 이미 기 + 約分 (약분을 이미 다 했어요)', ex: '3/4, 1/2, 5/6' },
-  { term: '통분', unit: 4, label: '통분',
-    easy: '분모가 다른 분수를 같은 분모로 바꾸는 거예요.',
-    hook: '📏 칸 수를 똑같이 맞춰 비교 출발선을 통일! (× 곱하기)',
-    hanja: '通 통할 통 + 分 나눌 분', ex: '1/2, 1/3 → 3/6, 2/6' },
-  { term: '공통분모', unit: 4, label: '공통분모',
-    easy: '통분한 뒤 두 분수가 함께 쓰는 분모예요.',
-    hook: '🏟️ 두 팀이 같이 서는 운동장 칸 수!',
-    hanja: '共 함께 공 + 同 같을 동 + 分母', ex: '1/2과 1/3의 공통분모: 6' },
-
-  /* ---- 5단원 ---- */
-  { term: '이분모 분수', unit: 5, label: '이분모 분수',
-    easy: '분모가 서로 다른 분수예요.',
-    hook: '🚧 칸 수가 달라서 바로 더하면 안 돼! 통분이 먼저!',
-    hanja: '異 다를 이 + 分母', ex: '1/2과 1/3' },
-  { term: '진분수', unit: 5, label: '진분수',
-    easy: '분자가 분모보다 작은 참된 분수예요.',
-    hook: '😇 1보다 작은 착한 분수!',
-    hanja: '眞 참 진 + 分數', ex: '2/3, 3/4' },
-  { term: '가분수', unit: 5, label: '가분수',
-    easy: '분자가 분모보다 크거나 같은 분수예요.',
-    hook: '💪 1을 넘어선 힘센 분수! 대분수로 변신할 수 있어요.',
-    hanja: '假 거짓 가 + 分數 (분수 옷을 입은 자연수)', ex: '5/3 = 1 2/3' },
-  { term: '대분수', unit: 5, label: '대분수',
-    easy: '자연수와 진분수를 합쳐 놓은 분수예요.',
-    hook: '👨‍👦 자연수 큰 형 + 진분수 동생!',
-    hanja: '帶 띠 대 + 分數 (정수에 분수를 띠처럼 둘러요)', ex: '1 2/3 = 5/3' },
-  { term: '받아올림', unit: 5, label: '받아올림',
-    easy: '분수의 합이 1보다 커지면 1통을 포장해 정수 자리로 올려 보내요.',
-    hook: '📦 가득 찬 1통은 정수 상자로 포장 이사!',
-    hanja: '받아 + 올림(위로)', ex: '2/3 + 2/3 = 4/3 = 1 1/3' },
-  { term: '받아내림', unit: 5, label: '받아내림',
-    easy: '뺄 수 없을 때 정수 1통을 분수로 뜯어서 빌려와요.',
-    hook: '✂️ 1통을 뜯어서 분모만큼 조각내 빌려주기!',
-    hanja: '받아 + 내림(아래로)', ex: '2 1/4 = 1 5/4' },
-
-  /* ---- 6단원 ---- */
-  { term: '둘레', unit: 6, label: '둘레',
-    easy: '도형 가장자리를 한 바퀴 돌아간 길이의 합이에요.',
-    hook: '🚶 울타리를 두른 길이! 1 cm 선의 길이 → cm',
-    hanja: '둘러싼 길이 "둘레" (순우리말)', ex: '한 변 3 cm 정사각형 → 3 × 4 = 12 cm' },
-  { term: '넓이', unit: 6, label: '넓이',
-    easy: '도형이 차지한 안쪽의 크기예요.',
-    hook: '🌱 잔디를 까는 1 cm² 칸의 수!',
-    hanja: '넓게 펼친 크기 "넓이" (순우리말)', ex: '3 cm × 4 cm → 12 cm²' },
-  { term: '단위넓이', unit: 6, label: '단위넓이(1 cm²)',
-    easy: '넓이를 재는 기준이 되는 한 칸, 1 cm²예요.',
-    hook: '🟨 넓이를 재는 1 cm² 잔디 한 장!',
-    hanja: '單位(단위) + 1 cm²', ex: '한 변 1 cm인 정사각형 = 1 cm²' },
-  { term: '밑변', unit: 6, label: '밑변',
-    easy: '높이를 잴 때 기준이 되는 아래쪽 변이에요.',
-    hook: '🦶 키를 재는 발바닥 선!',
-    hanja: '底 밑 밑 + 邊 가 변', ex: '사다리꼴의 아랫변' },
-  { term: '높이', unit: 6, label: '높이',
-    easy: '밑변에 수직(∟)으로 가장 짧게 잰 거리예요.',
-    hook: '📐 ∟ 표시가 있는 쪽이 진짜 높이! 빗변은 높이가 아니에요!',
-    hanja: '高 높을 고 + 이', ex: '빗변 5 cm가 아니라 수직인 4 cm' },
-  { term: '평행사변형', unit: 6, label: '평행사변형',
-    easy: '마주 보는 두 쌍의 변이 서로 평행한 사각형이에요.',
-    hook: '✂️ 왼쪽 삼각형을 잘라 오른쪽에 붙이면 직사각형!',
-    hanja: '平行(나란히 평·갈 행) + 四邊形', ex: '밑변 × 높이 = 6 × 4 = 24 cm²' },
-  { term: '마름모', unit: 6, label: '마름모',
-    easy: '네 변의 길이가 모두 같은 사각형이에요.',
-    hook: '🔷 두 대각선이 만드는 직사각형의 딱 절반!',
-    hanja: '한자로 菱形(마름모꼴 릉·꼴 형), 마름모는 순우리말', ex: '(대각선 × 대각선) ÷ 2 = (8 × 4) ÷ 2 = 16 cm²' },
-  { term: '사다리꼴', unit: 6, label: '사다리꼴',
-    easy: '한 쌍의 변만 서로 평행한 사각형이에요.',
-    hook: '🔄 하나를 180° 돌려 붙이면 평행사변형!',
-    hanja: '순우리말 "사다리" + "꼴" (위가 좁고 아래가 넓어요)', ex: '(윗변 + 아랫변) × 높이 ÷ 2' },
-  { term: '대각선', unit: 6, label: '대각선',
-    easy: '마주 보는 두 꼭짓점을 이은 선이에요.',
-    hook: '✏️ 꼭짓점끼리 마주 그은 선!',
-    hanja: '對 마주할 대 + 角 뿔 각 + 線 줄 선', ex: '마름모: 대각선 × 대각선 ÷ 2' },
-  { term: '정다각형', unit: 6, label: '정다각형',
-    easy: '모든 변의 길이와 모든 각의 크기가 같은 다각형이에요.',
-    hook: '📐 모든 변이 똑같아서 둘레 = 한 변 × 변의 수!',
-    hanja: '正 바를 정 + 多角形', ex: '한 변 3 cm인 정오각형의 둘레 = 3 × 5 = 15 cm' },
-  { term: '제곱미터(m²)', unit: 6, label: '제곱미터(m²)',
-    easy: '한 변이 1 m인 정사각형의 넓이를 나타내는 단위예요.',
-    hook: '🏟️ 1 m = 100 cm → 1 m² = 100 cm × 100 cm = 10,000 cm²!',
-    hanja: '제곱(같은 수를 두 번 곱함) + 미터(m)', ex: '1 m² = 10,000 cm²' },
-  { term: '제곱킬로미터(km²)', unit: 6, label: '제곱킬로미터(km²)',
-    easy: '한 변이 1 km인 정사각형의 넓이를 나타내는 단위예요.',
-    hook: '🌍 1 km = 1,000 m → 1 km² = 1,000 m × 1,000 m = 1,000,000 m²!',
-    hanja: '제곱 + 킬로미터(km)', ex: '1 km² = 1,000,000 m²' },
-  { term: '소수', unit: 4, label: '소수',
-    easy: '1보다 작은 부분을 0.1, 0.01 … 처럼 나타낸 수예요.',
-    hook: '🔢 분모를 10, 100으로 바꾸면 소수로 나타낼 수 있어요!',
-    hanja: '小 작을 소 + 數 셀 수', ex: '3/4 = 75/100 = 0.75' },
-  { term: '둔각삼각형', unit: 6, label: '둔각삼각형',
-    easy: '한 각이 둔각(90°보다 큰 각)인 삼각형이에요.',
-    hook: '📐 높이가 삼각형 바깥에 있어요! 밑변 연장선에 수직으로 내린 거리가 높이!',
-    hanja: '鈍 둔할 둔 + 角 + 三角形', ex: '밑변 6 cm, 바깥 높이 4 cm → (6 × 4) ÷ 2 = 12 cm²' },
-  { term: '좌→우 계산', unit: 1, label: '좌→우 계산',
-    easy: '같은 순위의 기호가 여러 개면 왼쪽부터 차례대로 계산해요.',
-    hook: '➡️ 같은 순위(× ÷ 또는 + −)는 왼쪽부터! 12 ÷ 3 × 2 = 8 (NOT 2)',
-    hanja: '左 왼 좌 + 右 오른 우', ex: '15 − 6 + 4 = 9 + 4 = 13' }
-];
+const TERMS_LIST = (SEM51 && SEM51.terms) || [];;
 const TERMS = {};
 TERMS_LIST.forEach(t => { TERMS[t.term] = t; });
 const TERM_LOOKUP_NOSPACE = {};
@@ -9001,14 +9361,7 @@ window.__eagles = {
    v5 — ⚾ 선수 기록 카드 (avatar + per-unit stats) + ⚾ 홈런 더비
    (replaces the old v4 practice mode)
    ============================================================ */
-const PLAYER_UNITS = [
-  { num: 1, name: '자연수의 혼합 계산', keys: ['u1'], max: 3 },
-  { num: 2, name: '약수와 배수', keys: ['u2-1', 'u2-2', 'u2-3'], max: 9 },
-  { num: 3, name: '규칙과 대응', keys: ['u3'], max: 3 },
-  { num: 4, name: '약분과 통분', keys: ['u4-1', 'u4-2'], max: 6 },
-  { num: 5, name: '분수의 덧셈과 뺄셈', keys: ['u5-1', 'u5-2'], max: 6 },
-  { num: 6, name: '다각형의 둘레와 넓이', keys: ['u6-1', 'u6-2'], max: 6 }
-];
+const PLAYER_UNITS = SEM51.playerUnits;;
 function playerUnitStars(u) { return u.keys.reduce((t, k) => t + (save.stars[k] || 0), 0); }
 function playerUnitStat(num) { const s = (save.unitStats || {})[String(num)]; return s ? s : { hits: 0, attempts: 0, hr: 0 }; }
 const PlayerCard = {
@@ -9050,6 +9403,7 @@ const PlayerCard = {
         </div>
         <div class="pc-fields">
           <div class="pc-field"><label for="pc-name">선수 이름</label><input class="pc-input" id="pc-name" type="text" maxlength="12" value="${escapeHtml(save.player.name)}"></div>
+          <div class="pc-field"><label for="pc-team">구단명</label><input class="pc-input" id="pc-team" type="text" maxlength="16" value="${escapeHtml(save.player.teamName || '불꽃 독수리')}" placeholder="불꽃 독수리"></div>
           <div class="pc-field"><label for="pc-num">등번호</label><input class="pc-input" id="pc-num" type="text" maxlength="4" value="${escapeHtml(save.player.num)}"></div>
         </div>
       </div>
@@ -9068,16 +9422,20 @@ const PlayerCard = {
         <div class="pc-foot-note">💡 타율 = 첫 시도에 맞힌 수 ÷ 푼 문제 수 · 정답률 85% 이상은 <b>강점! 🔥</b>, 65% 미만(3문제 이상)은 <b>복습 추천! 💪</b></div>
         <button class="pc-reset ${this.armReset ? 'armed' : ''}" id="pc-reset" type="button">${this.armReset ? '정말 초기화할까요? 다시 누르세요!' : '기록 초기화'}</button>
       </div>`;
-    const nm = $('#pc-name'), nu = $('#pc-num');
+    const nm = $('#pc-name'), nu = $('#pc-num'), tm = $('#pc-team');
     const syncPlayer = () => {
       save.player.name = (nm.value || '').trim().slice(0, 12) || '불꽃 타자';
       save.player.num = (nu.value || '').trim().slice(0, 4) || '#1';
+      save.player.teamName = (tm && tm.value || '').trim().slice(0, 16) || '불꽃 독수리';
       persist(); syncAvatarLabel();
+      if (typeof window.__refreshCareerHero === 'function') { try { window.__refreshCareerHero(); } catch (e) {} }
     };
     nm.addEventListener('input', syncPlayer);
     nu.addEventListener('input', syncPlayer);
+    if (tm) tm.addEventListener('input', syncPlayer);
     nm.addEventListener('change', () => { nm.value = save.player.name; });
     nu.addEventListener('change', () => { nu.value = save.player.num; });
+    if (tm) tm.addEventListener('change', () => { tm.value = save.player.teamName || '불꽃 독수리'; });
     const rs = $('#pc-reset');
     rs.addEventListener('click', () => {
       if (!this.armReset) { this.armReset = true; this.render(); SFX.swoosh(); return; }
@@ -9103,7 +9461,7 @@ function initPlayerCard() {
 /* ============================================================
    ⚾ 홈런 더비 — KBO(보통) / MLB 🔥(어려움) + 단원 다중 선택
    ============================================================ */
-const DERBY_UNIT_TITLES = { 1: '자연수의 혼합 계산', 2: '약수와 배수', 3: '규칙과 대응', 4: '약분과 통분', 5: '분수의 덧셈과 뺄셈', 6: '다각형의 둘레와 넓이' };
+const DERBY_UNIT_TITLES = SEM51.derbyUnitTitles;;
 const Derby = {
   active: false, phase: 'setup', units: [1, 2, 3, 4, 5, 6], diff: 'easy',
   problems: [], idx: 0, locked: false, cur: null, view: null,
@@ -9571,7 +9929,7 @@ function onDerbyPick(i, btn) {
     if (dist > Derby.maxDist) Derby.maxDist = dist;
     save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Derby.streak > save.bestStreak) save.bestStreak = Derby.streak;
     persist();
-    recordProblemStat(q.unit, true, kind === 'homer');
+    recordProblemStat(q.unit, true, kind === 'homer', Derby.diff);
     const v = getDerbyView(); v.resizeNow(); v.hit(kind, dist);
     if (kind === 'homer') setTimeout(() => { if (Derby.active && currentScreen === 'derby') SFX.homer(); }, 180);
     oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer'); oc.classList.toggle('derby-flame-light', Derby.streak >= 3);
@@ -9583,7 +9941,7 @@ function onDerbyPick(i, btn) {
     Derby.misses++; Derby.streak = 0;
     SFX.wrong(); FX.wrong(btn, { badge: '아웃!' });
     save.atBats++; persist();
-    recordProblemStat(q.unit, false, false);
+    recordProblemStat(q.unit, false, false, Derby.diff);
     oc.textContent = '아웃!'; oc.hidden = false; oc.classList.remove('big', 'derby-flame-light');
     dEl.hidden = true;
     hint.className = 'derby-hint warn';
@@ -9876,10 +10234,15 @@ initGame();
     const F = `fill="${c.main}" stroke="${PP_OUT}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
     const shine = (d) => `<path d="${d}" stroke="${c.hl}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/>`;
     let s = '';
+    if (hs === 'spiky') {
+      /* v5.3 — solid spiky crown: one closed silhouette filled hairColor from the spike tips down to a clean
+         hairline arc (zero gaps = a headband/skin can never peek through the bangs as bald scalp) */
+      s += `<path d="M58,92 L44,54 L66,62 L76,28 L95,50 L110,20 L124,50 L144,30 L154,62 L176,54 L162,90 Q146,68 110,66 Q74,68 58,92 Z" ${F}/>`
+        + shine('M88,46 Q100,38 114,42');
+      return s;
+    }
     if (!capOn) {
-      if (hs === 'spiky') {
-        s += `<path d="M60,86 L48,58 L70,64 L80,32 L98,54 L112,24 L126,54 L144,34 L152,64 L172,56 L160,88 Q140,64 110,62 Q80,64 60,86 Z" ${F}/>`;
-      } else if (hs === 'curly') {
+      if (hs === 'curly') {
         [[110, 48, 22], [86, 56, 16], [136, 56, 16], [66, 72, 14], [154, 72, 14], [110, 30, 14]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`; });
       } else if (hs === 'afro') {
         /* full puff comes from the back-hair layer */
@@ -9900,8 +10263,6 @@ initGame();
       s += `<path d="M62,88 Q64,60 110,60 Q156,60 158,88 L158,92 Q150,95 144,91 L140,94 Q132,96 126,90 L122,94 Q110,97 98,94 L94,90 Q88,96 80,94 L76,91 Q68,95 62,92 Z" ${F}/>`
         + `<path d="M62,86 Q60,100 66,108 Q71,98 70,88 Z" ${F}/><path d="M158,86 Q160,100 154,108 Q149,98 150,88 Z" ${F}/>`
         + shine('M86,72 Q108,68 130,70');
-    } else if (hs === 'spiky') {
-      s += `<path d="M60,90 L66,72 L74,84 L84,64 L94,82 L106,62 L114,82 L126,62 L134,84 L144,68 L150,84 L158,72 L160,92 Q150,82 138,84 L130,94 L120,84 L110,92 L100,84 L90,94 L80,84 L70,90 Z" ${F}/>`;
     } else if (hs === 'side') {
       s += `<path d="M118,62 Q86,62 62,92 Q66,72 88,62 Q104,56 118,62 Z" ${F}/>`
         + `<path d="M118,62 Q140,62 156,86 Q142,70 122,68 Z" ${F}/>`
@@ -9927,7 +10288,7 @@ initGame();
   }
 
   /* ---------- cap ---------- */
-  function ppCapSVG(cfg) {
+  function ppCapSVG(cfg, side) {
     const style = cfg.capStyle;
     if (style === 'none') return '';
     const c = PP_CAPS[cfg.capColor] || PP_CAPS.navy;
@@ -9939,23 +10300,27 @@ initGame();
       + `<path d="M109,27 C95,42 92,56 97,68" fill="none" stroke="${c.dark}" stroke-width="3" opacity=".9"/>`
       + `<path d="M113,27 C127,42 130,56 125,68" fill="none" stroke="${c.dark}" stroke-width="3" opacity=".9"/>`;
     if (style === 'front') {
-      /* 앞으로: curved visor sweeping across the front forehead + centred flame */
-      const visor = `<path d="M60,70 C74,82 146,82 160,70 C147,55 73,55 60,70 Z" fill="${c.brim}" ${S} stroke-width="5"/>`
+      /* 앞으로: curved visor sweeping across the front forehead + centred flame
+         (3/4 side poses push the visor RIGHT toward the pitcher) */
+      const vx = side ? 14 : 0;
+      const visor = `<g transform="translate(${vx},0)"><path d="M60,70 C74,82 146,82 160,70 C147,55 73,55 60,70 Z" fill="${c.brim}" ${S} stroke-width="5"/>`
         + `<path d="M80,74 Q110,80 140,74" fill="none" stroke="${c.brimD}" stroke-width="2.6" opacity=".65"/>`
-        + `<path d="M76,67 Q110,60 144,67" fill="none" stroke="#ffffff" stroke-width="2.2" opacity=".35"/>`;
-      return `<g>${crown}${flame(94.5, 26, 0.95, '#ffffff')}${visor}</g>`;
+        + `<path d="M76,67 Q110,60 144,67" fill="none" stroke="#ffffff" stroke-width="2.2" opacity=".35"/></g>`;
+      return `<g>${crown}${flame(94.5 + (side ? 9 : 0), 26, 0.95, '#ffffff')}${visor}</g>`;
     }
-    /* 뒤집어(뒤로 쓰기): no side brim — iconic backward snapback arch cutout + strap across forehead */
-    const archGap = `<path d="M90,80 L90,68 Q90,51 110,51 Q130,51 130,68 L130,80 Z" fill="${hair.main}" ${S} stroke-width="4.5"/>`
-      + `<path d="M98,64 Q105,58 112,60" fill="none" stroke="${hair.hl}" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>`;
-    const strap = `<rect x="85" y="64" width="50" height="12" rx="6" fill="${c.brim}" ${S} stroke-width="4"/>`
+    /* 뒤집어(뒤로 쓰기): no side brim — iconic backward snapback arch cutout + strap across forehead
+       (3/4 side poses push the back opening/strap LEFT, away from the pitcher) */
+    const bx = side ? -9 : 0;
+    const archGap = `<g transform="translate(${bx},0)"><path d="M90,80 L90,68 Q90,51 110,51 Q130,51 130,68 L130,80 Z" fill="${hair.main}" ${S} stroke-width="4.5"/>`
+      + `<path d="M98,64 Q105,58 112,60" fill="none" stroke="${hair.hl}" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g>`;
+    const strap = `<g transform="translate(${bx},0)"><rect x="85" y="64" width="50" height="12" rx="6" fill="${c.brim}" ${S} stroke-width="4"/>`
       + `<circle cx="110" cy="70" r="4.2" fill="${c.main}" ${S} stroke-width="3"/>`
-      + `<circle cx="93" cy="70" r="1.6" fill="${c.brimD}"/><circle cx="127" cy="70" r="1.6" fill="${c.brimD}"/>`;
-    return `<g>${crown}${archGap}${strap}${flame(101, 26, 0.72, c.brim)}</g>`;
+      + `<circle cx="93" cy="70" r="1.6" fill="${c.brimD}"/><circle cx="127" cy="70" r="1.6" fill="${c.brimD}"/></g>`;
+    return `<g>${crown}${archGap}${strap}${flame(101 + (side ? -6 : 0), 26, 0.72, c.brim)}</g>`;
   }
 
   /* ---------- face ---------- */
-  function ppFaceFeaturesSVG(cfg) {
+  function ppFaceFeaturesSVG(cfg, side) {
     const ink = '#1b2336';
     const girl = cfg.gender === 'girl';
     const eye = cfg.eyeStyle;
@@ -10008,38 +10373,46 @@ initGame();
     if (cfg.acc === 'bandage') {
       s += `<g transform="rotate(-18 136 119)"><rect x="128" y="115.5" width="16" height="7" rx="3" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.8"/><rect x="132.5" y="111" width="7" height="16" rx="3" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.8"/></g>`;
     }
+    if (side) {
+      /* 3/4 side profile facing RIGHT — eyes, brows, cheeks and mouth all lock right onto the incoming pitch,
+         plus a small nose bump on the right edge of the face */
+      return `<g transform="translate(9,0)">${s}</g>`
+        + `<path d="M148,99 Q158,104 150,110" fill="${PP_SKIN}" stroke="${PP_OUT}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
     return s;
   }
 
-  function ppHeadGroupSVG(cfg) {
+  function ppHeadGroupSVG(cfg, side) {
     const S = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
     let s = '';
     const afro = cfg.hairStyle === 'afro';
     if (!afro) {
       s += `<ellipse cx="59" cy="97" rx="9" ry="11" fill="${PP_SKIN}" ${S} stroke-width="5"/><path d="M57,93 Q61,96 59,102" fill="none" stroke="${PP_OUT}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
-      s += `<ellipse cx="161" cy="97" rx="9" ry="11" fill="${PP_SKIN}" ${S} stroke-width="5"/><path d="M163,93 Q159,96 161,102" fill="none" stroke="${PP_OUT}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
+      if (!side) s += `<ellipse cx="161" cy="97" rx="9" ry="11" fill="${PP_SKIN}" ${S} stroke-width="5"/><path d="M163,93 Q159,96 161,102" fill="none" stroke="${PP_OUT}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
     }
     s += `<ellipse cx="110" cy="86" rx="50" ry="44" fill="${PP_SKIN}" ${S} stroke-width="5.5"/>`;
     s += ppHairFrontSVG(cfg);
-    s += ppCapSVG(cfg);
+    s += ppCapSVG(cfg, side);
     if (cfg.acc === 'headband') {
-      s += `<path d="M62,84 Q110,64 158,84 L157,96 Q110,76 63,96 Z" fill="#ff7a1f" ${S} stroke-width="4.5"/>`;
-      s += `<path d="M66,88 Q110,69 154,88" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+      /* continuous band across the forehead, sitting just below the hairline (never showing through gaps) */
+      s += `<path d="M64,88 Q110,64 156,88 L154,100 Q110,76 66,100 Z" fill="#ff7a1f" ${S} stroke-width="4.5"/>`;
+      s += `<path d="M68,92 Q110,69 152,92" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity=".9"/>`;
     }
-    s += ppFaceFeaturesSVG(cfg);
+    s += ppFaceFeaturesSVG(cfg, side);
+    const gShift = side ? ' translate(9,0)' : '';
     if (cfg.acc === 'glasses') {
       const gs = 'stroke="#33415c" stroke-width="3.2" stroke-linejoin="round"';
-      s += `<circle cx="88" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/><circle cx="132" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/>`;
+      s += `<g transform="${gShift.trim() || 'translate(0,0)'}"><circle cx="88" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/><circle cx="132" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/>`;
       s += `<path d="M104,97 Q110,92 116,97" fill="none" ${gs}/>`;
       s += `<path d="M72,97 L61,94 M148,97 L159,94" fill="none" ${gs}/>`;
-      s += `<path d="M79,93 Q84,88 91,88 M123,93 Q128,88 135,88" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/>`;
+      s += `<path d="M79,93 Q84,88 91,88 M123,93 Q128,88 135,88" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/></g>`;
     }
     if (cfg.acc === 'sunglasses') {
-      s += `<rect x="70" y="89" width="36" height="20" rx="9" fill="#1a2233" stroke="${PP_OUT}" stroke-width="4" transform="rotate(-4 88 99)"/>`;
+      s += `<g transform="${gShift.trim() || 'translate(0,0)'}"><rect x="70" y="89" width="36" height="20" rx="9" fill="#1a2233" stroke="${PP_OUT}" stroke-width="4" transform="rotate(-4 88 99)"/>`;
       s += `<rect x="114" y="89" width="36" height="20" rx="9" fill="#1a2233" stroke="${PP_OUT}" stroke-width="4" transform="rotate(4 132 99)"/>`;
       s += `<path d="M106,97 Q110,94 114,97" stroke="${PP_OUT}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
       s += `<path d="M70,98 L61,95 M150,98 L159,95" stroke="${PP_OUT}" stroke-width="4" stroke-linecap="round"/>`;
-      s += `<path d="M78,96 L86,93 M122,96 L130,93" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+      s += `<path d="M78,96 L86,93 M122,96 L130,93" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85"/></g>`;
     }
     return s;
   }
@@ -10059,7 +10432,7 @@ initGame();
       s += `<path d="M90,168 Q182,174 214,94" fill="none" stroke="#ffe1ad" stroke-width="7" stroke-linecap="round" opacity="0.8"/>`;
       s += `<path d="M110,172 Q176,170 206,110" fill="none" stroke="#ff8c2b" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`;
     }
-    s += ppHeadGroupSVG(cfg);
+    s += ppHeadGroupSVG(cfg, true); /* stance & swing = 3/4 side profile facing RIGHT toward the pitcher */
     if (swinging) {
       s += `<g transform="translate(132,134) rotate(58)">${ppBatSVG(cfg.batColor, 96)}</g>`;
       s += `<polygon points="${ppStarPts(205, 86, 12, 4.2, 4, 0.35)}" fill="#ffe23a" stroke="#ff8c2b" stroke-width="2.5" stroke-linejoin="round"/>`;
@@ -10172,7 +10545,8 @@ initGame();
 .pc-tab:active{transform:scale(.96);}
 .pc-tab.on{background:#fffaf3;color:#0b1930;border-color:#ff8c2b;}
 #pc-custom{overflow:auto;padding:12px 16px 18px;display:flex;flex-direction:column;gap:12px;background:#fffaf3;}
-.pp-stage{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(180deg,#fff7ed,#ffffff);border:2px solid #fdba74;border-radius:18px;padding:10px 14px;}
+.pp-stage{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fffaf3;border:2px solid #fdba74;border-radius:18px;padding:10px 14px;}
+.pp-stage.pp-sticky{position:sticky;top:0;z-index:5;background:#fffaf3;border-radius:0 0 18px 18px;border-bottom:2.5px solid #fdba74;box-shadow:0 6px 14px rgba(11,25,48,.14);}
 .pp-prev-big{width:172px;height:172px;flex:none;border-radius:16px;border:2.5px solid #93c5fd;overflow:hidden;background:radial-gradient(circle at 50% 38%,#e0f2fe 0%,#bae6fd 62%,#7dd3fc 100%);}
 .pp-stage-info{display:flex;flex-direction:column;gap:8px;flex:1;min-width:190px;}
 .pp-prev-circle{width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid #ff8c2b;background:#132645;flex:none;box-shadow:0 0 0 2.5px #fffaf3,0 4px 10px rgba(0,0,0,.2);}
@@ -10317,6 +10691,12 @@ initGame();
     if (prt) prt.innerHTML = renderPowerProSVG(ppCfg, { pose: 'portrait' });
     const nm = document.getElementById('pp-name');
     if (nm) nm.textContent = `${save.player.name} ${save.player.num}`;
+    /* v5.3 — unified sticky hero header (shared between 📊 기록 & 🎨 꾸미기 tabs) */
+    const heroMain = document.getElementById('pc-hero-main');
+    if (heroMain) heroMain.innerHTML = renderPowerProSVG(ppCfg, { pose: 'stance' });
+    const heroCircle = document.getElementById('pc-hero-circle');
+    if (heroCircle) heroCircle.innerHTML = renderPowerProSVG(ppCfg, { pose: 'portrait' });
+    if (typeof window.__refreshCareerHero === 'function') { try { window.__refreshCareerHero(); } catch (e) {} }
     document.querySelectorAll('#pc-custom [data-ppkey]').forEach(ch => {
       const on = ppCfg[ch.getAttribute('data-ppkey')] === ch.getAttribute('data-ppval');
       ch.classList.toggle('on', on);
@@ -10471,6 +10851,1384 @@ initGame();
   }
 })();
 
+
+/* ============================================================
+   v5.3 — 타이틀 → 학기 선택 → 로비 · 🏆 토너먼트(🔥 심화) · 💪 약점 보완
+          D~SS 등급 · 💰 추정 연봉 · 팀 순위 · 스카우팅 매트릭스
+          오늘의 코치 진단 · 저장 코드 내보내기/불러오기 · 공용 히어로 헤더
+   ============================================================ */
+(function initEaglesV53() {
+  'use strict';
+
+  /* ---------- register new screens ---------- */
+  ['title', 'semester', 'tournament', 'weak'].forEach(n => { if (SCREENS.indexOf(n) < 0) SCREENS.push(n); });
+
+  /* ============================================================
+     Career model — grade (D~SS), salary, team rank
+     ============================================================ */
+  const TEAM_RIVALS = [
+    { id: 'bear', name: '곰돌이', emoji: '🐻' },
+    { id: 'tiger', name: '호랑이', emoji: '🐯' },
+    { id: 'lion', name: '사자', emoji: '🦁' },
+    { id: 'dino', name: '공룡', emoji: '🦖' },
+    { id: 'giant', name: '거인', emoji: '🗿' },
+    { id: 'twin', name: '쌍둥이', emoji: '👯' },
+    { id: 'wizard', name: '마법사', emoji: '🧙' },
+    { id: 'wing', name: '날개', emoji: '🪽' },
+    { id: 'bolt', name: '번개', emoji: '⚡' }
+  ];
+  const GRADES = [
+    { grade: 'D', role: '육성선수', salary: '3,000만 원', cls: 'g-d' },
+    { grade: 'D+', role: '신인', salary: '4,500만 원', cls: 'g-dp' },
+    { grade: 'C', role: '백업', salary: '7,000만 원', cls: 'g-c' },
+    { grade: 'C+', role: '주전', salary: '1억 원', cls: 'g-cp' },
+    { grade: 'B', role: '주전', salary: '3억 원', cls: 'g-b' },
+    { grade: 'B+', role: '올스타', salary: '6억 원', cls: 'g-bp' },
+    { grade: 'A', role: '올스타', salary: '15억 원', cls: 'g-a' },
+    { grade: 'A+', role: '슈퍼스타', salary: '30억 원', cls: 'g-ap' },
+    { grade: 'S', role: '리그 최고', salary: '60억 원', cls: 'g-s' },
+    { grade: 'SS', role: 'MLB FA', salary: '100억 원+', cls: 'g-ss' }
+  ];
+  const GRADE_CUTS = [8, 18, 30, 42, 54, 66, 78, 90, 105]; // score >= cut[i] → next tier
+  const TEAM_RANK_LABELS = ['10위', '9위', '8위', '7위', '6위', '5위(가을야구!)', '4위', '3위', '2위', '1위 🏆'];
+  const MAX_SCORE = 120;
+
+  function playerTeamName() { return (save.player && save.player.teamName) || '불꽃 독수리'; }
+  function computeCareer() {
+    const atBats = Number(save.atBats) || 0;
+    const hits = Number(save.hits) || 0;
+    const avg = atBats > 0 ? hits / atBats : 0;
+    const hr = Number(save.homeRuns) || 0;
+    const cups = Number(save.championships) || 0;
+    const deepHits = Number(save.deepHits) || 0;
+    const deepAtt = Number(save.deepAttempts) || 0;
+    const attempts = Number(save.totalAttempts) || 0;
+    const avgPts = avg * 40;                       // 0..40
+    const hrPts = Math.min(hr, 25) * 1.2;          // 0..30
+    const cupPts = Math.min(cups, 5) * 4;          // 0..20
+    const deepPts = Math.min(deepHits, 25) * 0.8;  // 0..20
+    const volPts = Math.min(attempts, 100) * 0.1;  // 0..10
+    const score = Math.max(0, Math.min(MAX_SCORE, Math.round(avgPts + hrPts + cupPts + deepPts + volPts)));
+    let gi = 0; while (gi < GRADE_CUTS.length && score >= GRADE_CUTS[gi]) gi++;
+    const g = GRADES[gi];
+    const rankIdx = clamp(Math.floor(score / 12), 0, 9);
+    return {
+      avg, atBats, hits, hr, cups, deepHits, deepAtt, deepAcc: deepAtt ? deepHits / deepAtt : 0, attempts, score,
+      grade: g.grade, role: g.role, salary: g.salary, cls: g.cls, gradeIdx: gi,
+      rank: 10 - rankIdx, rankLabel: TEAM_RANK_LABELS[rankIdx], rankIdx
+    };
+  }
+  function gradeBadgeHTML(c, cls) {
+    return `<span class="grade-badge ${c.cls}${cls ? ' ' + cls : ''}" data-grade="${c.grade}">${c.grade}</span>`;
+  }
+  function salaryTagHTML(c, cls) {
+    return `<span class="salary-tag${cls ? ' ' + cls : ''}">💰 추정 연봉 ${escapeHtml(c.salary)}</span>`;
+  }
+
+  /* ============================================================
+     Scouting matrix helpers (unit × tier)
+     ============================================================ */
+  const TIER_LIST = [
+    { key: 'basic', label: 'KBO 기본', short: 'KBO', badge: 'KBO' },
+    { key: 'appl', label: 'MLB 응용', short: 'MLB', badge: 'MLB 🔥' },
+    { key: 'deep', label: '심화 🔥', short: '심화', badge: '심화 🔥' }
+  ];
+  function tierStat(unit, tier) {
+    const ds = (save.diffStats && save.diffStats[String(unit)]) || null;
+    const st = (ds && ds[tier]) || { hits: 0, attempts: 0 };
+    return { hits: Number(st.hits) || 0, attempts: Number(st.attempts) || 0 };
+  }
+  function scoutingCell(unit, tier) {
+    const st = tierStat(unit, tier);
+    const acc = st.attempts ? st.hits / st.attempts : 0;
+    let status, cls;
+    if (!st.attempts) { status = '도전 전'; cls = 'new'; }
+    else if (acc >= 0.85) { status = '강점 🔥'; cls = 'strong'; }
+    else if (acc >= 0.65) { status = '보통'; cls = 'good'; }
+    else { status = '복습 추천 💪'; cls = 'review'; }
+    return { hits: st.hits, attempts: st.attempts, acc, pct: Math.round(acc * 100), status, cls };
+  }
+  function unitTierAccuracy(unit) {
+    let hits = 0, att = 0, wt = 'basic', wacc = 2, wAtt = 0;
+    TIER_LIST.forEach(t => {
+      const st = tierStat(unit, t.key);
+      hits += st.hits; att += st.attempts;
+      if (st.attempts > 0) { const a = st.hits / st.attempts; if (a < wacc) { wacc = a; wt = t.key; wAtt = st.attempts; } }
+    });
+    return { hits, attempts: att, acc: att ? hits / att : 0, weakTier: wt, weakTierAcc: wacc };
+  }
+  function weakestUnits() {
+    const out = [];
+    for (let u = 1; u <= 6; u++) {
+      const a = unitTierAccuracy(u);
+      if (a.attempts > 0) out.push({ unit: u, hits: a.hits, attempts: a.attempts, acc: a.acc, tier: a.weakTier, tierAcc: a.weakTierAcc });
+    }
+    out.sort((a, b) => (a.acc - b.acc) || (b.attempts - a.attempts));
+    return out;
+  }
+  function coachDiagnosis() {
+    const wk = weakestUnits();
+    if (!wk.length) return { text: '오늘의 코치 진단: 첫 문제를 풀고 나만의 기록을 만들자! ⚾ 1단원부터 시작해 봐!', unit: 1, mode: 'weak', cta: '💪 1단원 약점 보완' };
+    const w = wk[0];
+    const pct = Math.round(w.acc * 100);
+    const nm = DERBY_UNIT_TITLES[w.unit] || (w.unit + '단원');
+    if (w.acc < 0.65) return { text: `오늘의 코치 진단: ${w.unit}단원(${nm}) 정답률 ${pct}% — 지금이 보완 골든타임! 💪`, unit: w.unit, mode: 'weak', cta: `💪 ${w.unit}단원 약점 보완` };
+    if (w.acc < 0.85) return { text: `오늘의 코치 진단: ${w.unit}단원(${nm}) 정답률 ${pct}% — 조금만 더 다지면 강점! 💪`, unit: w.unit, mode: 'weak', cta: `💪 ${w.unit}단원 약점 보완` };
+    return { text: `오늘의 코치 진단: 전 단원 강점! 🔥 ${w.unit}단원 심화에 도전해 볼까?`, unit: w.unit, mode: 'tourney', cta: '🔥 토너먼트 심화 도전' };
+  }
+
+  /* ============================================================
+     Deep-thinking (🔥 심화) question generators — ALL 6 units
+     each returns a dqMake() question: { unit, q, opts, sol, vis, meta }
+     ============================================================ */
+  function dqNum(unit, q, ans, wrongCands, sol, vis, meta, wantTxt) {
+    const ansTxt = String(wantTxt != null ? wantTxt : ans);
+    const sfx = /cm²$/.test(ansTxt) ? ' cm²' : /개$/.test(ansTxt) ? '개' : '';
+    const used = new Set([ansTxt]);
+    const opts = [{ h: ansTxt, ok: true, txt: ansTxt }];
+    for (const w of wrongCands) {
+      if (opts.length >= 4) break;
+      if (w == null) continue;
+      let t = String(w);
+      if (sfx && /^\d+(\.\d+)?$/.test(t)) t = t + sfx;
+      if (used.has(t) || t === 'NaN' || t === 'Infinity' || t === '-Infinity' || t === 'undefined') continue;
+      used.add(t); opts.push({ h: t, ok: false, txt: t });
+    }
+    let k = 1;
+    while (opts.length < 4) {
+      const t = (Number(ans) + k) + sfx; k++;
+      if (!used.has(t)) { used.add(t); opts.push({ h: t, ok: false, txt: t }); }
+    }
+    let obj = dqMake(unit, q, opts, sol, vis);
+    if (meta) obj.meta = meta;
+    return obj;
+  }
+  function deepTableHTML(xs, ys) {
+    return `<table class="deep-table" style="margin:3px auto;border-collapse:collapse;font-weight:900;font-size:20px;">` +
+      `<tr><th style="padding:2px 14px;background:#132645;color:#ffd76a;border:2px solid #0b1930;border-radius:8px 0 0 0;">□</th>` +
+      xs.map(x => `<td style="padding:2px 12px;border:2px solid #94a3b8;background:#fff;color:#0b1930;">${x}</td>`).join('') + `</tr>` +
+      `<tr><th style="padding:2px 14px;background:#ff6a00;color:#fff;border:2px solid #b84a00;">△</th>` +
+      ys.map(y => `<td style="padding:2px 12px;border:2px solid #94a3b8;background:#fff7ed;color:#0b1930;">${y}</td>`).join('') + `</tr></table>`;
+  }
+
+  /* ---------- U1 deep ---------- */
+  function deepU1Parens() {
+    const OPS = ['+', '−', '×'];
+    const applyOp = (a, op, b) => op === '+' ? a + b : op === '−' ? a - b : a * b;
+    for (let guard = 0; guard < 300; guard++) {
+      const n = [rand(1, 9), rand(1, 9), rand(1, 9), rand(1, 9)];
+      const ops = [pick(OPS), pick(OPS), pick(OPS)];
+      if (ops.filter(o => o === '×').length < 1) continue;
+      if (ops[0] === ops[1] && ops[1] === ops[2]) continue;
+      const [a, b, c, d] = n, [o1, o2, o3] = ops;
+      const forms = [
+        { s: `((${a} ${o1} ${b}) ${o2} ${c}) ${o3} ${d}`, v: applyOp(applyOp(applyOp(a, o1, b), o2, c), o3, d) },
+        { s: `(${a} ${o1} (${b} ${o2} ${c})) ${o3} ${d}`, v: applyOp(applyOp(a, o1, applyOp(b, o2, c)), o3, d) },
+        { s: `(${a} ${o1} ${b}) ${o2} (${c} ${o3} ${d})`, v: applyOp(applyOp(a, o1, b), o2, applyOp(c, o3, d)) },
+        { s: `${a} ${o1} ((${b} ${o2} ${c}) ${o3} ${d})`, v: applyOp(a, o1, applyOp(applyOp(b, o2, c), o3, d)) },
+        { s: `${a} ${o1} (${b} ${o2} (${c} ${o3} ${d}))`, v: applyOp(a, o1, applyOp(b, o2, applyOp(c, o3, d))) }
+      ];
+      const vals = forms.map(f => f.v);
+      if (vals.some(v => !Number.isInteger(v))) continue;
+      const max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+      if (min < 1 || max > 150 || max === min) continue;
+      const want = Math.random() < 0.5 ? 'max' : 'min';
+      const ans = want === 'max' ? max : min;
+      const others = Array.from(new Set(vals.filter(v => v !== ans)));
+      const wrong = shuffle(others).slice(0, 3).concat([ans + 1, ans - 1, max + min - ans]);
+      const exprTxt = `${a} ${o1} ${b} ${o2} ${c} ${o3} ${d}`;
+      const q = `${want === 'max' ? '가장 큰' : '가장 작은'} 값을 만들어라! 🔥<br>수와 기호를 순서대로 한 번씩 써서 <b>괄호를 넣을 수 있는 곳에 넣어</b> 식을 만들 때,<br><span style="font-size:30px;color:#0b1930;">${exprTxt}</span><br>값이 <b>${want === 'max' ? '가장 큰' : '가장 작은'}</b> 경우는 얼마일까요?`;
+      let sol = solStep('① 괄호 위치는 모두 5가지!', '같은 수와 기호라도 괄호를 어디에 넣느냐에 따라 계산 순서가 달라져요.');
+      forms.forEach((f, i) => { sol += solStep(`${['②', '③', '④', '⑤', '⑥'][i]} ${f.s}`, `= <b>${f.v}</b>${f.v === ans ? ' 👈 정답!' : ''}`); });
+      sol += `<div class="sol-why">💡 괄호가 있으면 <b>괄호 안부터</b>, 괄호 안에서도 × ÷ 가 + − 보다 먼저! 같은 순위는 왼쪽부터 계산해요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 괄호를 안쪽부터 차례대로 계산하고, 괄호가 없을 때의 순서(× ÷ 먼저)를 괄호 안에서도 그대로 지켜요.</div>`;
+      sol += `<div class="sol-final">정답: ${ans}</div>`;
+      return dqNum(1, q, ans, wrong, sol, '', { kind: 'u1parens', nums: n, ops, want, values: vals, answer: ans });
+    }
+    return deepU1Reverse();
+  }
+  function deepU1Reverse() {
+    const form = pick(['mulAdd', 'subMul', 'addDiv']);
+    const a = rand(2, 8);
+    let x, b, c, expr, check;
+    if (form === 'mulAdd') {
+      b = rand(2, 20); x = rand(2, 12); c = x * a + b;
+      expr = `□ × ${a} + ${b} = ${c}`;
+      check = `□ × ${a} = ${c} − ${b} = ${x * a} → □ = ${x * a} ÷ ${a} = ${x}`;
+    } else if (form === 'subMul') {
+      x = rand(4, 15); b = rand(2, x - 2); c = (x - b) * a;
+      expr = `(□ − ${b}) × ${a} = ${c}`;
+      check = `□ − ${b} = ${c} ÷ ${a} = ${x - b} → □ = ${x - b} + ${b} = ${x}`;
+    } else {
+      x = rand(2, 12); b = rand(1, 20); c = (x + b) * a; // (□ + b) × a = c
+      expr = `(□ + ${b}) × ${a} = ${c}`;
+      check = `□ + ${b} = ${c} ÷ ${a} = ${x + b} → □ = ${x + b} − ${b} = ${x}`;
+    }
+    const q = `역산 혼합계산! 🔥<br>다음 식을 만족하는 □에 알맞은 수는?<br><span style="font-size:32px;color:#0b1930;">${expr}</span>`;
+    const wrong = [x + 1, x - 1, form === 'mulAdd' ? c - b : c / a, x + a, x - a, c];
+    let sol = solStep('① □가 들어있는 부분을 하나의 수로 보기', expr);
+    sol += solStep('② 거꾸로 계산!', check);
+    sol += solStep('③ 확인', form === 'mulAdd' ? `${x} × ${a} + ${b} = ${c} ✓` : form === 'subMul' ? `(${x} − ${b}) × ${a} = ${c} ✓` : `(${x} + ${b}) × ${a} = ${c} ✓`);
+    sol += `<div class="sol-why">💡 모르는 수(□)를 구할 때는 결과에서 <b>거꾸로</b>! 더했으면 빼고, 곱했으면 나누고, 빼면 더해요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 괄호가 있는 부분을 먼저 하나의 덩어리로 보고, 괄호 밖의 연산부터 거꾸로 풀어요.</div>`;
+    sol += `<div class="sol-final">정답: ${x}</div>`;
+    return dqNum(1, q, x, wrong, sol, '', { kind: 'u1reverse', form, a, b, c, x, expr });
+  }
+
+  /* ---------- U2 deep ---------- */
+  function deepU2GcdRemainder() {
+    const pool = [[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [2, 7], [3, 7], [4, 7], [5, 7], [3, 8], [5, 8], [7, 8], [4, 9], [5, 9], [7, 9]];
+    for (let guard = 0; guard < 80; guard++) {
+      const g = pick([3, 4, 5, 6, 7, 8, 9]);
+      const pr = pick(pool); const p = pr[0], q = pr[1];
+      if (Math.max(p, q) > 12) continue;
+      const r = rand(1, g - 1), short = rand(1, g - 1);
+      const A = g * p + r, B = g * q - short;
+      if (B < 5) continue;
+      const A1 = A - r, B1 = B + short;
+      if (A1 % g !== 0 || B1 % g !== 0 || gcdOf(A1, B1) !== g) continue;
+      const qq = `나머지·부족 조건! 🔥<br>사탕 <b>${A}개</b>를 상자에 똑같이 나누어 담으면 <b>${r}개가 남고</b>, 초콜릿 <b>${B}개</b>를 똑같이 담으려면 <b>${short}개가 부족</b>해요.<br>상자 하나에 <b>최대 몇 개씩</b> 담을 수 있을까요?`;
+      const wrong = [g + 1, g - 1, g * 2, p, q, gcdOf(A, B), A1, B1];
+      let sol = solStep('① 나머지를 없애기!', `사탕 ${A}개에서 남은 ${r}개를 빼면 ${A} − ${r} = <b>${A1}개</b> → 상자 수만큼 똑같이 나누어떨어져요.`);
+      sol += solStep('② 부족한 만큼 채우기!', `초콜릿 ${B}개에 부족한 ${short}개를 더하면 ${B} + ${short} = <b>${B1}개</b> → 역시 상자 수만큼 똑같이 나누어떨어져요.`);
+      sol += solStep('③ 두 수의 공약수 → 최대공약수', `${A1}과 ${B1}의 최대공약수 = <b>${g}</b> (${A1} = ${g}×${A1 / g}, ${B1} = ${g}×${B1 / g})`);
+      sol += solStep('④ 확인', `${A} ÷ ${g} = ${Math.floor(A / g)} ··· ${A % g} (${r}개 남음 ✓) · ${B} ÷ ${g} = ${Math.floor(B / g)} ··· ${B % g} (${short}개 부족 ✓)`);
+      sol += `<div class="sol-why">💡 \"남는다\" → 빼기, \"부족하다\" → 더하기! 그다음 <b>최대공약수</b>를 구하면 끝!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ${A}와 ${B}의 최대공약수(${gcdOf(A, B)})를 그대로 쓰면 함정! 남은 개수·부족한 개수를 먼저 없애고 계산해요.</div>`;
+      sol += `<div class="sol-final">정답: ${g}개</div>`;
+      return dqNum(2, qq, g, wrong, sol, '', { kind: 'u2gcdRem', A, r, B, short, g }, `${g}개`);
+    }
+    return deepU2LcmRemainder();
+  }
+  function deepU2LcmRemainder() {
+    const pool = [[4, 6], [3, 5], [6, 8], [4, 10], [5, 6], [3, 7], [4, 9], [6, 9], [8, 12], [9, 12], [6, 10], [5, 8], [4, 7], [6, 7]];
+    for (let guard = 0; guard < 120; guard++) {
+      const pr = pick(pool); const a = pr[0], b = pr[1];
+      const L = lcmOf(a, b);
+      const cmax = Math.min(a, b) - 1;
+      const c = pick([1, 1, 2, 3].filter(v => v <= cmax));
+      const rA = a - c, rB = b - c;
+      const N = L - c;
+      if (N <= 0 || rA <= 0 || rB <= 0) continue;
+      // brute-force verify smallest positive N
+      let found = 0;
+      for (let n = 1; n <= L + 5; n++) { if (n % a === rA && n % b === rB) { found = n; break; } }
+      if (found !== N) continue;
+      const qq = `나머지 조건! 🔥<br>어떤 수를 <b>${a}로 나누면 ${rA}가 남고</b>, <b>${b}로 나누면 ${rB}가 남아요</b>.<br>이런 수 중 <b>가장 작은 수</b>는 얼마일까요?`;
+      const wrong = [rA + rB, L, L + 1, L + c, L - c - 1, a * b, rA * rB, N + 1];
+      let sol = solStep('① 조건 바꾸기', `${a}로 나누면 ${rA}가 남음 = ${a}로 나누면 <b>${c}가 부족</b> · ${b}로 나누면 ${rB}가 남음 = ${b}로 나누면 <b>${c}가 부족</b>`);
+      sol += solStep('② 구하는 수 + ' + c, `어떤 수에 ${c}를 더하면 ${a}와 ${b} <b>둘 다</b>로 나누어떨어져요 → ${a}와 ${b}의 공배수!`);
+      sol += solStep('③ 최소공배수', `${a}와 ${b}의 최소공배수 = <b>${L}</b> → ${L} − ${c} = <b>${N}</b>`);
+      sol += solStep('④ 확인', `${N} ÷ ${a} = ${Math.floor(N / a)} ··· ${N % a} ✓ · ${N} ÷ ${b} = ${Math.floor(N / b)} ··· ${N % b} ✓`);
+      sol += `<div class="sol-why">💡 나머지가 서로 다르면 \"몇 개가 부족한지\"로 바꿔 생각해요! += 최소공배수의 배수 − 부족한 수.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ${a}×${b} = ${a * b}는 최소공배수가 아닐 수 있어요! 꼭 <b>최소공배수 ${L}</b>를 찾아요.</div>`;
+      sol += `<div class="sol-final">정답: ${N}</div>`;
+      return dqNum(2, qq, N, wrong, sol, '', { kind: 'u2lcmRem', a, b, rA, rB, c, L, N });
+    }
+    return deepU2GcdRemainder();
+  }
+
+  /* ---------- U3 deep ---------- */
+  function deepU3Try(askDir) {
+    const a = rand(2, 5);
+    const sign = pick(['+', '-']);
+    let b;
+    if (sign === '+') b = rand(1, 9); else b = rand(2, 9);
+    const f = x => sign === '+' ? a * x + b : a * x - b;
+    const xs = shuffle([1, 2, 3, 4, 5, 6]).slice(0, 3).sort((p, q) => p - q);
+    const ys = xs.map(f);
+    if (ys.some(v => v <= 0)) return null;
+    let x4;
+    if (askDir === 'fwd') {
+      x4 = rand(7, 12);
+      const ans = f(x4);
+      const qq = `2단계 숨은 규칙! 🔥<br>표에서 규칙을 찾아 <b>□가 ${x4}일 때 △</b>는 얼마일까요?${deepTableHTML(xs, ys)}`;
+      const wrong = [x4 * a, ans + a, ans - a, ans + (sign === '+' ? b : -b), ys[ys.length - 1] + a, x4 + a];
+      let sol = solStep('① □가 1 커질 때 △는?', `□가 ${xs[0]}→${xs[1]}로 ${xs[1] - xs[0]} 커지면 △는 ${ys[0]}→${ys[1]}로 ${ys[1] - ys[0]} 커져요 → □의 ${xs[1] - xs[0]}배만큼 △가 커지니 <b>×${a}</b> 규칙!`);
+      sol += solStep('② 숨은 더하기·빼기 찾기', `□ = ${xs[0]}일 때 ${xs[0]} × ${a} = ${xs[0] * a}, 실제 △ = ${ys[0]} → ${sign === '+' ? `${ys[0] - xs[0] * a}를 더해요` : `${xs[0] * a - ys[0]}를 빼요`} → 규칙: <b>□ × ${a} ${sign} ${b} = △</b>`);
+      sol += solStep('③ 계산', `${x4} × ${a} ${sign} ${b} = ${x4 * a} ${sign} ${b} = <b>${ans}</b>`);
+      sol += `<div class="sol-why">💡 대응표에서 □가 1 커질 때 △가 ${a}씩 커지면 곱하기 ${a}, 그다음 더하거나 빼는 수를 찾아요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: △의 가로 차이(+${a})만 따라가면 함정! 꼭 ${sign === '+' ? `더하기 ${b}` : `빼기 ${b}`}까지 두 단계를 적용해요.</div>`;
+      sol += `<div class="sol-final">정답: ${ans}</div>`;
+      return objWithMeta(3, qq, [{ h: String(ans), ok: true, txt: String(ans) }].concat(shuffle(Array.from(new Set(wrong.filter(v => v > 0 && v !== ans)))).slice(0, 3).map(v => ({ h: String(v), ok: false, txt: String(v) }))), sol, { kind: 'u3two', a, b, sign, xs, ys, x4, answer: ans });
+    }
+    // reverse: find □ whose △ is y4
+    const xr = rand(7, 12);
+    const y4 = f(xr);
+    const qq = `2단계 숨은 규칙 (거꾸로)! 🔥<br>표의 규칙을 찾아 <b>△가 ${y4}일 때 □</b>는 얼마일까요?${deepTableHTML(xs, ys)}`;
+    const wrong = [y4 * a, y4 - a, y4 + a, xr + 1, xr - 1];
+    let sol = solStep('① □가 1 커질 때 △는?', `□가 ${xs[0]}→${xs[1]}로 커질 때 △는 ${ys[0]}→${ys[1]} → <b>×${a}</b> 규칙!`);
+    sol += solStep('② 숨은 더하기·빼기 찾기', `규칙: <b>□ × ${a} ${sign} ${b} = △</b>`);
+    sol += solStep('③ 거꾸로 계산', sign === '+' ? `□ × ${a} = ${y4} − ${b} = ${y4 - b} → □ = ${y4 - b} ÷ ${a} = <b>${xr}</b>` : `□ × ${a} = ${y4} + ${b} = ${y4 + b} → □ = ${y4 + b} ÷ ${a} = <b>${xr}</b>`);
+    sol += solStep('④ 확인', `${xr} × ${a} ${sign} ${b} = ${y4} ✓`);
+    sol += `<div class="sol-why">💡 양쪽에 같은 일을 해서 △에서 □로 거꾸로 돌아가요!</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 거꾸로 계산할 때 기호를 반대로! 더했으면 빼고, 곱했으면 나눠요.</div>`;
+    sol += `<div class="sol-final">정답: ${xr}</div>`;
+    return objWithMeta(3, qq, [{ h: String(xr), ok: true, txt: String(xr) }].concat(shuffle(Array.from(new Set(wrong.filter(v => v > 0 && v !== xr)))).slice(0, 3).map(v => ({ h: String(v), ok: false, txt: String(v) }))), sol, { kind: 'u3twoRev', a, b, sign, xs, ys, y4, answer: xr });
+  }
+  function objWithMeta(unit, q, opts, sol, meta) { const o = dqMake(unit, q, opts, sol); o.meta = meta; return o; }
+  function deepU3TwoStep() { for (let i = 0; i < 200; i++) { const q = deepU3Try('fwd'); if (q) return q; } return deepU3Try('rev'); }
+  function deepU3TwoStepReverse() { for (let i = 0; i < 200; i++) { const q = deepU3Try('rev'); if (q) return q; } return deepU3Try('fwd'); }
+
+  /* ---------- U4 deep ---------- */
+  const DEEP_U4_FRACS = [[2, 5], [3, 4], [2, 7], [3, 5], [4, 7], [3, 8], [5, 6], [2, 3], [4, 9], [5, 8], [3, 7], [5, 9], [4, 5], [3, 10], [7, 9]];
+  function deepU4Build(mode) {
+    for (let guard = 0; guard < 60; guard++) {
+      const pr = pick(DEEP_U4_FRACS); const n = Math.min(pr[0], pr[1]), d = Math.max(pr[0], pr[1]);
+      if (n === d || gcdOf(n, d) !== 1) continue;
+      const k = rand(2, 6);
+      const N = n * k, D = d * k;
+      const ansTxt = `${N}/${D}`;
+      const isSum = mode === 'sum';
+      const total = isSum ? N + D : D - N;
+      const optsRaw = [
+        { n: N, d: D, ok: true },
+        { n: n, d: d, ok: false }, { n: N + 1, d: D, ok: false }, { n: N, d: D + 1, ok: false },
+        { n: n * (k + 1), d: d * (k + 1), ok: false }, { n: N + n, d: D + d, ok: false },
+        { n: N - 1, d: D, ok: false }, { n: N, d: D - 1, ok: false }
+      ];
+      const used = new Set(); const opts = [];
+      for (const o of optsRaw) {
+        if (o.n <= 0 || o.d <= 0) continue;
+        const t = o.n + '/' + o.d;
+        if (used.has(t)) continue;
+        used.add(t);
+        opts.push({ h: fracHTML(o.n, o.d, 'md'), ok: !!o.ok, txt: t });
+        if (opts.length >= 4) break;
+      }
+      const qq = isSum
+        ? `분수의 역추적! 🔥<br>어떤 분수를 <b>기약분수</b>로 나타내면 ${fracHTML(n, d, 'md')}이고, <b>분자와 분모의 합</b>은 ${total}이에요.<br>원래 분수는 무엇일까요?`
+        : `분수의 역추적! 🔥<br>어떤 분수를 <b>기약분수</b>로 나타내면 ${fracHTML(n, d, 'md')}이고, <b>분모에서 분자를 뺀 값</b>은 ${total}이에요.<br>원래 분수는 무엇일까요?`;
+      let sol = solStep('① 분자와 분모의 비', `기약분수가 ${fracHTML(n, d, 'sm')} → 분자:분모 = ${n}:${d} → 분자 = ${n}×□, 분모 = ${d}×□ (□는 약분하기 전 공약수!)`);
+      sol += solStep('② □ 구하기', isSum ? `(분자 + 분모) = (${n} + ${d}) × □ = ${n + d} × □ = ${total} → □ = ${total} ÷ ${n + d} = <b>${k}</b>` : `(분모 − 분자) = (${d} − ${n}) × □ = ${d - n} × □ = ${total} → □ = ${total} ÷ ${d - n} = <b>${k}</b>`);
+      sol += solStep('③ 원래 분수', `${fracHTML(`${n}×${k}`, `${d}×${k}`, 'md')} = ${fracHTML(N, D, 'md')}`);
+      sol += solStep('④ 확인', `${fracHTML(N, D, 'md')}를 공약수 ${k}${josa(k, '으로/로')} 약분하면 ${fracHTML(n, d, 'md')} ✓`);
+      sol += `<div class="sol-why">💡 약분 전 분수는 기약분수의 분자·분모에 <b>같은 수(□)</b>를 곱한 모양! 합(또는 차) 조건으로 □를 구해요.</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: 합 ${total}을 그냥 ${n}:${d}로 나누지 말고, <b>(${n}+${d})</b> 또는 <b>(${d}−${n})</b>으로 나눠야 □가 나와요!</div>`;
+      sol += `<div class="sol-final">정답: ${fracHTML(N, D, 'md')}</div>`;
+      const obj = dqMake(4, qq, opts, sol);
+      obj.meta = { kind: isSum ? 'u4sum' : 'u4diff', n, d, k, N, D, total, answer: ansTxt };
+      return obj;
+    }
+    return deepU4Build('sum');
+  }
+  function deepU4SumGiven() { return deepU4Build('sum'); }
+  function deepU4DiffGiven() { return deepU4Build('diff'); }
+
+  /* ---------- U5 deep ---------- */
+  function deepU5CardDiff() {
+    const digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4).sort((a, b) => a - b);
+    const M = Math.max.apply(null, digits), m = Math.min.apply(null, digits);
+    let mx = null, mn = null;
+    for (const a of digits) for (const b of digits) {
+      if (a === b) continue;
+      const v = a / b;
+      if (mx === null || v > mx.v) mx = { n: a, d: b, v };
+      if (mn === null || v < mn.v) mn = { n: a, d: b, v };
+    }
+    const num = mx.n * mn.d - mn.n * mx.d, den = mx.d * mn.d;
+    const g = gcdOf(num, den);
+    const rn = num / g, rd = den / g;
+    const ansTxt = `${rn}/${rd}`;
+    const wrong = [`${mx.n}/${mx.d}`, `${mn.n}/${mn.d}`, `${rn + 1}/${rd}`, `${rn}/${rd + 1}`, `${mx.n * mx.d - mn.n * mn.d}/${den}`];
+    const used = new Set([ansTxt]);
+    const opts = [{ h: fracHTML(rn, rd, 'md'), ok: true, txt: ansTxt }];
+    for (const w of wrong) { if (opts.length >= 4 || used.has(w)) continue; const p = w.split('/').map(Number); if (p[0] > 0 && p[1] > 0 && gcdOf(p[0], p[1]) >= 1) { used.add(w); opts.push({ h: fracHTML(p[0], p[1], 'md'), ok: false, txt: w }); } }
+    while (opts.length < 4) { const w = (rn + opts.length) + '/' + rd; if (!used.has(w)) { used.add(w); opts.push({ h: fracHTML(rn + opts.length, rd, 'md'), ok: false, txt: w }); } }
+    const q = `숫자 카드 조합! 🔥<br>숫자 카드 <b>${digits.join(', ')}</b> 중 2장을 골라 분수를 만들 때,<br>만들 수 있는 <b>가장 큰 분수</b>와 <b>가장 작은 분수</b>의 차는 얼마일까요?`;
+    let sol = solStep('① 가장 큰 분수', `분자는 가장 큰 수, 분모는 가장 작은 수 → ${fracHTML(mx.n, mx.d, 'md')} (= ${(mx.v).toFixed(2).replace(/\.?0+$/, '')})`);
+    sol += solStep('② 가장 작은 분수', `분자는 가장 작은 수, 분모는 가장 큰 수 → ${fracHTML(mn.n, mn.d, 'md')} (= ${(mn.v).toFixed(2).replace(/\.?0+$/, '')})`);
+    sol += solStep('③ 통분해서 빼기', `${fracHTML(mx.n, mx.d, 'sm')} − ${fracHTML(mn.n, mn.d, 'sm')} = ${fracHTML(`${mx.n}×${mn.d}`, `${mx.d}×${mn.d}`, 'sm')} − ${fracHTML(`${mn.n}×${mx.d}`, `${mn.d}×${mx.d}`, 'sm')} = ${fracHTML(num, den, 'sm')}${g > 1 ? ` = ${fracHTML(rn, rd, 'sm')} (÷${g} 약분)` : ''}`);
+    sol += `<div class="sol-why">💡 가장 큰 분수 = 가장 큰 수 ÷ 가장 작은 수, 가장 작은 분수 = 가장 작은 수 ÷ 가장 큰 수!</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 분모가 크면 분수가 작아져요. 통분한 뒤 분자끼리 빼고 기약분수로!</div>`;
+    sol += `<div class="sol-final">정답: ${fracHTML(rn, rd, 'md')}</div>`;
+    const obj = dqMake(5, q, opts, sol);
+    obj.meta = { kind: 'u5card', digits, mx, mn, answer: ansTxt, rn, rd };
+    return obj;
+  }
+  function deepU5BlankInference() {
+    for (let guard = 0; guard < 120; guard++) {
+      const a = pick([2, 3, 4, 5]);
+      const b = rand(3, 12);
+      if (a === b) continue;
+      const num = a + b, den = a * b;
+      const g = gcdOf(num, den);
+      const N = num / g, D = den / g;
+      // solve N/D - 1/a = 1/b → 1/b = (N*a - D)/(D*a) → b = D*a/(N*a - D)
+      const nb = N * a - D;
+      if (nb <= 0) continue;
+      if (D * a % nb !== 0) continue;
+      if (D * a / nb !== b) continue;
+      const q = `분수 빈칸 추론! 🔥<br>다음 식이 참이 되도록 □에 알맞은 수는?<br><span style="display:inline-flex;align-items:center;gap:6px;font-size:30px;">${fracHTML(1, a, 'md')} + ${fracHTML(1, '□', 'md')} = ${fracHTML(N, D, 'md')}</span>`;
+      const wrong = [b + 1, b - 1, a + b, b + a, N * a, D];
+      let sol = solStep('① □가 들어있는 분수만 남기기', `${fracHTML(1, '□', 'md')} = ${fracHTML(N, D, 'md')} − ${fracHTML(1, a, 'md')}`);
+      sol += solStep('② 통분해서 빼기', `공통 분모 ${D * a} → ${fracHTML(N * a, D * a, 'md')} − ${fracHTML(D, D * a, 'md')} = ${fracHTML(nb, D * a, 'md')}${nb === 1 ? '' : ' = ' + fracHTML(1, b, 'md')}`);
+      sol += solStep('③ 역수로 □ 구하기', `분자가 1인 분수 ${fracHTML(1, b, 'md')} → □ = <b>${b}</b>`);
+      sol += solStep('④ 확인', `${fracHTML(1, a, 'md')} + ${fracHTML(1, b, 'md')} = ${fracHTML(a + b, a * b, 'md')} = ${fracHTML(N, D, 'md')} ✓`);
+      sol += `<div class="sol-why">💡 모르는 분수를 먼저 빼기로 구하고, 분자가 1인 분수는 분모가 바로 그 수예요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ${fracHTML(1, '□', 'md')} = ${fracHTML(nb, D * a, 'md')}${nb === 1 ? '' : ' = ' + fracHTML(1, b, 'md')} 처럼 약분해서 분자가 1이 되게 만들어야 □를 바로 알 수 있어요.</div>`;
+      sol += `<div class="sol-final">정답: ${b}</div>`;
+      const obj = dqMake(5, q, [{ h: String(b), ok: true, txt: String(b) }].concat(shuffle(Array.from(new Set(wrong.filter(v => v > 0 && v !== b)))).slice(0, 3).map(v => ({ h: String(v), ok: false, txt: String(v) }))), sol);
+      obj.meta = { kind: 'u5blank', a, b, N, D, answer: b };
+      return obj;
+    }
+    return deepU5CardDiff();
+  }
+
+  /* ---------- U6 deep (compact crisp SVG) ---------- */
+  function deepU6CutoutSVG(W, H, w, h) {
+    const sc = Math.min(220 / W, 120 / H);
+    const Wp = W * sc, Hp = H * sc, x0 = 44, y0 = 24;
+    const wp = w * sc, hp = h * sc, ix = x0 + (Wp - wp) / 2, iy = y0 + (Hp - hp) / 2;
+    const Wv = Math.ceil(x0 + Wp + 34), Hv = Math.ceil(y0 + Hp + 34);
+    let s = `<svg class="u6-svg" viewBox="0 0 ${Wv} ${Hv}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="가로 ${W} 세로 ${H} 직사각형 안에 ${w}×${h} 직사각형">`;
+    s += `<rect x="${x0}" y="${y0}" width="${Wp.toFixed(1)}" height="${Hp.toFixed(1)}" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>`;
+    s += `<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${wp.toFixed(1)}" height="${hp.toFixed(1)}" fill="#ffffff" stroke="#64748b" stroke-width="2.4" stroke-dasharray="4 3"/>`;
+    s += `<text x="${(x0 + Wp / 2).toFixed(1)}" y="${y0 - 6}" text-anchor="middle" font-size="13" font-weight="900" fill="#0b1930">${W} cm</text>`;
+    s += `<text x="${x0 - 6}" y="${(y0 + Hp / 2 + 4).toFixed(1)}" text-anchor="end" font-size="13" font-weight="900" fill="#0b1930">${H} cm</text>`;
+    s += `<text x="${(ix + wp / 2).toFixed(1)}" y="${(iy - 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#475569">${w} cm</text>`;
+    s += `<text x="${(ix + wp + 5).toFixed(1)}" y="${(iy + hp / 2 + 4).toFixed(1)}" font-size="11.5" font-weight="900" fill="#475569">${h} cm</text>`;
+    s += `<text x="${(x0 + 8).toFixed(1)}" y="${(y0 + Hp - 6).toFixed(1)}" font-size="11" font-weight="900" fill="#7c2d12">색칠한 부분</text>`;
+    s += `</svg>`;
+    return s;
+  }
+  function deepU6Cutout() {
+    const W = rand(8, 14), H = rand(6, 10);
+    const w = W - rand(2, Math.max(2, Math.floor(W / 2))), h = H - rand(2, Math.max(2, Math.floor(H / 2)));
+    const outer = W * H, inner = w * h, ans = outer - inner;
+    const q = `색칠한 부분의 넓이 🔥<br>가로 ${W} cm, 세로 ${H} cm인 큰 직사각형 안에 가로 ${w} cm, 세로 ${h} cm인 하얀 직사각형이 있어요.<br><b>색칠한 부분의 넓이</b>는 몇 cm²일까요?`;
+    const wrong = [outer, inner, (W - w) * (H - h), outer + inner, ans + w, ans - h, ans + 2];
+    let sol = solStep('① 큰 직사각형의 넓이', `${W} × ${H} = <b>${outer} cm²</b>`);
+    sol += solStep('② 하얀 부분의 넓이', `${w} × ${h} = <b>${inner} cm²</b>`);
+    sol += solStep('③ 빼기!', `${outer} − ${inner} = <b>${ans} cm²</b>`);
+    sol += `<div class="sol-why">💡 색칠한 부분 = <b>큰 도형 − 안쪽 도형</b>! 뺄셈으로 구해요.</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 가로끼리, 세로끼리 뺀 ${W - w}×${H - h} = ${(W - w) * (H - h)}로 계산하면 함정! 큰 넓이에서 하얀 넓이를 빼요.</div>`;
+    sol += `<div class="sol-final">정답: ${ans} cm²</div>`;
+    return dqNum(6, q, ans, wrong, sol, deepU6CutoutSVG(W, H, w, h), { kind: 'u6cut', W, H, w, h, answer: ans }, `${ans} cm²`);
+  }
+  function deepU6CrossSVG(n, g) {
+    const sc = Math.min(170 / n, 120 / n);
+    const Np = n * sc, x0 = 44, y0 = 24;
+    const gp = g * sc;
+    const gx = x0 + (Np - gp) / 2, gy = y0 + (Np - gp) / 2;
+    const Wv = Math.ceil(x0 + Np + 34), Hv = Math.ceil(y0 + Np + 34);
+    let s = `<svg class="u6-svg" viewBox="0 0 ${Wv} ${Hv}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="한 변 ${n} cm 정사각형 잔디밭과 폭 ${g} cm 십자 길">`;
+    s += `<rect x="${x0}" y="${y0}" width="${Np.toFixed(1)}" height="${Np.toFixed(1)}" fill="#bbf7d0" stroke="#15803d" stroke-width="3"/>`;
+    s += `<rect x="${gx.toFixed(1)}" y="${y0}" width="${gp.toFixed(1)}" height="${Np.toFixed(1)}" fill="#fcd9a8" stroke="#b45309" stroke-width="2.4"/>`;
+    s += `<rect x="${x0}" y="${gy.toFixed(1)}" width="${Np.toFixed(1)}" height="${gp.toFixed(1)}" fill="#fcd9a8" stroke="#b45309" stroke-width="2.4"/>`;
+    s += `<rect x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" width="${gp.toFixed(1)}" height="${gp.toFixed(1)}" fill="#f5b971" stroke="#b45309" stroke-width="2.4"/>`;
+    s += `<text x="${(x0 + Np / 2).toFixed(1)}" y="${y0 - 6}" text-anchor="middle" font-size="13" font-weight="900" fill="#0b1930">${n} cm</text>`;
+    s += `<text x="${x0 - 6}" y="${(y0 + Np / 2 + 4).toFixed(1)}" text-anchor="end" font-size="13" font-weight="900" fill="#0b1930">${n} cm</text>`;
+    s += `<text x="${(gx + gp / 2).toFixed(1)}" y="${(gy + gp / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#7c2d12">${g}</text>`;
+    s += `<text x="${(x0 + Np / 4).toFixed(1)}" y="${(y0 + Np / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#166534">잔디</text>`;
+    s += `</svg>`;
+    return s;
+  }
+  function deepU6CrossPath() {
+    const n = rand(6, 10), g = pick([1, 2]);
+    const ans = n * g + n * g - g * g;
+    const q = `십자 길의 넓이 🔥<br>한 변이 ${n} cm인 정사각형 잔디밭에 폭 ${g} cm인 <b>십자 모양 길</b>을 냈어요.<br>길(주황색 부분)의 넓이는 몇 cm²일까요?`;
+    const wrong = [n * n, n * g * 2, n * g, n * n - (n - g) * (n - g), ans + g, ans - g, ans + n];
+    let sol = solStep('① 가로 막대 길의 넓이', `${n} × ${g} = <b>${n * g} cm²</b>`);
+    sol += solStep('② 세로 막대 길의 넓이', `${n} × ${g} = <b>${n * g} cm²</b>`);
+    sol += solStep('③ 겹치는 가운데를 한 번 빼기!', `가운데 ${g}×${g} = <b>${g * g} cm²</b>는 두 번 세었으니 한 번 빼요 → ${n * g} + ${n * g} − ${g * g} = <b>${ans} cm²</b>`);
+    sol += solStep('④ 다른 방법', `길이 아닌 잔디는 가로·세로가 각각 ${n} − ${g} = ${n - g} cm인 정사각형 → (${n} − ${g}) × (${n} − ${g}) = ${(n - g) * (n - g)} cm² → 전체 ${n * n} − ${(n - g) * (n - g)} = <b>${ans} cm²</b>`);
+    sol += `<div class="sol-why">💡 십자 길 = 가로 길 + 세로 길 − 겹치는 가운데(한 번만 세기)!</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: ${n * g * 2}은 가운데 ${g * g}를 두 번 센 값! 겹치는 부분을 꼭 한 번 빼요.</div>`;
+    sol += `<div class="sol-final">정답: ${ans} cm²</div>`;
+    return dqNum(6, q, ans, wrong, sol, deepU6CrossSVG(n, g), { kind: 'u6cross', n, g, answer: ans }, `${ans} cm²`);
+  }
+  function deepU6SameAreaSVG(b, h) {
+    const sc = Math.min(210 / (b * 1.9), 108 / h);
+    const bp = b * sc, hp = h * sc, x0 = 44, y0 = 20;
+    const baseL = x0 + 14, baseR = baseL + bp, baseY = y0 + hp + 8;
+    const topY = baseY - hp;
+    const apex1x = baseL + bp * 0.42, apex2x = baseL + bp * 1.62;
+    const Wv = Math.ceil(apex2x + 36), Hv = Math.ceil(baseY + 30);
+    let s = `<svg class="u6-svg" viewBox="0 0 ${Wv} ${Hv}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="밑변 ${b} cm 높이 ${h} cm 두 삼각형">`;
+    s += `<line x1="${x0 - 6}" y1="${topY.toFixed(1)}" x2="${Wv - 8}" y2="${topY.toFixed(1)}" stroke="#60a5fa" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<line x1="${x0 - 6}" y1="${baseY.toFixed(1)}" x2="${Wv - 8}" y2="${baseY.toFixed(1)}" stroke="#60a5fa" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<polygon points="${baseL.toFixed(1)},${baseY.toFixed(1)} ${baseR.toFixed(1)},${baseY.toFixed(1)} ${apex1x.toFixed(1)},${topY.toFixed(1)}" fill="rgba(255,140,43,.32)" stroke="#c2410c" stroke-width="2.8"/>`;
+    s += `<polygon points="${baseL.toFixed(1)},${baseY.toFixed(1)} ${baseR.toFixed(1)},${baseY.toFixed(1)} ${apex2x.toFixed(1)},${topY.toFixed(1)}" fill="rgba(37,99,235,.2)" stroke="#1d4ed8" stroke-width="2.8"/>`;
+    s += `<line x1="${(baseL + 12).toFixed(1)}" y1="${baseY.toFixed(1)}" x2="${(baseL + 12).toFixed(1)}" y2="${topY.toFixed(1)}" stroke="#0b1930" stroke-width="2" stroke-dasharray="3 3"/>`;
+    s += `<text x="${(baseL + 20).toFixed(1)}" y="${(baseY - hp / 2 + 4).toFixed(1)}" font-size="12" font-weight="900" fill="#0b1930">높이 ${h} cm</text>`;
+    s += `<text x="${((baseL + baseR) / 2).toFixed(1)}" y="${(baseY + 16).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="#0b1930">밑변 ${b} cm</text>`;
+    s += `<text x="${apex1x.toFixed(1)}" y="${(topY - 3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#c2410c">ㄱ</text>`;
+    s += `<text x="${apex2x.toFixed(1)}" y="${(topY - 3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#1d4ed8">ㅁ</text>`;
+    s += `<text x="${baseL.toFixed(1)}" y="${(baseY + 14).toFixed(1)}" font-size="11" font-weight="900" fill="#0b1930">ㄴ</text>`;
+    s += `<text x="${baseR.toFixed(1)}" y="${(baseY + 14).toFixed(1)}" text-anchor="end" font-size="11" font-weight="900" fill="#0b1930">ㄷ</text>`;
+    s += `</svg>`;
+    return s;
+  }
+  function deepU6SameArea() {
+    const b = pick([4, 6, 8, 10, 12]);
+    const h = pick([4, 5, 6, 7, 8, 9, 10]);
+    const area = b * h / 2;
+    if (!Number.isInteger(area)) return deepU6Cutout();
+    const q = `등적변형! 🔥<br>밑변이 ${b} cm이고 높이가 ${h} cm인 두 삼각형 ㄱㄴㄷ과 ㄱㄴㅁ이 있어요.<br>삼각형 ㄱㄴㄷ의 넓이가 <b>${area} cm²</b>일 때, 꼭짓점을 평행선 위로 옮겨 만든 삼각형 ㄱㄴㅁ의 넓이는 몇 cm²일까요?`;
+    const wrong = [area * 2, b * h, area + b, area - h, area + 4];
+    let sol = solStep('① 두 삼각형의 공통점', `밑변 ㄱㄴ = ${b} cm로 <b>같고</b>, 두 꼭짓점이 평행선 위에 있어 높이도 ${h} cm로 <b>같아요</b>.`);
+    sol += solStep('② 삼각형 넓이 공식', `(${b} × ${h}) ÷ 2 = ${b * h} ÷ 2 = <b>${area} cm²</b>`);
+    sol += solStep('③ 결론', `모양은 달라도 밑변과 높이가 같으면 넓이는 같아요 → <b>${area} cm²</b>`);
+    sol += `<div class="sol-why">💡 등적변형: 밑변과 높이가 같으면 꼭짓점이 어디에 있든 넓이는 항상 같아요!</div>`;
+    sol += `<div class="sol-trap">🚨 실수 포인트: 삼각형이 더 길어 보인다고 넓이가 큰 게 아니에요. 공식은 밑변과 높이만 봐요!</div>`;
+    sol += `<div class="sol-final">정답: ${area} cm²</div>`;
+    return dqNum(6, q, area, wrong, sol, deepU6SameAreaSVG(b, h), { kind: 'u6same', b, h, answer: area }, `${area} cm²`);
+  }
+
+  const DEEP_GENS = {
+    1: [deepU1Parens, deepU1Reverse],
+    2: [deepU2GcdRemainder, deepU2LcmRemainder],
+    3: [deepU3TwoStep, deepU3TwoStepReverse],
+    4: [deepU4SumGiven, deepU4DiffGiven],
+    5: [deepU5CardDiff, deepU5BlankInference],
+    6: [deepU6Cutout, deepU6CrossPath, deepU6SameArea]
+  };
+  function deepGen(unit, variant) {
+    const arr = DEEP_GENS[unit]; if (!arr || !arr.length) return null;
+    const fn = (variant != null && arr[variant % arr.length]) ? arr[variant % arr.length] : arr[Math.floor(Math.random() * arr.length)];
+    return fn();
+  }
+  function genQ(unit, tier) {
+    if (tier === 'deep') return deepGen(unit);
+    const g = DERBY_Q[unit]; const f = g[tier === 'hard' ? 'hard' : 'easy'];
+    return f();
+  }
+  function tierKeyForStat(tier) { return tier === 'deep' ? 'deep' : tier === 'hard' ? 'hard' : 'easy'; }
+
+  /* ============================================================
+     Entry flow — title → semester → lobby
+     ============================================================ */
+  const SEM_ORDER = ['5-1', '5-2', '6-1', '6-2'];
+  function updateTitleMascot() {
+    const box = document.getElementById('title-mascot'); if (!box) return;
+    try { box.innerHTML = window.renderPowerProSVG(window.AvatarConfig ? window.AvatarConfig.get() : null, { pose: 'swing' }); } catch (e) {}
+  }
+  function renderSemester() {
+    const grid = document.getElementById('sem-grid'); if (!grid) return;
+    const data = window.EAGLES_SEMESTERS || {};
+    grid.innerHTML = SEM_ORDER.map(id => {
+      const s = data[id] || { id: id, label: id, status: 'coming', desc: '' };
+      const open = s.status === 'open';
+      return `<button type="button" class="sem-card ${open ? 'open' : 'coming'}" data-sem="${id}" ${open ? '' : 'aria-disabled="true"'}>
+        <div class="sem-badge">${open ? 'OPEN' : '준비 중'}</div>
+        <div class="sem-short">${id}</div>
+        <div class="sem-label">${escapeHtml(s.label || id)}</div>
+        <div class="sem-desc">${escapeHtml(s.desc || '')}</div>
+        <div class="sem-go">${open ? '입장 ▶' : '준비 중 🔒'}</div>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('.sem-card').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.sem;
+      const s = (window.EAGLES_SEMESTERS || {})[id];
+      const msg = document.getElementById('sem-msg');
+      if (s && s.status === 'open') { SFX.batCrack(0.5); if (msg) msg.textContent = ''; showScreen('lobby'); }
+      else {
+        SFX.wrong(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+        if (msg) msg.textContent = `${id} ${s ? s.label : ''}는 아직 준비 중이에요! 5-1부터 차근차근! ⚾`;
+      }
+    }));
+  }
+
+  /* ============================================================
+     🏆 TOURNAMENT — 8강(3) → 준결승(4) → 결승(5), KBO / MLB / 🔥 심화
+     ============================================================ */
+  const TOURNEY_ROUNDS = [
+    { key: 'qf', name: '8강', count: 3, need: 2 },
+    { key: 'sf', name: '준결승', count: 4, need: 3 },
+    { key: 'final', name: '결승', count: 5, need: 3 }
+  ];
+  const Tournament = {
+    active: false, phase: 'setup', baseDiff: 'easy', deep: false,
+    round: 0, matches: null, problems: [], idx: 0, locked: false, cur: null,
+    correct: 0, opp: 0, streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [],
+    view: null, lastResult: null
+  };
+  function tourneyTier() { return Tournament.deep ? 'deep' : Tournament.baseDiff; }
+  function tourneyTierLabel() { const t = tourneyTier(); return t === 'deep' ? '심화 🔥' : t === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
+  function tourneyBadge() { const t = tourneyTier(); return t === 'deep' ? '심화 🔥' : t === 'hard' ? 'MLB 🔥' : 'KBO'; }
+  function getTourneyView() { if (!Tournament.view) Tournament.view = new StadiumView($('#tourney-canvas'), 'derby'); return Tournament.view; }
+  function meTeam() { return { id: 'player', me: true, emoji: '🦅', name: playerTeamName() }; }
+  function teamLabel(t) { return t ? `${t.emoji || ''} ${t.me ? playerTeamName() : t.name}` : '?'; }
+  function teamShort(t) { return t ? (t.me ? playerTeamName() : t.name) : '?'; }
+  function newBracket() {
+    const rivals = shuffle(TEAM_RIVALS.slice()).slice(0, 7);
+    const me = meTeam();
+    const qf = [[me, rivals[0]], [rivals[1], rivals[2]], [rivals[3], rivals[4]], [rivals[5], rivals[6]]];
+    return { qf: qf, sf: [[null, null], [null, null]], final: [null, null], win: { qf: [null, null, null, null], sf: [null, null], final: null, champ: null } };
+  }
+  function simWin(pair) { return Math.random() < 0.5 ? pair[0] : pair[1]; }
+  function tourneyOpponent() {
+    const m = Tournament.matches; if (!m) return null;
+    if (Tournament.round === 0) return m.qf[0][1];
+    if (Tournament.round === 1) return m.sf[0][1];
+    return m.final[1];
+  }
+  function bracketHTML(m, opts) {
+    m = m || Tournament.matches; if (!m) return '';
+    opts = opts || {};
+    const cell = (t, side, winFlag) => {
+      if (!t) return `<div class="tb-team" style="opacity:.4">?</div>`;
+      let cls = 'tb-team' + (t.me ? ' me' : '');
+      if (winFlag === true) cls += ' win'; else if (winFlag === false) cls += ' lose';
+      return `<div class="${cls}">${t.emoji || ''} ${escapeHtml(t.me ? playerTeamName() : t.name)}</div>`;
+    };
+    const matchRow = (pair, w) => {
+      if (!pair || !pair[0] || !pair[1]) return `<div class="tb-match"><div class="tb-team" style="opacity:.4">? vs ?</div></div>`;
+      return `<div class="tb-match">${cell(pair[0], 'a', w ? w === pair[0] : null)}<div class="tb-vs">VS</div>${cell(pair[1], 'b', w ? w === pair[1] : null)}</div>`;
+    };
+    const qfHtml = m.qf.map((pair, i) => matchRow(pair, m.win.qf[i])).join('');
+    const sfHtml = m.sf.map((pair, i) => matchRow(pair, m.win.sf[i])).join('');
+    const fHtml = matchRow(m.final, m.win.final);
+    return `<div class="tb-col"><div class="tb-head">8강 · 3문제</div>${qfHtml}</div>
+      <div class="tb-col"><div class="tb-head">준결승 · 4문제</div>${sfHtml}</div>
+      <div class="tb-col"><div class="tb-head">결승 · 5문제</div>${fHtml}${m.win.champ ? `<div class="tb-team win" style="justify-content:center">🏆 우승! ${m.win.champ.emoji || ''} ${escapeHtml(teamShort(m.win.champ))}</div>` : ''}</div>`;
+  }
+  function renderTourneySetup(msg) {
+    const scr = document.getElementById('screen-tournament'); if (scr) scr.classList.add('tn-setup');
+    $('#tourney-setup') && ($('#tourney-setup').hidden = false);
+    $('#tourney-play') && ($('#tourney-play').hidden = true);
+    $('#tourney-end') && ($('#tourney-end').hidden = true);
+    $('#tourney-outcome') && ($('#tourney-outcome').hidden = true);
+    $('#tourney-distance') && ($('#tourney-distance').hidden = true);
+    const br = $('#tourney-bracket'); if (br) br.innerHTML = bracketHTML();
+    $$('#tourney-diff-chips .derby-diff').forEach(b => {
+      b.classList.toggle('on', b.dataset.tdiff === Tournament.baseDiff && !Tournament.deep);
+      b.classList.toggle('dimmed', Tournament.deep);
+    });
+    const chk = $('#tourney-deep-check'); if (chk) chk.checked = !!Tournament.deep;
+    const lab = $('#tourney-deep-label'); if (lab) lab.classList.toggle('on', !!Tournament.deep);
+    const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = tourneyBadge(); lb.classList.toggle('mlb', tourneyTier() !== 'easy'); }
+    const chip = $('#tourney-round-chip'); if (chip) chip.textContent = '8강';
+    const sc = $('#tourney-score-chip'); if (sc) sc.textContent = '0 : 0';
+    const pg = $('#tourney-progress'); if (pg) pg.textContent = '문제 1 / 3';
+    const sm = $('#tourney-setup-msg');
+    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `난이도: ${tourneyTierLabel()} · 8강 2문제↑ → 준결승 3문제↑ → 결승 3문제↑ 맞히면 우승!`; }
+  }
+  function startTournament() {
+    Tournament.matches = newBracket();
+    Tournament.round = 0;
+    Tournament.phase = 'play';
+    startTourneyRound();
+  }
+  function startTourneyRound() {
+    const def = TOURNEY_ROUNDS[Tournament.round];
+    const tier = tourneyTier();
+    const units = shuffle([1, 2, 3, 4, 5, 6]).slice(0, def.count);
+    const probs = [];
+    for (const u of units) {
+      let q = genQ(u, tier), tries = 0;
+      while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) q = genQ(u, tier);
+      if (q) probs.push(q);
+    }
+    Tournament.problems = probs; Tournament.idx = 0;
+    Tournament.correct = 0; Tournament.opp = 0; Tournament.streak = 0; Tournament.hits = 0; Tournament.pitches = 0; Tournament.homers = 0; Tournament.maxDist = 0; Tournament.wrongs = [];
+    Tournament.locked = false; Tournament.phase = 'play'; Tournament.cur = null;
+    Tournament.opponent = tourneyOpponent();
+    const scr = document.getElementById('screen-tournament'); if (scr) scr.classList.remove('tn-setup');
+    $('#tourney-setup').hidden = true; $('#tourney-play').hidden = false; $('#tourney-end').hidden = true;
+    const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = tourneyBadge(); lb.classList.toggle('mlb', tier !== 'easy'); }
+    const lt = $('#tourney-league-tag'); if (lt) { lt.textContent = tourneyTierLabel(); lt.classList.toggle('mlb', tier !== 'easy'); }
+    const vs = $('#tourney-vs-tag'); if (vs) vs.textContent = `vs ${teamLabel(Tournament.opponent)}`;
+    const chip = $('#tourney-round-chip'); if (chip) chip.textContent = def.name;
+    SFX.batCrack(0.7);
+    updateTourneyHud();
+    loadTourneyQuestion();
+  }
+  function updateTourneyHud() {
+    const def = TOURNEY_ROUNDS[Tournament.round];
+    const pg = $('#tourney-progress'); if (pg) pg.textContent = `문제 ${Math.min(Tournament.idx + 1, Tournament.problems.length)} / ${Tournament.problems.length}`;
+    const sc = $('#tourney-score-chip'); if (sc) sc.textContent = `${Tournament.correct} : ${Tournament.opp}`;
+    const st = $('#tourney-score-tag');
+    if (st) st.textContent = `🦅 ${playerTeamName()} ${Tournament.correct} : ${Tournament.opp} ${Tournament.opponent ? (Tournament.opponent.emoji + ' ' + Tournament.opponent.name) : ''}`;
+    const mini = $('#tourney-bracket-mini');
+    if (mini) {
+      mini.innerHTML = TOURNEY_ROUNDS.map((r, i) => `<span class="${i < Tournament.round ? 'done' : i === Tournament.round ? 'now' : ''}">${i < Tournament.round ? '✓ ' : ''}${r.name}(${r.count}문제)</span>`).join('') + `<span>🎯 ${def.need}문제 이상 맞히면 승리!</span>`;
+    }
+  }
+  function loadTourneyQuestion() {
+    const q = Tournament.problems[Tournament.idx]; if (!q) return;
+    Tournament.cur = q; Tournament.locked = false;
+    const ut = $('#tourney-unit-tag'); if (ut) ut.textContent = `${q.unit}단원 · ${DERBY_UNIT_TITLES[q.unit] || ''}`;
+    $('#tourney-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
+    const wrap = $('#tourney-opts');
+    wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
+    wrap.querySelectorAll('.derby-opt').forEach(b => b.addEventListener('click', () => onTourneyPick(Number(b.dataset.i), b)));
+    const hint = $('#tourney-hint'); hint.className = 'derby-hint'; hint.textContent = '정답이라고 생각하는 보기를 눌러라! ⚾';
+    $('#tourney-next').hidden = true; $('#tourney-outcome').hidden = true; $('#tourney-distance').hidden = true;
+    const solb = $('#tourney-sol-btn'); if (solb) solb.classList.remove('attention');
+    try { termizeRoot($('#tourney-play')); } catch (e) {}
+    const v = getTourneyView(); v.clearBalls(); v.pitchU1();
+    updateTourneyHud();
+  }
+  function onTourneyPick(i, btn) {
+    if (!Tournament.active || currentScreen !== 'tournament' || Tournament.phase !== 'play' || Tournament.locked) return;
+    const q = Tournament.cur; if (!q) return;
+    const o = q.opts[i]; if (!o) return;
+    Tournament.locked = true; Tournament.pitches++;
+    const tier = tourneyTier(); const statTier = tierKeyForStat(tier);
+    const opts = Array.from(document.querySelectorAll('#tourney-opts .derby-opt'));
+    opts.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
+    const hint = $('#tourney-hint'); const oc = $('#tourney-outcome'); const dEl = $('#tourney-distance');
+    if (o.ok) {
+      SFX.correct(); FX.correct(btn, { badge: '쾅!' });
+      Tournament.correct++; Tournament.hits++; Tournament.streak++;
+      const bonus = tier === 'deep' ? 16 : tier === 'hard' ? 10 : 0;
+      let kind, dist, label;
+      if (Tournament.streak >= 4) { kind = 'homer'; Tournament.homers++; dist = 130 + Math.min(25, (Tournament.streak - 4) * 5) + bonus + rand(0, 6); label = `홈런! ${dist}m`; }
+      else if (Tournament.streak === 3) { kind = 'triple'; dist = 102 + bonus + rand(0, 8); label = '3루타!'; }
+      else if (Tournament.streak === 2) { kind = 'double'; dist = 82 + bonus + rand(0, 9); label = '2루타!'; }
+      else { kind = 'single'; dist = 56 + bonus + rand(0, 10); label = '안타!'; }
+      if (dist > Tournament.maxDist) Tournament.maxDist = dist;
+      save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Tournament.streak > save.bestStreak) save.bestStreak = Tournament.streak;
+      persist();
+      recordProblemStat(q.unit, true, kind === 'homer', statTier);
+      const v = getTourneyView(); v.resizeNow(); v.hit(kind, dist);
+      if (kind === 'homer') setTimeout(() => { if (Tournament.active && currentScreen === 'tournament') SFX.homer(); }, 180);
+      oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer');
+      dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false;
+      hint.className = 'derby-hint good';
+      hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Tournament.streak >= 3 ? ' 🔥 불꽃 방망이!' : ''}`;
+    } else {
+      Tournament.opp++; Tournament.streak = 0;
+      SFX.wrong(); FX.wrong(btn, { badge: '아웃!' });
+      save.atBats++; persist();
+      recordProblemStat(q.unit, false, false, statTier);
+      oc.textContent = '아웃!'; oc.hidden = false; oc.classList.remove('big');
+      dEl.hidden = true;
+      hint.className = 'derby-hint warn';
+      hint.innerHTML = `아쉽! 정답은 <b>${q.ansHtml}</b> — 💡 자세한 풀이 보기로 확인해 보자!`;
+      markSolAttention('#tourney-sol-btn');
+    }
+    updateTourneyHud();
+    const nb = $('#tourney-next'); nb.hidden = false; nb.textContent = Tournament.idx + 1 >= Tournament.problems.length ? '결과 보기 ▶' : '다음 문제 ▶';
+    if (typeof window.__refreshCareerHero === 'function') { try { window.__refreshCareerHero(); } catch (e) {} }
+  }
+  function nextTourneyQuestion() {
+    if (!Tournament.active || currentScreen !== 'tournament' || !Tournament.locked) return;
+    Tournament.idx++;
+    if (Tournament.idx >= Tournament.problems.length) { finishTourneyRound(); return; }
+    SFX.swoosh(); loadTourneyQuestion();
+  }
+  function simulateOtherMatches() {
+    const m = Tournament.matches;
+    if (Tournament.round === 0) {
+      m.win.qf[0] = m.qf[0][0];
+      for (let i = 1; i < 4; i++) m.win.qf[i] = simWin(m.qf[i]);
+      m.sf[0] = [m.qf[0][0], m.win.qf[1]];
+      m.sf[1] = [m.win.qf[2], m.win.qf[3]];
+    } else if (Tournament.round === 1) {
+      m.win.sf[0] = m.sf[0][0];
+      m.win.sf[1] = simWin(m.sf[1]);
+      m.final = [m.sf[0][0], m.win.sf[1]];
+    } else {
+      m.win.final = m.final[0];
+      m.win.champ = m.final[0];
+    }
+  }
+  function finishTourneyRound() {
+    const def = TOURNEY_ROUNDS[Tournament.round];
+    const won = Tournament.correct >= def.need;
+    Tournament.phase = 'roundEnd'; Tournament.locked = false;
+    Tournament.lastResult = { round: Tournament.round, won: won, correct: Tournament.correct, opp: Tournament.opp };
+    const end = $('#tourney-end');
+    const oppName = teamLabel(Tournament.opponent);
+    const scoreTxt = `${playerTeamName()} ${Tournament.correct} : ${Tournament.opp} ${Tournament.opponent ? Tournament.opponent.name : ''}`;
+    if (won && Tournament.round < 2) {
+      simulateOtherMatches();
+      const nextDef = TOURNEY_ROUNDS[Tournament.round + 1];
+      end.innerHTML = `<div class="derby-end-card"><div class="round-result">
+        <div class="rr-ico">🎉</div>
+        <div class="rr-title">${def.name} 승리! ${playerTeamName()}</div>
+        <div class="rr-score">${escapeHtml(scoreTxt)} · ${def.need}문제 이상 조건 달성!</div>
+        <div class="champ-sub">다음 상대: ${teamLabel(tourneyOpponent())} — ${nextDef.name}(${nextDef.count}문제, ${nextDef.need}문제 이상)</div>
+        <div class="tourney-bracket" style="margin-top:4px">${bracketHTML()}</div>
+        <div class="result-btns">
+          <button class="btn-orange big" id="tourney-next-round" type="button">${nextDef.name} 도전 ▶</button>
+          <button class="btn-ghost" id="tourney-to-lobby-1" type="button">◀ 로비로</button>
+        </div></div></div>`;
+      end.hidden = false;
+      $('#tourney-next-round').addEventListener('click', () => { SFX.swoosh(); Tournament.round++; startTourneyRound(); });
+      $('#tourney-to-lobby-1').addEventListener('click', () => { SFX.swoosh(); exitTournament(); });
+      SFX.star();
+      const _r = 0;
+
+    } else if (won && Tournament.round === 2) {
+      simulateOtherMatches();
+      Tournament.phase = 'champion';
+      save.championships = (Number(save.championships) || 0) + 1;
+      if (!Array.isArray(save.cupHistory)) save.cupHistory = [];
+      save.cupHistory.unshift({ ts: Date.now(), tier: tourneyTier(), grade: 'V' + save.championships });
+      save.cupHistory = save.cupHistory.slice(0, 30);
+      persist();
+      const cups = save.championships;
+      const car = computeCareer();
+      end.innerHTML = `<div class="derby-end-card"><div class="champ-card">
+        <div class="champ-trophy">🏆</div>
+        <div class="champ-title">우승! ${tourneyTierLabel()} 챔피언!</div>
+        <div class="champ-team">🦅 ${escapeHtml(playerTeamName())} — 리그 ${escapeHtml(car.rankLabel)}</div>
+        <div class="champ-v">🏆 V${cups}</div>
+        <div class="champ-sub">결승 스코어 ${escapeHtml(scoreTxt)} · 통산 ${cups}번째 우승 트로피!</div>
+        <div class="pc-hero-grades" style="justify-content:center">${gradeBadgeHTML(car)}${salaryTagHTML(car)}<span class="role-tag">${escapeHtml(car.role)}</span></div>
+        <div class="result-btns">
+          <button class="btn-orange big" id="tourney-again" type="button">한 번 더 도전 🏆</button>
+          <button class="btn-ghost" id="tourney-to-lobby-2" type="button">◀ 로비로</button>
+        </div></div></div>`;
+      end.hidden = false;
+      $('#tourney-again').addEventListener('click', () => { SFX.swoosh(); startTournament(); });
+      $('#tourney-to-lobby-2').addEventListener('click', () => { SFX.swoosh(); exitTournament(); });
+      SFX.homer(); SFX.star();
+    } else {
+      end.innerHTML = `<div class="derby-end-card"><div class="round-result">
+        <div class="rr-ico">🥲</div>
+        <div class="rr-title">${def.name}에서 아쉽게 패배!</div>
+        <div class="rr-score">${escapeHtml(scoreTxt)} · ${def.need}문제 이상 필요했어요</div>
+        <div class="champ-sub">💪 약점 보완으로 부족한 단원을 다지고 다시 도전해 봐!</div>
+        <div class="result-btns">
+          <button class="btn-orange big" id="tourney-retry" type="button">다시 도전 ↻</button>
+          <button class="btn-navy big" id="tourney-weak-jump" type="button">💪 약점 보완</button>
+          <button class="btn-ghost" id="tourney-to-lobby-3" type="button">◀ 로비로</button>
+        </div></div></div>`;
+      end.hidden = false;
+      $('#tourney-retry').addEventListener('click', () => { SFX.swoosh(); startTourneyRound(); });
+      $('#tourney-weak-jump').addEventListener('click', () => { SFX.swoosh(); exitTournament(); openWeak(); });
+      $('#tourney-to-lobby-3').addEventListener('click', () => { SFX.swoosh(); exitTournament(); });
+      SFX.wrong();
+    }
+  }
+  function openTournament() {
+    Tournament.active = true;
+    Tournament.phase = 'setup';
+    Tournament.matches = newBracket();
+    showScreen('tournament');
+    const v = getTourneyView(); v.clearBalls(); v.resizeNow();
+    renderTourneySetup('');
+  }
+  function exitTournament() {
+    Tournament.active = false; Tournament.phase = 'setup';
+    showScreen('lobby');
+  }
+
+  /* ============================================================
+     💪 WEAK-POINT MODE — concept card → pressure-free derby practice
+     ============================================================ */
+  const Weak = {
+    active: false, phase: 'setup', unit: 1, diff: 'easy', idx: 0, cur: null, locked: false,
+    streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [], view: null, conceptIdx: 0, sessionDone: 0
+  };
+  function getWeakView() { if (!Weak.view) Weak.view = new StadiumView($('#weak-canvas'), 'derby'); return Weak.view; }
+  function weakDiffLabel() { return Weak.diff === 'deep' ? '심화 🔥' : Weak.diff === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
+  function weakBadge() { return Weak.diff === 'deep' ? '심화 🔥' : Weak.diff === 'hard' ? 'MLB 🔥' : 'KBO'; }
+  function weakTierForStat() { return Weak.diff === 'deep' ? 'deep' : Weak.diff === 'hard' ? 'hard' : 'easy'; }
+  function autoWeakSelection() {
+    const wk = weakestUnits();
+    if (wk.length) {
+      const w = wk[0];
+      Weak.unit = w.unit;
+      Weak.diff = w.tier === 'appl' ? 'hard' : w.tier === 'deep' ? 'deep' : 'easy';
+    } else { Weak.unit = 1; Weak.diff = 'easy'; }
+  }
+  function openWeak(unit, diff) {
+    Weak.active = true; Weak.phase = 'setup';
+    if (unit) Weak.unit = Number(unit); else Weak.unit = 0;
+    if (diff) Weak.diff = diff; else Weak.diff = '';
+    if (!Weak.unit || !Weak.diff) {
+      const wk = weakestUnits();
+      if (!Weak.unit) Weak.unit = wk.length ? wk[0].unit : 1;
+      if (!Weak.diff) Weak.diff = wk.length ? (wk[0].tier === 'appl' ? 'hard' : wk[0].tier === 'deep' ? 'deep' : 'easy') : 'easy';
+    }
+    showScreen('weak');
+    const v = getWeakView(); v.clearBalls(); v.resizeNow();
+    renderWeakSetup('');
+  }
+  function exitWeak() { Weak.active = false; Weak.phase = 'setup'; showScreen('lobby'); }
+  function renderWeakSetup(msg) {
+    Weak.phase = 'setup'; Weak.locked = false;
+    $('#weak-setup').hidden = false; $('#weak-concept').hidden = true; $('#weak-play').hidden = true; $('#weak-end').hidden = true;
+    $('#weak-outcome').hidden = true; $('#weak-distance').hidden = true;
+    const diag = coachDiagnosis();
+    const dEl = $('#weak-diagnosis'); if (dEl) dEl.textContent = diag.text;
+    const chips = $('#weak-unit-chips'); if (chips) {
+      chips.innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+        const a = unitTierAccuracy(n);
+        const pct = a.attempts ? Math.round(a.acc * 100) + '%' : '도전 전';
+        return `<button type="button" class="derby-chip weak-unit-chip ${Weak.unit === n ? 'on' : ''}" data-wunit="${n}">${n}단원 <span class="wu-pct">${pct}</span></button>`;
+      }).join('');
+      chips.querySelectorAll('[data-wunit]').forEach(b => b.addEventListener('click', () => { Weak.unit = Number(b.dataset.wunit); SFX.swoosh(); renderWeakSetup(''); }));
+    }
+    $$('#weak-diff-chips .derby-diff').forEach(b => {
+      b.classList.toggle('on', b.dataset.wdiff === Weak.diff);
+      b.onclick = () => { Weak.diff = b.dataset.wdiff; SFX.swoosh(); renderWeakSetup(''); };
+    });
+    const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.diff !== 'easy'); }
+    const pg = $('#weak-progress'); if (pg) pg.textContent = '연습 0문제';
+    const st = $('#weak-streak'); if (st) st.innerHTML = '연속 안타 <b>0</b>';
+    const sm = $('#weak-setup-msg');
+    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `선택: ${Weak.unit}단원 · ${weakDiffLabel()} — 📘 개념 카드부터 시작해요!`; }
+  }
+  function showWeakConcept() {
+    Weak.phase = 'concept'; Weak.conceptIdx = 0;
+    $('#weak-setup').hidden = true; $('#weak-concept').hidden = false; $('#weak-play').hidden = true; $('#weak-end').hidden = true;
+    renderWeakConcept();
+  }
+  function renderWeakConcept() {
+    const cards = (CONCEPT_CARDS && CONCEPT_CARDS['u' + Weak.unit]) || [];
+    const title = $('#weak-concept-title');
+    if (title) title.textContent = `📘 ${Weak.unit}단원 핵심 개념 카드 · ${DERBY_UNIT_TITLES[Weak.unit] || ''}`;
+    const tabs = $('#weak-concept-tabs');
+    if (tabs) {
+      tabs.innerHTML = cards.map((c, i) => `<button type="button" class="wctab ${i === Weak.conceptIdx ? 'on' : ''}" data-wctab="${i}">개념 ${i + 1}</button>`).join('');
+      tabs.querySelectorAll('[data-wctab]').forEach(b => b.addEventListener('click', () => { Weak.conceptIdx = Number(b.dataset.wctab); SFX.swoosh(); renderWeakConcept(); }));
+    }
+    const root = $('#weak-concept-card');
+    if (root) {
+      root.innerHTML = '';
+      const card = cards[Weak.conceptIdx];
+      if (card) { try { card.render(root); } catch (e) { root.innerHTML = '<div class="sol-why">개념 카드를 불러오지 못했어요.</div>'; } }
+      root.scrollTop = 0;
+      try { termizeRoot(root); } catch (e) {}
+    }
+  }
+  function startWeakPractice() {
+    Weak.phase = 'play'; Weak.idx = 0; Weak.streak = 0; Weak.hits = 0; Weak.pitches = 0; Weak.homers = 0; Weak.maxDist = 0; Weak.wrongs = []; Weak.locked = false; Weak.cur = null;
+    $('#weak-setup').hidden = true; $('#weak-concept').hidden = true; $('#weak-play').hidden = false; $('#weak-end').hidden = true;
+    const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.diff !== 'easy'); }
+    const lt = $('#weak-league-tag'); if (lt) { lt.textContent = weakDiffLabel(); lt.classList.toggle('mlb', Weak.diff !== 'easy'); }
+    const ut = $('#weak-unit-tag'); if (ut) ut.textContent = `${Weak.unit}단원 · ${DERBY_UNIT_TITLES[Weak.unit] || ''}`;
+    SFX.batCrack(0.6);
+    loadWeakQuestion();
+  }
+  function updateWeakHud() {
+    const pg = $('#weak-progress'); if (pg) pg.textContent = `연습 ${Weak.idx + 1}문제`;
+    const st = $('#weak-streak'); if (st) st.innerHTML = `연속 안타 <b>${Weak.streak}</b>`;
+  }
+  function loadWeakQuestion() {
+    Weak.idx++;
+    const q = genQ(Weak.unit, Weak.diff); if (!q) return;
+    Weak.cur = q; Weak.locked = false;
+    $('#weak-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
+    const wrap = $('#weak-opts');
+    wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
+    wrap.querySelectorAll('.derby-opt').forEach(b => b.addEventListener('click', () => onWeakPick(Number(b.dataset.i), b)));
+    const hint = $('#weak-hint'); hint.className = 'derby-hint'; hint.textContent = '정답이라고 생각하는 보기를 눌러라! (부담 없이 계속 연습!) ⚾';
+    $('#weak-next').hidden = true; $('#weak-outcome').hidden = true; $('#weak-distance').hidden = true;
+    const solb = $('#weak-sol-btn'); if (solb) solb.classList.remove('attention');
+    try { termizeRoot($('#weak-play')); } catch (e) {}
+    const v = getWeakView(); v.clearBalls(); v.pitchU1();
+    updateWeakHud();
+  }
+  function onWeakPick(i, btn) {
+    if (!Weak.active || currentScreen !== 'weak' || Weak.phase !== 'play' || Weak.locked) return;
+    const q = Weak.cur; if (!q) return;
+    const o = q.opts[i]; if (!o) return;
+    Weak.locked = true; Weak.pitches++;
+    const statTier = weakTierForStat();
+    const opts = Array.from(document.querySelectorAll('#weak-opts .derby-opt'));
+    opts.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
+    const hint = $('#weak-hint'); const oc = $('#weak-outcome'); const dEl = $('#weak-distance');
+    if (o.ok) {
+      SFX.correct(); FX.correct(btn, { badge: '쾅!' });
+      Weak.hits++;
+      Weak.streak++;
+      const bonus = Weak.diff === 'deep' ? 14 : Weak.diff === 'hard' ? 8 : 0;
+      let kind, dist, label;
+      if (Weak.streak >= 4) { kind = 'homer'; Weak.homers++; dist = 128 + Math.min(25, (Weak.streak - 4) * 5) + bonus + rand(0, 6); label = `홈런! ${dist}m`; }
+      else if (Weak.streak === 3) { kind = 'triple'; dist = 102 + bonus + rand(0, 8); label = '3루타!'; }
+      else if (Weak.streak === 2) { kind = 'double'; dist = 82 + bonus + rand(0, 9); label = '2루타!'; }
+      else { kind = 'single'; dist = 56 + bonus + rand(0, 10); label = '안타!'; }
+      if (dist > Weak.maxDist) Weak.maxDist = dist;
+      save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Weak.streak > save.bestStreak) save.bestStreak = Weak.streak;
+      persist();
+      recordProblemStat(q.unit, true, kind === 'homer', statTier);
+      const v = getWeakView(); v.resizeNow(); v.hit(kind, dist);
+      if (kind === 'homer') setTimeout(() => { if (Weak.active && currentScreen === 'weak') SFX.homer(); }, 180);
+      oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer');
+      dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false;
+      hint.className = 'derby-hint good';
+      hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Weak.streak >= 3 ? ' 🔥 불꽃 방망이!' : ' — 계속 가자!'}`;
+    } else {
+      Weak.streak = 0;
+      SFX.wrong(); FX.wrong(btn, { badge: '괜찮아!' });
+      save.atBats++; persist();
+      recordProblemStat(q.unit, false, false, statTier);
+      oc.textContent = '아쉽! 다음엔 쾅!'; oc.hidden = false; oc.classList.remove('big');
+      dEl.hidden = true;
+      hint.className = 'derby-hint warn';
+      hint.innerHTML = `아쉽! 정답은 <b>${q.ansHtml}</b> — 💡 자세한 풀이 보기로 이해하고 바로 다음 공!`;
+      markSolAttention('#weak-sol-btn');
+    }
+    updateWeakHud();
+    const nb = $('#weak-next'); nb.hidden = false; nb.textContent = '다음 공 ▶';
+    if (typeof window.__refreshCareerHero === 'function') { try { window.__refreshCareerHero(); } catch (e) {} }
+  }
+  function nextWeakPitch() {
+    if (!Weak.active || currentScreen !== 'weak' || !Weak.locked) return;
+    SFX.swoosh(); loadWeakQuestion();
+  }
+  function stopWeakPractice() {
+    if (!Weak.active || currentScreen !== 'weak') return;
+    Weak.phase = 'end'; Weak.locked = false;
+    const end = $('#weak-end');
+    const avg = fmtAvg(Weak.hits, Weak.pitches);
+    end.innerHTML = `<div class="derby-end-card"><div class="round-result">
+      <div class="rr-ico">💪</div>
+      <div class="rr-title">약점 보완 연습 결과</div>
+      <div class="rr-score">${Weak.unit}단원 · ${weakDiffLabel()}</div>
+      <div class="result-stats">
+        <div class="rs"><div class="k">정답률</div><div class="v">${Weak.pitches ? Math.round(Weak.hits / Weak.pitches * 100) + '%' : '0%'}</div></div>
+        <div class="rs"><div class="k">맞힌 문제</div><div class="v">${Weak.hits} / ${Weak.pitches}</div></div>
+        <div class="rs"><div class="k">홈런</div><div class="v">${Weak.homers}개</div></div>
+        <div class="rs"><div class="k">최장 비거리</div><div class="v">${Weak.maxDist}m</div></div>
+        <div class="rs"><div class="k">타율</div><div class="v">${avg}</div></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-orange big" id="weak-again" type="button">계속 연습 ▶</button>
+        <button class="btn-navy big" id="weak-change" type="button">⚙ 단원·난이도 바꾸기</button>
+        <button class="btn-ghost" id="weak-to-lobby" type="button">◀ 로비로</button>
+      </div></div></div>`;
+    end.hidden = false;
+    $('#weak-again').addEventListener('click', () => { SFX.swoosh(); Weak.idx--; Weak.phase = 'play'; $('#weak-end').hidden = true; loadWeakQuestion(); });
+    $('#weak-change').addEventListener('click', () => { SFX.swoosh(); renderWeakSetup(''); });
+    $('#weak-to-lobby').addEventListener('click', () => { SFX.swoosh(); exitWeak(); });
+    if (Weak.hits >= Weak.pitches && Weak.pitches > 0) SFX.star();
+  }
+
+  /* ============================================================
+     SolDock (right live solution panel) support for new screens
+     ============================================================ */
+  if (typeof SolDock !== 'undefined' && SolDock && typeof SOL_DOCK_SCREENS !== 'undefined') {
+    SOL_DOCK_SCREENS.tournament = 1; SOL_DOCK_SCREENS.weak = 1;
+    const _solSig = SolDock.sig, _solAns = SolDock.answered, _solBuild = SolDock.buildHTML;
+    SolDock.sig = function () {
+      if (currentScreen === 'tournament') return `tn|${Tournament.round}|${Tournament.idx}|${Tournament.phase}|${Tournament.locked ? 1 : 0}`;
+      if (currentScreen === 'weak') return `wk|${Weak.unit}|${Weak.diff}|${Weak.idx}|${Weak.phase}|${Weak.locked ? 1 : 0}`;
+      return _solSig.call(this);
+    };
+    SolDock.answered = function () {
+      if (currentScreen === 'tournament') return Tournament.phase === 'play' && !!Tournament.locked && !!Tournament.cur;
+      if (currentScreen === 'weak') return Weak.phase === 'play' && !!Weak.locked && !!Weak.cur;
+      return _solAns.call(this);
+    };
+    SolDock.buildHTML = function () {
+      if (currentScreen === 'tournament') { const q = Tournament.cur; return q ? q.sol : ''; }
+      if (currentScreen === 'weak') { const q = Weak.cur; return q ? q.sol : ''; }
+      return _solBuild.call(this);
+    };
+  }
+
+  /* ============================================================
+     Save code transfer — offline Base64 (progress + avatar)
+     ============================================================ */
+  const SAVE_CODE_PREFIX = 'EAGLES53:';
+  function b64Enc(str) { try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { try { return btoa(str); } catch (e2) { return ''; } } }
+  function b64Dec(b64) { try { return decodeURIComponent(escape(atob(b64))); } catch (e) { try { return atob(b64); } catch (e2) { return ''; } } }
+  function buildSaveCode() {
+    let avatar = null; try { avatar = JSON.parse(localStorage.getItem('eagles_avatar_v1') || 'null'); } catch (e) {}
+    const payload = { v: 1, app: 'eagles53', ts: Date.now(), save: save, avatar: avatar };
+    return SAVE_CODE_PREFIX + b64Enc(JSON.stringify(payload));
+  }
+  function parseSaveCode(codeIn) {
+    let code = String(codeIn || '').trim().replace(/\s+/g, '');
+    if (!code) return null;
+    let b64 = code;
+    const ci = code.indexOf(SAVE_CODE_PREFIX);
+    if (ci === 0) b64 = code.slice(SAVE_CODE_PREFIX.length);
+    else if (ci > 0) b64 = code.slice(ci + SAVE_CODE_PREFIX.length);
+    else if (/^EAGLES/i.test(code) && code.indexOf(':') > 0) b64 = code.slice(code.indexOf(':') + 1);
+    const json = b64Dec(b64);
+    if (!json) return null;
+    let p; try { p = JSON.parse(json); } catch (e) { return null; }
+    if (!p || typeof p !== 'object' || !p.save || typeof p.save !== 'object') return null;
+    return p;
+  }
+  function applyImportedPayload(p) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p.save)); } catch (e) {}
+    const ns = loadSave();
+    Object.keys(save).forEach(k => { delete save[k]; });
+    Object.assign(save, ns);
+    persist();
+    if (p.avatar && window.AvatarConfig) {
+      try { window.AvatarConfig.set(p.avatar); window.AvatarConfig.save(); } catch (e) {}
+      try { window.AvatarConfig.reload(); } catch (e) {}
+    }
+    updateLobbyCareer();
+    return true;
+  }
+  async function copySaveCode() {
+    const code = buildSaveCode();
+    const ta = document.getElementById('pc-savecode');
+    const msg = document.getElementById('pc-savecode-msg');
+    if (ta) { ta.hidden = false; ta.value = code; }
+    let ok = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(code); ok = true; } } catch (e) { ok = false; }
+    if (!ok) {
+      try { if (ta) { ta.focus(); ta.select(); if (document.execCommand) ok = document.execCommand('copy'); } } catch (e) { ok = false; }
+    }
+    if (msg) {
+      msg.className = 'pc-savecode-msg' + (ok ? '' : ' warn');
+      msg.textContent = ok ? '복사 완료! ✓ 다른 기기의 [📥 코드 불러오기]에 붙여넣으세요.' : '복사가 막혔어요 — 아래 코드 상자를 길게 눌러 직접 복사하세요!';
+    }
+    return { ok: ok, code: code };
+  }
+  function importSaveFromTextarea() {
+    const ta = document.getElementById('pc-savecode');
+    const msg = document.getElementById('pc-savecode-msg');
+    const raw = ta ? ta.value : '';
+    const p = parseSaveCode(raw);
+    if (!p) {
+      if (msg) { msg.className = 'pc-savecode-msg warn'; msg.textContent = '앗! 저장 코드를 읽을 수 없어요. 코드 전체를 다시 붙여넣어 주세요.'; }
+      return { ok: false };
+    }
+    applyImportedPayload(p);
+    try { PlayerCard.render(); } catch (e) {}
+    try { renderLobby(); } catch (e) {}
+    updateLobbyCareer();
+    const msg2 = document.getElementById('pc-savecode-msg');
+    if (msg2) { msg2.className = 'pc-savecode-msg'; msg2.textContent = '불러오기 완료! ✓ 기록과 선수가 이 기기로 옮겨졌어요!'; }
+    try { SFX.star(); } catch (e) {}
+    return { ok: true };
+  }
+
+  /* ============================================================
+     Player Card v5.3 — shared sticky hero + career + scouting matrix
+     + coach diagnosis + save-code box
+     ============================================================ */
+  function ensureHero(html) {
+    const card = document.querySelector('#player-card-modal .pc-card'); if (!card) return null;
+    let hero = document.getElementById('pc-hero');
+    if (!hero) {
+      hero = document.createElement('div');
+      hero.id = 'pc-hero';
+      const tabs = document.getElementById('pc-tabs');
+      if (tabs && tabs.parentNode === card) tabs.insertAdjacentElement('afterend', hero);
+      else card.insertBefore(hero, card.firstChild);
+    }
+    hero.innerHTML = `<div class="pc-hero-ava">
+        <div class="pc-hero-main" id="pc-hero-main"></div>
+        <div class="pc-hero-circle" id="pc-hero-circle"></div>
+      </div>
+      <div class="pc-hero-info">
+        <div class="pc-hero-name"><span id="pc-hero-name"></span><span class="num" id="pc-hero-num"></span></div>
+        <div class="pc-hero-team"><span id="pc-hero-team"></span><span class="rank" id="pc-hero-rank"></span></div>
+        <div class="pc-hero-grades" id="pc-hero-grades"></div>
+      </div>
+      <div class="pc-hero-trophy"><b id="pc-hero-v">🏆 V0</b><span class="tcnt">우승 트로피</span></div>`;
+    return hero;
+  }
+  function refreshCareerHero() {
+    if (typeof document === 'undefined') return;
+    const c = computeCareer();
+    const nm = document.getElementById('pc-hero-name'); if (nm) nm.textContent = save.player.name;
+    const nu = document.getElementById('pc-hero-num'); if (nu) nu.textContent = save.player.num;
+    const tm = document.getElementById('pc-hero-team'); if (tm) tm.textContent = `🦅 ${playerTeamName()}`;
+    const rk = document.getElementById('pc-hero-rank'); if (rk) { rk.textContent = `팀 순위 ${c.rankLabel}`; rk.classList.toggle('top', c.rankIdx >= 8); }
+    const gd = document.getElementById('pc-hero-grades');
+    if (gd) gd.innerHTML = `${gradeBadgeHTML(c)}${salaryTagHTML(c)}<span class="role-tag">${escapeHtml(c.role)}</span>`;
+    const v = document.getElementById('pc-hero-v'); if (v) v.textContent = `🏆 V${c.cups}`;
+    const main = document.getElementById('pc-hero-main');
+    if (main && window.renderPowerProSVG && window.AvatarConfig) { try { main.innerHTML = window.renderPowerProSVG(window.AvatarConfig.get(), { pose: 'stance' }); } catch (e) {} }
+    const circ = document.getElementById('pc-hero-circle');
+    if (circ && window.renderPowerProSVG && window.AvatarConfig) { try { circ.innerHTML = window.renderPowerProSVG(window.AvatarConfig.get(), { pose: 'portrait' }); } catch (e) {} }
+    updateLobbyCareer(c);
+  }
+  window.__refreshCareerHero = refreshCareerHero;
+
+  function updateLobbyCareer(c) {
+    const el = document.getElementById('lobby-career'); if (!el) return;
+    c = c || computeCareer();
+    el.innerHTML = `<div class="lc-row">${gradeBadgeHTML(c)}<span class="lc-salary">💰 ${escapeHtml(c.salary)}</span></div>
+      <div class="lc-team">🦅 ${escapeHtml(playerTeamName())} · ${escapeHtml(c.rankLabel)}</div>`;
+  }
+
+  function enhancePlayerCard() {
+    const body = document.getElementById('pc-body'); if (!body) return;
+    /* (1) shared hero header above the scrolling tabs */
+    ensureHero();
+    /* (2) customizer: move 🎲 랜덤/💾 저장 action row out of duplicated .pp-stage, drop the duplicate preview strip */
+    const custom = document.getElementById('pc-custom');
+    if (custom) {
+      const stage = custom.querySelector('.pp-stage');
+      if (stage) {
+        const row = document.createElement('div'); row.className = 'pp-actionrow'; row.id = 'pp-actionrow';
+        const actions = stage.querySelector('.pp-actions');
+        const saved = stage.querySelector('#pp-saved');
+        const tip = stage.querySelector('.pp-tip');
+        if (actions) row.appendChild(actions);
+        if (saved) row.appendChild(saved);
+        if (tip) row.appendChild(tip);
+        custom.insertBefore(row, custom.firstChild);
+        stage.remove();
+      }
+    }
+    /* (3) record tab: career panel + scouting matrix + coach diagnosis + save code */
+    const old = ['pc-career-panel', 'pc-scouting', 'pc-savebox'];
+    old.forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+    const c = computeCareer();
+    const diag = coachDiagnosis();
+    const careerPanel = document.createElement('div');
+    careerPanel.className = 'pc-career-panel'; careerPanel.id = 'pc-career-panel';
+    careerPanel.innerHTML = `${gradeBadgeHTML(c)}${salaryTagHTML(c, 'lg')}<span class="role-tag">${escapeHtml(c.role)}</span>
+      <span class="cap">리그 ${escapeHtml(c.rankLabel)} · 종합 점수 ${c.score} / ${MAX_SCORE}</span>
+      <div class="bar"><i style="width:${Math.round(c.score / MAX_SCORE * 100)}%"></i></div>`;
+    const scouting = document.createElement('div');
+    scouting.className = 'pc-section'; scouting.id = 'pc-scouting';
+    let mrows = '';
+    for (let u = 1; u <= 6; u++) {
+      mrows += `<tr data-matrix-unit="${u}"><td>${u}단원 · ${escapeHtml(DERBY_UNIT_TITLES[u] || '')}</td>` + TIER_LIST.map(t => {
+        const cell = scoutingCell(u, t.key);
+        if (!cell.attempts) return `<td><span class="pc-mcell none"><span class="pct">–</span><span class="pc-badge new">도전 전</span></span></td>`;
+        return `<td><span class="pc-mcell"><span class="pct">${cell.pct}%</span><span class="pc-badge ${cell.cls}">${cell.status}</span></span></td>`;
+      }).join('') + `</tr>`;
+    }
+    scouting.innerHTML = `<div class="pc-section-h">📊 선수 스카우팅 리포트 <small>단원 × 난이도 정답률 · 강점 🔥 85%+ · 보통 65~84% · 복습 추천 💪 &lt;65%</small></div>
+      <table class="pc-matrix" id="pc-matrix">
+        <thead><tr><th>단원</th>${TIER_LIST.map(t => `<th>${t.label}</th>`).join('')}</tr></thead>
+        <tbody>${mrows}</tbody>
+      </table>
+      <div class="pc-coach" id="pc-coach"><span id="pc-coach-line">${escapeHtml(diag.text)}</span><button class="go" id="pc-coach-go" type="button">${escapeHtml(diag.cta)}</button></div>`;
+    const savebox = document.createElement('div');
+    savebox.className = 'pc-section pc-savebox'; savebox.id = 'pc-savebox';
+    savebox.innerHTML = `<div class="pc-section-h">📦 기기 간 세이브 이동 <small>0원 · 오프라인 · 기록 + 선수 꾸미기 전체를 코드 1줄로!</small></div>
+      <div class="pc-save-btns">
+        <button class="pc-save-btn" id="pc-save-export" type="button">📤 저장 코드 복사</button>
+        <button class="pc-save-btn imp" id="pc-save-import" type="button">📥 코드 불러오기</button>
+      </div>
+      <textarea class="pc-savecode" id="pc-savecode" hidden placeholder="여기에 저장 코드를 붙여넣고 [📥 코드 불러오기]를 누르세요" spellcheck="false" autocomplete="off"></textarea>
+      <div class="pc-savecode-msg" id="pc-savecode-msg"></div>`;
+    const foot = body.querySelector('.pc-foot');
+    if (foot && foot.parentNode === body) {
+      body.insertBefore(careerPanel, foot);
+      body.insertBefore(scouting, foot);
+      body.insertBefore(savebox, foot);
+    } else { body.appendChild(careerPanel); body.appendChild(scouting); body.appendChild(savebox); }
+    /* bind */
+    const go = document.getElementById('pc-coach-go');
+    if (go) go.addEventListener('click', () => {
+      SFX.swoosh();
+      if (diag.mode === 'tourney') { PlayerCard.close(); openTournament(); }
+      else { PlayerCard.close(); openWeak(diag.unit); }
+    });
+    const ex = document.getElementById('pc-save-export'); if (ex) ex.addEventListener('click', () => { copySaveCode(); });
+    const im = document.getElementById('pc-save-import'); if (im) im.addEventListener('click', () => { importSaveFromTextarea(); });
+    refreshCareerHero();
+  }
+  const _origPlayerCardRender = PlayerCard.render;
+  PlayerCard.render = function () { _origPlayerCardRender.call(this); try { enhancePlayerCard(); } catch (e) {} };
+
+  /* ============================================================
+     Wiring + init
+     ============================================================ */
+  const _origShowScreen = showScreen;
+  showScreen = function (name) {
+    _origShowScreen(name);
+    if (name === 'title') updateTitleMascot();
+    if (name === 'semester') renderSemester();
+    if (name === 'lobby') updateLobbyCareer();
+  };
+
+  function wireV53() {
+    const tStage = document.getElementById('title-stage');
+    if (tStage) tStage.addEventListener('click', () => { SFX.batCrack(0.5); showScreen('semester'); });
+    const semBtn = document.getElementById('lobby-semester-btn');
+    if (semBtn) semBtn.addEventListener('click', () => { SFX.swoosh(); showScreen('semester'); });
+    const tb = document.getElementById('lobby-tourney-btn');
+    if (tb) tb.addEventListener('click', () => { SFX.swoosh(); openTournament(); });
+    const wb = document.getElementById('lobby-weak-btn');
+    if (wb) wb.addEventListener('click', () => { SFX.swoosh(); openWeak(); });
+    /* tournament */
+    const tback = document.getElementById('tourney-back'); if (tback) tback.addEventListener('click', () => { SFX.swoosh(); exitTournament(); });
+    const tmute = document.getElementById('tourney-mute'); if (tmute) tmute.addEventListener('click', toggleMute);
+    const tstart = document.getElementById('tourney-start-btn'); if (tstart) tstart.addEventListener('click', () => { SFX.swoosh(); startTournament(); });
+    $$('#tourney-diff-chips .derby-diff').forEach(b => b.addEventListener('click', () => { Tournament.baseDiff = b.dataset.tdiff === 'hard' ? 'hard' : 'easy'; Tournament.deep = false; SFX.swoosh(); renderTourneySetup(''); }));
+    const dchk = document.getElementById('tourney-deep-check');
+    if (dchk) dchk.addEventListener('change', () => { Tournament.deep = !!dchk.checked; SFX.swoosh(); renderTourneySetup(''); });
+    const tnext = document.getElementById('tourney-next'); if (tnext) tnext.addEventListener('click', nextTourneyQuestion);
+    const tsol = document.getElementById('tourney-sol-btn'); if (tsol) tsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Tournament.cur ? Tournament.cur.sol : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
+    /* weak */
+    const wback = document.getElementById('weak-back'); if (wback) wback.addEventListener('click', () => { SFX.swoosh(); exitWeak(); });
+    const wmute = document.getElementById('weak-mute'); if (wmute) wmute.addEventListener('click', toggleMute);
+    const wstart = document.getElementById('weak-start-btn'); if (wstart) wstart.addEventListener('click', () => { SFX.swoosh(); showWeakConcept(); });
+    const wcback = document.getElementById('weak-concept-back'); if (wcback) wcback.addEventListener('click', () => { SFX.swoosh(); renderWeakSetup(''); });
+    const wcgo = document.getElementById('weak-concept-go'); if (wcgo) wcgo.addEventListener('click', () => { SFX.swoosh(); startWeakPractice(); });
+    const wnext = document.getElementById('weak-next'); if (wnext) wnext.addEventListener('click', nextWeakPitch);
+    const wstop = document.getElementById('weak-stop-btn'); if (wstop) wstop.addEventListener('click', () => { SFX.swoosh(); stopWeakPractice(); });
+    const wsol = document.getElementById('weak-sol-btn'); if (wsol) wsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Weak.cur ? Weak.cur.sol : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
+  }
+  wireV53();
+
+  /* ---------- start at the title screen ---------- */
+  try { updateTitleMascot(); } catch (e) {}
+  renderSemester();
+  updateLobbyCareer();
+  showScreen('title');
+
+  /* ============================================================
+     QA / debug hooks
+     ============================================================ */
+  if (window.__eagles) {
+    const api = window.__eagles;
+    api.v53 = {
+      career: function () { const c = computeCareer(); return Object.assign({}, c, { coach: coachDiagnosis(), maxScore: MAX_SCORE, teams: 10 }); },
+      matrix: function () {
+        const out = [];
+        for (let u = 1; u <= 6; u++) { const row = { unit: u }; TIER_LIST.forEach(t => { row[t.key] = scoutingCell(u, t.key); }); out.push(row); }
+        return out;
+      },
+      weakest: function () { return weakestUnits(); },
+      semester: function () {
+        const grid = document.getElementById('sem-grid');
+        return { data: Object.keys(window.EAGLES_SEMESTERS || {}), cards: grid ? Array.from(grid.querySelectorAll('.sem-card')).map(b => ({ id: b.dataset.sem, cls: b.className, open: b.classList.contains('open') })) : [] };
+      },
+      tourney: function () {
+        const q = Tournament.cur;
+        return {
+          active: Tournament.active, phase: Tournament.phase, round: Tournament.round, roundName: TOURNEY_ROUNDS[Tournament.round].name,
+          baseDiff: Tournament.baseDiff, deep: Tournament.deep, tier: tourneyTier(), tierLabel: tourneyTierLabel(),
+          correct: Tournament.correct, opp: Tournament.opp, need: TOURNEY_ROUNDS[Tournament.round].need, count: TOURNEY_ROUNDS[Tournament.round].count,
+          idx: Tournament.idx, problems: Tournament.problems.map(p => ({ unit: p.unit, sig: dqSig(p), kind: p.meta ? p.meta.kind : '', ansTxt: p.ansText })), locked: Tournament.locked,
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, meta: q.meta || null } : null,
+          opponent: Tournament.opponent ? teamShort(Tournament.opponent) : '', bracket: Tournament.matches ? JSON.parse(JSON.stringify(Tournament.matches)) : null,
+          nextVisible: !((document.getElementById('tourney-next') || { hidden: true }).hidden),
+          endVisible: !((document.getElementById('tourney-end') || { hidden: true }).hidden),
+          setupVisible: !((document.getElementById('tourney-setup') || { hidden: true }).hidden),
+          playVisible: !((document.getElementById('tourney-play') || { hidden: true }).hidden),
+          endHTML: (document.getElementById('tourney-end') || {}).innerHTML || '',
+          championships: save.championships || 0
+        };
+      },
+      weak: function () {
+        const q = Weak.cur;
+        return {
+          active: Weak.active, phase: Weak.phase, unit: Weak.unit, diff: Weak.diff, idx: Weak.idx, locked: Weak.locked,
+          streak: Weak.streak, hits: Weak.hits, pitches: Weak.pitches, homers: Weak.homers, maxDist: Weak.maxDist,
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, kind: q.meta ? q.meta.kind : '' } : null,
+          setupVisible: !((document.getElementById('weak-setup') || { hidden: true }).hidden),
+          conceptVisible: !((document.getElementById('weak-concept') || { hidden: true }).hidden),
+          playVisible: !((document.getElementById('weak-play') || { hidden: true }).hidden),
+          endVisible: !((document.getElementById('weak-end') || { hidden: true }).hidden),
+          conceptTitle: (document.getElementById('weak-concept-title') || {}).textContent || '',
+          conceptCards: document.querySelectorAll('#weak-concept-tabs .wctab').length,
+          conceptHasContent: !!document.querySelector('#weak-concept-card .cc-title, #weak-concept-card .viz-box, #weak-concept-card svg'),
+          conceptTabs: Array.from(document.querySelectorAll('#weak-concept-tabs .wctab')).map(b => b.textContent),
+          unitChips: Array.from(document.querySelectorAll('#weak-unit-chips .derby-chip')).map(b => b.textContent),
+          nextVisible: !((document.getElementById('weak-next') || { hidden: true }).hidden)
+        };
+      },
+      deepQ: function (unit, variant) { return deepGen(Number(unit), variant == null ? null : Number(variant)); },
+      deepKinds: function () { const o = {}; Object.keys(DEEP_GENS).forEach(u => { o[u] = DEEP_GENS[u].map(f => f.name); }); return o; },
+      saveCode: {
+        export: function () { return buildSaveCode(); },
+        parse: function (code) { return parseSaveCode(code); },
+        import: function (code) { const p = parseSaveCode(code); if (!p) return false; applyImportedPayload(p); return true; },
+        applyText: function () { return importSaveFromTextarea(); },
+        copy: function () { return copySaveCode(); }
+      },
+      openWeak: openWeak, openTournament: openTournament, show: showScreen,
+      refreshHero: refreshCareerHero
+    };
+    api.tourney = api.v53.tourney; api.weak = api.v53.weak; api.career = api.v53.career;
+  }
+})();
 })();
 </script>
 </body>
