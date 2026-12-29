@@ -2606,6 +2606,41 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
     line-height:1.4 !important;
     padding:6px 12px !important;
   }
+
+  /* 9) v5.7.6: Final 4 overflow fixes from full 27-screen 390x844 audit! */
+  /* 9a) Unit 2 game buttons */
+  .u2-action-row{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:8px !important;padding:0 10px !important;width:100% !important;box-sizing:border-box !important;}
+  .u2-action-row button,#u2-swing-btn,#u2-take-btn{flex:1 1 0 !important;min-width:0 !important;max-width:100% !important;padding:0 10px !important;font-size:16px !important;white-space:nowrap !important;}
+
+  /* 9b) Unit 3 concept function machine (input -> rule box -> output all fit!) */
+  .fm-scene{padding:10px 8px 24px !important;gap:4px !important;box-sizing:border-box !important;width:100% !important;}
+  .fm-station{width:auto !important;flex:0 0 64px !important;min-width:0 !important;}
+  .fm-station-lab{font-size:11px !important;white-space:nowrap !important;}
+  .fm-slot{width:54px !important;height:54px !important;font-size:26px !important;border-radius:12px !important;}
+  .fm-arrow{font-size:18px !important;flex:0 0 auto !important;}
+  .fm-box{width:auto !important;flex:1 1 auto !important;min-width:0 !important;height:78px !important;border-radius:14px !important;padding:4px 8px !important;box-shadow:0 4px 0 #0a1730,0 0 0 3px #facc15 !important;}
+  .fm-box-rule{font-size:28px !important;}
+  .fm-chip{width:40px !important;height:40px !important;font-size:18px !important;}
+
+  /* 9c) Unit 3 game: stack vertically, full-width machine/table/rule/pad */
+  .u3-left,.u3-right{flex:none !important;width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box !important;}
+  .u3-machine{width:100% !important;box-sizing:border-box !important;padding:8px !important;}
+  .u3-belt{height:60px !important;gap:4px !important;}
+  .u3-belt-in,.u3-belt-out{width:48px !important;height:48px !important;font-size:22px !important;border-radius:10px !important;}
+  .u3-box{width:auto !important;flex:1 1 auto !important;min-width:0 !important;height:54px !important;padding:2px 6px !important;}
+  .u3-corr{grid-template-columns:72px repeat(4,minmax(0,1fr)) !important;gap:3px !important;padding:6px !important;width:100% !important;box-sizing:border-box !important;}
+  .u3-labcell,.u3-var{min-width:0 !important;max-width:100% !important;font-size:12px !important;padding:3px 4px !important;box-sizing:border-box !important;}
+  .u3-corr-cell{min-height:40px !important;font-size:20px !important;}
+  .u3-rulewrap{padding:8px !important;box-sizing:border-box !important;width:100% !important;}
+  .u3-rule{flex-wrap:wrap !important;gap:5px !important;}
+  .u3-rule .rslot{min-width:44px !important;height:44px !important;font-size:20px !important;}
+  .u3-pad{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:4px !important;}
+  .u3-pad-btn{min-width:0 !important;width:100% !important;min-height:44px !important;font-size:18px !important;}
+  .u3-test-btn,.u3-fire-btn{width:100% !important;box-sizing:border-box !important;white-space:normal !important;font-size:18px !important;}
+
+  /* 9d) 4-review Unit 1 concept column multiplication */
+  .r4-col-mul{max-width:100% !important;width:100% !important;box-sizing:border-box !important;overflow-x:auto !important;padding:8px !important;}
+  .r4-col-mul pre{max-width:100% !important;width:100% !important;box-sizing:border-box !important;font-size:16px !important;overflow-x:auto !important;margin:0 !important;}
 }
 </style>
 <script src="data/5-1.js"></script>
