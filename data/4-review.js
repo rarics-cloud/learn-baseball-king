@@ -1973,9 +1973,12 @@
       var ex = (R * Math.cos(th)).toFixed(2), ey = (-R * Math.sin(th)).toFixed(2);
       var dpath = 'M 0 0 L ' + R + ' 0 A ' + R + ' ' + R + ' 0 0 0 ' + ex + ' ' + ey + ' Z';
       var lx = (R * 0.52 * Math.cos(th / 2)).toFixed(1), ly = (-R * 0.52 * Math.sin(th / 2) + 4).toFixed(1);
-      defs.push({ i: i, nm: W0.nm, col: W0.col, phi: phi, theta: theta, d: dpath, lx: lx, ly: ly,
+      defs.push({ i: i, nm: W0.nm, col: W0.col, phi: phi, theta: theta, deg: 0, shown: false, d: dpath, lx: lx, ly: ly,
         st: { x: W0.x, y: W0.y, rot: phi }, tg: { x: BX, y: BY, rot: 0 }, p: 0, settled: false, token: 0 });
     }
+    defs[0].deg = Math.round(defs[0].theta);
+    defs[1].deg = Math.round(defs[1].theta);
+    defs[2].deg = 180 - defs[0].deg - defs[1].deg;
     /* v5.7 — 세 각 조각을 같은 중심점(BX, BY)에 꼭짓점부터 차례로 붙여 반원(180°) 완성!
        각 조각의 시각 θ 만큼 시계방향으로 이어 붙여 rot_i = -(θ0+…+θ_{i-1}) (꼭짓점 하나에서 만남) */
     var cum = 0;
@@ -1994,17 +1997,39 @@
       var D = defs[j];
       h += '<g class="r4-wedge" data-w="' + j + '" data-p="0" data-settled="0" transform="translate(' + D.st.x + ' ' + D.st.y + ') rotate(' + D.st.rot.toFixed(2) + ')">' +
         '<path d="' + D.d + '" fill="' + D.col + '" stroke="' + D.col + '" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<text x="' + D.lx + '" y="' + D.ly + '" text-anchor="middle" class="r4-wedge-lab">' + D.nm + '</text></g>';
+        '<text x="' + D.lx + '" y="' + D.ly + '" text-anchor="middle" class="r4-wedge-lab" data-r4a="wlab' + j + '">' + D.nm + '</text></g>';
     }
     for (var t0 = 0; t0 < 3; t0++) h += '<text class="r4-vname" x="' + (V[t0].x + (t0 === 1 ? -22 : t0 === 2 ? 22 : 0)) + '" y="' + (V[t0].y + (t0 === 0 ? 48 : 24)) + '" text-anchor="middle">' + V[t0].nm + '</text>';
     h += '</svg>';
-    h += '<div class="r4-status" data-r4a="status">초록·파랑·주황 <b>각 조각을 손가락으로 끌어</b> 아래 직선 위 한 점에 꼭짓점을 맞춰 반원으로 붙여 보세요! (또는 [모아보기 ▶])</div>';
+    h += '<div class="r4-ctrl-row" style="gap:6px;margin-bottom:6px">';
+    for (var c0 = 0; c0 < 3; c0++) {
+      h += '<button type="button" class="r4-btn" data-r4a="chk' + c0 + '" style="border:2px solid ' + defs[c0].col + ';background:#fff;color:#0b1930;padding:4px 10px;font-size:13px;font-weight:800">☐ ' + defs[c0].nm + '</button>';
+    }
+    h += '</div>';
+    h += '<div class="r4-status" data-r4a="status">색깔 각을 <b>누르거나 체크하면 해당 각도</b>가 떠요! 조각을 끌어 아래 직선 위 한 점에 붙여 보세요! (또는 [모아보기 ▶])</div>';
     h += '<div class="r4-ctrl-row"><button type="button" class="r4-btn orange" data-r4a="moa">모아보기 ▶</button><button type="button" class="r4-btn ghost" data-r4a="reset">되돌리기 ↺</button></div>';
     h += '</div>';
     root.innerHTML = h;
     var wrap = root.querySelector('[data-r4a="wrap"]'), svg = wrap.querySelector('svg');
     var status = wrap.querySelector('[data-r4a="status"]');
+    var sumEl = wrap.querySelector('[data-r4a="sum"]');
     var gs = wrap.querySelectorAll('.r4-wedge');
+    function updateAngleLabels() {
+      var parts = [], sum = 0;
+      for (var k = 0; k < 3; k++) {
+        var D = defs[k];
+        var lab = wrap.querySelector('[data-r4a="wlab' + k + '"]');
+        var btn = wrap.querySelector('[data-r4a="chk' + k + '"]');
+        if (lab) lab.textContent = D.shown ? (D.deg + '°') : D.nm;
+        if (btn) {
+          btn.textContent = (D.shown ? '☑ ' + D.nm + ' ' + D.deg + '°' : '☐ ' + D.nm);
+          btn.style.background = D.shown ? D.col : '#fff';
+          btn.style.color = D.shown ? '#fff' : '#0b1930';
+        }
+        if (D.shown) { parts.push(D.deg + '°'); sum += D.deg; }
+      }
+      if (sumEl) sumEl.textContent = parts.length ? (parts.join(' + ') + ' = ' + sum + '°') : '직선 = 180°';
+    }
     function setW(i, p) {
       var D = defs[i];
       var x = lerpN(D.st.x, D.tg.x, p), y = lerpN(D.st.y, D.tg.y, p), rot = lerpN(D.st.rot, D.tg.rot, p);
@@ -2014,24 +2039,31 @@
     function refreshState() {
       var moved = 0; for (var k = 0; k < 3; k++) if (defs[k].settled) moved++;
       wrap.dataset.moved = String(moved);
+      updateAngleLabels();
       if (moved >= 3) {
         wrap.dataset.state = 'moa';
-        status.innerHTML = '🎉 세 각을 한 점(꼭짓점)에 꼭 맞춰 이어 붙였더니 <b>반듯한 반원 180°</b> 완성! 삼각형 세 각의 합은 언제나 <b>180°</b>예요!';
+        status.innerHTML = '🎉 ' + defs[0].deg + '° + ' + defs[1].deg + '° + ' + defs[2].deg + '° = <b>반듯한 반원 180°</b> 완성! 삼각형 세 각의 합은 언제나 <b>180°</b>예요!';
       } else {
         wrap.dataset.state = 'idle';
-        status.innerHTML = '모은 각: <b>' + moved + ' / 3</b> — 나머지 조각도 중심점으로 끌어모아 반원을 완성해 보세요!';
+        status.innerHTML = '모은 각: <b>' + moved + ' / 3</b> — 색깔 버튼(ㄱ·ㄴ·ㄷ)을 눌러 각도를 확인하거나 조각을 끌어모아 보세요!';
       }
     }
     function animW(i, to, dur, done) {
       var D = defs[i]; var from = D.p, tok = ++D.token;
       animNum(from, to, dur, function (v) { if (D.token !== tok) return; D.p = Math.max(0, Math.min(1, v)); setW(i, D.p); }, function () {
-        if (D.token !== tok) return; D.p = to; setW(i, to); D.settled = to >= 1; refreshState(); if (done) done();
+        if (D.token !== tok) return; D.p = to; setW(i, to); D.settled = to >= 1; if (D.settled) D.shown = true; refreshState(); if (done) done();
       });
+    }
+    for (var ck = 0; ck < 3; ck++) {
+      (function (idx) {
+        var btn = wrap.querySelector('[data-r4a="chk' + idx + '"]');
+        if (btn) btn.addEventListener('click', function () { defs[idx].shown = !defs[idx].shown; updateAngleLabels(); });
+      })(ck);
     }
     Array.prototype.forEach.call(gs, function (g, idx) {
       var drag = null;
       g.addEventListener('pointerdown', function (e) {
-        if (defs[idx].settled) return;
+        if (defs[idx].settled) { defs[idx].shown = !defs[idx].shown; updateAngleLabels(); return; }
         e.preventDefault();
         try { g.setPointerCapture(e.pointerId); } catch (err) {}
         var D = defs[idx];
@@ -2062,7 +2094,7 @@
       for (var k = 0; k < 3; k++) (function (k2) { setTimeout(function () { animW(k2, 1, 420); }, k2 * 240); })(k);
     });
     wrap.querySelector('[data-r4a="reset"]').addEventListener('click', function () {
-      for (var k = 0; k < 3; k++) (function (k2) { setTimeout(function () { defs[k2].settled = false; animW(k2, 0, 300); }, (2 - k2) * 90); })(k);
+      for (var k = 0; k < 3; k++) (function (k2) { setTimeout(function () { defs[k2].settled = false; defs[k2].shown = false; animW(k2, 0, 300); }, (2 - k2) * 90); })(k);
     });
     refreshState();
   }
