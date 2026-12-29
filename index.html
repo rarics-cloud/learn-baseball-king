@@ -10995,7 +10995,7 @@ initGame();
     const uid = ++ppClipSeq;
     let s = '';
     s += `<ellipse cx="110" cy="205" rx="52" ry="7.5" fill="rgba(10,20,40,0.18)"/>`;
-    s += ppHairBackSVG(cfg);
+    s += `<g transform="translate(0,13)">${ppHairBackSVG(cfg)}</g>`;
     if (!swinging) s += `<g transform="translate(80,160) rotate(-26)">${ppBatSVG(cfg.batColor, 112)}</g>`;
     s += ppTorsoSVG(uni, uid);
     s += ppShoeSVG(shoe, 91) + ppShoeSVG(shoe, 129);
@@ -11004,7 +11004,7 @@ initGame();
       s += `<path d="M54,176 Q140,194 204,140" fill="none" stroke="#ffe1ad" stroke-width="9" stroke-linecap="round" opacity=".85"/>`;
       s += `<path d="M76,181 Q142,187 196,146" fill="none" stroke="#ff8c2b" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>`;
     }
-    s += ppHeadGroupSVG(cfg, true); /* stance & swing = 3/4 side profile facing RIGHT toward the pitcher */
+    s += `<g transform="translate(0,13)">${ppHeadGroupSVG(cfg, true)}</g>`; /* stance & swing = 3/4 side profile facing RIGHT toward the pitcher */
     if (swinging) {
       s += `<g transform="translate(130,152) rotate(56)">${ppBatSVG(cfg.batColor, 94)}</g>`;
       s += `<polygon points="${ppStarPts(194, 80, 11, 4, 4, 0.35)}" fill="#ffe23a" stroke="#ff8c2b" stroke-width="2.2" stroke-linejoin="round"/>`;
@@ -11035,10 +11035,10 @@ initGame();
     [[36, 50, 3], [182, 56, 2.6], [30, 128, 2.4], [190, 120, 3], [58, 30, 2.2], [164, 32, 2.4]].forEach(([x, y, r]) => {
       s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity=".6"/>`;
     });
-    s += `<g transform="translate(110,121) scale(2.25) translate(-110,-86)">`;
-    s += ppHairBackSVG(cfg);
+    s += `<g transform="translate(110,121) scale(2.25) translate(-110,-99)">`;
+    s += `<g transform="translate(0,13)">${ppHairBackSVG(cfg)}</g>`;
     s += ppTorsoSVG(uni, uid);
-    s += ppHeadGroupSVG(cfg);
+    s += `<g transform="translate(0,13)">${ppHeadGroupSVG(cfg)}</g>`;
     s += `</g>`;
     s += `<path d="M0,197 Q110,174 220,197 L220,220 L0,220 Z" fill="#ff7a1f"/>`;
     s += `<path d="M0,197 Q110,174 220,197" fill="none" stroke="#ffd76a" stroke-width="4"/>`;
