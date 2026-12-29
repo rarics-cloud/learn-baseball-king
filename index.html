@@ -1355,7 +1355,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         </button>
         <div class="stat-chip"><div class="k">타율</div><div class="v" id="stat-avg">0.000</div></div>
         <div class="stat-chip"><div class="k">홈런</div><div class="v" id="stat-hr">0</div></div>
-        <div class="stat-chip"><div class="k">최장 비거리</div><div class="v" id="stat-dist">0m</div></div>
+        <div class="stat-chip"><div class="k">최고 비거리</div><div class="v" id="stat-dist">0m</div></div>
       </div>
       <div class="head-tools">
         <button class="gloss-cta" id="lobby-gloss-btn" type="button">📖 단어 비밀해독집</button>
@@ -2115,7 +2115,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡</div>
+    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.4</span></div>
   </div>
 </section>
 
@@ -2354,7 +2354,15 @@ function defaultSave() {
     deepHits: 0,
     deepAttempts: 0,
     totalAttempts: 0,
-    mute: false
+    mute: false,
+    /* ---------- v5.4 ---------- */
+    championshipCount: 0,
+    lastUnit: 1,
+    locker: { bats: {}, trails: {}, hrs: {}, equip: { bat: '', trail: '', hr: '' }, hardHomers: 0, hardHits: 0, sfReached: false, bestCombo: 0 },
+    missions: { date: '', warmup: 0, revenge: 0, challenge: 0, totalDays: 0, lastCompleteDate: '', luckyDate: '', luckyUsed: false, luckyReward: '' },
+    parent: { pin: '', rewards: ['아이스크림', '저녁 메뉴 선택권', '주말 캐치볼', '보드게임 한 판'], coupons: [] },
+    revenge: { count: 0, pending: [] },
+    adapt: { unit: 0, wrong: 0, kboRight: 0, nudgeShown: false }
   };
 }
 function ensureDiffStats(u) {
@@ -2374,7 +2382,61 @@ function loadSave() {
     if (p && typeof p === 'object') {
       for (const k of Object.keys(d)) {
         if (k === 'wrongLog' || k === 'stars' || k === 'player' || k === 'unitStats' || k === 'diffStats' || k === 'cupHistory') continue;
+        if (k === 'locker' || k === 'missions' || k === 'parent' || k === 'revenge' || k === 'adapt' || k === 'championshipCount') continue; /* v5.4 normalized below */
         if (p[k] !== undefined && typeof p[k] === typeof d[k]) d[k] = p[k];
+      }
+      /* ---------- v5.4 state (backward compatible: old v5.3 saves get defaults) ---------- */
+      d.championshipCount = Math.max(0, Math.floor(Number(p.championshipCount) || Number(p.championships) || 0));
+      d.championships = d.championshipCount;
+      {
+        const L0 = (p.locker && typeof p.locker === 'object') ? p.locker : {};
+        const flagMap = (o, ids) => { const out = {}; if (o && typeof o === 'object') ids.forEach(id => { if (o[id]) out[id] = 1; }); return out; };
+        const eq0 = (L0.equip && typeof L0.equip === 'object') ? L0.equip : {};
+        const BAT_IDS_L = ['golden', 'flame', 'lightning', 'dokkaebi', 'ice', 'dragon'];
+        const TRAIL_IDS_L = ['flame', 'lightning', 'rainbow', 'dokkaebi'];
+        const HR_IDS_L = ['golden', 'lightning', 'smash', 'festival'];
+        d.locker = {
+          bats: flagMap(L0.bats, BAT_IDS_L), trails: flagMap(L0.trails, TRAIL_IDS_L), hrs: flagMap(L0.hrs, HR_IDS_L),
+          equip: { bat: BAT_IDS_L.indexOf(eq0.bat) >= 0 ? eq0.bat : '', trail: TRAIL_IDS_L.indexOf(eq0.trail) >= 0 ? eq0.trail : '', hr: HR_IDS_L.indexOf(eq0.hr) >= 0 ? eq0.hr : '' },
+          hardHomers: Math.max(0, Math.floor(Number(L0.hardHomers) || 0)), hardHits: Math.max(0, Math.floor(Number(L0.hardHits) || 0)),
+          sfReached: !!L0.sfReached, bestCombo: Math.max(0, Math.floor(Number(L0.bestCombo) || 0))
+        };
+      }
+      {
+        const M0 = (p.missions && typeof p.missions === 'object') ? p.missions : {};
+        const clampInt = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
+        d.missions = {
+          date: typeof M0.date === 'string' ? M0.date : '',
+          warmup: clampInt(M0.warmup, 0, 5), revenge: clampInt(M0.revenge, 0, 2), challenge: clampInt(M0.challenge, 0, 1),
+          totalDays: clampInt(M0.totalDays, 0, 100000), lastCompleteDate: typeof M0.lastCompleteDate === 'string' ? M0.lastCompleteDate : '',
+          luckyDate: typeof M0.luckyDate === 'string' ? M0.luckyDate : '', luckyUsed: !!M0.luckyUsed,
+          luckyReward: typeof M0.luckyReward === 'string' ? M0.luckyReward.slice(0, 40) : ''
+        };
+      }
+      {
+        const P0 = (p.parent && typeof p.parent === 'object') ? p.parent : {};
+        const DEF_R = ['아이스크림', '저녁 메뉴 선택권', '주말 캐치볼', '보드게임 한 판'];
+        let rewards = Array.isArray(P0.rewards) ? P0.rewards.slice(0, 4).map(s => String(s == null ? '' : s).trim().slice(0, 24)) : [];
+        if (!rewards.length) rewards = DEF_R.slice();
+        while (rewards.length < 4) rewards.push(DEF_R[rewards.length] || '');
+        const coupons = Array.isArray(P0.coupons) ? P0.coupons.slice(0, 20).map(c => (c && typeof c === 'object' && c.reward) ? ({
+          id: String(c.id || ('C' + (Number(c.ts) || Date.now()).toString(36))).slice(0, 24), date: String(c.date || '').slice(0, 10), reward: String(c.reward).slice(0, 24),
+          ts: Math.max(0, Math.floor(Number(c.ts) || 0)), claimed: !!c.claimed, claimedAt: Math.max(0, Math.floor(Number(c.claimedAt) || 0)), ball: Math.max(0, Math.floor(Number(c.ball) || 0))
+        }) : null).filter(Boolean) : [];
+        const pin = String(P0.pin || '').replace(/\D/g, '').slice(0, 4);
+        d.parent = { pin: pin.length === 4 ? pin : '', rewards: rewards, coupons: coupons };
+      }
+      {
+        const R0 = (p.revenge && typeof p.revenge === 'object') ? p.revenge : {};
+        const pend = Array.isArray(R0.pending) ? R0.pending.slice(0, 8).map(x => (x && typeof x === 'object') ? ({
+          unit: Math.max(1, Math.min(6, Math.floor(Number(x.unit) || 1))), tier: (x.tier === 'hard' || x.tier === 'deep') ? x.tier : 'easy',
+          sig: String(x.sig || '').slice(0, 200), ts: Math.max(0, Math.floor(Number(x.ts) || 0))
+        }) : null).filter(Boolean) : [];
+        d.revenge = { count: Math.max(0, Math.floor(Number(R0.count) || 0)), pending: pend };
+      }
+      {
+        const A0 = (p.adapt && typeof p.adapt === 'object') ? p.adapt : {};
+        d.adapt = { unit: Math.max(0, Math.min(6, Math.floor(Number(A0.unit) || 0))), wrong: Math.max(0, Math.min(99, Math.floor(Number(A0.wrong) || 0))), kboRight: Math.max(0, Math.min(99, Math.floor(Number(A0.kboRight) || 0))), nudgeShown: !!A0.nudgeShown };
       }
       if (p.player && typeof p.player === 'object') {
         if (typeof p.player.name === 'string' && p.player.name.trim()) d.player.name = p.player.name.trim().slice(0, 12);
@@ -2435,6 +2497,10 @@ function recordProblemStat(unitNum, hit, hr, diff) {
   if (dk === 'deep') { save.deepAttempts = (Number(save.deepAttempts) || 0) + 1; if (hit) save.deepHits = (Number(save.deepHits) || 0) + 1; }
   save.totalAttempts = (Number(save.totalAttempts) || 0) + 1;
   persist();
+  /* v5.4 motivation loop: missions · adaptive · locker · revenge */
+  if (window.EaglesV54 && typeof window.EaglesV54.onRecordStat === 'function') {
+    try { window.EaglesV54.onRecordStat(unitNum, hit, hr, diff); } catch (e) {}
+  }
 }
 
 /* ---------- synthesized audio (Web Audio, zero files) ---------- */
@@ -9979,7 +10045,7 @@ const PlayerCard = {
       <div class="pc-stats">
         <div class="pc-stat"><div class="k">총 타율</div><div class="v" id="pc-stat-avg">${fmtAvg(save.hits, save.atBats)}</div></div>
         <div class="pc-stat"><div class="k">총 홈런</div><div class="v" id="pc-stat-hr">${save.homeRuns}</div></div>
-        <div class="pc-stat"><div class="k">최장 비거리</div><div class="v" id="pc-stat-dist">${save.maxDistance}m</div></div>
+        <div class="pc-stat"><div class="k">최고 비거리</div><div class="v" id="pc-stat-dist">${save.maxDistance}m</div></div>
         <div class="pc-stat"><div class="k">총 별</div><div class="v" id="pc-stat-stars">${totalStars}</div></div>
         <div class="pc-stat"><div class="k">누적 문제</div><div class="v" id="pc-stat-attempts">${totalAttempts}</div></div>
       </div>
@@ -10489,27 +10555,35 @@ function onDerbyPick(i, btn) {
   if (o.ok) {
     SFX.correct(); FX.correct(btn, { badge: '쾅!' });
     Derby.hits++; Derby.streak++;
+    const V54 = window.EaglesV54;
+    const dTier = Derby.diff === 'hard' ? 'hard' : 'easy';
+    const hit = V54 ? V54.hitFor({ mode: 'derby', tier: dTier, streak: Derby.streak, unit: q.unit }) : null;
     const bonus = Derby.diff === 'hard' ? 10 : 0;
     let kind, dist, label;
-    if (Derby.streak >= 4) { kind = 'homer'; Derby.homers++; dist = 130 + Math.min(25, (Derby.streak - 4) * 5) + bonus + rand(0, 6); label = `홈런! ${dist}m`; }
+    if (hit) { kind = hit.kind; dist = hit.dist; label = hit.label; }
+    else if (Derby.streak >= 4) { kind = 'homer'; Derby.homers++; dist = 130 + Math.min(25, (Derby.streak - 4) * 5) + bonus + rand(0, 6); label = `홈런! ${dist}m`; }
     else if (Derby.streak === 3) { kind = 'triple'; dist = 102 + bonus + rand(0, 8); label = '3루타!'; }
     else if (Derby.streak === 2) { kind = 'double'; dist = 82 + bonus + rand(0, 9); label = '2루타!'; }
     else { kind = 'single'; dist = 56 + bonus + rand(0, 10); label = '안타!'; }
+    if (kind === 'homer' && !hit) { /* already counted */ }
+    if (kind === 'homer' && hit) Derby.homers++;
     if (dist > Derby.maxDist) Derby.maxDist = dist;
     save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Derby.streak > save.bestStreak) save.bestStreak = Derby.streak;
     persist();
+    if (V54) V54.setCtx({ mode: 'derby', tier: dTier, streak: Derby.streak, hr: kind === 'homer', kind: kind, unit: q.unit, q: q });
     recordProblemStat(q.unit, true, kind === 'homer', Derby.diff);
     const v = getDerbyView(); v.resizeNow(); v.hit(kind, dist);
     if (kind === 'homer') setTimeout(() => { if (Derby.active && currentScreen === 'derby') SFX.homer(); }, 180);
     oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer'); oc.classList.toggle('derby-flame-light', Derby.streak >= 3);
     $('#derby-streak').classList.toggle('flame', Derby.streak >= 3);
-    dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false;
+    if (V54) V54.showDistance(dEl, dist, hit ? hit.bonus : 0, kind); else { dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false; }
     hint.className = 'derby-hint good';
     hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Derby.streak >= 3 ? ' 🔥 불꽃 방망이!' : ''}`;
   } else {
     Derby.misses++; Derby.streak = 0;
     SFX.wrong(); FX.wrong(btn, { badge: '아웃!' });
     save.atBats++; persist();
+    if (window.EaglesV54) window.EaglesV54.setCtx({ mode: 'derby', tier: Derby.diff === 'hard' ? 'hard' : 'easy', streak: 0, hr: false, ok: false, unit: q.unit, q: q });
     recordProblemStat(q.unit, false, false, Derby.diff);
     oc.textContent = '아웃!'; oc.hidden = false; oc.classList.remove('big', 'derby-flame-light');
     dEl.hidden = true;
@@ -10540,7 +10614,7 @@ function endDerby() {
       <div class="result-stats">
         <div class="rs"><div class="k">타율</div><div class="v">${avg}</div></div>
         <div class="rs"><div class="k">홈런</div><div class="v">${Derby.homers}개</div></div>
-        <div class="rs"><div class="k">최장 비거리</div><div class="v">${Derby.maxDist}m</div></div>
+        <div class="rs"><div class="k">최고 비거리</div><div class="v">${Derby.maxDist}m</div></div>
         <div class="rs"><div class="k">안타</div><div class="v">${Derby.hits} / ${Derby.pitches}</div></div>
         <div class="rs"><div class="k">실수</div><div class="v">${Derby.misses}번</div></div>
       </div>
@@ -10682,6 +10756,8 @@ initGame();
     black: { main: '#2b2f3a', light: '#515870', dark: '#151a23' },
     gold: { main: '#f0c235', light: '#ffe693', dark: '#b8860b' }
   };
+  /* v5.4 — 라커룸 해금 특수 방망이 (기본 꾸미기 batColor 위에 덧입혀 장착) */
+  const PP_SPECIAL_BAT_KEYS = ['golden', 'flame', 'lightning', 'dokkaebi', 'ice', 'dragon'];
   const PP_SWATCH = {
     capColor: { navy: '#1c3a6c', orange: '#ff7a1f', red: '#d93b36', green: '#2f9e63', black: '#2a2f3a', sky: '#5ab6ec' },
     hairColor: { black: '#23242c', darkbrown: '#4a2f22', chestnut: '#8c4b24', gold: '#e3ad3f' },
@@ -10702,6 +10778,7 @@ initGame();
       if (k === 'eyeStyle') { const e = ppLegacyEye(v) || ppLegacyEye(raw.eyes); out.eyeStyle = e || PP_DEFAULT.eyeStyle; return; }
       out[k] = PP_OPTIONS[k].some(o => o[0] === v) ? v : PP_DEFAULT[k];
     });
+    out.specialBat = (typeof raw.specialBat === 'string' && PP_SPECIAL_BAT_KEYS.indexOf(raw.specialBat) >= 0) ? raw.specialBat : '';
     return out;
   }
   function ppLoadStored() {
@@ -10713,13 +10790,15 @@ initGame();
   const ppFlags = {
     gender: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'gender' in ppRaw0),
     beard: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'beard' in ppRaw0),
-    eyes: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'eyes' in ppRaw0)
+    eyes: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'eyes' in ppRaw0),
+    specialBat: !!(ppRaw0 && typeof ppRaw0 === 'object' && 'specialBat' in ppRaw0)
   };
   const ppCfg = ppSanitize(ppRaw0);
   function ppStoredObj() {
     const o = {};
     o.capStyle = ppCfg.capStyle; o.capColor = ppCfg.capColor; o.hairStyle = ppCfg.hairStyle; o.hairColor = ppCfg.hairColor;
     o.eyeStyle = ppCfg.eyeStyle; o.acc = ppCfg.acc; o.uniformColor = ppCfg.uniformColor; o.shoeColor = ppCfg.shoeColor; o.batColor = ppCfg.batColor;
+    if (ppFlags.specialBat || ppCfg.specialBat) o.specialBat = ppCfg.specialBat;
     if (ppFlags.gender) o.gender = ppCfg.gender;
     if (ppFlags.beard || ppCfg.beard !== 'none') o.beard = ppCfg.beard;
     if (ppFlags.eyes) o.eyes = ppCfg.eyeStyle;
@@ -10747,8 +10826,79 @@ initGame();
     return pts.join(' ');
   }
 
+  /* v5.4 — 특수 방망이 6종 (모두 viewBox 안에 들어오는 유효한 인라인 SVG, stance/swing 공용) */
+  function ppSpecialBatSVG(key, len) {
+    const st = `stroke="${PP_OUT}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+    const sw = (w) => `stroke="${PP_OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+    const hTop = -len * 0.42;
+    const shaft = (b) => `<rect x="-4.2" y="${hTop.toFixed(1)}" width="8.4" height="${(-hTop + 6).toFixed(1)}" rx="4.2" fill="${b.main}" ${st}/>`
+      + `<ellipse cx="0" cy="7" rx="6.6" ry="4" fill="${b.dark}" ${st}/>`;
+    const barrel = (b, w) => { const w0 = w || 7; return `<path d="M-4.2,${hTop.toFixed(1)} L-${w0},${(hTop - 14).toFixed(1)} L-${w0},${-len + 9} Q-${w0},${-len} 0,${-len} Q${w0},${-len} ${w0},${-len + 9} L${w0},${(hTop - 14).toFixed(1)} L4.2,${hTop.toFixed(1)} Z" fill="${b.main}" ${st}/>`; };
+    if (key === 'golden') {
+      const b = PP_BATS.gold; let s = shaft(b) + barrel(b);
+      s += `<line x1="-2.4" y1="${(hTop - 16).toFixed(1)}" x2="-2.4" y2="${-len + 13}" stroke="#fff7c2" stroke-width="2.4" stroke-linecap="round" opacity=".95"/>`;
+      s += `<line x1="2.4" y1="${(hTop - 18).toFixed(1)}" x2="2.4" y2="${-len + 14}" stroke="#a87400" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>`;
+      s += `<rect x="-7.2" y="${(hTop - 26).toFixed(1)}" width="14.4" height="4.4" rx="1.6" fill="#b8860b" ${sw(2)}/>`;
+      s += `<polygon points="${ppStarPts(0, -len * 0.72, 5.2, 2.1, 5, -Math.PI / 2)}" fill="#fff8d6" stroke="#8a5a00" stroke-width="1.2"/>`;
+      s += `<circle cx="-5.6" cy="${(-len + 20).toFixed(1)}" r="1.6" fill="#fff8d6"/><circle cx="4" cy="${(-len + 34).toFixed(1)}" r="1.5" fill="#fff8d6"/>`;
+      return s;
+    }
+    if (key === 'flame') {
+      const b = { main: '#e8451c', dark: '#8e2410' }; let s = shaft(b) + barrel(b);
+      s += `<path d="M-7,${-len + 9} Q-11,${-len + 22} -6.4,${-len + 30} Q-8.6,${-len + 20} -3.4,${-len + 16} Z" fill="#ffb020" ${sw(2)}/>`;
+      s += `<path d="M7,${-len + 14} Q12,${-len + 28} 6,${-len + 38} Q9,${-len + 26} 3.6,${-len + 22} Z" fill="#ffd54a" ${sw(2)}/>`;
+      s += `<path d="M0,${-len + 4} Q-5,${-len + 16} 0,${-len + 26} Q5,${-len + 16} 0,${-len + 4} Z" fill="#ffe066" opacity=".95"/>`;
+      s += `<line x1="-2.2" y1="${(hTop - 16).toFixed(1)}" x2="-2.2" y2="${-len + 14}" stroke="#ffd54a" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>`;
+      return s;
+    }
+    if (key === 'lightning') {
+      const b = { main: '#2b3a67', dark: '#101a33' }; let s = shaft(b) + barrel(b);
+      s += `<path d="M1.6,${-len + 6} L-3.2,${-len + 22} L1.8,${-len + 22} L-1.8,${-len + 40} L4.8,${-len + 28} L0.4,${-len + 28} L4.2,${-len + 6} Z" fill="#ffe23a" stroke="#7a5b00" stroke-width="1.4" stroke-linejoin="round"/>`;
+      s += `<line x1="-2.4" y1="${(hTop - 16).toFixed(1)}" x2="-2.4" y2="${-len + 12}" stroke="#7fd8ff" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
+      s += `<circle cx="-5.5" cy="${-len + 16}" r="1.5" fill="#7fd8ff"/><circle cx="5.2" cy="${-len + 30}" r="1.4" fill="#7fd8ff"/>`;
+      return s;
+    }
+    if (key === 'dokkaebi') {
+      /* 굵은 도깨비 방망이 — chunky dark iron-studded club (쇠징 박힌!) */
+      const b = { main: '#5b3a22', dark: '#2c1a0e' }; let s = '';
+      s += `<rect x="-5" y="${hTop.toFixed(1)}" width="10" height="${(-hTop + 7).toFixed(1)}" rx="5" fill="${b.main}" ${st}/>`;
+      s += `<ellipse cx="0" cy="8" rx="8.4" ry="5" fill="${b.dark}" ${st}/>`;
+      s += `<path d="M-5,${hTop.toFixed(1)} L-11.5,${(hTop - 12).toFixed(1)} L-12.5,${-len + 10} Q-12.5,${-len} 0,${-len} Q12.5,${-len} 12.5,${-len + 10} L11.5,${(hTop - 12).toFixed(1)} L5,${hTop.toFixed(1)} Z" fill="${b.main}" ${st}/>`;
+      s += `<line x1="-4" y1="${(hTop - 16).toFixed(1)}" x2="-5.5" y2="${-len + 14}" stroke="#8a5c36" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>`;
+      s += `<rect x="-12.6" y="${(hTop - 22).toFixed(1)}" width="25.2" height="6.4" rx="2.2" fill="#3b4252" ${sw(2.4)}/>`;
+      s += `<rect x="-12.8" y="${(hTop - 15).toFixed(1)}" width="25.6" height="4.6" rx="1.8" fill="#d63031" ${sw(1.8)}/>`;
+      s += `<circle cx="-4" cy="${(hTop - 32).toFixed(1)}" r="1.8" fill="#ff4d4d"/><circle cx="4" cy="${(hTop - 32).toFixed(1)}" r="1.8" fill="#ff4d4d"/>`;
+      const studRows = [-len + 12, -len + 24, -len + 36, -len + 48];
+      studRows.forEach((yy, idx) => {
+        const xo = yy < hTop - 12 ? 8.6 : 4.2;
+        s += `<circle cx="${-xo}" cy="${yy.toFixed(1)}" r="2.9" fill="#cbd5e1" ${sw(1.8)}/>`;
+        s += `<circle cx="${xo}" cy="${yy.toFixed(1)}" r="2.9" fill="#cbd5e1" ${sw(1.8)}/>`;
+        if (idx % 2 === 0) s += `<circle cx="0" cy="${(yy - 5).toFixed(1)}" r="2.5" fill="#e2e8f0" ${sw(1.6)}/>`;
+      });
+      s += `<path d="M-9,${-len + 2} Q0,${-len - 6} 9,${-len + 2} Q0,${-len + 5} -9,${-len + 2} Z" fill="#64748b" ${sw(2)}/>`;
+      s += `<polygon points="0,${-len - 11} -4.2,${-len - 1} 4.2,${-len - 1}" fill="#cbd5e1" ${sw(2)}/>`;
+      return s;
+    }
+    if (key === 'ice') {
+      const b = { main: '#8fd8ff', dark: '#3b82c4' }; let s = shaft(b) + barrel(b);
+      s += `<path d="M-6.4,${-len + 10} L-2.4,${-len + 26} L0,${-len + 8} L2.4,${-len + 26} L6.4,${-len + 10}" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
+      s += `<path d="M0,${-len + 3} L-4.6,${-len + 20} L0,${-len + 34} L4.6,${-len + 20} Z" fill="#e8f7ff" opacity=".85"/>`;
+      s += `<line x1="-2.2" y1="${(hTop - 16).toFixed(1)}" x2="-2.2" y2="${-len + 14}" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".85"/>`;
+      s += `<circle cx="-5.6" cy="${-len + 22}" r="1.5" fill="#ffffff"/><circle cx="5" cy="${-len + 38}" r="1.4" fill="#ffffff"/>`;
+      return s;
+    }
+    /* dragon — 전설의 용 배트: crimson + gold scales + horn crest */
+    const b = { main: '#b91c1c', dark: '#5f0f0f' }; let s = shaft(b) + barrel(b);
+    s += `<path d="M-7,${-len + 16} L-3.4,${-len + 26} L-6.2,${-len + 34} L-2.2,${-len + 44} L-4.6,${-len + 52}" fill="none" stroke="#ffd233" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<path d="M7,${-len + 14} L3.2,${-len + 24} L6,${-len + 32} L2.2,${-len + 42} L4.8,${-len + 50}" fill="none" stroke="#ffd233" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<path d="M0,${-len - 4} L-5.6,${-len + 8} L-2.6,${-len + 6} L0,${-len + 14} L2.6,${-len + 6} L5.6,${-len + 8} Z" fill="#ffd233" ${sw(2)}/>`;
+    s += `<circle cx="0" cy="${-len + 26}" r="3.4" fill="#ffd233" stroke="#7a1a1a" stroke-width="1.4"/><circle cx="0" cy="${-len + 26}" r="1.3" fill="#7a1a1a"/>`;
+    s += `<line x1="-2.2" y1="${(hTop - 16).toFixed(1)}" x2="-2.2" y2="${-len + 14}" stroke="#ffd233" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`;
+    return s;
+  }
   /* bold wooden bat (knob at +y, barrel up) — clearly visible behind the rear shoulder */
-  function ppBatSVG(colorKey, len) {
+  function ppBatSVG(colorKey, len, specialKey) {
+    if (specialKey && PP_SPECIAL_BAT_KEYS.indexOf(specialKey) >= 0) return ppSpecialBatSVG(specialKey, len);
     const b = PP_BATS[colorKey] || PP_BATS.wood;
     const st = `stroke="${PP_OUT}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
     const hTop = -len * 0.42;
@@ -10996,7 +11146,7 @@ initGame();
     let s = '';
     s += `<ellipse cx="110" cy="205" rx="52" ry="7.5" fill="rgba(10,20,40,0.18)"/>`;
     s += `<g transform="translate(0,13)">${ppHairBackSVG(cfg)}</g>`;
-    if (!swinging) s += `<g transform="translate(80,160) rotate(-26)">${ppBatSVG(cfg.batColor, 112)}</g>`;
+    if (!swinging) s += `<g transform="translate(80,160) rotate(-26)">${ppBatSVG(cfg.batColor, 112, cfg.specialBat)}</g>`;
     s += ppTorsoSVG(uni, uid);
     s += ppShoeSVG(shoe, 91) + ppShoeSVG(shoe, 129);
     if (swinging) {
@@ -11006,7 +11156,7 @@ initGame();
     }
     s += `<g transform="translate(0,13)">${ppHeadGroupSVG(cfg, true)}</g>`; /* stance & swing = 3/4 side profile facing RIGHT toward the pitcher */
     if (swinging) {
-      s += `<g transform="translate(130,152) rotate(56)">${ppBatSVG(cfg.batColor, 94)}</g>`;
+      s += `<g transform="translate(130,152) rotate(56)">${ppBatSVG(cfg.batColor, 94, cfg.specialBat)}</g>`;
       s += `<polygon points="${ppStarPts(194, 80, 11, 4, 4, 0.35)}" fill="#ffe23a" stroke="#ff8c2b" stroke-width="2.2" stroke-linejoin="round"/>`;
       s += `<circle cx="180" cy="94" r="2.4" fill="#ffe23a"/><circle cx="184" cy="66" r="2" fill="#ffe23a"/><circle cx="204" cy="98" r="1.9" fill="#ffe23a"/>`;
       s += ppHandSVG(137, 150) + ppHandSVG(56, 166);
@@ -11055,6 +11205,11 @@ initGame();
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"${dim} class="pp-svg" data-pp-pose="${pose}" role="img" aria-label="파워프로 스타일 야구 선수 캐릭터">${inner}</svg>`;
   }
   window.renderPowerProSVG = renderPowerProSVG;
+  /* v5.4 — 라커룸 미리보기용 방망이 단독 SVG (특수 방망이 id 또는 wood/black/gold) */
+  window.renderBatIconSVG = function (key) {
+    const inner = ppBatSVG('wood', 62, key);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -78 36 92" width="100%" height="100%" aria-hidden="true">${inner}</svg>`;
+  };
 
   /* ============================================================
      AvatarConfig (live, persisted to localStorage: eagles_avatar_v1)
@@ -11071,6 +11226,7 @@ initGame();
       ppFlags.gender = !!(raw && typeof raw === 'object' && 'gender' in raw);
       ppFlags.beard = !!(raw && typeof raw === 'object' && 'beard' in raw);
       ppFlags.eyes = !!(raw && typeof raw === 'object' && 'eyes' in raw);
+      ppFlags.specialBat = !!(raw && typeof raw === 'object' && 'specialBat' in raw);
       Object.assign(ppCfg, ppSanitize(raw)); ppRefreshUI(); return ppGetPublic();
     },
     random() {
@@ -11116,6 +11272,11 @@ initGame();
     if ('gender' in patch && (patch.gender === 'boy' || patch.gender === 'girl')) {
       ppFlags.gender = true;
       if (ppCfg.gender !== patch.gender) { ppCfg.gender = patch.gender; changed = true; }
+    }
+    if ('specialBat' in patch) {
+      const sb = (typeof patch.specialBat === 'string' && PP_SPECIAL_BAT_KEYS.indexOf(patch.specialBat) >= 0) ? patch.specialBat : '';
+      ppFlags.specialBat = true;
+      if (ppCfg.specialBat !== sb) { ppCfg.specialBat = sb; changed = true; }
     }
     if (!changed) return;
     ppPersist();
@@ -11321,7 +11482,7 @@ initGame();
   const ppSpriteCache = new Map();
   const ppSpriteSeq = [];
   function ppSpriteFor(cfg, pose) {
-    const key = pose + '|' + PP_KEYS.map(k => cfg[k]).join('|');
+    const key = pose + '|' + PP_KEYS.map(k => cfg[k]).join('|') + '|' + (cfg.specialBat || '');
     let sp = ppSpriteCache.get(key);
     if (sp) return sp;
     const svg = renderPowerProSVG(cfg, { pose: pose, standalone: true });
@@ -13262,8 +13423,35 @@ return QRCode;
     view: null, lastResult: null
   };
   function tourneyTier() { return Tournament.deep ? 'deep' : Tournament.baseDiff; }
-  function tourneyTierLabel() { const t = tourneyTier(); return t === 'deep' ? '심화 🔥' : t === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
-  function tourneyBadge() { const t = tourneyTier(); return t === 'deep' ? '심화 🔥' : t === 'hard' ? 'MLB 🔥' : 'KBO'; }
+  function tourneyTierLabel() { const t = tourneyTier(); return Tournament.deep ? 'KBO·MLB + 🔥 심화(보스 구종)' : t === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
+  function tourneyBadge() { const t = tourneyTier(); return Tournament.deep ? '심화 🔥' : t === 'hard' ? 'MLB 🔥' : 'KBO'; }
+  function tierBadgeText(t) { return t === 'deep' ? '심화 🔥' : t === 'hard' ? 'MLB 🔥' : 'KBO'; }
+  function tierLabelText(t) { return t === 'deep' ? '심화 🔥 (보스 구종)' : t === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
+  /* v5.4 토너먼트 라운드 곡선: 8강 KBO 위주 → 4강 KBO+MLB 혼합 → 결승 MLB 위주
+     🔥 심화 ON 이면 각 라운드 마지막 타석에 보스 구종(심화) 1~2문제 */
+  function tourneyRoundTiers(round, baseDiff, deep) {
+    const n = TOURNEY_ROUNDS[round].count;
+    let tiers;
+    if (round === 0) tiers = baseDiff === 'hard' ? ['easy', 'easy', 'hard'] : ['easy', 'easy', 'easy'];
+    else if (round === 1) tiers = baseDiff === 'hard' ? ['easy', 'hard', 'hard', 'easy'] : ['easy', 'hard', 'easy', 'hard'];
+    else tiers = baseDiff === 'hard' ? ['hard', 'hard', 'hard', 'hard', 'hard'] : ['hard', 'hard', 'hard', 'hard', 'easy'];
+    tiers = tiers.slice(0, n);
+    if (deep) { const bossN = n >= 4 ? 2 : 1; for (let i = 0; i < bossN; i++) tiers[n - 1 - i] = 'deep'; }
+    return tiers;
+  }
+  /* v5.4 적응형 안전망 — 같은 난이도 라벨은 유지하고 숫자만 살짝 쉬운 문제 */
+  function genEasedQ(unit, tier) {
+    if (tier === 'hard') return genQ(unit, 'easy');
+    if (tier === 'deep') return genQ(unit, 'hard');
+    let best = null, bestScore = Infinity;
+    for (let i = 0; i < 6; i++) {
+      const c = genQ(unit, 'easy'); if (!c) continue;
+      const txt = String(c.q).replace(/<[^>]+>/g, ' ');
+      const nums = txt.match(/\d+/g) || []; let sc = 0; nums.forEach(n => { sc += Number(n); });
+      if (sc < bestScore) { bestScore = sc; best = c; }
+    }
+    return best || genQ(unit, 'easy');
+  }
   function getTourneyView() { if (!Tournament.view) Tournament.view = new StadiumView($('#tourney-canvas'), 'derby'); return Tournament.view; }
   function meTeam() { return { id: 'player', me: true, emoji: '🦅', name: playerTeamName() }; }
   function teamLabel(t) { return t ? `${t.emoji || ''} ${t.me ? playerTeamName() : t.name}` : '?'; }
@@ -13320,7 +13508,7 @@ return QRCode;
     const sc = $('#tourney-score-chip'); if (sc) sc.textContent = '0 : 0';
     const pg = $('#tourney-progress'); if (pg) pg.textContent = '문제 1 / 3';
     const sm = $('#tourney-setup-msg');
-    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `난이도: ${tourneyTierLabel()} · 8강 2문제↑ → 준결승 3문제↑ → 결승 3문제↑ 맞히면 우승!`; }
+    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `난이도: ${tourneyTierLabel()} · 8강 KBO 위주 → 4강 KBO+MLB 혼합 → 결승 MLB 위주 (2/3/3문제↑ 맞히면 우승!)`; }
   }
   function startTournament() {
     Tournament.matches = newBracket();
@@ -13331,12 +13519,19 @@ return QRCode;
   function startTourneyRound() {
     const def = TOURNEY_ROUNDS[Tournament.round];
     const tier = tourneyTier();
+    const tiers = tourneyRoundTiers(Tournament.round, Tournament.baseDiff, Tournament.deep);
     const units = shuffle([1, 2, 3, 4, 5, 6]).slice(0, def.count);
     const probs = [];
-    for (const u of units) {
-      let q = genQ(u, tier), tries = 0;
-      while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) q = genQ(u, tier);
-      if (q) probs.push(q);
+    const bossN = def.count >= 4 ? 2 : 1;
+    for (let i = 0; i < def.count; i++) {
+      const u = units[i]; const qTier = tiers[i] || 'easy';
+      let q = genQ(u, qTier), tries = 0;
+      while (q && probs.some(p => dqSig(p) === dqSig(q)) && tries++ < 25) q = genQ(u, qTier);
+      if (q) {
+        q._tier = qTier;
+        q._boss = Tournament.deep && qTier === 'deep' && i >= def.count - bossN;
+        probs.push(q);
+      }
     }
     Tournament.problems = probs; Tournament.idx = 0;
     Tournament.correct = 0; Tournament.opp = 0; Tournament.streak = 0; Tournament.hits = 0; Tournament.pitches = 0; Tournament.homers = 0; Tournament.maxDist = 0; Tournament.wrongs = [];
@@ -13364,14 +13559,28 @@ return QRCode;
     }
   }
   function loadTourneyQuestion() {
-    const q = Tournament.problems[Tournament.idx]; if (!q) return;
+    let q = Tournament.problems[Tournament.idx]; if (!q) return;
+    /* v5.4 적응형: 같은 단원 2연속 오답 → 라벨은 그대로, 다음 문제 숫자만 살짝 완화 */
+    const V54 = window.EaglesV54;
+    if (V54 && !q._eased && V54.shouldEase(q.unit)) {
+      const origTier = q._tier || tourneyTier();
+      const eq = genEasedQ(q.unit, origTier);
+      if (eq && dqSig(eq) !== dqSig(q)) {
+        eq._tier = origTier; eq._boss = !!q._boss; eq._eased = true;
+        Tournament.problems[Tournament.idx] = eq; q = eq;
+      }
+    }
     Tournament.cur = q; Tournament.locked = false;
+    const qt = q._tier || tourneyTier();
+    const lbq = $('#tourney-league-badge'); if (lbq) { lbq.textContent = (q._boss ? '👹 ' : '') + tierBadgeText(qt); lbq.classList.toggle('mlb', qt !== 'easy'); }
+    const ltq = $('#tourney-league-tag'); if (ltq) { ltq.textContent = (q._boss ? '👹 보스 구종 · ' : '') + tierLabelText(qt); ltq.classList.toggle('mlb', qt !== 'easy'); }
     const ut = $('#tourney-unit-tag'); if (ut) ut.textContent = `${q.unit}단원 · ${DERBY_UNIT_TITLES[q.unit] || ''}`;
     $('#tourney-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#tourney-opts');
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
     wrap.querySelectorAll('.derby-opt').forEach(b => b.addEventListener('click', () => onTourneyPick(Number(b.dataset.i), b)));
-    const hint = $('#tourney-hint'); hint.className = 'derby-hint'; hint.textContent = '정답이라고 생각하는 보기를 눌러라! ⚾';
+    const hint = $('#tourney-hint'); hint.className = 'derby-hint';
+    hint.textContent = (q._boss ? '👹 보스 구종! ' : '') + (q._eased ? '📘 살짝 몸풀기 문제 — 어렵지 않아! ⚾' : '정답이라고 생각하는 보기를 눌러라! ⚾');
     $('#tourney-next').hidden = true; $('#tourney-outcome').hidden = true; $('#tourney-distance').hidden = true;
     const solb = $('#tourney-sol-btn'); if (solb) solb.classList.remove('attention');
     try { termizeRoot($('#tourney-play')); } catch (e) {}
@@ -13383,33 +13592,34 @@ return QRCode;
     const q = Tournament.cur; if (!q) return;
     const o = q.opts[i]; if (!o) return;
     Tournament.locked = true; Tournament.pitches++;
-    const tier = tourneyTier(); const statTier = tierKeyForStat(tier);
+    const tier = q._tier || tourneyTier(); const statTier = tierKeyForStat(tier);
+    const V54 = window.EaglesV54;
     const opts = Array.from(document.querySelectorAll('#tourney-opts .derby-opt'));
     opts.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
     const hint = $('#tourney-hint'); const oc = $('#tourney-outcome'); const dEl = $('#tourney-distance');
     if (o.ok) {
       SFX.correct(); FX.correct(btn, { badge: '쾅!' });
       Tournament.correct++; Tournament.hits++; Tournament.streak++;
-      const bonus = tier === 'deep' ? 16 : tier === 'hard' ? 10 : 0;
-      let kind, dist, label;
-      if (Tournament.streak >= 4) { kind = 'homer'; Tournament.homers++; dist = 130 + Math.min(25, (Tournament.streak - 4) * 5) + bonus + rand(0, 6); label = `홈런! ${dist}m`; }
-      else if (Tournament.streak === 3) { kind = 'triple'; dist = 102 + bonus + rand(0, 8); label = '3루타!'; }
-      else if (Tournament.streak === 2) { kind = 'double'; dist = 82 + bonus + rand(0, 9); label = '2루타!'; }
-      else { kind = 'single'; dist = 56 + bonus + rand(0, 10); label = '안타!'; }
+      const hit = V54 ? V54.hitFor({ mode: 'tournament', tier: tier, streak: Tournament.streak, revenge: false, unit: q.unit })
+        : { kind: 'single', dist: 56 + rand(0, 10), bonus: 0, label: '안타!' };
+      const kind = hit.kind, dist = hit.dist, label = hit.label;
+      if (kind === 'homer') { Tournament.homers++; }
       if (dist > Tournament.maxDist) Tournament.maxDist = dist;
       save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Tournament.streak > save.bestStreak) save.bestStreak = Tournament.streak;
       persist();
+      if (V54) V54.setCtx({ mode: 'tournament', tier: tier, streak: Tournament.streak, hr: kind === 'homer', kind: kind, unit: q.unit, q: q });
       recordProblemStat(q.unit, true, kind === 'homer', statTier);
       const v = getTourneyView(); v.resizeNow(); v.hit(kind, dist);
       if (kind === 'homer') setTimeout(() => { if (Tournament.active && currentScreen === 'tournament') SFX.homer(); }, 180);
       oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer');
-      dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false;
+      if (V54) V54.showDistance(dEl, dist, hit.bonus, kind); else { dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false; }
       hint.className = 'derby-hint good';
-      hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Tournament.streak >= 3 ? ' 🔥 불꽃 방망이!' : ''}`;
+      hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Tournament.streak >= 3 ? ' 🔥 콤보 보너스!' : ''}${q._boss ? ' 👹 보스 구종 격파!' : ''}`;
     } else {
       Tournament.opp++; Tournament.streak = 0;
       SFX.wrong(); FX.wrong(btn, { badge: '아웃!' });
       save.atBats++; persist();
+      if (V54) V54.setCtx({ mode: 'tournament', tier: tier, streak: 0, hr: false, ok: false, unit: q.unit, q: q });
       recordProblemStat(q.unit, false, false, statTier);
       oc.textContent = '아웃!'; oc.hidden = false; oc.classList.remove('big');
       dEl.hidden = true;
@@ -13453,6 +13663,7 @@ return QRCode;
     const scoreTxt = `${playerTeamName()} ${Tournament.correct} : ${Tournament.opp} ${Tournament.opponent ? Tournament.opponent.name : ''}`;
     if (won && Tournament.round < 2) {
       simulateOtherMatches();
+      if (Tournament.round === 0) { save.locker.sfReached = true; persist(); if (window.EaglesV54) { try { window.EaglesV54.checkUnlocks(); } catch (e) {} } }
       const nextDef = TOURNEY_ROUNDS[Tournament.round + 1];
       end.innerHTML = `<div class="derby-end-card"><div class="round-result">
         <div class="rr-ico">🎉</div>
@@ -13473,18 +13684,21 @@ return QRCode;
     } else if (won && Tournament.round === 2) {
       simulateOtherMatches();
       Tournament.phase = 'champion';
-      save.championships = (Number(save.championships) || 0) + 1;
+      save.championshipCount = (Number(save.championshipCount) || 0) + 1;
+      save.championships = save.championshipCount;
       if (!Array.isArray(save.cupHistory)) save.cupHistory = [];
-      save.cupHistory.unshift({ ts: Date.now(), tier: tourneyTier(), grade: 'V' + save.championships });
+      save.cupHistory.unshift({ ts: Date.now(), tier: tourneyTier(), grade: 'V' + save.championshipCount });
       save.cupHistory = save.cupHistory.slice(0, 30);
       persist();
-      const cups = save.championships;
+      const cups = save.championshipCount;
       const car = computeCareer();
+      const starsHTML = window.EaglesV54 ? window.EaglesV54.champStarsHTML(cups, 'hero') : '';
       end.innerHTML = `<div class="derby-end-card"><div class="champ-card">
         <div class="champ-trophy">🏆</div>
         <div class="champ-title">우승! ${tourneyTierLabel()} 챔피언!</div>
         <div class="champ-team">🦅 ${escapeHtml(playerTeamName())} — 리그 ${escapeHtml(car.rankLabel)}</div>
-        <div class="champ-v">🏆 V${cups}</div>
+        <div class="v54-champ-line" id="tourney-champ-stars-end">${starsHTML}</div>
+        <div class="champ-v">🏆 V${cups} · 우승 ${cups}회</div>
         <div class="champ-sub">결승 스코어 ${escapeHtml(scoreTxt)} · 통산 ${cups}번째 우승 트로피!</div>
         <div class="pc-hero-grades" style="justify-content:center">${gradeBadgeHTML(car)}${salaryTagHTML(car)}<span class="role-tag">${escapeHtml(car.role)}</span></div>
         <div class="result-btns">
@@ -13494,6 +13708,7 @@ return QRCode;
       end.hidden = false;
       $('#tourney-again').addEventListener('click', () => { SFX.swoosh(); startTournament(); });
       $('#tourney-to-lobby-2').addEventListener('click', () => { SFX.swoosh(); exitTournament(); });
+      if (window.EaglesV54) { try { window.EaglesV54.checkUnlocks(); window.EaglesV54.refreshChampUI(); window.EaglesV54.decorateHero(car); } catch (e) {} }
       SFX.homer(); SFX.star();
     } else {
       end.innerHTML = `<div class="derby-end-card"><div class="round-result">
@@ -13531,7 +13746,8 @@ return QRCode;
      ============================================================ */
   const Weak = {
     active: false, phase: 'setup', unit: 1, diff: 'easy', idx: 0, cur: null, locked: false,
-    streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [], view: null, conceptIdx: 0, sessionDone: 0
+    streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [], view: null, conceptIdx: 0, sessionDone: 0,
+    revenge: null /* v5.4 계단식 오답 복수전: { entry, stage: 'warmup' | 'final' } */
   };
   function getWeakView() { if (!Weak.view) Weak.view = new StadiumView($('#weak-canvas'), 'derby'); return Weak.view; }
   function weakDiffLabel() { return Weak.diff === 'deep' ? '심화 🔥' : Weak.diff === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
@@ -13558,9 +13774,9 @@ return QRCode;
     const v = getWeakView(); v.clearBalls(); v.resizeNow();
     renderWeakSetup('');
   }
-  function exitWeak() { Weak.active = false; Weak.phase = 'setup'; showScreen('lobby'); }
+  function exitWeak() { Weak.active = false; Weak.phase = 'setup'; Weak.revenge = null; showScreen('lobby'); }
   function renderWeakSetup(msg) {
-    Weak.phase = 'setup'; Weak.locked = false;
+    Weak.phase = 'setup'; Weak.locked = false; Weak.revenge = null;
     $('#weak-setup').hidden = false; $('#weak-concept').hidden = true; $('#weak-play').hidden = true; $('#weak-end').hidden = true;
     $('#weak-outcome').hidden = true; $('#weak-distance').hidden = true;
     const diag = coachDiagnosis();
@@ -13621,13 +13837,32 @@ return QRCode;
   }
   function loadWeakQuestion() {
     Weak.idx++;
-    const q = genQ(Weak.unit, Weak.diff); if (!q) return;
+    const V54 = window.EaglesV54;
+    /* v5.4 계단식 오답 복수전: 대기 중인 오답과 같은 단원·난이도면 → 쉬운 몸풀기(warmup) → 원래 난이도(final) */
+    if (!Weak.revenge && V54) {
+      const pend = V54.peekRevenge(Weak.unit, Weak.diff);
+      if (pend) Weak.revenge = { entry: pend, stage: 'warmup' };
+    }
+    let q = null;
+    if (Weak.revenge && Weak.revenge.stage === 'warmup') {
+      q = genEasedQ(Weak.unit, Weak.diff); if (q) { q._v54Revenge = 'warmup'; q._eased = true; }
+    } else if (Weak.revenge && Weak.revenge.stage === 'final') {
+      q = genQ(Weak.unit, Weak.diff); if (q) { q._v54Revenge = 'final'; q._tier = Weak.diff; }
+    } else if (V54 && V54.shouldEase(Weak.unit)) {
+      q = genEasedQ(Weak.unit, Weak.diff); if (q) { q._eased = true; q._tier = Weak.diff; }
+    }
+    if (!q) q = genQ(Weak.unit, Weak.diff);
+    if (!q) return;
     Weak.cur = q; Weak.locked = false;
     $('#weak-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#weak-opts');
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
     wrap.querySelectorAll('.derby-opt').forEach(b => b.addEventListener('click', () => onWeakPick(Number(b.dataset.i), b)));
-    const hint = $('#weak-hint'); hint.className = 'derby-hint'; hint.textContent = '정답이라고 생각하는 보기를 눌러라! (부담 없이 계속 연습!) ⚾';
+    const hint = $('#weak-hint'); hint.className = 'derby-hint';
+    if (q._v54Revenge === 'warmup') hint.textContent = '🔁 복수전 몸풀기 — 방금 틀린 유형을 쉬운 숫자로 한 번! ⚾';
+    else if (q._v54Revenge === 'final') hint.textContent = '🔥 이제 원래 난이도! 맞히면 복수 성공! 설욕 홈런!! ⚾';
+    else if (q._eased) hint.textContent = '📘 살짝 몸풀기 문제 — 어렵지 않아! (부담 없이 계속 연습!) ⚾';
+    else hint.textContent = '정답이라고 생각하는 보기를 눌러라! (부담 없이 계속 연습!) ⚾';
     $('#weak-next').hidden = true; $('#weak-outcome').hidden = true; $('#weak-distance').hidden = true;
     const solb = $('#weak-sol-btn'); if (solb) solb.classList.remove('attention');
     try { termizeRoot($('#weak-play')); } catch (e) {}
@@ -13640,6 +13875,8 @@ return QRCode;
     const o = q.opts[i]; if (!o) return;
     Weak.locked = true; Weak.pitches++;
     const statTier = weakTierForStat();
+    const V54 = window.EaglesV54;
+    const revStage = q._v54Revenge || '';
     const opts = Array.from(document.querySelectorAll('#weak-opts .derby-opt'));
     opts.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
     const hint = $('#weak-hint'); const oc = $('#weak-outcome'); const dEl = $('#weak-distance');
@@ -13647,27 +13884,32 @@ return QRCode;
       SFX.correct(); FX.correct(btn, { badge: '쾅!' });
       Weak.hits++;
       Weak.streak++;
-      const bonus = Weak.diff === 'deep' ? 14 : Weak.diff === 'hard' ? 8 : 0;
-      let kind, dist, label;
-      if (Weak.streak >= 4) { kind = 'homer'; Weak.homers++; dist = 128 + Math.min(25, (Weak.streak - 4) * 5) + bonus + rand(0, 6); label = `홈런! ${dist}m`; }
-      else if (Weak.streak === 3) { kind = 'triple'; dist = 102 + bonus + rand(0, 8); label = '3루타!'; }
-      else if (Weak.streak === 2) { kind = 'double'; dist = 82 + bonus + rand(0, 9); label = '2루타!'; }
-      else { kind = 'single'; dist = 56 + bonus + rand(0, 10); label = '안타!'; }
+      const isRevFinal = revStage === 'final';
+      const hit = V54 ? V54.hitFor({ mode: 'weak', tier: Weak.diff, streak: Weak.streak, revenge: isRevFinal, unit: Weak.unit })
+        : { kind: 'single', dist: 56 + rand(0, 10), bonus: 0, label: '안타!' };
+      const kind = hit.kind, dist = hit.dist, label = hit.label;
+      if (kind === 'homer') Weak.homers++;
       if (dist > Weak.maxDist) Weak.maxDist = dist;
       save.atBats++; save.hits++; if (kind === 'homer') save.homeRuns++; if (dist > save.maxDistance) save.maxDistance = dist; if (Weak.streak > save.bestStreak) save.bestStreak = Weak.streak;
       persist();
+      if (V54) V54.setCtx({ mode: 'weak', tier: Weak.diff, streak: Weak.streak, hr: kind === 'homer', kind: kind, unit: Weak.unit, q: q, revengeFinal: isRevFinal });
       recordProblemStat(q.unit, true, kind === 'homer', statTier);
       const v = getWeakView(); v.resizeNow(); v.hit(kind, dist);
       if (kind === 'homer') setTimeout(() => { if (Weak.active && currentScreen === 'weak') SFX.homer(); }, 180);
       oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer');
-      dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false;
+      if (V54) V54.showDistance(dEl, dist, hit.bonus, kind); else { dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false; }
       hint.className = 'derby-hint good';
-      hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Weak.streak >= 3 ? ' 🔥 불꽃 방망이!' : ' — 계속 가자!'}`;
+      if (isRevFinal) hint.innerHTML = `🔁 복수 성공! 설욕 홈런! <b>${q.ansHtml}</b> — 완벽한 복수다! 🎉`;
+      else if (revStage === 'warmup') { if (Weak.revenge) Weak.revenge.stage = 'final'; hint.innerHTML = `정답! 몸풀기 성공 <b>${q.ansHtml}</b> — 이제 원래 난이도로 설욕 홈런 가자! 🔥`; }
+      else hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Weak.streak >= 3 ? ' 🔥 콤보 보너스!' : ' — 계속 가자!'}`;
+      if (isRevFinal) Weak.revenge = null;
     } else {
       Weak.streak = 0;
       SFX.wrong(); FX.wrong(btn, { badge: '괜찮아!' });
       save.atBats++; persist();
+      if (V54) V54.setCtx({ mode: 'weak', tier: Weak.diff, streak: 0, hr: false, ok: false, unit: Weak.unit, q: q, revengeStage: revStage });
       recordProblemStat(q.unit, false, false, statTier);
+      if (Weak.revenge) Weak.revenge.stage = 'warmup'; /* 틀리면 다시 쉬운 몸풀기부터 */
       oc.textContent = '아쉽! 다음엔 쾅!'; oc.hidden = false; oc.classList.remove('big');
       dEl.hidden = true;
       hint.className = 'derby-hint warn';
@@ -13695,7 +13937,7 @@ return QRCode;
         <div class="rs"><div class="k">정답률</div><div class="v">${Weak.pitches ? Math.round(Weak.hits / Weak.pitches * 100) + '%' : '0%'}</div></div>
         <div class="rs"><div class="k">맞힌 문제</div><div class="v">${Weak.hits} / ${Weak.pitches}</div></div>
         <div class="rs"><div class="k">홈런</div><div class="v">${Weak.homers}개</div></div>
-        <div class="rs"><div class="k">최장 비거리</div><div class="v">${Weak.maxDist}m</div></div>
+        <div class="rs"><div class="k">최고 비거리</div><div class="v">${Weak.maxDist}m</div></div>
         <div class="rs"><div class="k">타율</div><div class="v">${avg}</div></div>
       </div>
       <div class="result-btns">
@@ -13797,6 +14039,8 @@ return QRCode;
       try { window.AvatarConfig.reload(); } catch (e) {}
     }
     updateLobbyCareer();
+    if (window.EaglesV54) { try { window.EaglesV54.syncSpecialBat(); } catch (e) {} }
+    try { refreshCareerHero(); } catch (e) {}
     return true;
   }
   async function copySaveCode() {
@@ -13893,6 +14137,7 @@ return QRCode;
     const circ = document.getElementById('pc-hero-circle');
     if (circ && window.renderPowerProSVG && window.AvatarConfig) { try { circ.innerHTML = window.renderPowerProSVG(window.AvatarConfig.get(), { pose: 'portrait' }); } catch (e) {} }
     updateLobbyCareer(c);
+    if (window.EaglesV54) { try { window.EaglesV54.decorateHero(c); } catch (e) {} }
   }
   window.__refreshCareerHero = refreshCareerHero;
 
@@ -14019,6 +14264,54 @@ return QRCode;
     const wstop = document.getElementById('weak-stop-btn'); if (wstop) wstop.addEventListener('click', () => { SFX.swoosh(); stopWeakPractice(); });
     const wsol = document.getElementById('weak-sol-btn'); if (wsol) wsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Weak.cur ? Weak.cur.sol : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
   }
+
+  /* ============================================================
+     v5.4 — mission shortcuts & adaptive nudges
+     ============================================================ */
+  function quickWeak(unit, diff, opts) {
+    opts = opts || {};
+    if (opts.revenge) { startRevengeFlow(); return; }
+    const u = Number(unit) || 1;
+    const d = diff === 'hard' || diff === 'deep' ? diff : 'easy';
+    openWeak(u, d);
+    Weak.revenge = null;
+    startWeakPractice();
+  }
+  function startRevengeFlow() {
+    const V54 = window.EaglesV54;
+    const p = V54 ? V54.latestPending() : null;
+    let unit = 1, diff = 'easy';
+    if (p) { unit = p.unit; diff = p.tier; }
+    else {
+      const wk = weakestUnits();
+      if (wk.length) { unit = wk[0].unit; diff = wk[0].tier === 'appl' ? 'hard' : wk[0].tier === 'deep' ? 'deep' : 'easy'; }
+    }
+    openWeak(unit, diff);
+    Weak.revenge = p ? { entry: p, stage: 'warmup' } : null;
+    startWeakPractice();
+  }
+  function switchToMlb() {
+    if (Tournament.active && currentScreen === 'tournament') {
+      Tournament.baseDiff = 'hard';
+      for (let i = Tournament.idx + 1; i < Tournament.problems.length; i++) {
+        const p = Tournament.problems[i]; if (p && p._tier === 'easy') {
+          let nq = genQ(p.unit, 'hard'), tries = 0;
+          while (nq && tries++ < 10 && dqSig(nq) === dqSig(p)) nq = genQ(p.unit, 'hard');
+          if (nq) { nq._tier = 'hard'; nq._boss = false; Tournament.problems[i] = nq; }
+        }
+      }
+      const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = 'MLB 🔥'; lb.classList.add('mlb'); }
+      const lt = $('#tourney-league-tag'); if (lt) { lt.textContent = 'MLB 🔥 응용'; lt.classList.add('mlb'); }
+      return true;
+    }
+    if (Weak.active && currentScreen === 'weak') {
+      Weak.diff = 'hard';
+      const lb = $('#weak-league-badge'); if (lb) { lb.textContent = 'MLB 🔥'; lb.classList.add('mlb'); }
+      const lt = $('#weak-league-tag'); if (lt) { lt.textContent = 'MLB 🔥 응용'; lt.classList.add('mlb'); }
+      return true;
+    }
+    return false;
+  }
   wireV53();
 
   /* ---------- start at the title screen ---------- */
@@ -14049,9 +14342,10 @@ return QRCode;
         return {
           active: Tournament.active, phase: Tournament.phase, round: Tournament.round, roundName: TOURNEY_ROUNDS[Tournament.round].name,
           baseDiff: Tournament.baseDiff, deep: Tournament.deep, tier: tourneyTier(), tierLabel: tourneyTierLabel(),
+          tiers: Tournament.problems.map(p => p._tier || ''), bosses: Tournament.problems.map(p => !!p._boss), eased: Tournament.problems.map(p => !!p._eased),
           correct: Tournament.correct, opp: Tournament.opp, need: TOURNEY_ROUNDS[Tournament.round].need, count: TOURNEY_ROUNDS[Tournament.round].count,
-          idx: Tournament.idx, problems: Tournament.problems.map(p => ({ unit: p.unit, sig: dqSig(p), kind: p.meta ? p.meta.kind : '', ansTxt: p.ansText })), locked: Tournament.locked,
-          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, meta: q.meta || null } : null,
+          idx: Tournament.idx, problems: Tournament.problems.map(p => ({ unit: p.unit, sig: dqSig(p), kind: p.meta ? p.meta.kind : '', ansTxt: p.ansText, tier: p._tier || '', boss: !!p._boss, eased: !!p._eased })), locked: Tournament.locked,
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, meta: q.meta || null, tier: q._tier || '', boss: !!q._boss, eased: !!q._eased } : null,
           opponent: Tournament.opponent ? teamShort(Tournament.opponent) : '', bracket: Tournament.matches ? JSON.parse(JSON.stringify(Tournament.matches)) : null,
           nextVisible: !((document.getElementById('tourney-next') || { hidden: true }).hidden),
           endVisible: !((document.getElementById('tourney-end') || { hidden: true }).hidden),
@@ -14066,7 +14360,8 @@ return QRCode;
         return {
           active: Weak.active, phase: Weak.phase, unit: Weak.unit, diff: Weak.diff, idx: Weak.idx, locked: Weak.locked,
           streak: Weak.streak, hits: Weak.hits, pitches: Weak.pitches, homers: Weak.homers, maxDist: Weak.maxDist,
-          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, kind: q.meta ? q.meta.kind : '' } : null,
+          revengeStage: Weak.revenge ? Weak.revenge.stage : '',
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, kind: q.meta ? q.meta.kind : '', revenge: q._v54Revenge || '', eased: !!q._eased, tier: q._tier || Weak.diff } : null,
           setupVisible: !((document.getElementById('weak-setup') || { hidden: true }).hidden),
           conceptVisible: !((document.getElementById('weak-concept') || { hidden: true }).hidden),
           playVisible: !((document.getElementById('weak-play') || { hidden: true }).hidden),
@@ -14089,7 +14384,10 @@ return QRCode;
         copy: function () { return copySaveCode(); }
       },
       openWeak: openWeak, openTournament: openTournament, show: showScreen,
-      refreshHero: refreshCareerHero
+      refreshHero: refreshCareerHero,
+      /* v5.4 hooks */
+      genQ: genQ, genEasedQ: genEasedQ, quickWeak: quickWeak, startRevengeFlow: startRevengeFlow, switchToMlb: switchToMlb,
+      tourneyRoundTiers: tourneyRoundTiers, _int: { Tournament: Tournament, Weak: Weak }
     };
     api.tourney = api.v53.tourney; api.weak = api.v53.weak; api.career = api.v53.career;
   }
@@ -14711,6 +15009,1256 @@ return QRCode;
       }
     };
   }
+})();
+
+
+/* ============================================================
+   v5.4 — 동기부여 루프: 난이도 2층(적응형 안전망·연승 넛지) · 비거리 기록
+          일일 미션 3줄 + 바로가기 · 부모 4자리 PIN · 현실 보상 쿠폰 · 럭키볼 뽑기
+          라커룸 해금(특수 방망이 · 타구 효과 · 홈런 연출) · 🏆 우승 별
+   ============================================================ */
+(function initEaglesV54() {
+  'use strict';
+
+  /* ---------- constants ---------- */
+  const DIST_BANDS = { easy: [100, 118], hard: [120, 138], deep: [140, 165] };
+  const LOWER_TIER = { deep: 'hard', hard: 'easy', easy: 'easy' };
+  const REWARD_DEFAULTS = ['아이스크림', '저녁 메뉴 선택권', '주말 캐치볼', '보드게임 한 판'];
+  const BAT_IDS = ['golden', 'flame', 'lightning', 'dokkaebi', 'ice', 'dragon'];
+  const TRAIL_IDS = ['flame', 'lightning', 'rainbow', 'dokkaebi'];
+  const HR_IDS = ['golden', 'lightning', 'smash', 'festival'];
+  const STAR_SVG = '<svg class="v54-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3.05 6.2 6.85.99-4.95 4.83 1.17 6.82L12 17.82l-6.12 3.22 1.17-6.82L2.1 9.39l6.85-.99L12 2.2z" fill="#ffd233" stroke="#6b3f00" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 5.2l1.7 3.46 3.8.55-2.75 2.68.65 3.79L12 13.88V5.2z" fill="#fff6b0" opacity=".85"/></svg>';
+
+  const $id = function (id) { return document.getElementById(id); };
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function todayStr() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function api53() { return (window.__eagles && window.__eagles.v53) || null; }
+  function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+
+  /* ============================================================
+     State helpers: day rollover, career, unit grade
+     ============================================================ */
+  function ensureDay() {
+    const m = save.missions; if (!m || typeof m !== 'object') return;
+    const t = todayStr();
+    if (m.date !== t) {
+      m.date = t; m.warmup = 0; m.revenge = 0; m.challenge = 0;
+      if (m.luckyDate !== t) { m.luckyUsed = false; m.luckyReward = ''; }
+      persist();
+    }
+  }
+  function career() {
+    const a = api53();
+    if (a && typeof a.career === 'function') { const c = a.career(); if (c && typeof c === 'object') return c; }
+    return { grade: 'D', gradeIdx: 0, salary: '3,000만 원', score: 0, cups: save.championshipCount || 0, ans: save.atBats ? save.hits / save.atBats : 0 };
+  }
+  function unitGrade(unit) {
+    const ds = (save.diffStats && save.diffStats[String(unit)]) || {};
+    let hits = 0, att = 0;
+    ['basic', 'appl', 'deep'].forEach(function (k) { const x = ds[k] || {}; hits += Number(x.hits) || 0; att += Number(x.attempts) || 0; });
+    const acc = att ? hits / att : 0;
+    if (att < 4) return { unit: unit, grade: '-', acc: acc, attempts: att, ok: false, hits: hits };
+    let grade = 'D';
+    if (acc >= 0.95) grade = 'S'; else if (acc >= 0.85) grade = 'A'; else if (acc >= 0.7) grade = 'B'; else if (acc >= 0.55) grade = 'C';
+    return { unit: unit, grade: grade, acc: acc, attempts: att, ok: grade === 'S' || grade === 'A', hits: hits };
+  }
+  function bestUnitGrade() {
+    let best = { unit: 1, grade: '-', acc: 0, attempts: 0, ok: false };
+    for (let u = 1; u <= 6; u++) { const g = unitGrade(u); if (g.attempts > 0 && (g.ok && !best.ok || g.acc > best.acc)) best = g; }
+    return best;
+  }
+
+  /* ============================================================
+     Locker room unlock items (conditions · progress bars)
+     ============================================================ */
+  function lockerItems() {
+    const L = save.locker;
+    const c = career();
+    const best = bestUnitGrade();
+    const cups = Number(save.championshipCount) || 0;
+    const hardHits = Number(L.hardHits) || 0;
+    const hardHomers = Number(L.hardHomers) || 0;
+    const bestCombo = Math.max(Number(save.bestStreak) || 0, Number(L.bestCombo) || 0);
+    const rev = Number(save.revenge.count) || 0;
+    const maxD = Number(save.maxDistance) || 0;
+    const deepHits = Number(save.deepHits) || 0;
+    const totalDays = Number(save.missions.totalDays) || 0;
+    const salaryHit = c.gradeIdx >= 4; /* C+ = 1억 원 */
+    const bats = [
+      { id: 'golden', name: '황금 배트', emoji: '🥇', cur: salaryHit ? 1 : 0, target: 1, curTxt: '연봉 1억 원 (현재 ' + c.salary + ')' },
+      { id: 'flame', name: '불꽃 배트', emoji: '🔥', cur: hardHomers, target: 1, curTxt: 'MLB 첫 홈런 (' + hardHomers + ' / 1)' },
+      { id: 'lightning', name: '번개 배트', emoji: '⚡', cur: bestCombo, target: 5, curTxt: '5연타 콤보 (' + bestCombo + ' / 5)' },
+      { id: 'dokkaebi', name: '도깨비 방망이', emoji: '👺', cur: rev, target: 5, curTxt: '오답 복수전 5회 (' + rev + ' / 5)' },
+      { id: 'ice', name: '얼음 배트', emoji: '❄️', cur: best.ok ? 1 : 0, target: 1, curTxt: '단원 1개 A 등급+ (' + (best.attempts ? (best.grade === '-' ? Math.round(best.acc * 100) + '% · ' + best.attempts + '문제 (4문제부터 등급)' : '최고 ' + best.grade + ' · ' + Math.round(best.acc * 100) + '%') : '도전 전') + ')' },
+      { id: 'dragon', name: '전설의 용 배트', emoji: '🐉', cur: cups, target: 1, curTxt: '토너먼트 우승 (' + cups + ' / 1)' }
+    ];
+    const trails = [
+      { id: 'flame', name: '불꽃 꼬리', emoji: '🔥', cur: hardHits, target: 5, curTxt: 'MLB 5안타 (' + hardHits + ' / 5)' },
+      { id: 'lightning', name: '번개 잔상', emoji: '⚡', cur: deepHits, target: 3, curTxt: '🔥 심화 3정답 (' + deepHits + ' / 3)' },
+      { id: 'rainbow', name: '무지개 혜성', emoji: '🌈', cur: maxD, target: 140, curTxt: '최고 비거리 140m+ (' + maxD + 'm)' },
+      { id: 'dokkaebi', name: '도깨비불', emoji: '👻', cur: rev, target: 10, curTxt: '오답 복수전 10회 (' + rev + ' / 10)' }
+    ];
+    const hrs = [
+      { id: 'golden', name: '황금 폭죽', emoji: '🎆', cur: L.sfReached ? 1 : 0, target: 1, curTxt: '첫 토너먼트 4강 진출 (' + (L.sfReached ? '달성 ✓' : '도전 전') + ')' },
+      { id: 'lightning', name: '번개 낙뢰', emoji: '🌩️', cur: maxD, target: 150, curTxt: '150m+ 장외홈런 (' + maxD + 'm)' },
+      { id: 'smash', name: '전광판 파괴 + 도깨비 쾅!', emoji: '💥', cur: (maxD >= 160 || c.grade === 'SS') ? 1 : 0, target: 1, curTxt: '160m+ 또는 SS 등급 (최고 ' + maxD + 'm · ' + c.grade + ')' },
+      { id: 'festival', name: '불꽃축제', emoji: '🎉', cur: totalDays, target: 7, curTxt: '일일 미션 누적 7일 (' + totalDays + ' / 7)' }
+    ];
+    return { bat: bats, trail: trails, hr: hrs };
+  }
+
+  function checkUnlocks() {
+    const L = save.locker;
+    if (!L || typeof L !== 'object') return [];
+    const items = lockerItems();
+    const newly = [];
+    ['bat', 'trail', 'hr'].forEach(function (kind) {
+      const pool = kind === 'bat' ? L.bats : kind === 'trail' ? L.trails : L.hrs;
+      items[kind].forEach(function (it) {
+        if (it.cur >= it.target && !pool[it.id]) {
+          pool[it.id] = 1; newly.push(it.emoji + ' ' + it.name);
+        }
+      });
+    });
+    if (newly.length) { persist(); renderLocker(); }
+    return newly;
+  }
+
+  /* ============================================================
+     🏆 Championship stars (golden KBO-style)
+     ============================================================ */
+  function champStarsHTML(n, mode) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    const label = '우승 ' + n + '회';
+    const cls = 'v54-champ-stars' + (mode ? ' m-' + mode : '');
+    if (n <= 0) return '<span class="' + cls + ' zero" data-champ-count="0" role="img" aria-label="' + label + '" title="' + label + ' — 우승 도전 중"><span class="v54-star-empty">☆</span><small class="v54-champ-txt">우승 도전 중</small></span>';
+    if (n <= 5) {
+      let s = ''; for (let i = 0; i < n; i++) s += STAR_SVG;
+      return '<span class="' + cls + ' n' + n + '" data-champ-count="' + n + '" role="img" aria-label="' + label + '" title="' + label + '"><span class="v54-star-row">' + s + '</span><small class="v54-champ-txt">우승 ' + n + '회</small></span>';
+    }
+    return '<span class="' + cls + ' compact" data-champ-count="' + n + '" role="img" aria-label="' + label + '" title="' + label + '"><span class="v54-star-row">' + STAR_SVG + '<b class="v54-star-x">×' + n + '</b></span><small class="v54-champ-txt">우승 ' + n + '회</small></span>';
+  }
+  function decorateHero(c) {
+    if (typeof document === 'undefined') return;
+    c = c || career();
+    const info = document.querySelector('#pc-hero .pc-hero-info');
+    if (info) {
+      let el = $id('pc-hero-stars');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'pc-hero-stars'; el.className = 'pc-hero-stars';
+        const nm = info.querySelector('.pc-hero-name');
+        if (nm) nm.insertAdjacentElement('afterend', el); else info.insertBefore(el, info.firstChild);
+      }
+      el.innerHTML = champStarsHTML(save.championshipCount || 0, 'hero');
+    }
+    const v = $id('pc-hero-v');
+    if (v) { const n = Number(save.championshipCount) || 0; v.textContent = '🏆 V' + n; v.setAttribute('title', '우승 ' + n + '회'); }
+    try { syncSpecialBat(); } catch (e) {}
+    try { renderMissions(); } catch (e) {}
+    refreshChampUI();
+  }
+  function refreshChampUI() {
+    const n = Number(save.championshipCount) || 0;
+    const chip = $id('tourney-champ-stars');
+    if (chip) chip.innerHTML = champStarsHTML(n, 'tourney');
+    const end = $id('tourney-champ-stars-end');
+    if (end) end.innerHTML = champStarsHTML(n, 'hero');
+  }
+
+  /* ============================================================
+     Distance model (난이도별 비거리 + 콤보/복수 보너스)
+     ============================================================ */
+  function hitFor(opts) {
+    opts = opts || {};
+    const tier = opts.tier === 'deep' ? 'deep' : opts.tier === 'hard' ? 'hard' : 'easy';
+    const band = DIST_BANDS[tier];
+    const streak = Math.max(0, Math.floor(Number(opts.streak) || 0));
+    let bonus = 0; const tags = [];
+    if (streak >= 3) { const b = rand(5, 10); bonus += b; tags.push('콤보 +' + b + 'm'); }
+    if (opts.revenge) { const b = rand(5, 10); bonus += b; tags.push('복수 +' + b + 'm'); }
+    const dist = rand(band[0], band[1]) + bonus;
+    let kind = 'single';
+    if (opts.revenge) kind = 'homer';
+    else if (streak >= 4) kind = 'homer';
+    else if (streak === 3) kind = 'triple';
+    else if (streak === 2) kind = 'double';
+    const base = kind === 'homer' ? '홈런!' : kind === 'triple' ? '3루타!' : kind === 'double' ? '2루타!' : '안타!';
+    const label = opts.revenge ? ('복수 성공! 설욕 홈런! ' + dist + 'm') : (base + ' ' + dist + 'm');
+    return { kind: kind, dist: dist, bonus: bonus, tags: tags, label: label, tier: tier, band: band };
+  }
+  function showDistance(el, dist, bonus, kind) {
+    if (!el) return;
+    el.innerHTML = '비거리 <b>' + dist + 'm</b>' + (bonus ? ' <span class="v54-bonus">보너스 +' + bonus + 'm</span>' : '') + (dist >= 160 ? ' 💥' : dist >= 150 ? ' ⚡' : dist >= 140 ? ' 🔥' : '');
+    el.hidden = false;
+    el.classList.remove('v54-dist-pop'); void el.offsetWidth; el.classList.add('v54-dist-pop');
+  }
+
+  /* ============================================================
+     Per-answer processing (called from recordProblemStat via setCtx)
+     ============================================================ */
+  let pendingCtx = null;
+  let lastAnswerInfo = null;
+  function setCtx(ctx) { pendingCtx = ctx || null; }
+
+  function shouldEase(unit) {
+    const a = save.adapt; if (!a) return false;
+    return Number(a.unit) === Number(unit) && (Number(a.wrong) || 0) >= 2;
+  }
+
+  function peekRevenge(unit, tier) {
+    const pend = (save.revenge && Array.isArray(save.revenge.pending)) ? save.revenge.pending : [];
+    for (let i = 0; i < pend.length; i++) {
+      const p = pend[i];
+      if (Number(p.unit) === Number(unit) && p.tier === tier) return p;
+    }
+    return null;
+  }
+  function latestPending() {
+    const pend = (save.revenge && Array.isArray(save.revenge.pending)) ? save.revenge.pending : [];
+    return pend.length ? pend[0] : null;
+  }
+
+  function onRecordStat(unitNum, hit, hr, diff) {
+    const ctx = pendingCtx; pendingCtx = null;
+    const mode = ctx && ctx.mode ? ctx.mode : 'unit';
+    const tier = ctx && ctx.tier ? ctx.tier : (diff === 'hard' || diff === 'appl' || diff === 'mlb' ? 'hard' : (diff === 'deep' || diff === '심화') ? 'deep' : 'easy');
+    const unit = Number(unitNum) || 1;
+    const q = ctx && ctx.q ? ctx.q : null;
+    const isHr = !!(hr || (ctx && ctx.hr));
+    const streak = ctx && ctx.streak ? Number(ctx.streak) || 0 : 0;
+    const revengeFinal = !!(ctx && ctx.revengeFinal);
+    if (typeof save.lastUnit !== 'number') save.lastUnit = 1;
+    save.lastUnit = unit;
+
+    ensureDay();
+    const m = save.missions;
+    /* (1) 몸풀기 — 아무 단원 5문제 (모든 모드의 답안) */
+    if (m.warmup < 5) m.warmup = Math.min(5, (m.warmup || 0) + 1);
+    /* (2) 복수전 — 약점 보완/오답 복수 2문제 */
+    if (mode === 'weak' || revengeFinal) { if (m.revenge < 2) m.revenge = (m.revenge || 0) + 1; }
+    /* (3) 도전 — MLB 또는 심화 1문제 (틀려도 도전만 하면 완료) */
+    if ((tier === 'hard' || tier === 'deep') && m.challenge < 1) m.challenge = 1;
+
+    /* adaptive safety net counters */
+    const a = save.adapt;
+    if (Number(a.unit) === unit) { if (hit) a.wrong = 0; else a.wrong = (Number(a.wrong) || 0) + 1; }
+    else { a.unit = unit; a.wrong = hit ? 0 : 1; }
+    if (tier === 'easy' && hit) a.kboRight = (Number(a.kboRight) || 0) + 1; else a.kboRight = 0;
+
+    /* locker counters */
+    const L = save.locker;
+    if (streak > (Number(L.bestCombo) || 0)) L.bestCombo = streak;
+    if (hit && tier === 'hard') { L.hardHits = (Number(L.hardHits) || 0) + 1; if (isHr) L.hardHomers = (Number(L.hardHomers) || 0) + 1; }
+    if (hit && tier === 'deep' && mode !== 'unit') { /* deepHits already tracked in recordProblemStat */ }
+
+    /* revenge queue */
+    if (save.revenge) {
+      if (revengeFinal && hit) {
+        save.revenge.count = (Number(save.revenge.count) || 0) + 1;
+        save.revenge.pending = (save.revenge.pending || []).filter(function (p) { return !(Number(p.unit) === unit && p.tier === tier); });
+      } else if (!hit) {
+        const sig = q && q.q ? (unit + ':' + String(q.q).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 160) : (mode + ':' + unit);
+        if (!Array.isArray(save.revenge.pending)) save.revenge.pending = [];
+        if (!save.revenge.pending.some(function (p) { return p.sig === sig; })) {
+          save.revenge.pending.unshift({ unit: unit, tier: tier, sig: sig, ts: Date.now() });
+        }
+        if (save.revenge.pending.length > 8) save.revenge.pending.length = 8;
+      }
+    }
+
+    /* daily mission completion (누적 달성 일수 — 끊김 벌점 없음) */
+    const allDone = m.warmup >= 5 && m.revenge >= 2 && m.challenge >= 1;
+    let dayCompleted = false;
+    const today = todayStr();
+    if (allDone && m.lastCompleteDate !== today) {
+      m.lastCompleteDate = today; m.totalDays = (Number(m.totalDays) || 0) + 1; dayCompleted = true;
+    }
+    persist();
+
+    const newly = checkUnlocks();
+
+    /* UI side-effects */
+    const flags = { nudge: false, banner: false, hintPulse: false, dayCompleted: dayCompleted, newlyUnlocked: newly, wrong: a.wrong, eased: shouldEase(unit) };
+    if (!hit) {
+      if (a.wrong >= 2 && (mode === 'tournament' || mode === 'weak')) { pulseHintBtn(mode); flags.hintPulse = true; }
+      if (a.wrong >= 3 && (a.wrong === 3 || a.wrong % 3 === 0) && (mode === 'tournament' || mode === 'weak')) { showSoftBanner(mode, unit); flags.banner = true; }
+    } else {
+      clearPulseHint(mode);
+    }
+    if ((mode === 'tournament' || mode === 'weak') && tier === 'easy' && hit && (a.kboRight || 0) >= 5 && !a.nudgeShown) {
+      a.nudgeShown = true; persist();
+      showNudgeToast(mode);
+      flags.nudge = true;
+    }
+    if (dayCompleted) {
+      v54Toast('🎉 오늘의 미션 3개 완성! 이제 ⚾ 럭키볼을 뽑을 수 있어요!', 5200);
+    }
+    if (newly.length) {
+      v54Toast('🎉 라커룸 해금! ' + newly.join(', '), 4800);
+    }
+    renderMissions();
+    refreshChampUI();
+    lastAnswerInfo = { mode: mode, unit: unit, tier: tier, hit: !!hit, hr: isHr, streak: streak, revengeFinal: revengeFinal, flags: flags, adapt: { unit: a.unit, wrong: a.wrong, kboRight: a.kboRight } };
+    return lastAnswerInfo;
+  }
+
+  /* ============================================================
+     Adaptive UI: 📘 개념/힌트 pulse · soft banner · nudge toast
+     ============================================================ */
+  function hintBtnSel(mode) { return mode === 'tournament' ? '#tourney-concept-btn' : mode === 'weak' ? '#weak-concept-btn' : null; }
+  function pulseHintBtn(mode) {
+    const sel = hintBtnSel(mode); if (!sel) return;
+    const el = document.querySelector(sel); if (!el) return;
+    el.classList.add('v54-hint-pulse');
+    const sol = document.querySelector(mode === 'tournament' ? '#tourney-sol-btn' : '#weak-sol-btn');
+    if (sol) sol.classList.add('v54-soft-glow');
+  }
+  function clearPulseHint(mode) {
+    const sel = hintBtnSel(mode); if (!sel) return;
+    const el = document.querySelector(sel); if (el) el.classList.remove('v54-hint-pulse');
+    const sol = document.querySelector(mode === 'tournament' ? '#tourney-sol-btn' : '#weak-sol-btn');
+    if (sol) sol.classList.remove('v54-soft-glow');
+  }
+  let bannerTimer = 0;
+  function showSoftBanner(mode, unit) {
+    let b = $id('v54-soft-banner');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'v54-soft-banner'; b.className = 'v54-soft-banner'; b.setAttribute('role', 'status');
+      document.body.appendChild(b);
+      b.addEventListener('click', function (e) {
+        const act = e.target.closest ? e.target.closest('[data-v54-banner-act]') : null; if (!act) return;
+        if (act.getAttribute('data-v54-banner-act') === 'concept') {
+          const u = b.getAttribute('data-unit') || 'u1';
+          if (typeof ConceptOverlay !== 'undefined' && ConceptOverlay && ConceptOverlay.openFor) { try { ConceptOverlay.openFor(u); } catch (err) {} }
+        }
+        b.hidden = true; clearTimeout(bannerTimer);
+      });
+    }
+    b.setAttribute('data-unit', 'u' + unit);
+    b.innerHTML = '<span class="v54-bb-ico">💡</span><span class="v54-bb-txt">잠깐 개념 보고 몸 풀까요?</span>'
+      + '<button type="button" class="v54-bb-btn go" data-v54-banner-act="concept">📘 개념 보기</button>'
+      + '<button type="button" class="v54-bb-btn keep" data-v54-banner-act="keep">계속 풀기</button>';
+    b.hidden = false;
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { const x = $id('v54-soft-banner'); if (x) x.hidden = true; }, 9000);
+  }
+  let nudgeTimer = 0;
+  function showNudgeToast(mode) {
+    let t = $id('v54-nudge-toast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'v54-nudge-toast'; t.className = 'v54-nudge-toast'; t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+      t.addEventListener('click', function (e) {
+        const act = e.target.closest ? e.target.closest('[data-v54-nudge]') : null; if (!act) return;
+        const kind = act.getAttribute('data-v54-nudge');
+        if (kind === 'switch') {
+          const a = api53();
+          let ok = false;
+          if (a && typeof a.switchToMlb === 'function') ok = a.switchToMlb();
+          if (ok) { v54Toast('🔥 MLB 난이도로 올렸어요! 이제 120m+ 홈런을 쳐보자!', 3600); try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (er) {} }
+        }
+        t.hidden = true; clearTimeout(nudgeTimer);
+      });
+    }
+    t.innerHTML = '<span class="v54-nt-ico">🔥</span><span class="v54-nt-txt">지금 타격감 미쳤다! MLB 올려서 130m+ 홈런 쳐볼래요?</span>'
+      + '<span class="v54-nt-btns"><button type="button" class="v54-nt-btn go" id="v54-nudge-switch" data-v54-nudge="switch">MLB로 올리기 🔥</button>'
+      + '<button type="button" class="v54-nt-btn keep" id="v54-nudge-keep" data-v54-nudge="keep">KBO 유지</button></span>';
+    t.hidden = false;
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(function () { const x = $id('v54-nudge-toast'); if (x) x.hidden = true; }, 12000);
+  }
+  function v54Toast(text, ms) {
+    let box = $id('v54-toast-box');
+    if (!box) { box = document.createElement('div'); box.id = 'v54-toast-box'; box.className = 'v54-toast-box'; document.body.appendChild(box); }
+    const el = document.createElement('div'); el.className = 'v54-toast'; el.textContent = text;
+    box.appendChild(el);
+    setTimeout(function () { try { el.classList.add('out'); } catch (e) {} }, ms || 3200);
+    setTimeout(function () { try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) {} }, (ms || 3200) + 450);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+  }
+
+  /* ============================================================
+     📅 Daily missions UI (lobby 3-row card + 바로가기 →)
+     ============================================================ */
+  function missionState() {
+    ensureDay();
+    const m = save.missions;
+    const pend = (save.revenge && Array.isArray(save.revenge.pending)) ? save.revenge.pending.length : 0;
+    const items = [
+      { key: 'warmup', icon: '🏃', name: '몸풀기', desc: '아무 단원 5문제', cur: Number(m.warmup) || 0, target: 5 },
+      { key: 'revenge', icon: '🔁', name: '복수전', desc: '약점 보완 · 오답 복수 2문제' + (pend ? ' (오답 대기 ' + pend + ')' : ''), cur: Number(m.revenge) || 0, target: 2 },
+      { key: 'challenge', icon: '🔥', name: '도전', desc: 'MLB 또는 심화 1문제 · 틀려도 OK!', cur: Number(m.challenge) || 0, target: 1 }
+    ];
+    const allDone = items.every(function (it) { return it.cur >= it.target; });
+    return { items: items, allDone: allDone, luckyUsed: !!m.luckyUsed, totalDays: Number(m.totalDays) || 0, luckyReward: m.luckyReward || '' };
+  }
+  function ensureMissionsDOM() {
+    if ($id('v54-missions')) return;
+    const map = $id('unit-map'); if (!map || !map.parentNode) return;
+    const el = document.createElement('div');
+    el.id = 'v54-missions'; el.className = 'v54-missions';
+    el.innerHTML = '<div class="v54-m-head">'
+      + '<span class="v54-m-title">🎯 오늘의 미션</span>'
+      + '<span class="v54-m-days" id="v54-m-days">🔥 누적 달성 <b>0</b>일</span>'
+      + '<span class="v54-m-spacer"></span>'
+      + '<button type="button" class="v54-mbtn lucky" id="v54-lucky-btn">⚾ 럭키볼 뽑기</button>'
+      + '<button type="button" class="v54-mbtn locker" id="v54-locker-btn">🏟️ 라커룸</button>'
+      + '<button type="button" class="v54-mbtn parent" id="v54-parent-btn">🔒 부모님 설정</button>'
+      + '</div>'
+      + '<div class="v54-m-grid" id="v54-m-grid"></div>';
+    map.parentNode.insertBefore(el, map);
+    $id('v54-lucky-btn').addEventListener('click', function () { openLuckyModal(); });
+    $id('v54-locker-btn').addEventListener('click', function () { openLockerFromLobby(); });
+    $id('v54-parent-btn').addEventListener('click', function () { openParentModal('settings'); });
+    $id('v54-m-grid').addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('[data-go]') : null; if (!b) return;
+      missionShortcut(b.getAttribute('data-go'));
+    });
+  }
+  function renderMissions() {
+    ensureMissionsDOM();
+    const box = $id('v54-missions'); if (!box) return;
+    const st = missionState();
+    const days = $id('v54-m-days'); if (days) days.innerHTML = '🔥 누적 달성 <b>' + st.totalDays + '</b>일';
+    const grid = $id('v54-m-grid');
+    if (grid) {
+      grid.innerHTML = st.items.map(function (it) {
+        const done = it.cur >= it.target;
+        const pct = Math.min(100, Math.round(it.cur / it.target * 100));
+        return '<div class="v54-mrow' + (done ? ' done' : '') + '" data-mrow="' + it.key + '">'
+          + '<div class="v54-mrow-top"><span class="v54-mico">' + it.icon + '</span><span class="v54-mname">' + it.name + '</span>'
+          + '<span class="v54-mprog" data-prog="' + it.key + '">' + Math.min(it.cur, it.target) + ' / ' + it.target + (done ? ' ✓' : '') + '</span></div>'
+          + '<div class="v54-mdesc">' + escapeHtml(it.desc) + '</div>'
+          + '<div class="v54-mbar"><i style="width:' + pct + '%"></i></div>'
+          + '<button type="button" class="v54-go" data-go="' + it.key + '">바로가기 →</button>'
+          + '</div>';
+      }).join('');
+    }
+    const lb = $id('v54-lucky-btn');
+    if (lb) {
+      lb.classList.toggle('ready', st.allDone && !st.luckyUsed);
+      lb.classList.toggle('done', st.luckyUsed);
+      if (st.luckyUsed) { lb.textContent = '🎟️ 오늘 쿠폰 보기'; lb.disabled = false; }
+      else if (st.allDone) { lb.textContent = '⚾ 럭키볼 뽑기!'; lb.disabled = false; }
+      else { lb.textContent = '🔒 럭키볼 뽑기'; lb.disabled = true; }
+    }
+    refreshChampUI();
+  }
+  function recentUnit() { const u = Number(save.lastUnit); return (u >= 1 && u <= 6) ? u : 1; }
+  function missionShortcut(key) {
+    const a = api53(); if (!a) return;
+    try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (e) {}
+    if (key === 'warmup') { if (typeof a.quickWeak === 'function') a.quickWeak(recentUnit(), 'easy'); }
+    else if (key === 'revenge') { if (typeof a.startRevengeFlow === 'function') a.startRevengeFlow(); }
+    else if (key === 'challenge') { if (typeof a.quickWeak === 'function') a.quickWeak(recentUnit(), 'hard'); }
+  }
+
+  /* ============================================================
+     🏟️ Locker room UI (inside 🎨 선수 꾸미기 + lobby button)
+     ============================================================ */
+  function batIconHTML(id) {
+    if (typeof window.renderBatIconSVG === 'function') { try { return window.renderBatIconSVG(id); } catch (e) {} }
+    return '';
+  }
+  function renderLocker() {
+    const host = $id('pc-custom'); if (!host) return;
+    let box = $id('v54-locker');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'v54-locker'; box.className = 'v54-locker';
+      host.appendChild(box);
+      box.addEventListener('click', function (e) {
+        const b = e.target.closest ? e.target.closest('[data-equip-kind]') : null; if (!b) return;
+        equipItem(b.getAttribute('data-equip-kind'), b.getAttribute('data-equip-id'));
+      });
+    }
+    const L = save.locker;
+    const items = lockerItems();
+    function rows(kind, title, sub, list, pool) {
+      return '<div class="v54-lock-sec" data-lock-sec="' + kind + '"><div class="v54-lock-h">' + title + ' <small>' + sub + '</small></div><div class="v54-lock-grid">'
+        + list.map(function (it) {
+          const unlocked = !!pool[it.id];
+          const equipped = L.equip && L.equip[kind] === it.id;
+          const pct = Math.max(0, Math.min(100, Math.round(it.cur / it.target * 100)));
+          const ico = kind === 'bat' ? '<div class="v54-bat-prev">' + batIconHTML(it.id) + '</div>' : '<div class="v54-emoji-prev">' + it.emoji + '</div>';
+          return '<div class="v54-lock-item ' + (unlocked ? 'unlocked' : 'locked') + (equipped ? ' equipped' : '') + '" data-lock-kind="' + kind + '" data-lock-id="' + it.id + '">'
+            + ico
+            + '<div class="v54-lock-info"><div class="v54-lock-name">' + escapeHtml(it.name) + ' <span class="v54-lock-tag">' + (equipped ? '장착 중' : unlocked ? '해금 ✓' : '🔒') + '</span></div>'
+            + '<div class="v54-lock-cond">' + escapeHtml(it.curTxt) + '</div>'
+            + '<div class="v54-lock-bar"><i style="width:' + pct + '%"></i></div></div>'
+            + '<button type="button" class="v54-lock-btn' + (equipped ? ' on' : '') + '" data-equip-kind="' + kind + '" data-equip-id="' + it.id + '"' + (unlocked ? '' : ' disabled') + '>' + (equipped ? '장착 해제' : unlocked ? '장착' : '🔒') + '</button>'
+            + '</div>';
+        }).join('') + '</div></div>';
+    }
+    box.innerHTML = '<div class="v54-lock-title">🏟️ 라커룸 <small>마구마구 감성 특수 장비 — 조건을 달성하면 해금!</small></div>'
+      + rows('bat', '🏏 특수 방망이', '스탠스·스윙 모두 반영', items.bat, L.bats)
+      + rows('trail', '💫 타구 효과', '공 궤적에 실제로 그려져요', items.trail, L.trails)
+      + rows('hr', '🎆 홈런 연출', '홈런 순간 전광판·하늘에서 펑!', items.hr, L.hrs);
+  }
+  function equipItem(kind, id) {
+    const L = save.locker;
+    const pool = kind === 'bat' ? L.bats : kind === 'trail' ? L.trails : kind === 'hr' ? L.hrs : null;
+    if (!pool || !pool[id]) return false;
+    const cur = (L.equip && L.equip[kind]) || '';
+    if (!L.equip) L.equip = { bat: '', trail: '', hr: '' };
+    L.equip[kind] = cur === id ? '' : id;
+    persist();
+    if (kind === 'bat') syncSpecialBat();
+    renderLocker(); decorateHero();
+    try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (e) {}
+    return true;
+  }
+  function syncSpecialBat() {
+    const bat = (save.locker && save.locker.equip && save.locker.equip.bat) || '';
+    if (window.AvatarConfig) {
+      try { if ((window.AvatarConfig.get().specialBat || '') !== bat) window.AvatarConfig.set({ specialBat: bat }); } catch (e) {}
+    }
+  }
+  function openLockerFromLobby() {
+    try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (e) {}
+    try { PlayerCard.show(); } catch (e) {}
+    const tab = document.querySelector('#pc-tabs [data-pctab="custom"]');
+    if (tab) { try { tab.click(); } catch (e) {} }
+    renderLocker();
+    setTimeout(function () { const el = $id('v54-locker'); if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} } } }, 60);
+  }
+
+  /* ============================================================
+     ⚾ Lucky ball draw modal + coupon reveal
+     ============================================================ */
+  const BALL_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffffff" stroke="#0b1930" stroke-width="3.4"/><path d="M15 13 Q25 32 15 51" fill="none" stroke="#d62828" stroke-width="3.2" stroke-linecap="round"/><path d="M49 13 Q39 32 49 51" fill="none" stroke="#d62828" stroke-width="3.2" stroke-linecap="round"/><path d="M19 20l4-3M21 27l4-4M21 37l4 4M19 44l4 3M45 20l-4-3M43 27l-4-4M43 37l-4 4M45 44l-4 3" stroke="#d62828" stroke-width="2" stroke-linecap="round"/></svg>';
+  function activeRewards() {
+    const r = (save.parent && Array.isArray(save.parent.rewards)) ? save.parent.rewards : [];
+    const list = r.map(function (s) { return String(s == null ? '' : s).trim(); }).filter(function (s) { return !!s; });
+    return list.length ? list.slice(0, 4) : REWARD_DEFAULTS.slice();
+  }
+  function ensureLuckyModal() {
+    let ov = $id('v54-lucky-modal');
+    if (ov) return ov;
+    ov = document.createElement('div'); ov.id = 'v54-lucky-modal'; ov.className = 'v54-overlay'; ov.hidden = true;
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '럭키볼 뽑기');
+    ov.innerHTML = '<div class="v54-modal v54-lucky-card"><header class="v54-modal-head"><div class="v54-modal-title" id="v54-lucky-title">⚾ 럭키볼 뽑기</div><button type="button" class="v54-x" id="v54-lucky-x">✕ 닫기</button></header><div class="v54-modal-body" id="v54-lucky-body"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeLucky(); });
+    $id('v54-lucky-x').addEventListener('click', function () { closeLucky(); });
+    return ov;
+  }
+  function openLuckyModal() {
+    ensureDay();
+    const st = missionState();
+    ensureLuckyModal().hidden = false;
+    if (!st.allDone) {
+      $id('v54-lucky-body').innerHTML = '<div class="v54-lucky-msg">🔒 오늘의 미션 3개를 모두 완료하면 럭키볼을 뽑을 수 있어요!<br><small>몸풀기 5문제 · 복수전 2문제 · 도전 1문제</small></div>';
+      return;
+    }
+    if (st.luckyUsed) {
+      const list = (save.parent.coupons || []).filter(function (c) { return c.date === todayStr(); });
+      const c = list[0] || (save.parent.coupons || [])[0];
+      if (c) renderLuckyReveal(c, true); else $id('v54-lucky-body').innerHTML = '<div class="v54-lucky-msg">오늘의 쿠폰을 찾지 못했어요.</div>';
+      return;
+    }
+    renderLuckyBalls();
+  }
+  function closeLucky() { const ov = $id('v54-lucky-modal'); if (ov) ov.hidden = true; }
+  function renderLuckyBalls() {
+    const rewards = activeRewards();
+    const n = Math.min(4, Math.max(3, rewards.length));
+    const body = $id('v54-lucky-body'); if (!body) return;
+    body.innerHTML = '<div class="v54-lucky-msg">🎉 오늘의 미션 3개 완료! 야구공 하나를 골라 눌러봐!<br><small>하루에 1번 · 어떤 공을 골라도 보상은 랜덤!</small></div>'
+      + '<div class="v54-balls" id="v54-balls">' + Array.from({ length: n }).map(function (_, i) { return '<button type="button" class="v54-ball" data-ball="' + i + '" aria-label="럭키볼 ' + (i + 1) + '번">' + BALL_SVG + '<span>' + (i + 1) + '번 공</span></button>'; }).join('') + '</div>';
+    body.querySelectorAll('.v54-ball').forEach(function (b) { b.addEventListener('click', function () { drawLucky(Number(b.getAttribute('data-ball'))); }); });
+  }
+  function drawLucky(ballIdx) {
+    ensureDay();
+    const m = save.missions;
+    if (m.luckyUsed) return null;
+    const st = missionState();
+    if (!st.allDone) return null;
+    const rewards = activeRewards();
+    const reward = rewards[rand(0, rewards.length - 1)];
+    const today = todayStr();
+    m.luckyUsed = true; m.luckyDate = today; m.luckyReward = reward;
+    const coupon = { id: 'C' + Date.now().toString(36) + rand(10, 99), date: today, reward: reward, ts: Date.now(), claimed: false, claimedAt: 0, ball: Number(ballIdx) || 0 };
+    if (!Array.isArray(save.parent.coupons)) save.parent.coupons = [];
+    save.parent.coupons.unshift(coupon);
+    if (save.parent.coupons.length > 20) save.parent.coupons.length = 20;
+    persist();
+    try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (e) {}
+    renderLuckyReveal(coupon, false);
+    renderMissions(); checkUnlocks();
+    return coupon;
+  }
+  function renderLuckyReveal(coupon, already) {
+    const body = $id('v54-lucky-body'); if (!body || !coupon) return;
+    const claimed = !!coupon.claimed;
+    body.innerHTML = '<div class="v54-reveal' + (claimed ? ' claimed' : '') + '" data-coupon-id="' + coupon.id + '">'
+      + '<div class="v54-reveal-kicker">' + (already ? '🎟️ 오늘 뽑은 럭키볼 쿠폰' : '🎉 짜잔! 럭키볼 당첨!') + '</div>'
+      + '<div class="v54-reveal-reward" id="v54-coupon-reward">' + escapeHtml(coupon.reward) + '</div>'
+      + '<div class="v54-reveal-sub">아빠·엄마한테 보여주세요! 🙌</div>'
+      + '<div class="v54-reveal-code">쿠폰 번호 ' + escapeHtml(coupon.id) + ' · ' + escapeHtml(coupon.date) + '</div>'
+      + (claimed ? '<div class="v54-stamp" id="v54-claim-stamp">수령 완료 ✓</div>' : '')
+      + '<div class="v54-reveal-btns">'
+      + (claimed ? '' : '<button type="button" class="v54-btn claim" id="v54-claim-btn">🔒 부모님 확인 — 수령 완료 ✓</button>')
+      + (already ? '' : '<button type="button" class="v54-btn ghost" id="v54-lucky-close2">닫기</button>')
+      + '</div></div>';
+    const cb = $id('v54-claim-btn'); if (cb) cb.addEventListener('click', function () { openParentModal('claim', coupon.id); });
+    const cl = $id('v54-lucky-close2'); if (cl) cl.addEventListener('click', function () { closeLucky(); });
+  }
+
+  /* ============================================================
+     🔒 Parent 4-digit PIN · reward settings · claim stamps
+     ============================================================ */
+  const ParentUI = { unlocked: false, stage: 'pin', pendingClaim: '', msg: '', msgWarn: false };
+  function ensureParentModal() {
+    let ov = $id('v54-parent-modal');
+    if (ov) return ov;
+    ov = document.createElement('div'); ov.id = 'v54-parent-modal'; ov.className = 'v54-overlay v54-parent-overlay'; ov.hidden = true;
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '부모님 설정');
+    ov.innerHTML = '<div class="v54-modal v54-parent-card"><header class="v54-modal-head"><div class="v54-modal-title" id="v54-parent-title">🔒 부모님 설정</div><button type="button" class="v54-x" id="v54-parent-x">✕ 닫기</button></header><div class="v54-modal-body" id="v54-parent-body"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeParentModal(); });
+    $id('v54-parent-x').addEventListener('click', function () { closeParentModal(); });
+    $id('v54-parent-body').addEventListener('click', function (e) {
+      const t = e.target;
+      if (t.id === 'v54-pin-setup-btn') { submitPinSetup(); return; }
+      if (t.id === 'v54-pin-ok') { submitPinVerify(); return; }
+      if (t.id === 'v54-rewards-save') { saveRewardsFromInputs(); return; }
+      if (t.id === 'v54-parent-lock') { ParentUI.unlocked = false; closeParentModal(); return; }
+      if (t.id === 'v54-parent-done') { closeParentModal(); return; }
+      const claim = t.closest ? t.closest('[data-claim-cid]') : null;
+      if (claim) { const cid = claim.getAttribute('data-claim-cid'); if (claimCoupon(cid)) { ParentUI.msg = '수령 완료 ✓ 도장을 찍었어요!'; ParentUI.msgWarn = false; renderParentModal(); } return; }
+    });
+    return ov;
+  }
+  function closeParentModal() {
+    const ov = $id('v54-parent-modal'); if (ov) ov.hidden = true;
+    ParentUI.pendingClaim = '';
+    if (ParentUI.unlocked) { ParentUI.unlocked = false; }
+    try { const lm = $id('v54-lucky-modal'); if (lm && !lm.hidden) { const c = (save.parent.coupons || [])[0]; if (c) renderLuckyReveal(c, true); } } catch (e) {}
+    renderMissions();
+  }
+  function openParentModal(mode, couponId) {
+    ensureParentModal();
+    ParentUI.pendingClaim = mode === 'claim' ? (couponId || '') : '';
+    ParentUI.unlocked = false;
+    ParentUI.msg = ''; ParentUI.msgWarn = false;
+    const pin = (save.parent && save.parent.pin) || '';
+    ParentUI.stage = !pin ? 'setup' : (mode === 'claim' ? 'pinClaim' : 'pin');
+    $id('v54-parent-modal').hidden = false;
+    renderParentModal();
+    const focusEl = $id('v54-pin-new') || $id('v54-pin-input');
+    if (focusEl) { try { focusEl.focus(); } catch (e) {} }
+  }
+  function pinDigits(v) { return String(v || '').replace(/\D/g, '').slice(0, 4); }
+  function renderParentModal() {
+    const body = $id('v54-parent-body'); if (!body) return;
+    const title = $id('v54-parent-title');
+    const msg = ParentUI.msg ? '<div class="v54-pmsg' + (ParentUI.msgWarn ? ' warn' : '') + '" id="v54-parent-msg">' + escapeHtml(ParentUI.msg) + '</div>' : '<div class="v54-pmsg" id="v54-parent-msg"></div>';
+    if (ParentUI.stage === 'setup') {
+      if (title) title.textContent = '🔒 부모님 4자리 PIN 만들기';
+      body.innerHTML = '<div class="v54-ptext">처음이에요! 부모님만 아는 <b>4자리 PIN</b>을 만들어 주세요.<br><small>보상 입력·수정과 <b>수령 완료 ✓</b> 도장은 부모님 PIN으로만 할 수 있어요. 아이는 미션 보기·럭키볼 뽑기를 그대로 할 수 있어요!</small></div>'
+        + '<label class="v54-plab" for="v54-pin-new">새 PIN (숫자 4자리)</label><input class="v54-pin-input" id="v54-pin-new" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예: 1234">'
+        + '<label class="v54-plab" for="v54-pin-confirm">PIN 한 번 더</label><input class="v54-pin-input" id="v54-pin-confirm" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="같은 숫자 4자리">'
+        + msg
+        + '<div class="v54-pbtns"><button type="button" class="v54-btn go" id="v54-pin-setup-btn">PIN 만들기 ✓</button></div>';
+      return;
+    }
+    if (ParentUI.stage === 'pin' || ParentUI.stage === 'pinClaim') {
+      if (title) title.textContent = ParentUI.stage === 'pinClaim' ? '🔒 부모님 확인 — 쿠폰 수령 완료' : '🔒 부모님 설정';
+      body.innerHTML = '<div class="v54-ptext">' + (ParentUI.stage === 'pinClaim' ? '쿠폰을 받았다는 확인을 부모님 PIN으로 도장 찍어 주세요.' : '부모님 설정은 4자리 PIN으로 잠겨 있어요.') + '</div>'
+        + '<label class="v54-plab" for="v54-pin-input">부모님 PIN (4자리)</label><input class="v54-pin-input" id="v54-pin-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •">'
+        + msg
+        + '<div class="v54-pbtns"><button type="button" class="v54-btn go" id="v54-pin-ok">확인</button></div>';
+      return;
+    }
+    if (ParentUI.stage === 'claimed') {
+      if (title) title.textContent = '✅ 수령 완료 ✓';
+      body.innerHTML = '<div class="v54-claimed-box"><div class="v54-stamp big">수령 완료 ✓</div><div class="v54-ptext">' + escapeHtml(ParentUI.msg) + '</div></div>'
+        + '<div class="v54-pbtns"><button type="button" class="v54-btn go" id="v54-parent-done">확인</button></div>';
+      return;
+    }
+    /* panel */
+    if (title) title.textContent = '🔒 부모님 설정 — 현실 보상 쿠폰';
+    const rewards = (save.parent.rewards || []).slice(0, 4);
+    while (rewards.length < 4) rewards.push('');
+    const inputs = rewards.map(function (r, i) {
+      return '<label class="v54-plab" for="v54-reward-' + i + '">보상 ' + (i + 1) + '</label>'
+        + '<input class="v54-reward-input" id="v54-reward-' + i + '" data-v54-reward="' + i + '" type="text" maxlength="24" value="' + escapeHtml(r) + '" placeholder="' + escapeHtml(REWARD_DEFAULTS[i]) + '">';
+    }).join('');
+    const coupons = save.parent.coupons || [];
+    const hist = coupons.length ? coupons.slice(0, 8).map(function (c) {
+      return '<div class="v54-coupon' + (c.claimed ? ' claimed' : '') + '" data-cid="' + escapeHtml(c.id) + '">'
+        + '<div class="v54-coupon-main"><b>' + escapeHtml(c.reward) + '</b><small>' + escapeHtml(c.date) + ' · ' + escapeHtml(c.id) + '</small></div>'
+        + (c.claimed ? '<span class="v54-stamp small">수령 완료 ✓</span>' : '<button type="button" class="v54-btn claim small" data-claim-cid="' + escapeHtml(c.id) + '">수령 완료 ✓ 도장</button>')
+        + '</div>';
+    }).join('') : '<div class="v54-empty">아직 뽑은 쿠폰이 없어요. 일일 미션 3개를 완료하면 럭키볼이 열려요!</div>';
+    body.innerHTML = '<div class="v54-ptext"><b>게임과 관련 없는 현실 보상</b>을 3~4개 적어 주세요.<br><small>예: ' + REWARD_DEFAULTS.join(', ') + ' — 럭키볼을 뽑으면 이 중 하나가 쿠폰으로 나와요!</small></div>'
+      + '<div class="v54-reward-grid">' + inputs + '</div>'
+      + msg
+      + '<div class="v54-pbtns"><button type="button" class="v54-btn go" id="v54-rewards-save">💾 보상 저장</button><button type="button" class="v54-btn ghost" id="v54-parent-lock">🔒 잠금</button></div>'
+      + '<div class="v54-coupon-h"><b>🎟️ 최근 쿠폰 기록</b><small>부모님 확인 후 수령 완료 ✓ 도장!</small></div><div class="v54-coupons">' + hist + '</div>';
+  }
+  function submitPinSetup() {
+    const a = $id('v54-pin-new'), b = $id('v54-pin-confirm');
+    const p1 = pinDigits(a ? a.value : ''), p2 = pinDigits(b ? b.value : '');
+    if (p1.length !== 4) { ParentUI.msg = '숫자 4자리 PIN을 입력해 주세요.'; ParentUI.msgWarn = true; renderParentModal(); return false; }
+    if (p1 !== p2) { ParentUI.msg = '두 PIN이 달라요. 다시 확인해 주세요.'; ParentUI.msgWarn = true; renderParentModal(); return false; }
+    save.parent.pin = p1; persist();
+    ParentUI.unlocked = true; ParentUI.msg = 'PIN을 만들었어요! 이제 보상과 도장을 관리할 수 있어요.'; ParentUI.msgWarn = false;
+    afterPinSuccess();
+    return true;
+  }
+  function submitPinVerify() {
+    const inp = $id('v54-pin-input');
+    const v = pinDigits(inp ? inp.value : '');
+    if (!v || v !== save.parent.pin) { ParentUI.msg = 'PIN이 맞지 않아요. 다시 입력해 주세요.'; ParentUI.msgWarn = true; renderParentModal(); return false; }
+    ParentUI.unlocked = true; ParentUI.msg = ''; ParentUI.msgWarn = false;
+    afterPinSuccess();
+    return true;
+  }
+  function afterPinSuccess() {
+    if (ParentUI.pendingClaim) {
+      const cid = ParentUI.pendingClaim; ParentUI.pendingClaim = '';
+      const c = (save.parent.coupons || []).filter(function (x) { return x.id === cid; })[0];
+      if (c) { claimCoupon(cid); ParentUI.msg = '"' + c.reward + '" 쿠폰에 수령 완료 ✓ 도장을 찍었어요!'; }
+      ParentUI.stage = 'claimed'; renderParentModal();
+      return;
+    }
+    ParentUI.stage = 'panel'; renderParentModal();
+  }
+  function saveRewardsFromInputs() {
+    const arr = [0, 1, 2, 3].map(function (i) { const el = document.querySelector('[data-v54-reward="' + i + '"]'); return el ? String(el.value || '').trim().slice(0, 24) : ''; });
+    const filled = arr.filter(function (s) { return !!s; }).length;
+    if (filled < 3) { ParentUI.msg = '보상을 3개 이상 적어 주세요! (게임과 관련 없는 현실 보상)'; ParentUI.msgWarn = true; renderParentModal(); return false; }
+    save.parent.rewards = arr; persist();
+    ParentUI.msg = '보상 저장 완료! ✓ 럭키볼 뽑기에 바로 반영돼요.'; ParentUI.msgWarn = false;
+    renderParentModal();
+    return true;
+  }
+  function claimCoupon(cid) {
+    const c = (save.parent.coupons || []).filter(function (x) { return x.id === cid; })[0];
+    if (!c || c.claimed) return false;
+    c.claimed = true; c.claimedAt = Date.now(); persist();
+    try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (e) {}
+    renderMissions();
+    return true;
+  }
+
+  /* ============================================================
+     🎨 Canvas effects — trails + HR celebration (patched StadiumView)
+     ============================================================ */
+  const FX = { last: null, draws: 0, trailDraws: 0, hrDraws: 0 };
+  function fxEquip() {
+    const e = (save.locker && save.locker.equip) || {};
+    const trail = (e.trail && save.locker.trails && save.locker.trails[e.trail]) ? e.trail : '';
+    const hr = (e.hr && save.locker.hrs && save.locker.hrs[e.hr]) ? e.hr : '';
+    return { trail: trail, hr: hr };
+  }
+  function bezPos(hb, u) { const m = 1 - u; return { x: m * m * hb.p0.x + 2 * m * u * hb.p1.x + u * u * hb.p2.x, y: m * m * hb.p0.y + 2 * m * u * hb.p1.y + u * u * hb.p2.y }; }
+  function drawTrailFX(ctx, view, id) {
+    const hb = view.hitBall; if (!hb) return;
+    const u = clamp(hb.u, 0, 1);
+    const t = view.t || 0;
+    FX.trailDraws++;
+    if (id === 'flame') {
+      for (let k = 1; k <= 12; k++) {
+        const uu = u - k * 0.038; if (uu < 0) break;
+        const p = bezPos(hb, uu);
+        const a = (1 - k / 14);
+        const r = Math.max(1.5, hb.r0 * 0.62 * (1 - k / 16));
+        ctx.globalAlpha = a * 0.85; ctx.fillStyle = k % 3 === 0 ? '#fff3a3' : k % 3 === 1 ? '#ffb020' : '#ff5a1f';
+        ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 30 + k) * 2.2, p.y - k * 0.7, r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (id === 'lightning') {
+      ctx.save();
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = '#7fe7ff'; ctx.lineWidth = Math.max(2, hb.r0 * 0.32); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.shadowColor = '#ffe23a'; ctx.shadowBlur = 10;
+      ctx.beginPath();
+      const steps = 7;
+      for (let k = 0; k <= steps; k++) {
+        const uu = Math.max(0, u - (steps - k) * 0.055);
+        const p = bezPos(hb, uu);
+        const jx = Math.sin((t * 40 + k) * 1.7) * hb.r0 * 0.5;
+        const jy = Math.cos((t * 37 + k) * 1.3) * hb.r0 * 0.5;
+        if (k === 0) ctx.moveTo(p.x + jx, p.y + jy); else ctx.lineTo(p.x + jx, p.y + jy);
+      }
+      ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    } else if (id === 'rainbow') {
+      const cols = ['#ff4d4d', '#ff9a1f', '#ffe23a', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let c = 0; c < cols.length; c++) {
+        ctx.strokeStyle = cols[c]; ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(2, hb.r0 * 0.2);
+        ctx.beginPath();
+        let started = false;
+        for (let k = 0; k <= 10; k++) {
+          const uu = u - k * 0.03; if (uu < 0) break;
+          const p = bezPos(hb, uu), p0 = bezPos(hb, Math.min(1, uu + 0.01));
+          const dx = p0.x - p.x, dy = p0.y - p.y; const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          const off = (c - 3) * hb.r0 * 0.16 * (1 - k / 12);
+          const x = p.x + nx * off, y = p.y + ny * off;
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      for (let k = 1; k <= 8; k++) {
+        const uu = u - k * 0.05; if (uu < 0) break;
+        const p = bezPos(hb, uu);
+        ctx.globalAlpha = (1 - k / 9) * 0.9; ctx.fillStyle = k % 2 ? '#fff7cc' : '#a5f3fc';
+        ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 22 + k) * 3, p.y + Math.cos(t * 19 + k) * 3, Math.max(1.2, hb.r0 * 0.18), 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (id === 'dokkaebi') {
+      for (let k = 1; k <= 10; k++) {
+        const uu = u - k * 0.045; if (uu < 0) break;
+        const p = bezPos(hb, uu);
+        const a = 1 - k / 11;
+        const wob = Math.sin(t * 9 + k * 1.3) * hb.r0 * 0.35;
+        ctx.globalAlpha = a * 0.9;
+        const gr = ctx.createRadialGradient(p.x + wob, p.y, 1, p.x + wob, p.y, hb.r0 * 0.85);
+        gr.addColorStop(0, '#d8fffb'); gr.addColorStop(0.45, '#34d399'); gr.addColorStop(1, 'rgba(124,58,237,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(p.x + wob, p.y, Math.max(2, hb.r0 * 0.8 * a), 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  function drawHrFX(ctx, view, f) {
+    const W = view.W, H = view.H, age = view.t - f.t0, k0 = Math.max(0.5, H / 210);
+    FX.hrDraws++;
+    if (f.hr === 'golden') {
+      const N = 5;
+      for (let i = 0; i < N; i++) {
+        const delay = i * 0.16; const a = age - delay; if (a < 0 || a > 1.05) continue;
+        const cx = W * (0.15 + ((i * 37) % 70) / 100), cy = H * (0.12 + ((i * 23) % 26) / 100);
+        const k = a / 1.05; const alpha = 1 - k;
+        ctx.globalAlpha = Math.max(0, 1 - a * 4) * 0.55; ctx.fillStyle = '#fff3b0';
+        ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, a * 120 * k0), 0, 6.283); ctx.fill();
+        const cols = ['#ffd233', '#ffe98a', '#ffb020', '#fff8d6', '#f59e0b'];
+        for (let j = 0; j < 28; j++) {
+          const ang = (Math.PI * 2 * j) / 28 + i * 0.4; const sp = 80 + ((j * 53 + i * 19) % 140);
+          const d = sp * (1 - Math.pow(1 - k, 2.2)) * 0.9;
+          const x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d + a * a * 70 * k0;
+          ctx.globalAlpha = alpha; ctx.fillStyle = cols[j % cols.length];
+          ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, 2.6 * k0 * (1 - k * 0.5)), 0, 6.283); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    } else if (f.hr === 'lightning') {
+      if (age < 0.75) {
+        const flashA = Math.max(0, 1 - age / 0.75);
+        ctx.fillStyle = 'rgba(255,250,200,' + (0.42 * flashA * (0.6 + 0.4 * Math.sin(age * 70))) + ')';
+        ctx.fillRect(0, 0, W, H);
+        for (let b = 0; b < 3; b++) {
+          const bx = W * (0.22 + b * 0.28) + Math.sin(age * 40 + b) * 6;
+          ctx.save();
+          ctx.strokeStyle = b === 1 ? '#ffffff' : '#bdf3ff'; ctx.shadowColor = '#ffe23a'; ctx.shadowBlur = 18;
+          ctx.lineWidth = Math.max(3, 6 * k0 * (1 - age * 0.5)); ctx.lineJoin = 'miter';
+          ctx.beginPath(); ctx.moveTo(bx, -10);
+          let y = -10;
+          let seg = 0;
+          while (y < H * 0.78) {
+            y += H * 0.11; const off = (seg % 2 === 0 ? 1 : -1) * (14 + ((seg * 17 + b * 13) % 18)) * k0;
+            ctx.lineTo(bx + off + Math.sin(age * 30 + seg) * 4, y); seg++;
+          }
+          ctx.stroke(); ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      }
+    } else if (f.hr === 'smash') {
+      /* 전광판 파괴 + 도깨비 쾅! */
+      if (age < 1.9) {
+        const cx = W * 0.5, cy = H * 0.20;
+        const k = Math.min(1, age / 1.9);
+        for (let i = 0; i < 26; i++) {
+          const ang = (Math.PI * 2 * i) / 26 + 0.2; const sp = 110 + ((i * 47) % 190);
+          const d = sp * (1 - Math.pow(1 - k, 2)) * k0 * 1.3;
+          const x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d + age * age * 90 * k0;
+          const sz = (6 + (i % 4) * 3) * k0 * (1 - k * 0.4);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang + age * 6);
+          ctx.globalAlpha = 1 - k * 0.85;
+          ctx.fillStyle = i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#38bdf8' : '#94a3b8';
+          ctx.strokeStyle = '#0b1930'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-sz, -sz * 0.6); ctx.lineTo(sz, -sz * 0.2); ctx.lineTo(sz * 0.3, sz); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        const ta = Math.max(0, 1 - age / 1.5);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ta * 2.2);
+        ctx.font = '900 ' + Math.round(34 * k0 * (1 + 0.25 * Math.min(1, age * 5))) + 'px "Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = Math.max(4, 8 * k0); ctx.strokeStyle = '#7a1a00'; ctx.strokeText('💥 전광판 파괴! 도깨비 쾅!', W * 0.5, H * 0.30);
+        ctx.fillStyle = '#ffe23a'; ctx.fillText('💥 전광판 파괴! 도깨비 쾅!', W * 0.5, H * 0.30);
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+    } else if (f.hr === 'festival') {
+      if (age < 2.2) {
+        for (let i = 0; i < 8; i++) {
+          const delay = i * 0.12; const a = age - delay; if (a < 0 || a > 1.0) continue;
+          const cx = W * ((i * 29 + 8) % 86) / 100, cy = H * (0.10 + ((i * 17) % 28) / 100);
+          const k = a / 1.0; const alpha = 1 - k;
+          const cols = ['#ff4d4d', '#ffd233', '#4ade80', '#38bdf8', '#e879f9', '#fb923c', '#ffffff'];
+          for (let j = 0; j < 22; j++) {
+            const ang = (Math.PI * 2 * j) / 22 + i; const sp = 70 + ((j * 41 + i * 11) % 120);
+            const d = sp * (1 - Math.pow(1 - k, 2.1)) * 0.95;
+            const x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d + a * a * 60 * k0;
+            ctx.globalAlpha = alpha; ctx.fillStyle = cols[(j + i) % cols.length];
+            ctx.beginPath(); ctx.arc(x, y, Math.max(0.6, 2.4 * k0 * (1 - k * 0.5)), 0, 6.283); ctx.fill();
+          }
+        }
+        /* confetti */
+        for (let i = 0; i < 40; i++) {
+          const x = W * ((i * 37 + 11) % 100) / 100 + Math.sin(age * 3 + i) * 14;
+          const y = ((i * 53) % 100) / 100 * H + age * (60 + (i % 5) * 18) * k0;
+          if (y > H) continue;
+          ctx.globalAlpha = Math.max(0, 1 - age / 2.2);
+          ctx.fillStyle = ['#ff4d4d', '#ffd233', '#4ade80', '#38bdf8', '#e879f9', '#fb923c'][i % 6];
+          ctx.fillRect(x, y, 5 * k0, 9 * k0);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+  if (typeof StadiumView !== 'undefined' && StadiumView.prototype) {
+    const _v54OrigHit = StadiumView.prototype.hit;
+    StadiumView.prototype.hit = function (kind, dist) {
+      _v54OrigHit.call(this, kind, dist);
+      const eq = fxEquip();
+      const hr = kind === 'homer' || kind === 'grandslam';
+      if (hr && eq.hr) {
+        this.fireworks.length = 0; /* selected HR effect replaces the default burst */
+        this._v54fx = { hr: eq.hr, t0: this.t || 0, dist: dist || 0, kind: kind };
+      } else {
+        this._v54fx = null;
+      }
+      this._v54trail = eq.trail || '';
+      FX.last = { at: Date.now(), kind: kind, hr: hr ? eq.hr : '', trail: eq.trail, dist: dist || 0 };
+    };
+    const _v54OrigDraw = StadiumView.prototype._draw;
+    StadiumView.prototype._draw = function () {
+      const { ctx, W, H } = this; if (!W || !H) return;
+      if (this._v54trail && this.hitBall) { try { drawTrailFX(ctx, this, this._v54trail); } catch (e) {} }
+      _v54OrigDraw.call(this);
+      if (this._v54fx) {
+        const age = (this.t || 0) - this._v54fx.t0;
+        const dur = this._v54fx.hr === 'golden' ? 1.7 : this._v54fx.hr === 'lightning' ? 0.85 : this._v54fx.hr === 'smash' ? 2.0 : 2.35;
+        if (age < dur) { try { drawHrFX(ctx, this, this._v54fx); } catch (e) {} } else { this._v54fx = null; }
+      }
+    };
+  }
+
+  /* ============================================================
+     Injecting DOM: CSS, concept buttons, champ chips
+     ============================================================ */
+  function injectCSS() {
+    if ($id('v54-css')) return;
+    const st = document.createElement('style'); st.id = 'v54-css';
+    st.textContent = `
+/* ---------- v5.4 title version badge ---------- */
+.v54-ver-badge{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:rgba(253,224,71,.18);border:1.5px solid #fde047;color:#fde047;font-weight:900;font-size:11.5px;vertical-align:middle;letter-spacing:.2px;}
+/* ---------- v5.4 lobby mission strip ---------- */
+.v54-missions{flex:none;margin:0 20px 6px;background:linear-gradient(180deg,rgba(19,38,69,.92),rgba(11,25,48,.92));border:2px solid rgba(255,140,43,.45);border-radius:16px;padding:7px 10px 8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.28);}
+.v54-m-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.v54-m-title{font-size:15px;font-weight:900;color:#ffd76a;letter-spacing:-.2px;}
+.v54-m-days{font-size:12.5px;font-weight:900;color:#fdba74;background:rgba(255,140,43,.14);border:1px solid rgba(253,186,116,.45);border-radius:999px;padding:2px 9px;}
+.v54-m-days b{color:#fff3c4;}
+.v54-m-spacer{flex:1;}
+.v54-mbtn{min-height:38px;padding:0 12px;border-radius:11px;font-weight:900;font-size:13px;font-family:inherit;color:#0b1930;background:#fde68a;border:2px solid #eab308;box-shadow:0 2px 0 #b45309;white-space:nowrap;touch-action:manipulation;}
+.v54-mbtn:active{transform:translateY(1px);}
+.v54-mbtn.lucky{background:linear-gradient(180deg,#fff3c4,#fde047);border-color:#eab308;box-shadow:0 3px 0 #ca8a04;font-size:14px;}
+.v54-mbtn.lucky.ready{animation:v54glow 1.3s ease-in-out infinite;background:linear-gradient(180deg,#fff8d6,#ffd233);border-color:#f59e0b;box-shadow:0 3px 0 #b45309,0 0 16px rgba(255,210,51,.85);}
+.v54-mbtn.lucky.done{background:#e2e8f0;border-color:#94a3b8;box-shadow:0 2px 0 #64748b;color:#334155;}
+.v54-mbtn.lucky:disabled{background:rgba(255,255,255,.12);color:#9fb2cf;border-color:rgba(255,255,255,.2);box-shadow:none;}
+.v54-mbtn.locker{background:#dbeafe;border-color:#60a5fa;box-shadow:0 2px 0 #2563eb;color:#0b1930;}
+.v54-mbtn.parent{background:#e2e8f0;border-color:#94a3b8;box-shadow:0 2px 0 #64748b;color:#0b1930;}
+.v54-m-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+.v54-mrow{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:4px 8px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top go" "desc go" "bar bar";align-items:center;column-gap:8px;row-gap:2px;min-width:0;}
+.v54-mrow.done{background:rgba(34,197,94,.16);border-color:rgba(74,222,128,.55);}
+.v54-mrow-top{grid-area:top;display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:900;color:#fffaf3;}
+.v54-mico{font-size:15px;}
+.v54-mname{white-space:nowrap;}
+.v54-mprog{margin-left:auto;font-size:12.5px;font-weight:900;color:#ffd76a;background:rgba(0,0,0,.25);border-radius:999px;padding:1px 8px;white-space:nowrap;}
+.v54-mrow.done .v54-mprog{color:#86efac;}
+.v54-mdesc{grid-area:desc;font-size:11px;font-weight:800;color:#b9c7dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v54-mbar{grid-area:bar;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;}
+.v54-mbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8c2b,#ffd233);transition:width .35s;}
+.v54-mrow.done .v54-mbar i{background:linear-gradient(90deg,#22c55e,#86efac);}
+.v54-go{grid-area:go;align-self:center;min-height:34px;padding:0 11px;border-radius:9px;font-weight:900;font-size:12.5px;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff9a3d,#ff6a00);border:1.5px solid #b84a00;box-shadow:0 2px 0 #b84a00;white-space:nowrap;touch-action:manipulation;}
+.v54-go:active{transform:translateY(1px);}
+@media (max-width: 900px){
+  .v54-missions{margin:0 10px 4px;padding:5px 7px 6px;}
+  .v54-mdesc{display:none;}
+  .v54-mrow{padding:4px 6px;gap:2px;}
+  .v54-go{min-height:28px;font-size:11.5px;padding:0 8px;}
+}
+@media (max-height: 480px){
+  .v54-missions{margin:0 10px 4px;padding:4px 8px 5px;gap:4px;border-radius:12px;}
+  .v54-m-head{gap:5px;}
+  .v54-m-title{font-size:13px;}
+  .v54-m-days{font-size:11px;padding:1px 7px;}
+  .v54-mbtn{min-height:32px;font-size:11.5px;padding:0 8px;}
+  .v54-mrow{padding:3px 6px;column-gap:5px;}
+  .v54-mbar{height:4px;}
+  .v54-go{min-height:28px;font-size:11px;padding:0 8px;}
+}
+/* ---------- v5.4 adaptive hint pulse / banners / toasts ---------- */
+.v54-hint-btn{font-weight:900;}
+.v54-hint-pulse{animation:v54hint 0.9s ease-in-out infinite !important;box-shadow:0 0 0 3px rgba(253,224,71,.55),0 0 18px rgba(253,224,71,.9) !important;filter:brightness(1.12);}
+.v54-soft-glow{animation:v54glow 1.1s ease-in-out infinite;}
+@keyframes v54hint{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+@keyframes v54glow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,51,.75);}50%{box-shadow:0 0 0 7px rgba(255,210,51,0);}}
+.v54-soft-banner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:160;display:flex;align-items:center;gap:8px;background:#fff7d6;color:#7c2d12;border:3px solid #f59e0b;border-radius:16px;padding:8px 12px;box-shadow:0 10px 28px rgba(0,0,0,.4);font-weight:900;pointer-events:none;max-width:94vw;flex-wrap:wrap;justify-content:center;}
+.v54-soft-banner[hidden]{display:none !important;}
+.v54-soft-banner button{pointer-events:auto;}
+.v54-bb-ico{font-size:20px;}
+.v54-bb-txt{font-size:15.5px;}
+.v54-bb-btn{min-height:38px;padding:0 12px;border-radius:11px;font-weight:900;font-size:13.5px;font-family:inherit;border:2px solid transparent;}
+.v54-bb-btn.go{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;border-color:#1e3a8a;box-shadow:0 2px 0 #1e3a8a;}
+.v54-bb-btn.keep{background:#fff;color:#334155;border-color:#cbd5e1;box-shadow:0 2px 0 #cbd5e1;}
+.v54-nudge-toast{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:161;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:linear-gradient(180deg,#fff8dc,#ffe08a);color:#7c2d12;border:3px solid #ff6a00;border-radius:16px;padding:8px 13px;box-shadow:0 10px 28px rgba(0,0,0,.42);font-weight:900;max-width:95vw;animation:v54pop .3s ease-out;}
+.v54-nudge-toast[hidden]{display:none !important;}
+.v54-nt-ico{font-size:22px;}
+.v54-nt-txt{font-size:15px;line-height:1.3;word-break:keep-all;}
+.v54-nt-btns{display:flex;gap:6px;}
+.v54-nt-btn{min-height:38px;padding:0 12px;border-radius:11px;font-weight:900;font-size:13.5px;font-family:inherit;border:2px solid transparent;white-space:nowrap;}
+.v54-nt-btn.go{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#b84a00;box-shadow:0 2px 0 #b84a00;}
+.v54-nt-btn.keep{background:#fff;color:#334155;border-color:#cbd5e1;box-shadow:0 2px 0 #cbd5e1;}
+@keyframes v54pop{0%{transform:translateX(-50%) scale(.85);opacity:0;}100%{transform:translateX(-50%) scale(1);opacity:1;}}
+.v54-toast-box{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:190;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;}
+.v54-toast{background:#0b1930;color:#fff;border:2px solid #fde047;border-radius:13px;padding:9px 16px;font-weight:900;font-size:14px;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .35s,transform .35s;max-width:92vw;text-align:center;}
+.v54-toast.out{opacity:0;transform:translateY(8px);}
+/* ---------- v5.4 distance pop ---------- */
+.distance-readout.v54-dist-pop{animation:v54dist .55s cubic-bezier(.2,1.6,.4,1);}
+@keyframes v54dist{0%{transform:scale(.6);opacity:.2;}60%{transform:scale(1.18);opacity:1;}100%{transform:scale(1);}}
+.v54-bonus{color:#ffe23a;font-weight:900;margin-left:2px;}
+/* ---------- v5.4 championship stars ---------- */
+.v54-champ-stars{display:inline-flex;align-items:center;gap:4px;line-height:1;}
+.v54-champ-stars .v54-star-row{display:inline-flex;align-items:center;gap:1px;}
+.v54-champ-stars .v54-star{width:20px;height:20px;display:inline-block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));}
+.v54-champ-stars .v54-champ-txt{font-size:11.5px;font-weight:900;color:#ffe08a;letter-spacing:-.2px;white-space:nowrap;}
+.v54-champ-stars.zero{opacity:.72;}
+.v54-champ-stars.zero .v54-star-empty{font-size:18px;color:#94a3b8;line-height:1;}
+.v54-champ-stars.zero .v54-champ-txt{color:#cbd5e1;font-weight:800;}
+.v54-champ-stars.compact .v54-star-x{font-size:14px;font-weight:900;color:#ffe08a;margin-left:1px;}
+.pc-hero-stars{margin:1px 0 2px;min-height:20px;}
+.pc-hero-stars .v54-champ-stars .v54-star{width:22px;height:22px;}
+.pc-hero-stars .v54-champ-stars .v54-champ-txt{font-size:12px;color:#ffe08a;}
+.v54-champ-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;min-height:34px;}
+.v54-champ-chip .v54-champ-stars .v54-star{width:17px;height:17px;}
+.v54-champ-chip .v54-champ-stars .v54-champ-txt{font-size:11px;}
+.v54-champ-line{display:flex;justify-content:center;margin:3px 0 2px;}
+.v54-champ-line .v54-champ-stars .v54-star{width:24px;height:24px;}
+.v54-champ-line .v54-champ-stars .v54-champ-txt{font-size:12.5px;}
+/* ---------- v5.4 locker room ---------- */
+.v54-locker{margin-top:6px;background:linear-gradient(180deg,#0f2444,#0b1930);border:2.5px solid #ff8c2b;border-radius:18px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;color:#fffaf3;}
+.v54-lock-title{font-size:17px;font-weight:900;color:#ffd76a;}
+.v54-lock-title small{font-size:12px;color:#b9c7dd;font-weight:800;margin-left:4px;}
+.v54-lock-sec{display:flex;flex-direction:column;gap:6px;}
+.v54-lock-h{font-size:14.5px;font-weight:900;color:#fdba74;}
+.v54-lock-h small{font-size:11.5px;color:#b9c7dd;font-weight:800;margin-left:4px;}
+.v54-lock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:7px;}
+.v54-lock-item{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:13px;padding:6px 8px;min-width:0;}
+.v54-lock-item.unlocked{border-color:rgba(253,186,116,.7);background:rgba(255,140,43,.12);}
+.v54-lock-item.equipped{border-color:#fde047;background:rgba(253,224,71,.18);box-shadow:0 0 0 2px rgba(253,224,71,.35);}
+.v54-lock-item.locked{opacity:.78;}
+.v54-bat-prev,.v54-emoji-prev{width:40px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1c3a6c,#0b1930);border-radius:10px;border:1.5px solid rgba(255,255,255,.18);overflow:hidden;}
+.v54-bat-prev svg{width:100%;height:100%;display:block;}
+.v54-emoji-prev{font-size:24px;}
+.v54-lock-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.v54-lock-name{font-size:13.5px;font-weight:900;color:#fffaf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v54-lock-tag{font-size:10.5px;font-weight:900;color:#86efac;background:rgba(34,197,94,.18);border-radius:99px;padding:1px 6px;margin-left:3px;}
+.v54-lock-item.locked .v54-lock-tag{color:#cbd5e1;background:rgba(148,163,184,.2);}
+.v54-lock-item.equipped .v54-lock-tag{color:#0b1930;background:#fde047;}
+.v54-lock-cond{font-size:11px;font-weight:800;color:#b9c7dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v54-lock-bar{height:4.5px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;}
+.v54-lock-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8c2b,#ffd233);}
+.v54-lock-item.unlocked .v54-lock-bar i{background:linear-gradient(90deg,#22c55e,#86efac);}
+.v54-lock-btn{min-height:38px;padding:0 10px;border-radius:10px;font-weight:900;font-size:12.5px;font-family:inherit;border:2px solid #eab308;background:#fde68a;color:#0b1930;box-shadow:0 2px 0 #b45309;white-space:nowrap;flex:none;}
+.v54-lock-btn.on{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#b84a00;box-shadow:0 2px 0 #b84a00;}
+.v54-lock-btn:disabled{background:rgba(255,255,255,.1);color:#94a3b8;border-color:rgba(255,255,255,.18);box-shadow:none;cursor:default;}
+/* ---------- v5.4 modals (lucky / parent) ---------- */
+.v54-overlay{position:fixed;inset:0;z-index:200;background:rgba(5,12,26,.72);display:flex;align-items:center;justify-content:center;padding:12px;}
+.v54-overlay[hidden]{display:none !important;}
+.v54-parent-overlay{z-index:220;}
+.v54-modal{width:min(720px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#fffaf3;color:#0b1930;border-radius:20px;border:3px solid #ff8c2b;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden;}
+.v54-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:linear-gradient(180deg,#132645,#0b1930);color:#fffaf3;flex:none;}
+.v54-modal-title{font-size:17px;font-weight:900;color:#ffd76a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v54-x{min-height:38px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:13px;font-family:inherit;flex:none;}
+.v54-modal-body{padding:12px 14px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px;}
+.v54-lucky-msg{font-size:15.5px;font-weight:900;text-align:center;line-height:1.45;color:#0b1930;}
+.v54-lucky-msg small{font-size:12px;color:#64748b;font-weight:800;}
+.v54-balls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:4px 2px;}
+.v54-ball{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:2.5px solid #cbd5e1;border-radius:16px;padding:10px 6px 8px;box-shadow:0 4px 0 #e2e8f0;font-weight:900;font-size:13px;color:#0b1930;font-family:inherit;transition:transform .12s;touch-action:manipulation;}
+.v54-ball svg{width:72px;height:72px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));transition:transform .15s;}
+.v54-ball:hover{transform:translateY(-2px);border-color:#ff8c2b;}
+.v54-ball:hover svg{transform:rotate(-12deg) scale(1.06);}
+.v54-ball:active{transform:scale(.95);}
+.v54-reveal{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:6px 4px 2px;}
+.v54-reveal-kicker{font-size:14px;font-weight:900;color:#c2410c;}
+.v54-reveal-reward{font-size:32px;font-weight:900;color:#0b1930;background:linear-gradient(180deg,#fff8d6,#fde047);border:3px solid #eab308;border-radius:16px;padding:10px 22px;box-shadow:0 5px 0 #ca8a04;max-width:100%;word-break:keep-all;animation:v54pop2 .45s cubic-bezier(.2,1.5,.4,1);}
+@keyframes v54pop2{0%{transform:scale(.5) rotate(-4deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+.v54-reveal-sub{font-size:16px;font-weight:900;color:#1d4ed8;}
+.v54-reveal-code{font-size:11.5px;font-weight:800;color:#64748b;}
+.v54-reveal-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;}
+.v54-stamp{display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#15803d;border:3px solid #15803d;border-radius:12px;padding:5px 14px;font-size:18px;transform:rotate(-5deg);background:rgba(34,197,94,.1);letter-spacing:.5px;}
+.v54-stamp.big{font-size:28px;padding:10px 24px;border-width:4px;}
+.v54-stamp.small{font-size:12px;padding:3px 9px;border-width:2px;border-radius:9px;}
+.v54-btn{min-height:46px;padding:0 18px;border-radius:13px;font-weight:900;font-size:15px;font-family:inherit;border:2px solid transparent;touch-action:manipulation;}
+.v54-btn.go{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#b84a00;box-shadow:0 3px 0 #b84a00;}
+.v54-btn.claim{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;border-color:#1e3a8a;box-shadow:0 3px 0 #1e3a8a;}
+.v54-btn.ghost{background:#fff;color:#334155;border-color:#cbd5e1;box-shadow:0 3px 0 #cbd5e1;}
+.v54-btn.small{min-height:36px;font-size:12.5px;padding:0 12px;border-radius:10px;}
+.v54-ptext{font-size:14.5px;font-weight:800;color:#1e293b;line-height:1.5;word-break:keep-all;}
+.v54-ptext small{font-size:12px;color:#64748b;font-weight:800;}
+.v54-plab{font-size:12.5px;font-weight:900;color:#334155;margin-bottom:-6px;}
+.v54-pin-input,.v54-reward-input{min-height:50px;border-radius:12px;border:2px solid #cbd5e1;padding:0 12px;font-family:inherit;font-size:17px;font-weight:900;color:#0b1930;background:#fff;width:100%;}
+.v54-pin-input{letter-spacing:8px;text-align:center;font-size:22px;max-width:260px;align-self:center;}
+.v54-pmsg{font-size:13px;font-weight:900;color:#15803d;min-height:18px;}
+.v54-pmsg.warn{color:#b91c1c;}
+.v54-pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.v54-reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}
+.v54-coupon-h{display:flex;align-items:center;gap:8px;font-size:14px;color:#0b1930;margin-top:4px;flex-wrap:wrap;}
+.v54-coupon-h small{font-size:11.5px;color:#64748b;font-weight:800;}
+.v54-coupons{display:flex;flex-direction:column;gap:6px;}
+.v54-coupon{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#fff;border:1.5px solid #e2e8f0;border-radius:11px;padding:6px 9px;}
+.v54-coupon.claimed{background:#f0fdf4;border-color:#86efac;}
+.v54-coupon-main{display:flex;flex-direction:column;min-width:0;}
+.v54-coupon-main b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v54-coupon-main small{font-size:10.5px;color:#64748b;font-weight:800;}
+.v54-empty{font-size:12.5px;font-weight:800;color:#64748b;text-align:center;padding:8px;}
+.v54-claimed-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0;}
+@media (max-width: 600px){
+  .v54-reward-grid{grid-template-columns:1fr;}
+  .v54-balls{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  function injectPlayButtons() {
+    /* 📘 개념/힌트 button in tournament & weak play bars */
+    const pairs = [['tourney-play', 'tourney-concept-btn', 'tourney-sol-btn', 'tournament'], ['weak-play', 'weak-concept-btn', 'weak-sol-btn', 'weak']];
+    pairs.forEach(function (p) {
+      const play = $id(p[0]); if (!play || $id(p[1])) return;
+      const sol = $id(p[2]); if (!sol || !sol.parentNode) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.id = p[1]; b.className = 'btn-concept v54-hint-btn'; b.textContent = '📘 개념/힌트';
+      sol.parentNode.insertBefore(b, sol);
+      b.addEventListener('click', function () {
+        const a = api53(); let unit = 1;
+        try { const snap = p[3] === 'tournament' ? a.tourney() : a.weak(); if (snap && snap.cur && snap.cur.unit) unit = snap.cur.unit; } catch (e) {}
+        try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (e) {}
+        try { if (typeof ConceptOverlay !== 'undefined' && ConceptOverlay && ConceptOverlay.openFor) ConceptOverlay.openFor('u' + unit); } catch (e) {}
+      });
+    });
+    /* championship stars chip in tournament header */
+    const tmute = $id('tourney-mute');
+    if (tmute && !$id('tourney-champ-stars')) {
+      const chip = document.createElement('div');
+      chip.id = 'tourney-champ-stars'; chip.className = 'hud-chip v54-champ-chip';
+      chip.setAttribute('aria-live', 'polite');
+      tmute.parentNode.insertBefore(chip, tmute);
+    }
+  }
+
+  /* ============================================================
+     Wrap global refresh hooks
+     ============================================================ */
+  if (typeof window.__refreshCareerHero === 'function') {
+    const _origRefresh = window.__refreshCareerHero;
+    window.__refreshCareerHero = function () {
+      const r = _origRefresh.apply(this, arguments);
+      try { decorateHero(); } catch (e) {}
+      try { renderLocker(); } catch (e) {}
+      return r;
+    };
+  }
+  const _v54OrigShowScreen = showScreen;
+  showScreen = function (name) {
+    _v54OrigShowScreen(name);
+    try { if (name === 'lobby') { renderMissions(); checkUnlocks(); } else { refreshChampUI(); clearPulseHint(name); } } catch (e) {}
+  };
+
+  /* ============================================================
+     QA / debug hooks
+     ============================================================ */
+  function snapshot() {
+    ensureDay();
+    const items = lockerItems();
+    const L = save.locker;
+    const lockOut = { bat: {}, trail: {}, hr: {} };
+    ['bat', 'trail', 'hr'].forEach(function (k) {
+      const pool = k === 'bat' ? L.bats : k === 'trail' ? L.trails : L.hrs;
+      lockOut[k] = items[k].map(function (it) { return { id: it.id, name: it.name, unlocked: !!pool[it.id], equipped: (L.equip && L.equip[k]) === it.id, cur: it.cur, target: it.target, curTxt: it.curTxt }; });
+    });
+    return {
+      version: '5.4', today: todayStr(),
+      championshipCount: Number(save.championshipCount) || 0, championships: Number(save.championships) || 0,
+      maxDistance: Number(save.maxDistance) || 0,
+      missions: JSON.parse(JSON.stringify(save.missions)),
+      missionState: missionState(),
+      parent: { pinSet: !!(save.parent.pin), pinLen: (save.parent.pin || '').length, rewards: (save.parent.rewards || []).slice(), coupons: JSON.parse(JSON.stringify(save.parent.coupons || [])) },
+      locker: { unlocked: lockOut, equip: JSON.parse(JSON.stringify(L.equip || {})), hardHits: L.hardHits || 0, hardHomers: L.hardHomers || 0, sfReached: !!L.sfReached, bestCombo: L.bestCombo || 0 },
+      revenge: { count: Number(save.revenge.count) || 0, pending: JSON.parse(JSON.stringify(save.revenge.pending || [])) },
+      adapt: JSON.parse(JSON.stringify(save.adapt || {})),
+      lastUnit: save.lastUnit || 1,
+      lastAnswer: lastAnswerInfo,
+      parentUI: { unlocked: ParentUI.unlocked, stage: ParentUI.stage, pendingClaim: ParentUI.pendingClaim, modalOpen: !!($id('v54-parent-modal') && !$id('v54-parent-modal').hidden) },
+      luckyOpen: !!($id('v54-lucky-modal') && !$id('v54-lucky-modal').hidden),
+      fx: { last: FX.last, draws: FX.draws, trailDraws: FX.trailDraws, hrDraws: FX.hrDraws },
+      heroStars: ($id('pc-hero-stars') || {}).innerHTML || '',
+      tourneyStars: ($id('tourney-champ-stars') || {}).innerHTML || ''
+    };
+  }
+
+  function initV54() {
+    injectCSS();
+    ensureMissionsDOM();
+    injectPlayButtons();
+    ensureDay();
+    syncSpecialBat();
+    renderMissions();
+    checkUnlocks();
+    refreshChampUI();
+    try { decorateHero(); } catch (e) {}
+    try { renderLocker(); } catch (e) {}
+  }
+
+  window.EaglesV54 = {
+    ensureDay: ensureDay, missionState: missionState, renderMissions: renderMissions, missionShortcut: missionShortcut,
+    hitFor: hitFor, showDistance: showDistance, shouldEase: shouldEase, lowerTier: function (t) { return LOWER_TIER[t] || 'easy'; },
+    setCtx: setCtx, onRecordStat: onRecordStat, peekRevenge: peekRevenge, latestPending: latestPending,
+    checkUnlocks: checkUnlocks, lockerItems: lockerItems, equipItem: equipItem, syncSpecialBat: syncSpecialBat, renderLocker: renderLocker,
+    champStarsHTML: champStarsHTML, decorateHero: decorateHero, refreshChampUI: refreshChampUI,
+    openParentModal: openParentModal, closeParentModal: closeParentModal, claimCoupon: claimCoupon,
+    openLuckyModal: openLuckyModal, drawLucky: drawLucky, closeLucky: closeLucky,
+    pulseHintBtn: pulseHintBtn, clearPulseHint: clearPulseHint, showSoftBanner: showSoftBanner, showNudgeToast: showNudgeToast, v54Toast: v54Toast,
+    snapshot: snapshot
+  };
+  if (window.__eagles) {
+    window.__eagles.v54 = {
+      state: snapshot,
+      locker: function () { return lockerItems(); },
+      equip: equipItem,
+      openParent: openParentModal, closeParent: closeParentModal, claimCoupon: claimCoupon,
+      openLucky: openLuckyModal, drawBall: drawLucky, closeLucky: closeLucky,
+      parentState: function () { return { unlocked: ParentUI.unlocked, stage: ParentUI.stage, pendingClaim: ParentUI.pendingClaim, msg: ParentUI.msg }; },
+      fx: function () { return { last: FX.last, trailDraws: FX.trailDraws, hrDraws: FX.hrDraws }; },
+      hitFor: hitFor, stars: champStarsHTML, refresh: function () { renderMissions(); checkUnlocks(); refreshChampUI(); decorateHero(); renderLocker(); },
+      /* debug helpers for QA */
+      setAdapt: function (unit, wrong) { save.adapt.unit = Number(unit) || 0; save.adapt.wrong = Math.max(0, Number(wrong) || 0); persist(); },
+      clearPending: function () { if (save.revenge) save.revenge.pending = []; persist(); },
+      setStats: function (patch) { if (patch && typeof patch === 'object') { Object.keys(patch).forEach(function (k) { save[k] = patch[k]; }); persist(); } },
+      syncSpecialBat: syncSpecialBat
+    };
+  }
+
+  initV54();
 })();
 
 })();
