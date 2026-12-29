@@ -2153,6 +2153,10 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <div class="tourney-setup-title">🏆 토너먼트 — 8강(3문제) → 준결승(4문제) → 결승(5문제)</div>
       <div class="tourney-bracket" id="tourney-bracket"></div>
       <div class="derby-setup-row">
+        <span class="derby-setup-lab">출제 단원</span>
+        <div class="derby-chips" id="tourney-unit-chips"></div>
+      </div>
+      <div class="derby-setup-row">
         <span class="derby-setup-lab">난이도</span>
         <div class="derby-diffs" id="tourney-diff-chips">
           <button type="button" class="derby-diff" data-tdiff="easy"><b>KBO</b><small>기본</small></button>
@@ -12888,11 +12892,16 @@ return QRCode;
     const volPts = Math.min(attempts, 100) * 0.1;  // 0..10
     const score = Math.max(0, Math.min(MAX_SCORE, Math.round(avgPts + hrPts + cupPts + deepPts + volPts)));
     let gi = 0; while (gi < GRADE_CUTS.length && score >= GRADE_CUTS[gi]) gi++;
+    /* 심화 문제를 1문제 이상 맞히지 않으면 S/SS 승급 불가 (최대 A+) */
+    const sIdx = GRADES.findIndex(x => x.grade === 'S');
+    const deepGateLocked = (deepHits < 1 && sIdx >= 0 && gi >= sIdx);
+    if (deepGateLocked) gi = sIdx - 1;
     const g = GRADES[gi];
     const rankIdx = clamp(Math.floor(score / 12), 0, 9);
     return {
       avg, atBats, hits, hr, cups, deepHits, deepAtt, deepAcc: deepAtt ? deepHits / deepAtt : 0, attempts, score,
       grade: g.grade, role: g.role, salary: g.salary, cls: g.cls, gradeIdx: gi,
+      deepGateLocked: deepGateLocked,
       rank: 10 - rankIdx, rankLabel: TEAM_RANK_LABELS[rankIdx], rankIdx
     };
   }
@@ -13418,10 +13427,29 @@ return QRCode;
   ];
   const Tournament = {
     active: false, phase: 'setup', baseDiff: 'easy', deep: false,
+    units: [1, 2, 3, 4, 5, 6],
     round: 0, matches: null, problems: [], idx: 0, locked: false, cur: null,
     correct: 0, opp: 0, streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [],
     view: null, lastResult: null
   };
+  function tourneySelectedUnits() {
+    const arr = Array.isArray(Tournament.units) ? Tournament.units.filter(n => n >= 1 && n <= 6) : [];
+    const uniq = Array.from(new Set(arr)).sort((a, b) => a - b);
+    return uniq.length ? uniq : [1, 2, 3, 4, 5, 6];
+  }
+  function tourneyUnitsLabel() {
+    const u = tourneySelectedUnits();
+    return u.length === 6 ? '전 단원' : u.join('·') + '단원';
+  }
+  function pickTourneyRoundUnits(count) {
+    const pool = tourneySelectedUnits();
+    const out = [];
+    while (out.length < count) {
+      const batch = shuffle(pool.slice());
+      for (let i = 0; i < batch.length && out.length < count; i++) out.push(batch[i]);
+    }
+    return out;
+  }
   function tourneyTier() { return Tournament.deep ? 'deep' : Tournament.baseDiff; }
   function tourneyTierLabel() { const t = tourneyTier(); return Tournament.deep ? 'KBO·MLB + 🔥 심화(보스 구종)' : t === 'hard' ? 'MLB 🔥 응용' : 'KBO 기본'; }
   function tourneyBadge() { const t = tourneyTier(); return Tournament.deep ? '심화 🔥' : t === 'hard' ? 'MLB 🔥' : 'KBO'; }
@@ -13497,6 +13525,30 @@ return QRCode;
     $('#tourney-outcome') && ($('#tourney-outcome').hidden = true);
     $('#tourney-distance') && ($('#tourney-distance').hidden = true);
     const br = $('#tourney-bracket'); if (br) br.innerHTML = bracketHTML();
+    const uWrap = $('#tourney-unit-chips');
+    if (uWrap) {
+      const sel = tourneySelectedUnits();
+      const isAll = sel.length === 6;
+      uWrap.innerHTML =
+        `<button type="button" class="derby-chip ${isAll ? 'on' : ''}" data-tunit="all">전체</button>` +
+        [1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="derby-chip ${sel.indexOf(n) >= 0 ? 'on' : ''}" data-tunit="${n}">${n}단원</button>`).join('');
+      uWrap.querySelectorAll('[data-tunit]').forEach(b => b.addEventListener('click', () => {
+        const val = b.dataset.tunit;
+        if (val === 'all') {
+          Tournament.units = [1, 2, 3, 4, 5, 6];
+          SFX.swoosh(); renderTourneySetup(''); return;
+        }
+        const n = Number(val);
+        const cur = tourneySelectedUnits();
+        if (cur.indexOf(n) >= 0) {
+          if (cur.length <= 1) { SFX.wrong(); renderTourneySetup('최소 1개 단원은 선택해야 해요!'); return; }
+          Tournament.units = cur.filter(x => x !== n);
+        } else {
+          Tournament.units = cur.concat([n]).sort((a, b) => a - b);
+        }
+        SFX.swoosh(); renderTourneySetup('');
+      }));
+    }
     $$('#tourney-diff-chips .derby-diff').forEach(b => {
       b.classList.toggle('on', b.dataset.tdiff === Tournament.baseDiff && !Tournament.deep);
       b.classList.toggle('dimmed', Tournament.deep);
@@ -13508,7 +13560,7 @@ return QRCode;
     const sc = $('#tourney-score-chip'); if (sc) sc.textContent = '0 : 0';
     const pg = $('#tourney-progress'); if (pg) pg.textContent = '문제 1 / 3';
     const sm = $('#tourney-setup-msg');
-    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `난이도: ${tourneyTierLabel()} · 8강 KBO 위주 → 4강 KBO+MLB 혼합 → 결승 MLB 위주 (2/3/3문제↑ 맞히면 우승!)`; }
+    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `단원: ${tourneyUnitsLabel()} · 난이도: ${tourneyTierLabel()} · 8강→4강→결승 (2/3/3문제↑ 맞히면 우승!)`; }
   }
   function startTournament() {
     Tournament.matches = newBracket();
@@ -13520,7 +13572,7 @@ return QRCode;
     const def = TOURNEY_ROUNDS[Tournament.round];
     const tier = tourneyTier();
     const tiers = tourneyRoundTiers(Tournament.round, Tournament.baseDiff, Tournament.deep);
-    const units = shuffle([1, 2, 3, 4, 5, 6]).slice(0, def.count);
+    const units = pickTourneyRoundUnits(def.count);
     const probs = [];
     const bossN = def.count >= 4 ? 2 : 1;
     for (let i = 0; i < def.count; i++) {
@@ -14177,7 +14229,9 @@ return QRCode;
     careerPanel.className = 'pc-career-panel'; careerPanel.id = 'pc-career-panel';
     careerPanel.innerHTML = `${gradeBadgeHTML(c)}${salaryTagHTML(c, 'lg')}<span class="role-tag">${escapeHtml(c.role)}</span>
       <span class="cap">리그 ${escapeHtml(c.rankLabel)} · 종합 점수 ${c.score} / ${MAX_SCORE}</span>
-      <div class="bar"><i style="width:${Math.round(c.score / MAX_SCORE * 100)}%"></i></div>`;
+      <div class="bar"><i style="width:${Math.round(c.score / MAX_SCORE * 100)}%"></i></div>` +
+      (c.deepGateLocked ? `<div class="cap" style="margin-top:6px;color:#b91c1c;font-weight:900">🔒 S·SS 승급 조건: 🔥 심화 문제 1개 이상 정답!</div>` :
+       c.deepHits < 1 ? `<div class="cap" style="margin-top:6px;color:#9a3412">💡 S·SS 등급은 🔥 심화 문제를 풀어야 승급돼요!</div>` : '');
     const scouting = document.createElement('div');
     scouting.className = 'pc-section'; scouting.id = 'pc-scouting';
     let mrows = '';
