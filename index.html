@@ -1145,11 +1145,16 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .derby-cta{background:linear-gradient(180deg,#ffe07a,#f5a623);color:#0b1930;font-weight:900;font-size:17px;border-radius:14px;min-height:52px;padding:0 16px;box-shadow:0 4px 0 #b45309;white-space:nowrap;display:flex;align-items:center;gap:6px;}
 .derby-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #b45309;}
 .derby-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:2px 16px 12px;min-height:0;overflow:auto;}
-.derby-stadium{flex:none;position:relative;margin:0;}
-#derby-canvas{display:block;width:100%;height:158px;cursor:default;}
+/* v5.2 — bigger heroic stadium + white card fills the lower area (no dead navy void) */
+.derby-stadium{flex:1 1 auto;position:relative;margin:0;min-height:260px;max-height:360px;width:100%;display:flex;}
+#derby-canvas{display:block;width:100%;height:100%;min-height:260px;flex:1 1 auto;cursor:default;}
 .derby-league-badge{position:absolute;left:12px;top:10px;background:linear-gradient(180deg,#1e3a8a,#132645);border:2px solid #ffd76a;color:#ffd76a;font-weight:900;font-size:14px;padding:2px 12px;border-radius:999px;pointer-events:none;letter-spacing:.5px;}
 .derby-league-badge.mlb{background:linear-gradient(180deg,#b91c1c,#7f1d1d);border-color:#fde047;color:#fde047;}
-.derby-setup,.derby-play{background:#fffaf3;color:#1e293b;border-radius:18px;padding:10px 16px 12px;box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;}
+.derby-setup,.derby-play{background:#fffaf3;color:#1e293b;border-radius:18px;padding:10px 16px 12px;box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;flex:1 1 auto;justify-content:center;}
+.derby-setup[hidden],.derby-play[hidden]{display:none !important;}
+.derby-qtext{font-size:22px;font-weight:900;color:#0b1930;text-align:center;line-height:1.45;}
+.derby-fig{display:flex;justify-content:center;align-items:center;width:100%;margin-top:2px;}
+.derby-fig .u6-svg{height:122px;width:auto;max-width:100%;max-height:122px;}
 .derby-setup-title{font-size:17px;font-weight:900;color:#0b1930;text-align:center;}
 .derby-setup-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;}
 .derby-setup-lab{font-size:14.5px;font-weight:900;color:#c2410c;white-space:nowrap;}
@@ -1172,7 +1177,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .derby-league-tag{background:linear-gradient(180deg,#1e3a8a,#132645);border:2px solid #ffd76a;color:#ffd76a;font-weight:900;font-size:13px;border-radius:999px;padding:2px 12px;}
 .derby-league-tag.mlb{background:linear-gradient(180deg,#b91c1c,#7f1d1d);border-color:#fde047;color:#fde047;}
 .derby-units-btn{min-height:42px;padding:0 12px;border-radius:12px;background:#f1f5f9;border:2px solid #cbd5e1;color:#0b1930;font-weight:900;font-size:13.5px;}
-.derby-q{font-size:22px;font-weight:900;color:#0b1930;text-align:center;line-height:1.45;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:48px;}
+.derby-q{font-size:22px;font-weight:900;color:#0b1930;text-align:center;line-height:1.45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:48px;}
 .derby-opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
 .derby-opt{min-width:132px;min-height:64px;padding:0 18px;border-radius:16px;background:#fff;border:3px solid #fdba74;font-size:24px;font-weight:900;color:#0b1930;box-shadow:0 4px 0 #fdba74;display:inline-flex;align-items:center;justify-content:center;gap:4px;}
 .derby-opt:active{transform:translateY(2px);box-shadow:0 2px 0 #fdba74;}
@@ -1238,6 +1243,10 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   .screen.sol2col.sol2col-sport{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,420px);grid-template-rows:auto auto minmax(0,1fr);}
   .screen.sol2col.sol2col-u3{grid-template-columns:minmax(0,1fr) clamp(290px,27vw,380px);}
   .screen.sol2col.sol2col-u6{grid-template-columns:minmax(0,1fr) clamp(300px,28vw,400px);}
+  .screen.sol2col.sol2col-derby{grid-template-columns:minmax(0,1fr) clamp(380px,40vw,540px);}
+  .screen.sol2col.sol2col-derby .sol-dock-body{font-size:16px;}
+  .screen.sol2col.sol2col-derby .sol-dock-body .sol-step-v{font-size:18px;}
+  .screen.sol2col.sol2col-derby .sol-dock-body .sol-vis svg{max-height:230px;}
   .screen.sol2col > .game-hud{grid-column:1 / -1;grid-row:1;}
   .screen.sol2col > .sol-dock{display:flex;flex-direction:column;grid-column:2;grid-row:2 / -1;min-height:0;min-width:0;margin:4px 14px 12px 0;background:#fffaf3;color:#1e293b;border-radius:18px;border-top:6px solid #ff6a00;box-shadow:0 8px 22px rgba(0,0,0,.35);overflow:hidden;}
   .screen.sol2col > .u3-body,
@@ -4850,16 +4859,17 @@ class StadiumView {
   geo() {
     const W = this.W, H = this.H;
     const s = Math.max(0.42, H / 210);
+    const derby = this.mode === 'derby';
     return {
       s, W, H,
       fieldTop: H * 0.58,
       groundY: H * 0.83,
-      batterX: W * 0.215,
-      pitcherX: W * 0.80,
+      batterX: W * (derby ? 0.27 : 0.215),
+      pitcherX: W * (derby ? 0.73 : 0.80),
       pitcherFootY: H * 0.80,
-      hand: { x: W * 0.775, y: H * 0.46 },
-      contact: { x: W * 0.265, y: H * 0.555 },
-      zone: { x: W * 0.25, y: H * 0.50 }
+      hand: { x: W * (derby ? 0.695 : 0.775), y: H * 0.46 },
+      contact: { x: W * (derby ? 0.315 : 0.265), y: H * 0.555 },
+      zone: { x: W * (derby ? 0.30 : 0.25), y: H * 0.50 }
     };
   }
   _rrPath(x, y, w, h, r) {
@@ -9100,11 +9110,11 @@ const Derby = {
   streak: 0, homers: 0, hits: 0, pitches: 0, maxDist: 0, misses: 0, wrongs: [], lastSig: ''
 };
 function getDerbyView() { if (!Derby.view) Derby.view = new StadiumView($('#derby-canvas'), 'derby'); return Derby.view; }
-function dqMake(unit, q, opts, sol) {
+function dqMake(unit, q, opts, sol, vis) {
   const shuffled = shuffle(opts.slice());
   const ansIdx = shuffled.findIndex(o => o.ok);
   const ans = shuffled[ansIdx];
-  return { unit: unit, q: q, opts: shuffled, sol: sol, ansHtml: ans.h, ansText: ans.txt != null ? ans.txt : ans.h.replace(/<[^>]+>/g, '') };
+  return { unit: unit, q: q, opts: shuffled, sol: sol, vis: vis || '', ansHtml: ans.h, ansText: ans.txt != null ? ans.txt : ans.h.replace(/<[^>]+>/g, '') };
 }
 function dqSig(q) { return q.unit + ':' + q.q.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
@@ -9396,18 +9406,18 @@ function derbyU6Gen(hard) {
       const p = makeU6G1Problem(ask, w, h);
       const opts = p.choices.map(v => ({ h: `${v} ${p.unit}`, ok: v === p.ans, txt: `${v} ${p.unit}` }));
       const sol = solStep('① 공식', ask === 'per' ? '직사각형 둘레 = (가로 + 세로) × 2' : '직사각형 넓이 = 가로 × 세로') + solStep('② 계산', p.solveText) + `<div class="sol-why">💡 ${ask === 'per' ? '둘레는 네 변을 다 더한 길이(cm)!' : '넓이는 가로 × 세로 = 1 cm² 칸의 수(cm²)!'}</div>` + `<div class="sol-trap">🚨 실수 포인트: ${ask === 'per' ? `${p.w * p.h}는 넓이! 둘레는 (가로 + 세로) × 2` : `${(p.w + p.h) * 2}는 둘레! 넓이는 가로 × 세로`}</div>` + `<div class="sol-final">정답: ${p.ans} ${p.unit}</div>`;
-      return dqMake(6, `가로 ${w} cm, 세로 ${h} cm인 ${w === h ? '정사각형' : '직사각형'}의 ${p.label}는 몇 ${p.unit}?`, opts, sol);
+      return dqMake(6, `가로 ${w} cm, 세로 ${h} cm인 ${w === h ? '정사각형' : '직사각형'}의 ${p.label}는 몇 ${p.unit}?`, opts, sol, u6ShapeSVG(p, 'derby'));
     }
     if (kind === 'regpoly') {
       const p = makeU6G1RegPoly();
       const opts = p.choices.map(v => ({ h: `${v} cm`, ok: v === p.ans, txt: `${v} cm` }));
       const nm = p.n === 3 ? '정삼각형' : p.n === 5 ? '정오각형' : '정육각형';
       const sol = solStep('① 정다각형의 성질', `${nm}은 모든 변이 같은 길이 → 한 변 ${p.side} cm, 변 ${p.n}개`) + solStep('② 계산', `한 변 × 변의 수 = ${p.side} × ${p.n} = <b>${p.ans} cm</b>`) + `<div class="sol-why">💡 정다각형의 둘레 = 한 변 × 변의 수!</div>` + `<div class="sol-trap">🚨 실수 포인트: 한 변 + 변의 수(${p.side + p.n})가 아니라 곱하기!</div>` + `<div class="sol-final">정답: ${p.ans} cm</div>`;
-      return dqMake(6, `한 변이 ${p.side} cm인 ${nm}의 둘레는 몇 cm?`, opts, sol);
+      return dqMake(6, `한 변이 ${p.side} cm인 ${nm}의 둘레는 몇 cm?`, opts, sol, u6ShapeSVG(p, 'derby'));
     }
     const p = kind === 'para' ? makeU6G2Para() : kind === 'tri' ? makeU6G2Tri(false) : kind === 'rhom' ? makeU6G2Rhom() : makeU6G2Trap();
     const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²` }));
-    return dqMake(6, u6DerbyShapeQ(p), opts, u6DerbyShapeSol(p));
+    return dqMake(6, u6DerbyShapeQ(p), opts, u6DerbyShapeSol(p), u6ShapeSVG(p, 'derby'));
   }
   const kind = pick(['unitconv', 'slantPara', 'obtuseTri', 'sameArea']);
   if (kind === 'unitconv') {
@@ -9421,18 +9431,18 @@ function derbyU6Gen(hard) {
     let p = makeU6G2Para(); let tries = 0; while (!p.slant && tries++ < 40) p = makeU6G2Para();
     if (!p.slant) { p.o = 3; p.h = 4; p.slant = 5; p.ans = p.b * p.h; }
     const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²` }));
-    return dqMake(6, '🔥 ' + u6DerbyShapeQ(p), opts, u6DerbyShapeSol(p));
+    return dqMake(6, '🔥 ' + u6DerbyShapeQ(p), opts, u6DerbyShapeSol(p), u6ShapeSVG(p, 'derby'));
   }
   if (kind === 'obtuseTri') {
     const p = makeU6G2Tri(true);
     const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²` }));
-    return dqMake(6, '🔥 ' + u6DerbyShapeQ(p) + ' (높이는 삼각형 바깥!)', opts, u6DerbyShapeSol(p));
+    return dqMake(6, '🔥 ' + u6DerbyShapeQ(p) + ' (높이는 삼각형 바깥!)', opts, u6DerbyShapeSol(p), u6ShapeSVG(p, 'derby'));
   }
   const p = makeU6G2Same();
   const opts = p.choices.map(v => ({ h: String(v), ok: v === p.ans, txt: String(v) }));
   const ans = p.b * p.h / 2;
   const sol = solStep('① 밑변과 높이', `A: 밑변 ${p.b} cm, 높이 ${p.h} cm · B: 밑변 ${p.b} cm, 높이 ${p.h} cm`) + solStep('② 각각 계산', `A = (${p.b} × ${p.h}) ÷ 2 = ${ans} cm² · B = (${p.b} × ${p.h}) ÷ 2 = ${ans} cm²`) + `<div class="sol-vis">${u6SameAreaGameSVG(p.b, p.h)}</div>` + `<div class="sol-why">💡 밑변과 높이가 같으면 꼭짓점이 어디에 있든(모양이 달라도) 넓이는 항상 같아요!</div>` + `<div class="sol-trap">🚨 실수 포인트: 모양이 다르면 넓이도 다르다고 생각하기 쉬워요. 공식은 밑변과 높이만 봐요!</div>` + `<div class="sol-final">정답: 같다 (둘 다 ${ans} cm²)</div>`;
-  return dqMake(6, '🔥 ' + p.qText, opts, sol);
+  return dqMake(6, '🔥 ' + p.qText, opts, sol, u6ShapeSVG(p, 'derby'));
 }
 const DERBY_Q = {
   1: { easy: function () { return derbyU1Gen(false); }, hard: function () { return derbyU1Gen(true); } },
@@ -9529,7 +9539,7 @@ function loadDerbyPitch() {
   const q = Derby.problems[Derby.idx]; if (!q) return;
   Derby.cur = q; Derby.locked = false;
   $('#derby-unit-tag').textContent = `${q.unit}단원 · ${DERBY_UNIT_TITLES[q.unit]}`;
-  $('#derby-q').innerHTML = q.q;
+  $('#derby-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
   const wrap = $('#derby-opts');
   wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
   wrap.querySelectorAll('.derby-opt').forEach(b => b.addEventListener('click', () => onDerbyPick(Number(b.dataset.i), b)));
@@ -9637,7 +9647,7 @@ function initDerby() {
     return {
       active: Derby.active, phase: Derby.phase, units: Derby.units.slice(), diff: Derby.diff, idx: Derby.idx,
       progress: (document.getElementById('derby-progress') || {}).textContent || '',
-      cur: Derby.cur ? { unit: Derby.cur.unit, q: Derby.cur.q, opts: Derby.cur.opts.map(o => o.h), vals: Derby.cur.opts.map(o => o.txt), ansIdx: Derby.cur.opts.findIndex(o => o.ok), ansHtml: Derby.cur.ansHtml, sol: !!Derby.cur.sol } : null,
+      cur: Derby.cur ? { unit: Derby.cur.unit, q: Derby.cur.q, vis: !!Derby.cur.vis, opts: Derby.cur.opts.map(o => o.h), vals: Derby.cur.opts.map(o => o.txt), ansIdx: Derby.cur.opts.findIndex(o => o.ok), ansHtml: Derby.cur.ansHtml, sol: !!Derby.cur.sol } : null,
       problems: Derby.problems.map(p => ({ unit: p.unit, sig: dqSig(p) })),
       locked: Derby.locked, streak: Derby.streak, homers: Derby.homers, hits: Derby.hits, pitches: Derby.pitches, maxDist: Derby.maxDist, misses: Derby.misses,
       nextVisible: !((document.getElementById('derby-next') || { hidden: true }).hidden),
@@ -9675,6 +9685,792 @@ function initDerby() {
 extendEaglesDebug();
 
 initGame();
+
+
+/* ============================================================
+   v5.2 — ⚾ 파워프로군 스타일 선수 꾸미기 (PowerPro SD avatar)
+   - window.AvatarConfig  (localStorage: eagles_avatar_v1)
+   - window.renderPowerProSVG(cfg, { pose:'portrait'|'stance'|'swing' })
+     pure inline SVG · zero photo bytes · zero external URLs
+   - 🎨 선수 꾸미기 tab in the player card, live preview, 🎲 랜덤 · 💾 저장
+   - wired to: lobby avatar, player-card avatar, Home Run Derby batter,
+     and every unit's hit celebration (StadiumView canvas sprite)
+   ============================================================ */
+(function initPowerProAvatar() {
+  'use strict';
+
+  const PP_STORE = 'eagles_avatar_v1';
+  const PP_KEYS = ['gender', 'capStyle', 'capColor', 'hairStyle', 'hairColor', 'eyeStyle', 'acc', 'uniformColor', 'shoeColor', 'batColor'];
+  const PP_OUT = '#152a52';
+  const PP_SKIN = '#ffe0c2';
+  const PP_OPTIONS = {
+    gender: [['boy', '👦 남자'], ['girl', '👧 여자']],
+    capStyle: [['front', '앞으로'], ['back', '뒤집어'], ['none', '안 씀']],
+    capColor: [['navy', '네이비'], ['orange', '오렌지'], ['red', '레드'], ['green', '그린'], ['black', '블랙'], ['sky', '하늘']],
+    hairStyle: [['short', '숏컷'], ['bangs', '일자 앞머리'], ['spiky', '삐죽 스포츠'], ['side', '가르마 옆머리'], ['curly', '뽀글 웨이브'], ['bob', '동글 단발'], ['ponytail', '포니테일'], ['twintail', '양갈래'], ['afro', '아프로']],
+    hairColor: [['black', '검정'], ['darkbrown', '진갈색'], ['chestnut', '밤색'], ['gold', '금발']],
+    eyeStyle: [['oval', '기본 세로 눈'], ['happy', '반짝 웃는 눈'], ['determined', '불꽃 투지 눈'], ['sharp', '날카로운 매눈'], ['round', '동글 순한 눈'], ['cool', '시크 반감은 눈']],
+    acc: [['none', '없음'], ['glasses', '안경'], ['headband', '머리띠'], ['bandage', '밴드'], ['sunglasses', '선글라스']],
+    uniformColor: [['orange-navy', '오렌지-네이비'], ['navy-white', '네이비-화이트'], ['red-white', '레드-화이트'], ['green-cream', '그린-크림'], ['black-gold', '블랙-골드']],
+    shoeColor: [['orange', '오렌지'], ['navy', '네이비'], ['red', '레드'], ['white', '화이트']],
+    batColor: [['wood', '나무'], ['black', '블랙'], ['gold', '골드']]
+  };
+  const PP_DEFAULT = { gender: 'boy', capStyle: 'front', capColor: 'navy', hairStyle: 'short', hairColor: 'darkbrown', eyeStyle: 'oval', acc: 'none', uniformColor: 'orange-navy', shoeColor: 'orange', batColor: 'wood' };
+
+  const PP_CAPS = {
+    navy: { main: '#1c3a6c', dark: '#12294e', brim: '#ff7a1f', brimD: '#d95e0c' },
+    orange: { main: '#ff7a1f', dark: '#d95e0c', brim: '#1c3a6c', brimD: '#12294e' },
+    red: { main: '#d93b36', dark: '#a72a26', brim: '#1c3a6c', brimD: '#12294e' },
+    green: { main: '#2f9e63', dark: '#1e7547', brim: '#1c3a6c', brimD: '#12294e' },
+    black: { main: '#2a2f3a', dark: '#151a23', brim: '#ff7a1f', brimD: '#d95e0c' },
+    sky: { main: '#5ab6ec', dark: '#2f86c4', brim: '#1c3a6c', brimD: '#12294e' }
+  };
+  const PP_HAIR = {
+    black: { main: '#23242c', hl: '#424455' },
+    darkbrown: { main: '#4a2f22', hl: '#734c36' },
+    chestnut: { main: '#8c4b24', hl: '#b96f3d' },
+    gold: { main: '#e3ad3f', hl: '#f9d87a' }
+  };
+  const PP_UNIS = {
+    'orange-navy': { main: '#ff7a1f', dark: '#d95e0c', accent: '#1c3a6c', hem: '#ffffff', emblem: '#ffffff' },
+    'navy-white': { main: '#1c3a6c', dark: '#12294e', accent: '#ffffff', hem: '#ffffff', emblem: '#ffffff' },
+    'red-white': { main: '#d93b36', dark: '#a72a26', accent: '#ffffff', hem: '#ffffff', emblem: '#ffffff' },
+    'green-cream': { main: '#2f9e63', dark: '#1e7547', accent: '#fff3d6', hem: '#fff3d6', emblem: '#fff3d6' },
+    'black-gold': { main: '#2a2f3a', dark: '#151a23', accent: '#e8b923', hem: '#e8b923', emblem: '#e8b923' }
+  };
+  const PP_SHOES = { orange: '#ff7a1f', navy: '#1c3a6c', red: '#d93b36', white: '#f2f5fb' };
+  const PP_BATS = {
+    wood: { main: '#dba26a', light: '#f4ca97', dark: '#b3743e' },
+    black: { main: '#2b2f3a', light: '#515870', dark: '#151a23' },
+    gold: { main: '#f0c235', light: '#ffe693', dark: '#b8860b' }
+  };
+  const PP_SWATCH = {
+    capColor: { navy: '#1c3a6c', orange: '#ff7a1f', red: '#d93b36', green: '#2f9e63', black: '#2a2f3a', sky: '#5ab6ec' },
+    hairColor: { black: '#23242c', darkbrown: '#4a2f22', chestnut: '#8c4b24', gold: '#e3ad3f' },
+    shoeColor: { orange: '#ff7a1f', navy: '#1c3a6c', red: '#d93b36', white: '#f2f5fb' },
+    batColor: { wood: '#dba26a', black: '#2b2f3a', gold: '#f0c235' },
+    uniformColor: { 'orange-navy': '#ff7a1f', 'navy-white': '#1c3a6c', 'red-white': '#d93b36', 'green-cream': '#2f9e63', 'black-gold': '#2a2f3a' }
+  };
+  const PP_FLAME = 'M16 5 C21 10 24 13 22 20 C21 17 19 16 18 15 C19 19 17 24 14 26 C11 24 8 21 9 17 C11 19 12 18 12 15 C12 12 14 8 16 5 Z';
+
+  /* ---------- config state ---------- */
+  function ppSanitize(raw) {
+    const out = {};
+    PP_KEYS.forEach(k => {
+      const v = raw && raw[k];
+      out[k] = PP_OPTIONS[k].some(o => o[0] === v) ? v : PP_DEFAULT[k];
+    });
+    return out;
+  }
+  function ppLoadStored() {
+    try { return JSON.parse(localStorage.getItem(PP_STORE) || 'null'); } catch (e) { return null; }
+  }
+  const ppCfg = ppSanitize(ppLoadStored());
+  function ppPersist() { try { localStorage.setItem(PP_STORE, JSON.stringify(ppCfg)); } catch (e) {} }
+  function ppHairCol(cfg) { return PP_HAIR[cfg.hairColor] || PP_HAIR.darkbrown; }
+  function ppUniform(cfg) { return PP_UNIS[cfg.uniformColor] || PP_UNIS['orange-navy']; }
+
+  /* ============================================================
+     SVG drawing parts (viewBox 0 0 220 220)
+     ============================================================ */
+  function ppStarPts(cx, cy, R, r, n, rot) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = (Math.PI * i) / n + (rot || 0);
+      const rr = i % 2 === 0 ? R : r;
+      pts.push((cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+
+  function ppBatSVG(colorKey, len) {
+    const b = PP_BATS[colorKey] || PP_BATS.wood;
+    const st = `stroke="${PP_OUT}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"`;
+    const hEnd = -len * 0.30;
+    let s = '';
+    // handle
+    s += `<rect x="-4.5" y="${hEnd}" width="9" height="${(-hEnd + 8).toFixed(1)}" rx="4.5" fill="${b.main}" ${st}/>`;
+    // knob
+    s += `<ellipse cx="0" cy="12" rx="9" ry="5" fill="${b.dark}" ${st}/>`;
+    // grip tape rings
+    for (let i = 0; i < 3; i++) s += `<line x1="-3.6" y1="${5 - i * 7}" x2="3.6" y2="${3 - i * 7}" stroke="${b.light}" stroke-width="2.2" stroke-linecap="round"/>`;
+    // barrel
+    s += `<path d="M-4.5,${hEnd.toFixed(1)} L-8,${(hEnd - 11).toFixed(1)} L-8.6,${-len + 16} Q-8.6,${-len} 0,${-len} Q8.6,${-len} 8.6,${-len + 16} L8,${(hEnd - 11).toFixed(1)} L4.5,${hEnd.toFixed(1)} Z" fill="${b.main}" ${st}/>`;
+    // highlight stripe
+    s += `<line x1="-3.6" y1="${(hEnd - 15).toFixed(1)}" x2="-4" y2="${-len + 15}" stroke="${b.light}" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>`;
+    return s;
+  }
+
+  function ppShoeSVG(main) {
+    const white = /^#f/i.test(main);
+    const lace = white ? '#9fb2cf' : '#ffffff';
+    const st = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
+    let s = '';
+    [-17, -6, 5, 15].forEach(x => { s += `<rect x="${x}" y="6.5" width="6.5" height="6.5" rx="2.4" fill="#1c3a6c"/>`; });
+    s += `<path d="M-22,3 Q-24,-9 -11,-11 L9,-12 Q21,-12 22,-1 Q22,7 15,8 L-16,8 Q-22,8 -22,3 Z" fill="${main}" ${st} stroke-width="5"/>`;
+    s += `<path d="M7,-12 Q22,-12 22,-1 Q22,7 14,8 L6,8 Z" fill="#ffffff" ${st} stroke-width="4.5"/>`;
+    s += `<path d="M-14,-4 L-1,-4" stroke="${lace}" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<path d="M-12,1 L1,1" stroke="${lace}" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<path d="M-20,1 Q-17,-4 -11,-5" fill="none" stroke="${white ? '#1c3a6c' : '#ffffff'}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+    return s;
+  }
+
+  function ppGloveSVG(uni) {
+    const st = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
+    let s = '';
+    s += `<rect x="-9" y="10" width="18" height="9" rx="4" fill="${uni.accent}" ${st} stroke-width="4.5"/>`;
+    s += `<path d="M-14,-2 Q-17,-16 -4,-18 Q8,-20 13,-11 Q17,-6 16,1 Q15,12 6,16 Q-5,19 -12,12 Q-16,5 -14,-2 Z" fill="#ffffff" ${st} stroke-width="5"/>`;
+    s += `<path d="M15,-3 Q25,-1 22,8 Q19,14 12,10" fill="#ffffff" ${st} stroke-width="4.5"/>`;
+    s += `<path d="M-4,-17 Q-6,-9 -4,-2" fill="none" stroke="${PP_OUT}" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>`;
+    s += `<path d="M4,-18 Q3,-10 5,-2" fill="none" stroke="${PP_OUT}" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>`;
+    s += `<rect x="-9" y="-9" width="12" height="9" rx="3" fill="#e3ecfa" ${st} stroke-width="2.4"/>`;
+    return s;
+  }
+
+  function ppTorsoSVG(uni) {
+    const st = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
+    let s = '';
+    s += `<path d="M84,124 Q110,116 136,124 Q150,128 152,144 L150,168 Q149,176 138,176 L82,176 Q71,176 70,168 L68,144 Q70,128 84,124 Z" fill="${uni.main}" ${st} stroke-width="5.5"/>`;
+    s += `<path d="M71.4,165 L148.6,165 L150,168 Q149,176 138,176 L82,176 Q71,176 70,168 Z" fill="${uni.hem}" ${st} stroke-width="4.5"/>`;
+    s += `<path d="M70,145 Q70,130 84,124 L93,127 Q81,132 79,148 Z" fill="${uni.accent}" ${st} stroke-width="4"/>`;
+    s += `<path d="M150,145 Q150,130 136,124 L127,127 Q139,132 141,148 Z" fill="${uni.accent}" ${st} stroke-width="4"/>`;
+    s += `<path d="M96,119 L124,119 L110,141 Z" fill="${uni.accent}" ${st} stroke-width="4"/>`;
+    s += `<path d="M103,120 L117,120 L110,131 Z" fill="#ffffff"/>`;
+    s += `<line x1="110" y1="140" x2="110" y2="165" stroke="${uni.accent}" stroke-width="3.6"/>`;
+    s += `<circle cx="110" cy="147" r="2.4" fill="${uni.hem}"/><circle cx="110" cy="156" r="2.4" fill="${uni.hem}"/><circle cx="110" cy="164" r="2.4" fill="${uni.hem}"/>`;
+    s += `<path d="${PP_FLAME}" transform="translate(113,136) scale(0.78)" fill="${uni.emblem}"/>`;
+    return s;
+  }
+
+  /* ---------- hair ---------- */
+  function ppHairBackSVG(cfg) {
+    const hs = cfg.hairStyle, c = ppHairCol(cfg);
+    const F = `fill="${c.main}" stroke="${PP_OUT}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+    const tie = `<ellipse cx="66" cy="100" rx="7.5" ry="10" transform="rotate(20 66 100)" fill="#ff7a1f" stroke="${PP_OUT}" stroke-width="4"/>`;
+    if (hs === 'bob') {
+      return `<path d="M51,90 Q48,46 110,44 Q172,46 169,90 L170,120 Q172,142 154,144 L66,144 Q48,142 50,120 Z" ${F}/>`;
+    }
+    if (hs === 'ponytail') {
+      return `<path d="M148,92 Q180,84 192,106 Q202,128 190,154 Q186,164 176,168 Q184,148 176,132 Q162,116 144,108 Z" ${F}/>`
+        + `<ellipse cx="158" cy="100" rx="8" ry="11" transform="rotate(-24 158 100)" fill="#ff7a1f" stroke="${PP_OUT}" stroke-width="4"/>`;
+    }
+    if (hs === 'twintail') {
+      const tail = `<path d="M66,96 Q34,92 28,118 Q24,140 34,160 Q40,146 52,136 Q62,124 68,110 Z" ${F}/>` + tie;
+      return `<g>${tail}</g><g transform="translate(220,0) scale(-1,1)">${tail}</g>`;
+    }
+    if (hs === 'afro') {
+      const puffs = [[110, 84, 52], [72, 66, 28], [148, 66, 28], [56, 96, 26], [164, 96, 26], [76, 118, 24], [144, 118, 24], [110, 42, 30]];
+      let s = `<circle cx="110" cy="86" r="60" ${F}/>`;
+      s += puffs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`).join('');
+      s += `<path d="M62,58 Q70,48 82,46" stroke="${c.hl}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/><path d="M140,46 Q152,50 158,60" stroke="${c.hl}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
+      return s;
+    }
+    if (hs === 'curly') {
+      return `<circle cx="57" cy="92" r="14" ${F}/><circle cx="163" cy="92" r="14" ${F}/>`;
+    }
+    return '';
+  }
+
+  function ppHairFrontSVG(cfg) {
+    const hs = cfg.hairStyle, c = ppHairCol(cfg), capOn = cfg.capStyle !== 'none';
+    const F = `fill="${c.main}" stroke="${PP_OUT}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+    const shine = (d) => `<path d="${d}" stroke="${c.hl}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/>`;
+    let s = '';
+    if (!capOn) {
+      if (hs === 'spiky') {
+        s += `<path d="M60,86 L48,58 L70,64 L80,32 L98,54 L112,24 L126,54 L144,34 L152,64 L172,56 L160,88 Q140,64 110,62 Q80,64 60,86 Z" ${F}/>`;
+      } else if (hs === 'curly') {
+        [[110, 48, 22], [86, 56, 16], [136, 56, 16], [66, 72, 14], [154, 72, 14], [110, 30, 14]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`; });
+      } else if (hs === 'afro') {
+        /* full puff comes from the back-hair layer */
+      } else {
+        s += `<path d="M60,90 Q56,42 110,40 Q164,42 160,90 Q150,70 110,68 Q70,70 60,90 Z" ${F}/>`;
+        if (hs === 'short') s += `<path d="M102,44 Q110,30 124,40 Q115,39 110,48 Z" ${F}/>`;
+        if (hs === 'side') s += `<path d="M100,42 Q128,32 146,48 Q122,42 104,54 Z" ${F}/>`;
+        if (hs === 'bob') s += shine('M82,58 Q100,50 122,52');
+        if (hs === 'ponytail') s += `<path d="M118,44 Q140,50 152,76" stroke="${c.hl}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".7"/>`;
+        if (hs === 'twintail') s += `<path d="M104,46 Q86,54 76,78" stroke="${c.hl}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M116,46 Q134,54 144,78" stroke="${c.hl}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".7"/>`;
+      }
+    }
+    if (hs === 'short') {
+      s += `<path d="M64,90 Q68,66 108,64 Q148,64 156,86 Q140,74 122,80 Q110,72 98,82 Q82,76 64,90 Z" ${F}/>`
+        + `<path d="M62,84 Q58,98 64,108 Q69,98 69,88 Z" ${F}/><path d="M158,84 Q162,98 156,108 Q151,98 151,88 Z" ${F}/>`
+        + shine('M88,76 Q100,70 114,72');
+    } else if (hs === 'bangs') {
+      s += `<path d="M62,88 Q64,60 110,60 Q156,60 158,88 L158,92 Q150,95 144,91 L140,94 Q132,96 126,90 L122,94 Q110,97 98,94 L94,90 Q88,96 80,94 L76,91 Q68,95 62,92 Z" ${F}/>`
+        + `<path d="M62,86 Q60,100 66,108 Q71,98 70,88 Z" ${F}/><path d="M158,86 Q160,100 154,108 Q149,98 150,88 Z" ${F}/>`
+        + shine('M86,72 Q108,68 130,70');
+    } else if (hs === 'spiky') {
+      s += `<path d="M60,90 L66,72 L74,84 L84,64 L94,82 L106,62 L114,82 L126,62 L134,84 L144,68 L150,84 L158,72 L160,92 Q150,82 138,84 L130,94 L120,84 L110,92 L100,84 L90,94 L80,84 L70,90 Z" ${F}/>`;
+    } else if (hs === 'side') {
+      s += `<path d="M118,62 Q86,62 62,92 Q66,72 88,62 Q104,56 118,62 Z" ${F}/>`
+        + `<path d="M118,62 Q140,62 156,86 Q142,70 122,68 Z" ${F}/>`
+        + `<path d="M62,86 Q58,100 64,108 Q69,98 69,88 Z" ${F}/>`
+        + `<path d="M96,68 Q78,78 68,94" stroke="${c.hl}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    } else if (hs === 'curly') {
+      [[72, 82, 13], [90, 73, 14], [110, 69, 15], [130, 73, 14], [148, 82, 13]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`; });
+      s += `<path d="M84,64 Q88,58 96,58" stroke="${c.hl}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    } else if (hs === 'bob') {
+      s += `<path d="M62,86 Q64,60 110,60 Q156,60 158,86 Q152,80 144,84 Q136,80 128,86 Q110,82 92,86 Q78,80 62,90 Z" ${F}/>`
+        + `<path d="M60,80 Q54,104 60,126 Q68,120 70,100 Q70,90 66,82 Z" ${F}/>`
+        + `<path d="M160,80 Q166,104 160,126 Q152,120 150,100 Q150,90 154,82 Z" ${F}/>`;
+    } else if (hs === 'ponytail') {
+      s += `<path d="M64,88 Q68,62 110,60 Q152,62 156,86 Q146,74 126,74 Q112,78 100,72 Q82,74 64,88 Z" ${F}/>`
+        + `<path d="M62,86 Q59,100 65,108 Q70,98 69,88 Z" ${F}/>`;
+    } else if (hs === 'twintail') {
+      s += `<path d="M62,86 Q66,60 110,60 Q154,60 158,86 Q146,78 132,82 Q122,76 110,82 Q98,76 88,82 Q74,78 62,90 Z" ${F}/>`
+        + `<path d="M62,86 Q59,100 65,108 Q70,98 69,88 Z" ${F}/><path d="M158,86 Q161,100 155,108 Q150,98 151,88 Z" ${F}/>`;
+    } else if (hs === 'afro') {
+      [[88, 72, 10], [110, 68, 11], [132, 72, 10]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`; });
+    }
+    return s;
+  }
+
+  /* ---------- cap ---------- */
+  function ppCapSVG(cfg) {
+    const style = cfg.capStyle;
+    if (style === 'none') return '';
+    const c = PP_CAPS[cfg.capColor] || PP_CAPS.navy;
+    const hair = ppHairCol(cfg);
+    const S = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
+    const flame = (tx, ty, sc, col, rot) => `<path d="${PP_FLAME}" transform="translate(${tx},${ty}) scale(${sc})${rot ? ` rotate(${rot} 16 16)` : ''}" fill="${col}"/>`;
+    const crown = `<path d="M56,88 C52,48 78,22 110,22 C142,22 168,48 164,86 C150,70 132,64 110,64 C88,64 70,70 56,88 Z" fill="${c.main}" ${S} stroke-width="5.5"/>`
+      + `<ellipse cx="111" cy="24" rx="8.5" ry="4.8" fill="${c.brim}" ${S} stroke-width="4"/>`
+      + `<path d="M109,27 C95,42 92,56 97,68" fill="none" stroke="${c.dark}" stroke-width="3" opacity=".9"/>`
+      + `<path d="M113,27 C127,42 130,56 125,68" fill="none" stroke="${c.dark}" stroke-width="3" opacity=".9"/>`;
+    if (style === 'front') {
+      /* 앞으로: curved visor sweeping across the front forehead + centred flame */
+      const visor = `<path d="M60,70 C74,82 146,82 160,70 C147,55 73,55 60,70 Z" fill="${c.brim}" ${S} stroke-width="5"/>`
+        + `<path d="M80,74 Q110,80 140,74" fill="none" stroke="${c.brimD}" stroke-width="2.6" opacity=".65"/>`
+        + `<path d="M76,67 Q110,60 144,67" fill="none" stroke="#ffffff" stroke-width="2.2" opacity=".35"/>`;
+      return `<g>${crown}${flame(94.5, 26, 0.95, '#ffffff')}${visor}</g>`;
+    }
+    /* 뒤집어(뒤로 쓰기): no side brim — iconic backward snapback arch cutout + strap across forehead */
+    const archGap = `<path d="M90,80 L90,68 Q90,51 110,51 Q130,51 130,68 L130,80 Z" fill="${hair.main}" ${S} stroke-width="4.5"/>`
+      + `<path d="M98,64 Q105,58 112,60" fill="none" stroke="${hair.hl}" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>`;
+    const strap = `<rect x="85" y="64" width="50" height="12" rx="6" fill="${c.brim}" ${S} stroke-width="4"/>`
+      + `<circle cx="110" cy="70" r="4.2" fill="${c.main}" ${S} stroke-width="3"/>`
+      + `<circle cx="93" cy="70" r="1.6" fill="${c.brimD}"/><circle cx="127" cy="70" r="1.6" fill="${c.brimD}"/>`;
+    return `<g>${crown}${archGap}${strap}${flame(101, 26, 0.72, c.brim)}</g>`;
+  }
+
+  /* ---------- face ---------- */
+  function ppFaceFeaturesSVG(cfg) {
+    const ink = '#1b2336';
+    const girl = cfg.gender === 'girl';
+    const eye = cfg.eyeStyle;
+    const browW = girl ? 3.2 : 4.4;
+    const gBrow = (eye === 'oval' || eye === 'round' || eye === 'happy')
+      ? `<path d="M-10,-17 Q0,-22 10,-16" fill="none" stroke="${ink}" stroke-width="${browW}" stroke-linecap="round"/>` : '';
+    let one = '';
+    if (eye === 'happy') {
+      one = `<path d="M-11,3 Q0,-13 11,3" fill="none" stroke="${ink}" stroke-width="5.6" stroke-linecap="round"/>`
+        + (girl ? `<path d="M-11,2 L-15,-2" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>` : '');
+    } else if (eye === 'determined') {
+      one = `<path d="M-14,-17 L11,-9" stroke="${ink}" stroke-width="5.6" stroke-linecap="round"/>`
+        + `<ellipse cx="0" cy="1" rx="10" ry="10.8" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.8"/>`
+        + `<ellipse cx="1" cy="1.8" rx="5.6" ry="7.4" fill="${ink}"/>`
+        + `<circle cx="-2.2" cy="-2.8" r="2" fill="#fff"/>`
+        + `<circle cx="2.2" cy="2.6" r="2.4" fill="#ffd84a"/>`;
+    } else if (eye === 'sharp') {
+      one = `<path d="M-15,-14 L12,-8" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`
+        + `<path d="M-13.5,-1 L-7,-8 L6,-8 L14,-1 L8,4.5 L-6,5.5 Z" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.6" stroke-linejoin="round"/>`
+        + `<ellipse cx="1.2" cy="-1" rx="3.6" ry="6.4" fill="${ink}" transform="rotate(-14 1.2 -1)"/>`
+        + `<circle cx="-0.8" cy="-3.4" r="1.6" fill="#fff"/>`
+        + `<path d="M-13.5,-1 L-18.5,-5" stroke="${PP_OUT}" stroke-width="3.6" stroke-linecap="round"/>`
+        + (girl ? `<path d="M-13,-3 L-18,-8" stroke="${PP_OUT}" stroke-width="3" stroke-linecap="round"/>` : '');
+    } else if (eye === 'round') {
+      one = `<circle cx="0" cy="0" r="11" fill="#ffffff" stroke="${PP_OUT}" stroke-width="4"/>`
+        + `<circle cx="0.6" cy="0.8" r="6.8" fill="${ink}"/>`
+        + `<circle cx="-2.6" cy="-2.6" r="3" fill="#fff"/>`
+        + `<circle cx="3.2" cy="3.6" r="1.7" fill="#fff" opacity=".95"/>`
+        + (girl ? `<path d="M-9,-7 L-14,-10 M-11,-3 L-16,-4" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : '');
+    } else if (eye === 'cool') {
+      one = `<path d="M-11.5,-3.5 L11.5,-6 Q11,7.5 0,9.5 Q-10,8 -11.5,-3.5 Z" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.6" stroke-linejoin="round"/>`
+        + `<ellipse cx="0.6" cy="1.8" rx="4.4" ry="5.8" fill="${ink}"/>`
+        + `<circle cx="-1.4" cy="0.2" r="1.7" fill="#fff"/>`
+        + `<path d="M-13.5,-4.5 L13.5,-6.5" stroke="${ink}" stroke-width="5.4" stroke-linecap="round"/>`
+        + `<path d="M-10,-15 L9,-14" stroke="${ink}" stroke-width="3.6" stroke-linecap="round" opacity=".9"/>`;
+    } else {
+      one = `<ellipse cx="0" cy="0" rx="9.5" ry="12.5" fill="#ffffff" stroke="${PP_OUT}" stroke-width="3.8"/>`
+        + `<ellipse cx="0.4" cy="0.8" rx="5.8" ry="9.2" fill="${ink}"/>`
+        + `<circle cx="-2.4" cy="-4" r="2.4" fill="#fff"/>`
+        + `<circle cx="2.2" cy="3.6" r="1.2" fill="#fff" opacity=".85"/>`
+        + (girl ? `<path d="M-8,-7 L-13,-10" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : '');
+    }
+    one = gBrow + one;
+    let s = '';
+    s += `<g transform="translate(88,99)">${one}</g>`;
+    s += `<g transform="translate(220,0) scale(-1,1)"><g transform="translate(88,99)">${one}</g></g>`;
+    s += `<ellipse cx="77" cy="114" rx="8.5" ry="5" fill="#ff9d8a" opacity="${girl ? 0.85 : 0.7}"/><ellipse cx="143" cy="114" rx="8.5" ry="5" fill="#ff9d8a" opacity="${girl ? 0.85 : 0.7}"/>`;
+    s += `<path d="M97,113 Q110,116 123,113 Q122,126 110,127.5 Q98,126 97,113 Z" fill="#7c2a21" stroke="${PP_OUT}" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<path d="M104,122.5 Q110,120 116,122.5 Q114,126.5 110,127 Q106,126.5 104,122.5 Z" fill="#ff7a70"/>`;
+    if (cfg.acc === 'bandage') {
+      s += `<g transform="rotate(-18 136 119)"><rect x="128" y="115.5" width="16" height="7" rx="3" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.8"/><rect x="132.5" y="111" width="7" height="16" rx="3" fill="#fff3d1" stroke="${PP_OUT}" stroke-width="2.8"/></g>`;
+    }
+    return s;
+  }
+
+  function ppHeadGroupSVG(cfg) {
+    const S = `stroke="${PP_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
+    let s = '';
+    const afro = cfg.hairStyle === 'afro';
+    if (!afro) {
+      s += `<ellipse cx="59" cy="97" rx="9" ry="11" fill="${PP_SKIN}" ${S} stroke-width="5"/><path d="M57,93 Q61,96 59,102" fill="none" stroke="${PP_OUT}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
+      s += `<ellipse cx="161" cy="97" rx="9" ry="11" fill="${PP_SKIN}" ${S} stroke-width="5"/><path d="M163,93 Q159,96 161,102" fill="none" stroke="${PP_OUT}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;
+    }
+    s += `<ellipse cx="110" cy="86" rx="50" ry="44" fill="${PP_SKIN}" ${S} stroke-width="5.5"/>`;
+    s += ppHairFrontSVG(cfg);
+    s += ppCapSVG(cfg);
+    if (cfg.acc === 'headband') {
+      s += `<path d="M62,84 Q110,64 158,84 L157,96 Q110,76 63,96 Z" fill="#ff7a1f" ${S} stroke-width="4.5"/>`;
+      s += `<path d="M66,88 Q110,69 154,88" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+    }
+    s += ppFaceFeaturesSVG(cfg);
+    if (cfg.acc === 'glasses') {
+      const gs = 'stroke="#33415c" stroke-width="3.2" stroke-linejoin="round"';
+      s += `<circle cx="88" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/><circle cx="132" cy="99" r="16" fill="rgba(255,255,255,0.22)" ${gs}/>`;
+      s += `<path d="M104,97 Q110,92 116,97" fill="none" ${gs}/>`;
+      s += `<path d="M72,97 L61,94 M148,97 L159,94" fill="none" ${gs}/>`;
+      s += `<path d="M79,93 Q84,88 91,88 M123,93 Q128,88 135,88" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/>`;
+    }
+    if (cfg.acc === 'sunglasses') {
+      s += `<rect x="70" y="89" width="36" height="20" rx="9" fill="#1a2233" stroke="${PP_OUT}" stroke-width="4" transform="rotate(-4 88 99)"/>`;
+      s += `<rect x="114" y="89" width="36" height="20" rx="9" fill="#1a2233" stroke="${PP_OUT}" stroke-width="4" transform="rotate(4 132 99)"/>`;
+      s += `<path d="M106,97 Q110,94 114,97" stroke="${PP_OUT}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+      s += `<path d="M70,98 L61,95 M150,98 L159,95" stroke="${PP_OUT}" stroke-width="4" stroke-linecap="round"/>`;
+      s += `<path d="M78,96 L86,93 M122,96 L130,93" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+    }
+    return s;
+  }
+
+  /* ---------- poses ---------- */
+  function ppFullInnerSVG(cfg, pose) {
+    const uni = ppUniform(cfg);
+    const shoe = PP_SHOES[cfg.shoeColor] || PP_SHOES.orange;
+    const swinging = pose === 'swing';
+    let s = '';
+    s += `<ellipse cx="110" cy="208" rx="60" ry="9" fill="rgba(10,20,40,0.16)"/>`;
+    s += ppHairBackSVG(cfg);
+    s += ppTorsoSVG(uni);
+    if (!swinging) s += `<g transform="translate(172,140) rotate(-60)">${ppBatSVG(cfg.batColor, 158)}</g>`;
+    s += `<g transform="translate(82,192) rotate(-6)">${ppShoeSVG(shoe)}</g><g transform="translate(138,192) rotate(6)">${ppShoeSVG(shoe)}</g>`;
+    if (swinging) {
+      s += `<path d="M90,168 Q182,174 214,94" fill="none" stroke="#ffe1ad" stroke-width="7" stroke-linecap="round" opacity="0.8"/>`;
+      s += `<path d="M110,172 Q176,170 206,110" fill="none" stroke="#ff8c2b" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`;
+    }
+    s += ppHeadGroupSVG(cfg);
+    if (swinging) {
+      s += `<g transform="translate(132,134) rotate(58)">${ppBatSVG(cfg.batColor, 96)}</g>`;
+      s += `<polygon points="${ppStarPts(205, 86, 12, 4.2, 4, 0.35)}" fill="#ffe23a" stroke="#ff8c2b" stroke-width="2.5" stroke-linejoin="round"/>`;
+      s += `<circle cx="191" cy="101" r="2.6" fill="#ffe23a"/><circle cx="196" cy="68" r="2.2" fill="#ffe23a"/><circle cx="214" cy="104" r="2" fill="#ffe23a"/>`;
+      s += `<g transform="translate(140,132) rotate(24)">${ppGloveSVG(uni)}</g>`;
+      s += `<g transform="translate(50,150) rotate(-14)">${ppGloveSVG(uni)}</g>`;
+    } else {
+      s += `<g transform="translate(50,152) rotate(-12)">${ppGloveSVG(uni)}</g>`;
+      s += `<g transform="translate(176,133) rotate(24)">${ppGloveSVG(uni)}</g>`;
+    }
+    return s;
+  }
+
+  let ppClipSeq = 0;
+  function ppPortraitInnerSVG(cfg) {
+    const id = 'ppclip' + (++ppClipSeq);
+    const uni = ppUniform(cfg);
+    let s = '';
+    s += `<defs><clipPath id="${id}"><circle cx="110" cy="110" r="108"/></clipPath></defs>`;
+    s += `<g clip-path="url(#${id})">`;
+    s += `<rect x="0" y="0" width="220" height="220" fill="#12294e"/>`;
+    for (let i = 0; i < 12; i++) {
+      const a = (Math.PI * 2 * i) / 12 + 0.13;
+      const x1 = (110 + Math.cos(a) * 30).toFixed(1), y1 = (104 + Math.sin(a) * 30).toFixed(1);
+      const x2 = (110 + Math.cos(a) * 170).toFixed(1), y2 = (104 + Math.sin(a) * 170).toFixed(1);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f4278" stroke-width="24" opacity="0.85"/>`;
+    }
+    s += `<circle cx="110" cy="104" r="74" fill="#16305c" opacity="0.55"/>`;
+    s += `<circle cx="110" cy="110" r="105" fill="none" stroke="#ff8c2b" stroke-width="7" opacity="0.95"/>`;
+    [[36, 50, 3], [182, 56, 2.6], [30, 128, 2.4], [190, 120, 3], [58, 30, 2.2], [164, 32, 2.4]].forEach(([x, y, r]) => {
+      s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity=".6"/>`;
+    });
+    s += `<g transform="translate(110,112) scale(1.24) translate(-110,-86)">`;
+    s += ppHairBackSVG(cfg);
+    s += ppTorsoSVG(uni);
+    s += ppHeadGroupSVG(cfg);
+    s += `</g>`;
+    s += `<path d="M0,197 Q110,174 220,197 L220,220 L0,220 Z" fill="#ff7a1f"/>`;
+    s += `<path d="M0,197 Q110,174 220,197" fill="none" stroke="#ffd76a" stroke-width="4"/>`;
+    s += `</g>`;
+    return s;
+  }
+
+  function renderPowerProSVG(cfgIn, opts) {
+    const cfg = ppSanitize(cfgIn);
+    opts = opts || {};
+    const pose = opts.pose === 'stance' || opts.pose === 'swing' ? opts.pose : 'portrait';
+    const inner = pose === 'portrait' ? ppPortraitInnerSVG(cfg) : ppFullInnerSVG(cfg, pose);
+    const dim = opts.standalone ? ' width="220" height="220"' : ' width="100%" height="100%"';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"${dim} class="pp-svg" data-pp-pose="${pose}" role="img" aria-label="파워프로 스타일 야구 선수 캐릭터">${inner}</svg>`;
+  }
+  window.renderPowerProSVG = renderPowerProSVG;
+
+  /* ============================================================
+     AvatarConfig (live, persisted to localStorage: eagles_avatar_v1)
+     ============================================================ */
+  const AvatarConfig = {
+    OPTIONS: PP_OPTIONS,
+    DEFAULTS: Object.assign({}, PP_DEFAULT),
+    get() { return Object.assign({}, ppCfg); },
+    set(patch) { ppPatch(patch, true); return Object.assign({}, ppCfg); },
+    save() { ppPersist(); return Object.assign({}, ppCfg); },
+    reload() { Object.assign(ppCfg, ppSanitize(ppLoadStored())); ppRefreshUI(); return Object.assign({}, ppCfg); },
+    random() {
+      const r = {};
+      PP_KEYS.forEach(k => { r[k] = PP_OPTIONS[k][Math.floor(Math.random() * PP_OPTIONS[k].length)][0]; });
+      ppPatch(r, true);
+      return Object.assign({}, ppCfg);
+    },
+    toSVG(opts) { return renderPowerProSVG(ppCfg, opts); }
+  };
+  PP_KEYS.forEach(k => Object.defineProperty(AvatarConfig, k, {
+    get() { return ppCfg[k]; },
+    set(v) { ppPatch({ [k]: v }, true); },
+    enumerable: true
+  }));
+  window.AvatarConfig = AvatarConfig;
+
+  function ppPatch(patch, silent) {
+    if (!patch || typeof patch !== 'object') return;
+    let changed = false;
+    if (patch.gender && patch.gender !== ppCfg.gender && !('hairStyle' in patch)) {
+      if (patch.gender === 'girl' && ppCfg.hairStyle === 'short') { ppCfg.hairStyle = 'ponytail'; changed = true; }
+      else if (patch.gender === 'boy' && ppCfg.hairStyle === 'ponytail') { ppCfg.hairStyle = 'short'; changed = true; }
+    }
+    PP_KEYS.forEach(k => {
+      if (k in patch && PP_OPTIONS[k].some(o => o[0] === patch[k]) && ppCfg[k] !== patch[k]) { ppCfg[k] = patch[k]; changed = true; }
+    });
+    if (!changed) return;
+    ppPersist();
+    ppRefreshUI();
+    if (!silent) ppFlashSaved();
+  }
+
+  /* ============================================================
+     Customizer DOM (🎨 선수 꾸미기 tab inside #player-card-modal)
+     ============================================================ */
+  let ppTab = 'record';
+  let ppSavedTimer = 0;
+
+  function ppInjectCSS() {
+    if (document.getElementById('pp-style')) return;
+    const st = document.createElement('style');
+    st.id = 'pp-style';
+    st.textContent = `
+.avatar-clip svg.pp-svg,.pp-prev-big svg.pp-svg,.pp-prev-circle svg.pp-svg{width:100%;height:100%;display:block;}
+#pc-body[hidden],#pc-custom[hidden]{display:none !important;}
+.pc-tabs{display:flex;gap:8px;padding:8px 16px 0;background:linear-gradient(180deg,#0b1930,#132645);flex:none;}
+.pc-tab{min-height:46px;padding:0 18px;border-radius:14px 14px 0 0;font-weight:900;font-size:15.5px;font-family:inherit;color:#cbd5e1;background:rgba(255,255,255,.09);border:2px solid transparent;border-bottom:none;cursor:pointer;transition:transform .08s;}
+.pc-tab:active{transform:scale(.96);}
+.pc-tab.on{background:#fffaf3;color:#0b1930;border-color:#ff8c2b;}
+#pc-custom{overflow:auto;padding:12px 16px 18px;display:flex;flex-direction:column;gap:12px;background:#fffaf3;}
+.pp-stage{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(180deg,#fff7ed,#ffffff);border:2px solid #fdba74;border-radius:18px;padding:10px 14px;}
+.pp-prev-big{width:172px;height:172px;flex:none;border-radius:16px;border:2.5px solid #93c5fd;overflow:hidden;background:radial-gradient(circle at 50% 38%,#e0f2fe 0%,#bae6fd 62%,#7dd3fc 100%);}
+.pp-stage-info{display:flex;flex-direction:column;gap:8px;flex:1;min-width:190px;}
+.pp-prev-circle{width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid #ff8c2b;background:#132645;flex:none;box-shadow:0 0 0 2.5px #fffaf3,0 4px 10px rgba(0,0,0,.2);}
+.pp-name{font-weight:900;color:#0b1930;font-size:17px;}
+.pp-saved{font-size:13px;font-weight:900;color:#15803d;min-height:18px;margin-top:2px;}
+.pp-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.pp-btn{min-height:48px;padding:0 18px;border-radius:14px;font-weight:900;font-size:15.5px;font-family:inherit;cursor:pointer;border:2px solid #cbd5e1;background:#fff;color:#0b1930;touch-action:manipulation;transition:transform .08s;}
+.pp-btn:active{transform:translateY(2px);}
+.pp-btn.rand{background:linear-gradient(180deg,#fef08a,#facc15);border-color:#eab308;box-shadow:0 3px 0 #ca8a04;}
+.pp-btn.save{background:linear-gradient(180deg,#ff9a3d,#ff6a00);border-color:#c2410c;color:#fff;box-shadow:0 3px 0 #b84a00;}
+.pp-tip{font-size:12.5px;font-weight:800;color:#64748b;line-height:1.45;}
+.pp-group{display:flex;flex-direction:column;gap:6px;}
+.pp-lab{font-weight:900;font-size:14.5px;color:#0b1930;display:flex;align-items:center;gap:6px;}
+.pp-lab small{color:#c2410c;font-weight:900;font-size:12px;background:#ffedd5;border:1.5px solid #fdba74;border-radius:999px;padding:1px 8px;}
+.pp-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.pp-chip{min-height:46px;padding:0 15px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;color:#1e293b;font-weight:900;font-size:14.5px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation;transition:transform .08s;box-shadow:0 2px 0 #e2e8f0;}
+.pp-chip:active{transform:scale(.95);}
+.pp-chip.on{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#b84a00;box-shadow:0 3px 0 #b84a00;}
+.pp-swatch{width:15px;height:15px;border-radius:50%;border:2px solid #152a52;display:inline-block;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);}
+`;
+    document.head.appendChild(st);
+  }
+
+  function ppChipHTML(key, val, label) {
+    const sw = PP_SWATCH[key] && PP_SWATCH[key][val];
+    const dot = sw ? `<span class="pp-swatch" style="background:${sw}"></span>` : '';
+    return `<button type="button" class="pp-chip" data-ppkey="${key}" data-ppval="${val}" aria-pressed="false">${dot}${label}</button>`;
+  }
+  function ppCustomizerHTML() {
+    const groups = [
+      ['gender', '👦👧 성별', ''],
+      ['capStyle', '🧢 모자 쓰는 법', ''],
+      ['capColor', '🎨 모자 색', ''],
+      ['hairStyle', '💇 헤어스타일', '9가지'],
+      ['hairColor', '🎨 머리색', ''],
+      ['eyeStyle', '👀 눈매', '6가지 표정'],
+      ['acc', '✨ 액세서리', ''],
+      ['uniformColor', '👕 유니폼', ''],
+      ['shoeColor', '👟 신발', ''],
+      ['batColor', '🏏 배트', '']
+    ];
+    const gHtml = groups.map(([key, lab, sub]) => {
+      const chips = PP_OPTIONS[key].map(([val, label]) => ppChipHTML(key, val, label)).join('');
+      return `<div class="pp-group" data-ppgroup="${key}"><div class="pp-lab">${lab}${sub ? ` <small>${sub}</small>` : ''}</div><div class="pp-chips">${chips}</div></div>`;
+    }).join('');
+    return `
+      <div class="pp-stage">
+        <div class="pp-prev-big" id="pp-prev-big" aria-label="전신 미리보기"></div>
+        <div class="pp-stage-info">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="pp-prev-circle" id="pp-prev-portrait" aria-label="얼굴 미리보기"></div>
+            <div>
+              <div class="pp-name" id="pp-name">내 선수</div>
+              <div class="pp-saved" id="pp-saved">모든 변경은 자동 저장돼요</div>
+            </div>
+          </div>
+          <div class="pp-actions">
+            <button type="button" class="pp-btn rand" id="pp-rand-btn">🎲 랜덤</button>
+            <button type="button" class="pp-btn save" id="pp-save-btn">💾 저장</button>
+          </div>
+          <div class="pp-tip">💡 고르는 즉시 로비 아바타 · 선수 기록 카드 · 홈런 더비 타석에 반영되고 자동 저장돼요!</div>
+        </div>
+      </div>
+      ${gHtml}`;
+  }
+
+  function ppFlashSaved(msg) {
+    const el = document.getElementById('pp-saved');
+    if (!el) return;
+    el.textContent = msg || '저장 완료! ✓';
+    clearTimeout(ppSavedTimer);
+    ppSavedTimer = setTimeout(() => { const e2 = document.getElementById('pp-saved'); if (e2) e2.textContent = '모든 변경은 자동 저장돼요'; }, 1800);
+  }
+
+  function ppEnsureDOM() {
+    const card = document.querySelector('#player-card-modal .pc-card');
+    if (!card) return;
+    if (!document.getElementById('pc-tabs')) {
+      const tabs = document.createElement('div');
+      tabs.id = 'pc-tabs'; tabs.className = 'pc-tabs'; tabs.setAttribute('role', 'tablist');
+      tabs.innerHTML = `<button type="button" class="pc-tab" data-pctab="record" role="tab">📊 선수 기록</button><button type="button" class="pc-tab" data-pctab="custom" role="tab">🎨 선수 꾸미기</button>`;
+      const head = card.querySelector('.pc-head');
+      if (head) head.insertAdjacentElement('afterend', tabs);
+      tabs.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pctab]');
+        if (!b) return;
+        ppSetTab(b.getAttribute('data-pctab'));
+        try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (err) {}
+      });
+    }
+    if (!document.getElementById('pc-custom')) {
+      const sec = document.createElement('div');
+      sec.id = 'pc-custom'; sec.hidden = true; sec.setAttribute('role', 'tabpanel');
+      sec.innerHTML = ppCustomizerHTML();
+      const body = card.querySelector('#pc-body');
+      if (body) body.insertAdjacentElement('afterend', sec);
+      sec.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-ppkey]');
+        if (chip) {
+          const k = chip.getAttribute('data-ppkey'), v = chip.getAttribute('data-ppval');
+          ppPatch({ [k]: v }, false);
+          try { if (typeof SFX !== 'undefined' && SFX.swoosh) SFX.swoosh(); } catch (err) {}
+          return;
+        }
+        if (e.target.closest('#pp-rand-btn')) {
+          AvatarConfig.random();
+          ppFlashSaved('랜덤 선수 완성! 🎲');
+          try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (err) {}
+          return;
+        }
+        if (e.target.closest('#pp-save-btn')) {
+          ppPersist();
+          ppFlashSaved('저장 완료! ✓');
+          try { if (typeof SFX !== 'undefined' && SFX.star) SFX.star(); } catch (err) {}
+        }
+      });
+    }
+  }
+
+  function ppSetTab(tab) {
+    ppTab = tab === 'custom' ? 'custom' : 'record';
+    const body = document.getElementById('pc-body');
+    const sec = document.getElementById('pc-custom');
+    if (body) body.hidden = ppTab !== 'record';
+    if (sec) sec.hidden = ppTab !== 'custom';
+    document.querySelectorAll('#pc-tabs [data-pctab]').forEach(b => {
+      const on = b.getAttribute('data-pctab') === ppTab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (ppTab === 'custom') ppRefreshUI();
+  }
+
+  function ppRefreshUI() {
+    const lob = document.querySelector('#lobby-avatar-btn .avatar-clip');
+    if (lob) lob.innerHTML = renderPowerProSVG(ppCfg, { pose: 'portrait' });
+    const pc = document.querySelector('#player-card-modal .pc-avatar .avatar-clip');
+    if (pc) pc.innerHTML = renderPowerProSVG(ppCfg, { pose: 'portrait' });
+    const big = document.getElementById('pp-prev-big');
+    if (big) big.innerHTML = renderPowerProSVG(ppCfg, { pose: 'stance' });
+    const prt = document.getElementById('pp-prev-portrait');
+    if (prt) prt.innerHTML = renderPowerProSVG(ppCfg, { pose: 'portrait' });
+    const nm = document.getElementById('pp-name');
+    if (nm) nm.textContent = `${save.player.name} ${save.player.num}`;
+    document.querySelectorAll('#pc-custom [data-ppkey]').forEach(ch => {
+      const on = ppCfg[ch.getAttribute('data-ppkey')] === ch.getAttribute('data-ppval');
+      ch.classList.toggle('on', on);
+      ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- patch PlayerCard.render to add the customizer tab ---------- */
+  if (typeof PlayerCard !== 'undefined' && PlayerCard && typeof PlayerCard.render === 'function') {
+    const ppOrigPCDraw = PlayerCard.render;
+    PlayerCard.render = function () {
+      ppOrigPCDraw.call(this);
+      ppEnsureDOM();
+      ppSetTab(ppTab);
+      ppRefreshUI();
+    };
+  }
+
+  /* ============================================================
+     StadiumView canvas sprites — customized kid at bat in
+     HR Derby + every unit's hit celebration (capsule pitcher too)
+     ============================================================ */
+  const ppSpriteCache = new Map();
+  const ppSpriteSeq = [];
+  function ppSpriteFor(cfg, pose) {
+    const key = pose + '|' + PP_KEYS.map(k => cfg[k]).join('|');
+    let sp = ppSpriteCache.get(key);
+    if (sp) return sp;
+    const svg = renderPowerProSVG(cfg, { pose: pose, standalone: true });
+    let url = '', isBlob = false;
+    try {
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      url = URL.createObjectURL(blob); isBlob = true;
+    } catch (e) {
+      url = ['data:', 'image/svg+xml;charset=utf-8,', encodeURIComponent(svg)].join('');
+    }
+    const img = new Image();
+    sp = { img: img, url: url, isBlob: isBlob, ready: false, failed: false, pose: pose };
+    img.onload = function () { sp.ready = true; };
+    img.onerror = function () { sp.failed = true; };
+    img.src = url;
+    ppSpriteCache.set(key, sp);
+    ppSpriteSeq.push(key);
+    while (ppSpriteSeq.length > 24) {
+      const oldKey = ppSpriteSeq.shift();
+      const old = ppSpriteCache.get(oldKey);
+      if (old) {
+        ppSpriteCache.delete(oldKey);
+        try { if (old.isBlob) URL.revokeObjectURL(old.url); } catch (e) {}
+      }
+    }
+    return sp;
+  }
+
+  if (typeof StadiumView !== 'undefined' && StadiumView.prototype) {
+    const ppOrigDrawBatter = StadiumView.prototype._drawBatter;
+    StadiumView.prototype._drawBatter = function () {
+      const g = this.geo(), s = g.s, ctx = this.ctx;
+      const x = g.batterX, y = g.groundY;
+      const swinging = this.swingT >= 0 && this.swingT <= this.swingDur + 0.14;
+      const spStance = ppSpriteFor(ppCfg, 'stance');
+      const spSwing = ppSpriteFor(ppCfg, 'swing');
+      const sp = (swinging && spSwing.ready) ? spSwing : (spStance.ready ? spStance : null);
+      if (!sp) { ppOrigDrawBatter.call(this); return; }
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(x, y + 2 * s, 30 * s, 6 * s, 0, 0, 6.283); ctx.fill();
+      const box = (this.mode === 'derby' ? 126 : 106) * s;
+      const pop = swinging ? 1.06 : 1;
+      const bw = box * pop, bh = box * pop;
+      const left = x - bw / 2 + 2 * s;
+      const top = y + 2 * s - bh * (206 / 220);
+      ctx.drawImage(sp.img, left, top, bw, bh);
+      this._ppPose = sp.pose;
+      window.__ppLastBatter = { pose: sp.pose, mode: this.mode, t: (window.performance && performance.now) ? performance.now() : Date.now() };
+      ctx.restore();
+    };
+
+    /* matching Power Pro–style capsule-head pitcher (simple canvas shapes) */
+    StadiumView.prototype._drawPitcher = function () {
+      const ctx = this.ctx, g = this.geo(), s = g.s;
+      const x = g.pitcherX, y = g.pitcherFootY;
+      let pp = -1; if (this.pitchAnim >= 0) pp = this.pitchAnim / this.pitchAnimDur;
+      let armA = 0.7;
+      if (pp >= 0) {
+        if (pp < 0.4) armA = -0.9 - (pp / 0.4) * 0.6;
+        else if (pp < 0.78) armA = -1.5 + ((pp - 0.4) / 0.38) * 4.0;
+        else armA = 2.5;
+      }
+      const rr = (rx, ry, w, h, r) => { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(rx + r, ry); ctx.arcTo(rx + w, ry, rx + w, ry + h, r); ctx.arcTo(rx + w, ry + h, rx, ry + h, r); ctx.arcTo(rx, ry + h, rx, ry, r); ctx.arcTo(rx, ry, rx + w, ry, r); ctx.closePath(); };
+      ctx.save(); ctx.translate(x, y);
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 2 * s, 24 * s, 5.5 * s, 0, 0, 6.283); ctx.fill();
+      // floating cleats
+      ctx.fillStyle = '#1c3a6c'; rr(-19 * s, -4 * s, 15 * s, 7 * s, 3.2 * s); ctx.fill(); rr(5 * s, -5 * s, 15 * s, 7 * s, 3.2 * s); ctx.fill();
+      ctx.fillStyle = '#ffffff'; rr(-7.5 * s, -4 * s, 5 * s, 7 * s, 2.2 * s); ctx.fill(); rr(16 * s, -5 * s, 4.5 * s, 7 * s, 2.2 * s); ctx.fill();
+      // torso — navy jersey with orange trim
+      const tg = ctx.createLinearGradient(0, -56 * s, 0, -14 * s); tg.addColorStop(0, '#27508f'); tg.addColorStop(1, '#16305c');
+      ctx.fillStyle = tg; rr(-16 * s, -56 * s, 32 * s, 46 * s, 13 * s); ctx.fill();
+      ctx.strokeStyle = '#ff7a1f'; ctx.lineWidth = 3.5 * s; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-15 * s, -30 * s); ctx.lineTo(15 * s, -30 * s); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(8 * s, -42 * s, 3.4 * s, 0, 6.283); ctx.fill();
+      // floating glove (fielding hand, tucked at hip)
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#152a52'; ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.arc(-25 * s, -28 * s, 8.5 * s, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff7a1f'; rr(-31 * s, -21 * s, 12 * s, 5 * s, 2.4 * s); ctx.fill();
+      // capsule head
+      ctx.fillStyle = '#ffe0c2'; ctx.strokeStyle = '#152a52'; ctx.lineWidth = 3.2 * s;
+      ctx.beginPath(); ctx.ellipse(-1 * s, -70 * s, 17 * s, 15.5 * s, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+      // cap (navy crown + orange brim facing the batter = left)
+      ctx.fillStyle = '#1c3a6c';
+      ctx.beginPath(); ctx.ellipse(-1 * s, -79 * s, 18 * s, 10 * s, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff7a1f'; rr(-27 * s, -81 * s, 20 * s, 5 * s, 2.5 * s); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(2 * s, -83 * s, 2.6 * s, 0, 6.283); ctx.fill();
+      // eye dot
+      ctx.fillStyle = '#1b2336'; ctx.beginPath(); ctx.ellipse(-9 * s, -68 * s, 2 * s, 3.4 * s, 0, 0, 6.283); ctx.fill();
+      // throwing glove (moves with pitch)
+      const gx = Math.cos(armA) * 29 * s, gy = -48 * s + Math.sin(armA) * 26 * s;
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#152a52'; ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.arc(gx, gy, 8.5 * s, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    };
+  }
+
+  /* ---------- wiring + init ---------- */
+  ppInjectCSS();
+  ppRefreshUI();
+  // warm sprite cache so the first swing never waits for image decode
+  try { ppSpriteFor(ppCfg, 'stance'); ppSpriteFor(ppCfg, 'swing'); } catch (e) {}
+
+  /* ---------- QA / debug hook ---------- */
+  if (window.__eagles) {
+    window.__eagles.avatar = function () {
+      const q = (sel) => !!document.querySelector(sel);
+      const sec = document.getElementById('pc-custom');
+      let stored = null;
+      try { stored = localStorage.getItem(PP_STORE); } catch (e) {}
+      return {
+        cfg: Object.assign({}, ppCfg),
+        stored: stored,
+        lobbySvg: q('#lobby-avatar-btn .avatar-clip svg.pp-svg'),
+        pcAvatarSvg: q('#player-card-modal .pc-avatar .avatar-clip svg.pp-svg'),
+        tabs: q('#pc-tabs'),
+        customVisible: !!(sec && !sec.hidden),
+        previewBig: q('#pp-prev-big svg.pp-svg'),
+        previewPortrait: q('#pp-prev-portrait svg.pp-svg'),
+        chipCount: document.querySelectorAll('#pc-custom [data-ppkey]').length,
+        sprites: Array.from(ppSpriteCache.values()).map(sp => ({ pose: sp.pose, ready: sp.ready, failed: sp.failed })),
+        lastBatter: window.__ppLastBatter || null
+      };
+    };
+  }
+})();
+
 })();
 </script>
 </body>
