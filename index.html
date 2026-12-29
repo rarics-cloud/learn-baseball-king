@@ -2664,6 +2664,48 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
     height:46px !important;
     flex:none !important;
   }
+
+  /* 11) v5.7.8: Player Record & Customizer Modal phone-portrait polish! */
+  #player-card-modal{padding:max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom)) !important;}
+  .pc-sheet{width:100% !important;max-width:100% !important;max-height:94vh !important;border-radius:18px !important;}
+  .pc-head{padding:10px 12px !important;}
+  .pc-tabs{padding:0 10px !important;gap:6px !important;}
+  .pc-tab{padding:8px 12px !important;font-size:14px !important;}
+  #pc-hero{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:10px !important;
+    padding:10px 12px !important;
+  }
+  .pc-hero-ava{width:76px !important;height:76px !important;}
+  .pc-hero-info{flex:1 1 calc(100% - 92px) !important;gap:4px !important;}
+  .pc-hero-name{font-size:19px !important;}
+  .pc-hero-stars,.v54-stars,.pc-champ-stars,.pc-champ-txt{color:#b45309 !important;font-weight:900 !important;}
+  .pc-hero-grades{gap:5px !important;}
+  .pc-hero-trophy{
+    margin-left:0 !important;
+    width:100% !important;
+    flex-direction:row !important;
+    justify-content:center !important;
+    gap:6px !important;
+    padding-top:6px !important;
+    border-top:1px dashed #fdba74 !important;
+    font-size:13px !important;
+  }
+  .pc-hero-trophy b{font-size:16px !important;}
+  #pc-body{padding:10px 10px 16px !important;}
+  .pc-scout-wrap,.scout-table-wrap{overflow-x:auto !important;max-width:100% !important;}
+  .pc-scout-table,.scout-table{font-size:11.5px !important;width:100% !important;}
+  .pc-scout-table th,.pc-scout-table td,.scout-table th,.scout-table td{padding:5px 3px !important;word-break:keep-all !important;}
+  /* Player record inputs never clip right edge */
+  #pc-body .pc-field,#pc-body .pc-form-row,#pc-body label{max-width:100% !important;min-width:0 !important;box-sizing:border-box !important;}
+  #pc-body input[type="text"],#pc-body input[type="number"],#pc-body textarea{max-width:100% !important;min-width:0 !important;width:100% !important;box-sizing:border-box !important;}
+  .pc-hero-stars .v54-champ-stars .v54-champ-txt{color:#b45309 !important;}
+  .pc-hero-stars .v54-champ-stars.zero .v54-champ-txt{color:#64748b !important;}
+  /* Player customizer grid stacks nicely on phone */
+  .pp-cust-wrap,.pc-cust-grid,.pp-layout{display:flex !important;flex-direction:column !important;gap:10px !important;}
+  .pp-opt-grid,.pc-opt-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important;}
 }
 </style>
 <script src="data/5-1.js"></script>
@@ -16806,7 +16848,9 @@ return QRCode;
 .v54-champ-stars.compact .v54-star-x{font-size:14px;font-weight:900;color:#ffe08a;margin-left:1px;}
 .pc-hero-stars{margin:1px 0 2px;min-height:20px;}
 .pc-hero-stars .v54-champ-stars .v54-star{width:22px;height:22px;}
-.pc-hero-stars .v54-champ-stars .v54-champ-txt{font-size:12px;color:#ffe08a;}
+.pc-hero-stars .v54-champ-stars .v54-champ-txt{font-size:12px;color:#b45309;}
+.pc-hero-stars .v54-champ-stars.zero .v54-champ-txt{color:#64748b;}
+.pc-hero-stars .v54-champ-stars.zero .v54-star-empty{color:#94a3b8;}
 .v54-champ-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;min-height:34px;}
 .v54-champ-chip .v54-champ-stars .v54-star{width:17px;height:17px;}
 .v54-champ-chip .v54-champ-stars .v54-champ-txt{font-size:11px;}
