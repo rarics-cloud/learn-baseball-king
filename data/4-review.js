@@ -1686,7 +1686,7 @@
       '<div class="cc-title"><span class="badge">1단원 개념 ①</span> ✖️ 세 자리 수 × 두 자리 수 &amp; ➗ 검산</div>' +
       '<div class="viz-box r4-viz2">' +
         '<div class="r4-col-mul" aria-label="세로 곱셈 예시">' +
-          '<pre>      246\n  ×    35\n —————————\n     1 230   ← 246 × 5\n    7 380    ← 246 × 30  (0 하나 꼭!)\n —————————\n    8 610</pre>' +
+          '<pre>    246\n  ×  35\n ───────\n  1 230   ← 246 × 5\n  7 380   ← 246 × 30  (0 하나 꼭!)\n ───────\n  8 610</pre>' +
         '</div>' +
         '<div class="r4-col-rule">' +
           '<div class="r4-rule-card"><b>① 십의 자리 끼리</b><span>246 × 30 = 7,380</span></div>' +
@@ -1710,26 +1710,33 @@
     var cur = 0;
     function draw() {
       var pr = R1_PRESETS[cur], a = pr.a, b = pr.b, groups = Math.floor(a / b), rem = a % b;
-      var BW = 104, GAP = 10, X0 = 12, Y0 = 16, BH = 130;
+      /* v5.7.9: geometry — every dot sits cleanly INSIDE its own dashed box with >=10 units margin.
+         Before [묶기 ▶] the apples rest in a neat 2-row tray above the boxes (never on a border);
+         after [묶기 ▶] they fly into centered 3-col (group) / 2-col (remainder) slots. */
+      var BW = 104, GAP = 10, X0 = 12, Y0 = 84, BH = 120, VW = 560, VH = 238;
       var boxX = function (i) { return X0 + i * (BW + GAP); };
       var slotPos = function (i, s) {
         var col = s % 3, row = Math.floor(s / 3);
-        return { x: boxX(i) + 18 + col * 32, y: Y0 + 36 + row * 42 };
+        return { x: boxX(i) + 22 + col * 30, y: Y0 + (row === 0 ? 42 : 78) };
       };
-      var remX = boxX(groups) + 2;
-      var remPos = function (s) { return { x: remX + 22 + (s % 2) * 34, y: Y0 + 38 + Math.floor(s / 2) * 36 }; };
-      var startPos = function (k) { var cols = 8; return { x: 40 + (k % cols) * 62, y: 32 + Math.floor(k / cols) * 44 }; };
+      var remX = boxX(groups) + 2, remW = VW - remX - 12;
+      var remPos = function (s) {
+        var rows = Math.max(1, Math.ceil(rem / 2));
+        var row = Math.floor(s / 2), col = s % 2;
+        return { x: remX + remW / 2 + (col === 0 ? -17 : 17), y: Y0 + BH / 2 + (row - (rows - 1) / 2) * 38 };
+      };
+      var startPos = function (k) { var cols = 12; return { x: 30 + (k % cols) * 46, y: 26 + Math.floor(k / cols) * 26 }; };
 
       var h = '';
       h += '<div class="r4-preset-chips">' + R1_PRESETS.map(function (p, i) { return '<button type="button" class="r4-chip' + (i === cur ? ' on' : '') + '" data-r1-preset="' + i + '">' + p.a + ' ÷ ' + p.b + '</button>'; }).join('') + '</div>';
       h += '<div class="r4-inter r4-group-wrap" data-r1="stage" data-grouped="0" data-a="' + a + '" data-b="' + b + '">';
-      h += '<svg viewBox="0 0 560 200" class="r4-svg r4-group-svg" aria-label="' + a + '개를 ' + b + '개씩 묶어 보기">';
+      h += '<svg viewBox="0 0 ' + VW + ' ' + VH + '" class="r4-svg r4-group-svg" aria-label="' + a + '개를 ' + b + '개씩 묶어 보기">';
       for (var i = 0; i < groups; i++) {
         h += '<rect class="r4-gbox" x="' + boxX(i) + '" y="' + Y0 + '" width="' + BW + '" height="' + BH + '" rx="14"/>';
-        h += '<text class="r4-glab" x="' + (boxX(i) + BW / 2) + '" y="' + (Y0 + BH + 18) + '" text-anchor="middle">' + (i + 1) + '묶음 (' + b + '개)</text>';
+        h += '<text class="r4-glab" x="' + (boxX(i) + BW / 2) + '" y="' + (Y0 + BH + 20) + '" text-anchor="middle">' + (i + 1) + '묶음·' + b + '개</text>';
       }
-      h += '<rect class="r4-gbox rem" x="' + remX + '" y="' + Y0 + '" width="' + (560 - remX - 12) + '" height="' + BH + '" rx="14"/>';
-      h += '<text class="r4-glab rem" x="' + (remX + (560 - remX - 12) / 2) + '" y="' + (Y0 + BH + 18) + '" text-anchor="middle">남은 것 (나머지)</text>';
+      h += '<rect class="r4-gbox rem" x="' + remX + '" y="' + Y0 + '" width="' + remW + '" height="' + BH + '" rx="14"/>';
+      h += '<text class="r4-glab rem" x="' + (remX + remW / 2) + '" y="' + (Y0 + BH + 20) + '" text-anchor="middle">' + (remW < 130 ? '남은 ' + rem + '개' : '남은 것·나머지') + '</text>';
       var colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
       for (var k = 0; k < a; k++) {
         var sp = startPos(k), gi = Math.floor(k / b), si = k % b, tp;
@@ -2570,7 +2577,7 @@
     '.r4-split-vis{max-width:300px;margin:4px auto 0;}',
     /* static card 1 */
     '.r4-viz2{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;}',
-    '.r4-col-mul pre{margin:0;font-family:inherit;font-size:24px;font-weight:900;line-height:1.35;color:#0b1930;background:#fff7ed;border:2.5px solid #fdba74;border-radius:14px;padding:8px 16px;white-space:pre;}',
+    '.r4-col-mul pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:0;font-size:24px;font-weight:900;line-height:1.35;color:#0b1930;background:#fff7ed;border:2.5px solid #fdba74;border-radius:14px;padding:8px 16px;white-space:pre;}',
     '.r4-col-rule{display:flex;flex-direction:column;gap:6px;}',
     '.r4-rule-card{display:flex;flex-direction:column;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:5px 12px;font-weight:900;color:#0b1930;font-size:15px;}',
     '.r4-rule-card span{color:#c2410c;font-size:17px;}',
@@ -2598,7 +2605,7 @@
     '.r4-group-svg{background:#fffdf7;border:2px solid #e2e8f0;border-radius:14px;}',
     '.r4-gbox{fill:#fff;stroke:#f59e0b;stroke-width:2.5;stroke-dasharray:7 5;}',
     '.r4-gbox.rem{stroke:#ef4444;}',
-    '.r4-glab{font-size:13px;font-weight:900;fill:#b45309;}',
+    '.r4-glab{font-size:15px;font-weight:900;fill:#b45309;}',
     '.r4-glab.rem{fill:#b91c1c;}',
     '.r4-apple{transition:transform .55s cubic-bezier(.34,1.25,.64,1);stroke:#fff;stroke-width:2;}',
     /* jump arch */

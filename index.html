@@ -1091,9 +1091,9 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 /* --- concept overlay (in-game 📘 개념) --- */
 .co-overlay{position:fixed;inset:0;z-index:120;background:rgba(4,10,22,.8);display:flex;align-items:center;justify-content:center;padding:10px;}
 .co-card{width:min(1180px,98vw);height:min(96vh,760px);background:#0b1930;border-radius:20px;border:3px solid #ff8c2b;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);}
-.co-head{display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(180deg,#132645,#0b1930);flex:none;}
-.co-title{font-size:20px;font-weight:900;color:#ffd76a;white-space:nowrap;}
-.co-close{margin-left:auto;min-height:48px;padding:0 16px;border-radius:12px;background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;font-weight:900;font-size:15px;box-shadow:0 3px 0 #b84a00;}
+.co-head{display:flex;align-items:center;gap:8px 10px;padding:8px 14px;background:linear-gradient(180deg,#132645,#0b1930);flex:none;flex-wrap:wrap;}
+.co-title{font-size:20px;font-weight:900;color:#ffd76a;white-space:normal;line-height:1.22;min-width:0;flex:1 1 auto;}
+.co-close{margin-left:auto;min-height:48px;padding:0 16px;border-radius:12px;background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;font-weight:900;font-size:15px;box-shadow:0 3px 0 #b84a00;white-space:nowrap;flex:0 0 auto;}
 .co-tabs{display:flex;gap:6px;padding:6px 14px 0;flex:none;flex-wrap:wrap;}
 .co-tab{min-height:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);color:#fff;font-weight:900;font-size:14px;}
 .co-tab.on{background:linear-gradient(180deg,#ff9a3d,#ff6a00);border-color:#ffd76a;}
@@ -1368,7 +1368,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   <!-- ================= LOBBY ================= -->
   <section class="screen" id="screen-lobby" hidden>
     <header class="lobby-head">
-      <button class="btn-ghost sem-back" id="lobby-semester-btn" type="button">← 학기 선택</button>
+      <button class="btn-ghost sem-back" id="lobby-semester-btn" type="button">← 학기</button>
       <div class="logo">
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <defs>
@@ -1411,14 +1411,14 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   <!-- ================= CONCEPT NOTE ================= -->
   <section class="screen" id="screen-concept" hidden>
     <header class="concept-head">
-      <button class="btn-ghost" id="concept-back" type="button">◀ 단원 선택</button>
+      <button class="btn-ghost" id="concept-back" type="button">◀ 뒤로</button>
       <div>
         <div class="concept-unit" id="concept-unit-label">1단원 · 자연수의 혼합 계산</div>
         <div class="concept-heading">워밍업! 핵심 개념 노트</div>
       </div>
       <div class="concept-dots" id="concept-dots"></div>
       <button class="gloss-cta" id="concept-gloss-btn" type="button">📖 단어 비밀해독집</button>
-      <button class="btn-orange" id="concept-skip" type="button">바로 게임 시작 ▶</button>
+      <button class="btn-orange" id="concept-skip" type="button">시작 ▶</button>
     </header>
     <div class="concept-tabs" id="concept-tabs" hidden></div>
     <div class="concept-card" id="concept-card"></div>
@@ -1426,7 +1426,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <button class="btn-ghost big" id="concept-prev" type="button">◀ 이전</button>
       <div class="concept-count" id="concept-count">1 / 2</div>
       <button class="btn-navy big" id="concept-next" type="button">다음 ▶</button>
-      <button class="btn-orange xbig" id="concept-play" type="button" hidden>플레이볼! 게임 시작 ▶</button>
+      <button class="btn-orange xbig" id="concept-play" type="button" hidden>플레이 ▶</button>
     </footer>
   </section>
 
@@ -1655,7 +1655,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         <div class="derby-play-bar">
           <div class="derby-unit-tag" id="derby-unit-tag">1단원</div>
           <div class="derby-league-tag" id="derby-league-tag">루키</div>
-          <button type="button" class="derby-units-btn" id="derby-units-btn">⚙ 단원·난이도 바꾸기</button>
+          <button type="button" class="derby-units-btn" id="derby-units-btn">⚙ 설정</button>
         </div>
         <div class="derby-q" id="derby-q"></div>
         <div class="derby-opts" id="derby-opts"></div>
@@ -1702,7 +1702,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
     <div class="co-card">
       <header class="co-head">
         <div class="co-title">📘 개념 다시 보기 — <span id="co-unit-name"></span></div>
-        <button class="co-close" id="co-close" type="button">✕ 문제로 돌아가기</button>
+        <button class="co-close" id="co-close" type="button">✕ 닫기</button>
       </header>
       <div class="co-tabs" id="co-tabs"></div>
       <div class="co-body" id="co-body"></div>
@@ -1766,17 +1766,18 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .sem-head-title{font-size:clamp(24px,3.4vw,38px);font-weight:900;color:#fff;letter-spacing:-.6px;}
 .sem-head-title b{color:#ff9a3d;}
 .sem-head-sub{font-size:clamp(12.5px,1.5vw,16px);font-weight:800;color:#9fb2cf;margin-top:3px;}
-.sem-grid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);padding:clamp(8px,2vh,18px) clamp(12px,3vw,40px);align-content:center;min-height:0;}
+.sem-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);padding:clamp(8px,2vh,18px) clamp(12px,3vw,40px);align-content:center;min-height:0;}
+/* v5.7.9 — 6칸 대칭: 태블릿 3×2 · 폰 2×3 */
+.sem-card[data-sem="all-mix"] .sem-short{font-size:clamp(30px,3.6vw,54px);letter-spacing:-1px;}
 @media (max-width: 960px){
-  .sem-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:8px 12px 10px;align-content:start;}
-  .sem-grid .sem-card{grid-column:span 2;min-height:0;padding:8px 8px 9px;border-radius:18px;gap:2px;}
-  .sem-grid .sem-card:nth-child(4){grid-column:2 / span 2;}
-  .sem-grid .sem-card:nth-child(5){grid-column:4 / span 2;}
-  .sem-grid .sem-short{font-size:clamp(30px,5.2vw,52px);}
+  .sem-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px 10px;align-content:start;}
+  .sem-grid .sem-card{grid-column:auto;min-height:0;padding:20px 8px 9px;border-radius:18px;gap:2px;}
+  .sem-grid .sem-short{font-size:clamp(26px,4.4vw,48px);}
+  .sem-grid .sem-card[data-sem="all-mix"] .sem-short{font-size:clamp(22px,3.4vw,40px);}
   .sem-grid .sem-desc:not(.sem-sub){display:none;}
   .sem-grid .sem-label{font-size:clamp(14px,1.9vw,19px);}
   .sem-grid .sem-go{min-height:34px;padding:0 12px;font-size:clamp(13px,1.7vw,16px);margin-top:2px;}
-  .sem-grid .sem-badge{font-size:10px;right:6px;top:6px;padding:2px 8px;}
+  .sem-grid .sem-badge{font-size:10px;right:6px;top:5px;padding:1px 8px;}
   .sem-grid .sem-desc{font-size:clamp(10px,1.25vw,12px);line-height:1.22;}
 }
 .lobby-season-badge{display:inline-block;margin-top:2px;background:linear-gradient(180deg,#38bdf8,#2563eb);color:#fff;font-weight:900;font-size:12.5px;padding:1px 10px;border-radius:999px;border:2px solid #93c5fd;box-shadow:0 2px 0 #1e40af;white-space:nowrap;}
@@ -1937,7 +1938,8 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .tb-vs{font-size:9.5px;color:#94a3b8;text-align:center;font-weight:900;line-height:1;}
 .tourney-setup-title{font-size:17px;font-weight:900;color:#0b1930;text-align:center;}
 .tourney-deep-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;}
-.deep-toggle{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 16px;border-radius:14px;border:2.5px solid #f59e0b;background:#fff7ed;font-weight:900;font-size:16.5px;color:#b45309;cursor:pointer;box-shadow:0 3px 0 #f59e0b;user-select:none;}
+.deep-toggle{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 16px;border-radius:14px;border:2.5px solid #f59e0b;background:#fff7ed;font-weight:900;font-size:16.5px;color:#b45309;cursor:pointer;box-shadow:0 3px 0 #f59e0b;user-select:none;white-space:nowrap;}
+.deep-toggle span{white-space:nowrap;}
 .deep-toggle input{width:22px;height:22px;accent-color:#dc2626;margin:0;}
 .deep-toggle small{font-size:11.5px;font-weight:900;color:#92400e;}
 .deep-toggle.on{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
@@ -2235,7 +2237,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   <header class="sem-head">
     <div>
       <div class="sem-head-title">⚾ <b>학습야구왕</b> — 학년·학기 선택</div>
-      <div class="sem-head-sub">도전할 학기를 골라라! (4학년 복습·5-1 완성 · 나머지는 준비 중)</div>
+      <div class="sem-head-sub">도전할 학기를 골라라! (4학년 복습 · 5-1 완성 · 종합문제는 준비 중)</div>
     </div>
   </header>
   <div class="sem-grid" id="sem-grid"></div>
@@ -2341,7 +2343,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         </div>
       </div>
       <div class="derby-setup-msg" id="weak-setup-msg"></div>
-      <button type="button" class="btn-orange xbig" id="weak-start-btn">📘 개념 카드 → 연습 시작!</button>
+      <button type="button" class="btn-orange xbig" id="weak-start-btn">📘 개념 → 연습 시작!</button>
     </div>
     <div class="derby-setup" id="weak-concept" hidden>
       <div class="weak-concept-head">
@@ -2350,7 +2352,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       </div>
       <div class="weak-concept-card" id="weak-concept-card"></div>
       <div class="weak-concept-foot">
-        <button type="button" class="btn-ghost" id="weak-concept-back" style="background:#f1f5f9;color:#0b1930;border-color:#cbd5e1;">◀ 단원 다시 고르기</button>
+        <button type="button" class="btn-ghost" id="weak-concept-back" style="background:#f1f5f9;color:#0b1930;border-color:#cbd5e1;">◀ 뒤로</button>
         <button type="button" class="btn-orange xbig" id="weak-concept-go">⚾ 연습 시작!</button>
       </div>
     </div>
@@ -2708,6 +2710,372 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   .pp-opt-grid,.pc-opt-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important;}
 }
 </style>
+
+<style id="v579-css">
+/* =====================================================================
+   v5.7.9 — phone portrait (<= 640px) 한 화면 컴팩트 + 4대 버그 수정
+   (태블릿 가로 >= 960px 불변 · 모든 규칙 <= 640px 전용)
+   ===================================================================== */
+@media (max-width: 640px){
+
+  /* ===== 0) 공통 압축 기준 ===== */
+  .frac.md{font-size:24px !important;}
+  .frac.sm{font-size:17px !important;}
+  .frac .mid{height:3px !important;margin:2px 0 !important;}
+
+  /* ===== 1) 학기 선택 — 2×3 대칭 6칸 ===== */
+  #screen-semester{padding-top:max(8px, env(safe-area-inset-top)) !important;padding-bottom:8px !important;}
+  .sem-head{padding:4px 10px 2px !important;}
+  .sem-head-title{font-size:17px !important;letter-spacing:-.4px;}
+  .sem-head-sub{font-size:10.5px !important;line-height:1.3 !important;word-break:keep-all;}
+  .sem-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;padding:6px 10px 8px !important;}
+  .sem-grid .sem-card,.sem-grid .sem-card:nth-child(4),.sem-grid .sem-card:nth-child(5),.sem-grid .sem-card[data-sem="4-review"]{grid-column:auto !important;}
+  .sem-grid .sem-card{min-height:112px !important;padding:24px 8px 9px !important;gap:2px !important;justify-content:center !important;}
+  .sem-grid .sem-short,.sem-grid .sem-card[data-sem="4-review"] .sem-short{font-size:26px !important;}
+  .sem-grid .sem-card[data-sem="all-mix"] .sem-short{font-size:22px !important;}
+  .sem-grid .sem-label{font-size:13.5px !important;}
+  .sem-grid .sem-desc.sem-sub{font-size:10.5px !important;line-height:1.25 !important;font-weight:900;}
+  .sem-grid .sem-go{min-height:34px !important;padding:0 14px !important;font-size:12.5px !important;}
+  .sem-grid .sem-badge{font-size:9.5px !important;right:5px !important;top:5px !important;padding:1px 7px !important;}
+  .sem-msg{font-size:11.5px !important;min-height:22px !important;padding:0 10px 6px !important;line-height:1.35 !important;word-break:keep-all;}
+
+  /* ===== 2) HUD (모든 게임 화면) — 38px 탭 타깃 유지, 컴팩트 ===== */
+  .game-hud{padding:5px 7px !important;gap:4px 5px !important;min-height:0 !important;}
+  .game-hud .btn-ghost{min-height:38px !important;padding:0 8px !important;font-size:12px !important;border-radius:10px !important;}
+  .game-hud .btn-concept{min-height:38px !important;padding:0 8px !important;font-size:12px !important;border-radius:10px !important;box-shadow:0 3px 0 #1e3a8a !important;}
+  .game-hud .icon-btn,.game-hud .fs-btn{width:38px !important;height:38px !important;min-width:38px !important;min-height:38px !important;padding:0 !important;font-size:17px !important;border-radius:11px !important;}
+  .game-hud .hud-chip{padding:2px 6px !important;font-size:11px !important;border-radius:9px !important;}
+  .game-hud .hud-title{font-size:12px !important;line-height:1.15 !important;}
+  .game-hud .strike-wrap{padding:2px 6px !important;gap:4px !important;border-radius:9px !important;}
+  .game-hud .strike-lab{font-size:10px !important;}
+  .game-hud .strike-dot{width:13px !important;height:13px !important;border-width:2px !important;}
+  .game-hud .strike-dot + .strike-dot{margin-left:0 !important;}
+
+  /* ===== 3) 개념 노트 화면 ===== */
+  #screen-concept:not([hidden]){padding-top:max(5px, env(safe-area-inset-top)) !important;padding-bottom:max(2px, env(safe-area-inset-bottom)) !important;}
+  #screen-concept .concept-head{gap:4px 5px !important;padding:4px 7px 3px !important;min-height:0 !important;}
+  #screen-concept .concept-head > #concept-back{min-height:34px !important;padding:0 8px !important;font-size:11.5px !important;border-radius:9px !important;}
+  #screen-concept .concept-head > #concept-gloss-btn{min-height:34px !important;padding:0 8px !important;font-size:11px !important;border-radius:9px !important;}
+  #screen-concept .concept-head > #concept-skip{min-height:34px !important;padding:0 9px !important;font-size:11.5px !important;border-radius:9px !important;box-shadow:0 3px 0 #b84a00 !important;}
+  #screen-concept .concept-dots{width:auto !important;margin:0 0 0 auto !important;gap:4px !important;flex:none !important;}
+  #screen-concept .concept-dots .cdot{width:16px !important;height:6px !important;border-radius:3px !important;}
+  #screen-concept .concept-head > div:nth-child(2){display:flex !important;flex-wrap:wrap !important;align-items:baseline !important;gap:0 6px !important;flex:1 0 100% !important;width:100% !important;}
+  #screen-concept .concept-unit{font-size:10.5px !important;line-height:1.2 !important;white-space:normal !important;}
+  #screen-concept .concept-heading{font-size:13px !important;line-height:1.2 !important;}
+  .concept-tabs{padding:0 6px 3px !important;gap:4px !important;}
+  .ctab{min-height:34px !important;font-size:10.5px !important;padding:0 3px !important;border-radius:10px !important;white-space:nowrap !important;letter-spacing:-.3px;min-width:0;}
+  .concept-card{margin:0 5px !important;padding:7px 9px 8px !important;border-radius:16px !important;}
+  .cc-title{font-size:14px !important;line-height:1.25 !important;gap:5px !important;margin-bottom:2px !important;flex-wrap:wrap !important;}
+  .cc-title .badge{font-size:9.5px !important;padding:2px 6px !important;}
+  .cc-sub{font-size:11px !important;line-height:1.32 !important;margin:0 0 3px !important;word-break:keep-all;}
+  .viz-box{padding:4px 7px !important;margin-top:4px !important;border-radius:12px !important;border-width:2px !important;}
+  .viz-box svg{max-height:clamp(96px,18vh,160px) !important;}
+  .viz-grid2{gap:5px !important;}
+  .cc-try{margin-top:4px !important;padding:5px 7px 6px !important;border-radius:12px !important;}
+  .cc-try-q{font-size:11.5px !important;line-height:1.32 !important;margin-bottom:3px !important;word-break:keep-all;}
+  .try-grid{gap:4px !important;}
+  .try-grid .concept-chip{min-width:38px !important;height:38px !important;font-size:16.5px !important;border-radius:10px !important;}
+  .concept-chip{min-width:36px !important;height:36px !important;font-size:15.5px !important;border-radius:10px !important;padding:0 6px !important;}
+  .try-options{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:5px !important;}
+  .try-opt,.u4-step .try-opt{min-width:0 !important;width:100% !important;height:42px !important;font-size:19px !important;border-width:2px !important;border-radius:12px !important;box-shadow:0 3px 0 #fdba74 !important;padding:0 6px !important;}
+  .try-msg{font-size:11.5px !important;min-height:16px !important;margin-top:3px !important;line-height:1.35 !important;}
+  .cc-toolbar{margin-top:3px !important;gap:6px !important;}
+  .btn-refresh{min-height:36px !important;font-size:12.5px !important;padding:0 12px !important;border-radius:10px !important;box-shadow:0 3px 0 #075985 !important;}
+  .concept-foot{padding:4px 6px max(6px, env(safe-area-inset-bottom)) !important;gap:6px !important;min-height:0 !important;}
+  .concept-count{font-size:13px !important;min-width:40px !important;}
+  .concept-foot .btn-ghost.big,.concept-foot .btn-navy.big{min-height:38px !important;font-size:13px !important;padding:0 12px !important;border-radius:11px !important;}
+  .concept-foot .btn-orange.xbig{min-height:40px !important;font-size:15px !important;padding:0 16px !important;border-radius:12px !important;}
+
+  /* ===== 4) 5-1 1단원 개념① — 신호등·함정 카드 ===== */
+  .traffic{gap:5px !important;}
+  .tl{padding:4px 8px !important;gap:7px !important;border-radius:12px !important;border-left-width:7px !important;}
+  .tl .light{width:18px !important;height:18px !important;}
+  .tl .rank{font-size:9.5px !important;line-height:1.15 !important;}
+  .tl .op{font-size:15px !important;line-height:1.15 !important;}
+  .tl .op .math-term{font-size:15px !important;}
+  .tl .how{font-size:10.5px !important;line-height:1.25 !important;margin-top:0 !important;}
+  .steps-lab{font-size:11px !important;line-height:1.3 !important;text-align:center;}
+  .funnel-svg{max-height:80px !important;}
+  .u1-trap{gap:5px !important;margin-top:4px !important;}
+  .u1-trap-col{padding:4px 6px !important;border-radius:12px !important;}
+  .u1-trap-col h4{margin:0 0 2px !important;font-size:11px !important;line-height:1.3 !important;}
+  .u1-trap-col h4 b{font-size:12px !important;}
+  .u1-trap-opts{gap:4px !important;margin-top:2px !important;flex-wrap:nowrap !important;}
+  .u1-trap-opts .try-opt{min-width:0 !important;flex:1 1 0 !important;height:40px !important;font-size:19px !important;}
+  .u1-trap-col p{margin:2px 0 0 !important;font-size:9.5px !important;line-height:1.28 !important;text-align:left;}
+
+  /* ===== 5) 5-1 2단원 — 벤다이어그램·배수 점프 ===== */
+  .venn-svg{max-height:118px !important;}
+  .gcd-badge{padding:3px 8px !important;margin-top:3px !important;font-size:12.5px !important;gap:5px !important;border-radius:11px !important;}
+  .gcd-badge b{font-size:21px !important;}
+  .gcd-badge .gcd-note{font-size:10px !important;}
+  .ladder-svg{max-height:84px !important;width:auto !important;}
+  .ladder-cap{font-size:10.5px !important;line-height:1.3 !important;}
+  .ladder-cap b{font-size:12px !important;}
+  .chips-line{gap:4px !important;margin:2px 0 !important;}
+  .chips-line .lab{min-width:58px !important;font-size:11px !important;}
+  .overlap-line{font-size:11.5px !important;margin-top:2px !important;}
+  .jump-svg{max-height:86px !important;}
+  .numline-legend{font-size:9.5px !important;gap:6px !important;}
+
+  /* ===== 6) 5-1 3단원 — 함수 흐름·표 ===== */
+  .u3flow{gap:3px !important;padding:5px !important;border-radius:12px !important;}
+  .u3flow-cell{min-height:34px !important;font-size:19px !important;border-width:2px !important;border-radius:9px !important;}
+  .u3flow-box{min-height:24px !important;font-size:12px !important;border-radius:7px !important;}
+  .u3flow-box.calc{font-size:11.5px !important;}
+  .u3flow-arrow{height:9px !important;font-size:11px !important;}
+  .u3-var{padding:1px 8px !important;font-size:11px !important;gap:3px !important;}
+  .u3-var small{font-size:9.5px !important;}
+  .u3-arch{font-size:16px !important;}
+  .u3-revbox{padding:4px 7px !important;margin-top:4px !important;border-radius:11px !important;font-size:11.5px !important;line-height:1.35 !important;}
+  .u3-revbox .eqline{font-size:12px !important;gap:4px !important;}
+  .u3-revbox .eqline .frac.sm{font-size:15px !important;}
+  .u3flowwrap .cc-try-q{font-size:11px !important;}
+
+  /* ===== 7) 5-1 4단원 — 분수 벽돌 ===== */
+  .fw-rows{gap:3px !important;}
+  .fw-row{grid-template-columns:96px minmax(0,1fr) !important;gap:4px 8px !important;padding:3px 6px !important;border-radius:10px !important;}
+  .fw-lab{gap:4px !important;}
+  .fw-row .ff.tall{height:30px !important;}
+  .fw-control{gap:6px !important;}
+  .fw-slider{height:26px !important;}
+  .fw-eq{font-size:14px !important;gap:3px !important;padding:0 !important;}
+  .fw-eq .frac.sm{font-size:16px !important;}
+  .u4-decbar{gap:2px !important;}
+  .u4-decrow{grid-template-columns:78px minmax(0,1fr) 60px !important;gap:4px !important;font-size:11px !important;}
+  .u4-step{padding:4px 6px !important;border-radius:12px !important;}
+  .u4-step-q{font-size:12px !important;margin-bottom:3px !important;}
+  .u4-step .try-options{gap:5px !important;}
+  .u4-decrow .ff{height:22px !important;}
+
+  /* ===== 8) 5-1 5단원 — 손으로 통분·받아올림/내림 ===== */
+  .u5h-prompt{font-size:16px !important;gap:4px !important;}
+  .u5h-prompt .frac.md{font-size:21px !important;}
+  .u5h-bars{gap:4px !important;}
+  .u5h-row{grid-template-columns:44px minmax(0,1fr) !important;gap:3px 7px !important;padding:4px 7px !important;border-radius:11px !important;border-width:2px !important;}
+  .u5h-row .frac.md{font-size:21px !important;}
+  .u5h-barcol{gap:0 !important;}
+  .u5h-row .ff{height:24px !important;}
+  .u5h-linkline{min-height:0 !important;font-size:10.5px !important;line-height:1.15 !important;}
+  .u5h-linkline .frac.sm,.u5h-linkline .frac.inline{font-size:15px !important;}
+  .u5h-mult{grid-column:1 / -1 !important;gap:3px !important;flex-wrap:nowrap !important;}
+  .u5h-mbtn{flex:1 1 0 !important;min-width:0 !important;height:34px !important;font-size:14px !important;border-radius:8px !important;box-shadow:0 2px 0 #cbd5e1 !important;}
+  .u5h-op{font-size:18px !important;}
+  .u5h-common{font-size:13px !important;padding:3px 14px !important;margin:1px auto 0 !important;}
+  .u5h-solve{padding:5px 7px !important;gap:5px !important;border-radius:12px !important;}
+  .u5h-steps{font-size:14px !important;gap:5px !important;}
+  .u5h-opts{gap:6px !important;}
+  .u5h-opt{min-width:74px !important;min-height:46px !important;font-size:16px !important;padding:0 8px !important;border-width:2px !important;border-radius:11px !important;box-shadow:0 3px 0 #60a5fa !important;}
+  .u5h-done{font-size:15px !important;line-height:1.35 !important;}
+  .u5h-note{font-size:11px !important;line-height:1.32 !important;}
+  .u5c-trap{margin-top:4px !important;padding:4px 7px !important;border-radius:11px !important;}
+  .u5c-trap-h{font-size:11px !important;line-height:1.3 !important;gap:3px !important;}
+  .u5c-trap-h .frac.sm{font-size:15px !important;}
+  .u5c-trap-row{gap:3px 5px !important;}
+  .u5c-tlab{font-size:10.5px !important;}
+  .u5c-tlab .frac.sm{font-size:15px !important;}
+  .u5c-tbar{max-width:100% !important;}
+  .u5c-tbar .ff.sm{height:20px !important;}
+  .u5r{padding:4px 6px !important;gap:3px !important;border-radius:12px !important;}
+  .u5r-h{font-size:11px !important;line-height:1.25 !important;}
+  .u5r-stage{flex-wrap:wrap !important;gap:4px 6px !important;min-height:0 !important;padding:5px 6px !important;border-radius:11px !important;}
+  .u5r-box{width:26px !important;height:26px !important;font-size:13px !important;border-radius:7px !important;box-shadow:0 2px 0 #b84a00 !important;}
+  .u5r-wholes{gap:2px !important;}
+  .u5r-bar{width:96px !important;padding:3px !important;gap:2px !important;}
+  .u5r-bar.small{width:80px !important;}
+  .u5r-tile{height:20px !important;}
+  .u5r-op{font-size:17px !important;}
+  .u5r-tag{font-size:10px !important;padding:1px 6px !important;}
+  .u5r-eq{font-size:12px !important;line-height:1.3 !important;padding:0 !important;}
+  .u5r-eq .frac.sm{font-size:16px !important;}
+  .u5r-btns{gap:4px !important;}
+  .u5r-btn{min-height:34px !important;font-size:12px !important;padding:0 9px !important;border-radius:10px !important;}
+
+  /* ===== 9) 5-1 6단원 — 둘레/넓이: 그림 왼쪽 · 설명 오른쪽 ===== */
+  .u6c1-grid{grid-template-columns:100px minmax(0,1fr) !important;gap:5px 7px !important;align-items:center !important;}
+  .u6c1-side{gap:3px !important;}
+  .u6-bigviz{padding:2px !important;border-radius:11px !important;}
+  .u6-rect-svg{max-height:112px !important;width:100% !important;}
+  .u6-mode-row{gap:3px !important;}
+  .u6-mode-btn{min-height:34px !important;font-size:10.5px !important;padding:0 5px !important;border-width:2px !important;border-radius:9px !important;box-shadow:0 2px 0 #cbd5e1 !important;line-height:1.1;}
+  .u6-mode-btn.on{box-shadow:0 2px 0 #b84a00 !important;}
+  .u6-formula{font-size:11px !important;padding:3px 5px !important;border-radius:9px !important;box-shadow:0 2px 0 #b45309 !important;line-height:1.25 !important;}
+  .u6-trap{font-size:10px !important;line-height:1.28 !important;padding:3px 5px !important;border-radius:9px !important;margin-top:0 !important;}
+  .u6-demo{padding:5px 6px !important;margin-top:4px !important;border-radius:12px !important;}
+  .u6-demo-h{font-size:11.5px !important;margin-bottom:3px !important;line-height:1.25 !important;}
+  .u6-conv-svg{max-height:84px !important;margin:0 auto !important;}
+  .u6-conv-formula{font-size:9.5px !important;padding:3px 4px !important;line-height:1.25 !important;border-width:2px !important;box-shadow:0 2px 0 #fdba74 !important;}
+  .u6c2-grid{grid-template-columns:minmax(0,1fr) !important;gap:5px !important;}
+  .u6-proof{padding:2px !important;border-radius:11px !important;}
+  .u6-proof-svg{max-height:118px !important;}
+  .u6c2-side{gap:3px !important;}
+  .u6-tabs{gap:3px !important;margin-bottom:0 !important;}
+  .u6-tab{min-height:34px !important;font-size:11px !important;padding:0 7px !important;border-radius:9px !important;}
+  .u6-extra-row{gap:4px !important;}
+  .u6-extra-btn{min-height:34px !important;font-size:11px !important;padding:0 8px !important;}
+  .u6-proofline{gap:5px !important;}
+  .u6-cutbtn{min-height:36px !important;font-size:12px !important;padding:0 10px !important;}
+  #u6c2-cut{min-height:36px !important;}
+  .u6-why{font-size:10.5px !important;padding:3px 6px !important;line-height:1.3 !important;}
+  .u6-why2{font-size:10.5px !important;padding:3px 6px !important;line-height:1.3 !important;}
+  .u6-demo .u6c1-grid{grid-template-columns:86px minmax(0,1fr) !important;}
+  .u6d-svg{max-height:118px !important;}
+
+  /* ===== 10) 4학년 복습 개념 카드 ===== */
+  .r4-chip{padding:4px 10px !important;font-size:11.5px !important;min-height:34px !important;border-radius:999px !important;}
+  .r4-preset-chips{gap:4px !important;margin:2px 0 4px !important;}
+  .r4-col-mul pre{font-size:13px !important;line-height:1.25 !important;padding:6px 8px !important;border-radius:11px !important;}
+  .r4-col-rule{gap:3px !important;}
+  .r4-rule-card{flex-direction:row !important;align-items:baseline !important;justify-content:space-between !important;gap:4px !important;padding:2px 7px !important;border-radius:9px !important;font-size:10.5px !important;border-width:1.5px !important;}
+  .r4-rule-card span{font-size:11.5px !important;white-space:nowrap !important;}
+  .r4-check-title{font-size:11.5px !important;margin-bottom:2px !important;line-height:1.25 !important;}
+  .r4-check-eq{font-size:13px !important;gap:3px !important;line-height:1.1 !important;}
+  .r4-cb{padding:1px 6px !important;border-radius:8px !important;border-width:1.5px !important;font-size:12.5px !important;}
+  .r4-cb .frac.sm{font-size:13px !important;}
+  .r4-check-ex{font-size:11px !important;margin-top:3px !important;line-height:1.3 !important;}
+  .r4-svg{max-height:132px !important;}
+  .r4-group-svg{max-height:none !important;}
+  .r4-status{font-size:11px !important;line-height:1.32 !important;padding:3px 7px !important;margin-top:4px !important;border-radius:10px !important;}
+  .r4-ctrl-row{gap:5px !important;margin-top:4px !important;}
+  .r4-ctrl-row .r4-btn{min-height:36px !important;font-size:12px !important;padding:4px 10px !important;border-radius:10px !important;}
+  .r4-btn{min-height:36px !important;font-size:12px !important;padding:4px 10px !important;border-radius:10px !important;}
+  .r4-eq{font-size:15px !important;padding:2px 0 !important;gap:4px !important;}
+  .r4-eq .frac.sm{font-size:16px !important;}
+  .r4-tip-line{font-size:10.5px !important;line-height:1.3 !important;padding:3px 7px !important;margin-top:4px !important;border-radius:10px !important;}
+  .r4-diag-stats{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:4px !important;margin-top:4px !important;}
+  .r4-dstat{padding:3px 4px !important;font-size:9.5px !important;border-radius:9px !important;gap:1px !important;line-height:1.2 !important;}
+  .r4-dstat b{font-size:12px !important;}
+  .r4-tbl th{padding:2px 6px !important;font-size:11px !important;}
+  .r4-tbl td{padding:2px 6px !important;font-size:12px !important;min-width:28px !important;}
+  .r4-tile-tbl td,.r4-tile-tbl th{font-size:11px !important;min-width:24px !important;padding:1px 5px !important;}
+  .r4-seq{font-size:15px !important;margin:3px 0 !important;}
+  .r4-seq-cell{min-width:36px !important;padding:2px 5px !important;border-width:2px !important;border-radius:9px !important;}
+  .r4-big-calc{font-size:20px !important;margin:2px 0 !important;}
+  .r4-isotherm,.r4-split-vis{max-width:220px !important;}
+  .r4-shape-btns{gap:4px !important;}
+
+  /* ===== 11) 5-1 게임 화면 보정 (u4·u5) ===== */
+  .u4-body{padding:4px 7px 8px !important;}
+  .u4-panel{padding:8px 10px !important;gap:6px !important;border-radius:14px !important;}
+  .u4-prompt{font-size:14px !important;line-height:1.35 !important;}
+  .u4-fr{gap:10px !important;}
+  .slashwrap .frac.big,.u4-fr .frac.big{font-size:40px !important;}
+  .u4-steps{font-size:15px !important;gap:5px !important;}
+  .u4-steps .frac.sm{font-size:17px !important;}
+  .u4-divbtns{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;}
+  .u4-divbtn{min-width:0 !important;width:100% !important;min-height:46px !important;font-size:20px !important;border-radius:12px !important;box-shadow:0 3px 0 #b84a00 !important;}
+  .u4-hint{min-height:32px !important;font-size:12.5px !important;padding:4px 8px !important;border-radius:10px !important;line-height:1.3 !important;}
+  .u4-nextrow,.u5-nextrow,.u6-nextrow{gap:8px !important;min-height:0 !important;}
+  .btn-solution{min-height:38px !important;font-size:12.5px !important;padding:0 12px !important;border-radius:11px !important;}
+  .u4-nextrow .btn-orange.big,.u5-nextrow .btn-orange.big,.u6-nextrow .btn-orange.big{min-height:38px !important;font-size:13.5px !important;padding:0 14px !important;border-radius:11px !important;}
+  .u5-body{padding:4px 7px 8px !important;}
+  .u5-panel{padding:8px 10px !important;gap:5px !important;border-radius:14px !important;}
+  .u5-prompt{font-size:16px !important;}
+  .u5-gauges{gap:6px !important;}
+  .u5-gauge{padding:4px 7px 5px !important;gap:3px !important;border-radius:12px !important;}
+  .u5-gauge-top{gap:6px !important;}
+  .u5-gauge-eq{font-size:13.5px !important;}
+  .u5-gauge-bar .frac-bar{height:22px !important;}
+  .u5-op{font-size:22px !important;}
+  .u5-stepbox{padding:5px 7px !important;gap:4px !important;border-radius:12px !important;}
+  .u5-stepq{font-size:12.5px !important;}
+  .u5-cdopt{min-width:66px !important;height:42px !important;font-size:18px !important;border-radius:10px !important;}
+  .u5-fracopt{min-width:76px !important;height:44px !important;font-size:17px !important;border-radius:10px !important;padding:0 8px !important;}
+  .u5-hint{font-size:11.5px !important;min-height:28px !important;padding:3px 7px !important;border-radius:10px !important;}
+  .u5-mixopt{min-width:76px !important;height:46px !important;font-size:17px !important;}
+  .u5-choices{gap:5px !important;}
+  .u5-cdopts,.u5-fracopts{gap:5px !important;}
+  .u6-body{gap:6px !important;padding:4px 7px 8px !important;}
+
+  /* ===== 12) 토너먼트 · 약점 보완 · 4학년 복습 연습 (derby 계열) ===== */
+  #screen-tournament #tourney-champ-stars,#screen-tournament .tourney-champ-stars{display:none !important;}
+  .derby-body{gap:6px !important;padding:4px 6px max(8px, env(safe-area-inset-bottom)) !important;}
+  .derby-stadium{flex:none !important;min-height:0 !important;max-height:none !important;height:150px !important;border-radius:12px !important;}
+  #weak-canvas,#tourney-canvas,#derby-canvas{height:150px !important;min-height:0 !important;}
+  .derby-setup,.derby-play{padding:8px 9px 9px !important;gap:6px !important;border-radius:14px !important;flex:none !important;justify-content:flex-start !important;}
+  .derby-setup-title{font-size:12.5px !important;line-height:1.25 !important;}
+  .derby-setup-row{gap:4px !important;align-items:stretch !important;}
+  .derby-setup-lab{font-size:11.5px !important;}
+  .derby-chips{gap:4px !important;}
+  .derby-chip{min-height:34px !important;padding:3px 6px !important;font-size:11.5px !important;border-width:2px !important;border-radius:10px !important;box-shadow:0 2px 0 #cbd5e1 !important;}
+  #tourney-unit-chips,#weak-unit-chips{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:4px !important;}
+  #tourney-unit-chips .derby-chip[data-tunit],#weak-unit-chips .derby-chip[data-wunit]{width:100% !important;min-width:0 !important;}
+  #tourney-diff-chips,#weak-diff-chips,#derby-diff-chips{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:4px !important;}
+  #tourney-diff-chips .derby-diff,#weak-diff-chips .derby-diff,#derby-diff-chips .derby-diff{min-width:0 !important;width:100% !important;min-height:42px !important;padding:3px 2px !important;border-width:2px !important;border-radius:10px !important;box-shadow:0 2px 0 #cbd5e1 !important;}
+  #tourney-diff-chips .derby-diff b,#weak-diff-chips .derby-diff b,#derby-diff-chips .derby-diff b{font-size:12px !important;white-space:nowrap !important;}
+  #tourney-diff-chips .derby-diff small,#weak-diff-chips .derby-diff small,#derby-diff-chips .derby-diff small{font-size:9px !important;white-space:nowrap !important;}
+  .tourney-toggles{display:flex !important;flex-direction:column !important;align-items:stretch !important;width:100% !important;gap:4px !important;}
+  #tourney-setup .deep-toggle{width:100% !important;min-height:36px !important;padding:0 8px !important;font-size:12px !important;gap:6px !important;justify-content:flex-start !important;border-width:2px !important;border-radius:10px !important;box-shadow:0 2px 0 #f59e0b !important;}
+  #tourney-setup .deep-toggle.story-toggle{box-shadow:0 2px 0 #0ea5e9 !important;}
+  #tourney-setup .deep-toggle input{width:18px !important;height:18px !important;flex:none !important;}
+  #tourney-setup .deep-toggle span{white-space:nowrap !important;}
+  #tourney-setup .deep-toggle small{font-size:10px !important;white-space:nowrap !important;margin-left:auto !important;}
+  .deep-toggle{white-space:nowrap !important;}
+  .derby-setup-msg{min-height:16px !important;font-size:11px !important;line-height:1.3 !important;}
+  .derby-setup .btn-orange.xbig,#weak-setup .btn-orange.xbig,#tourney-setup .btn-orange.xbig{min-height:44px !important;font-size:16px !important;padding:0 18px !important;border-radius:13px !important;}
+  /* 토너먼트 대진표 — 3열 컴팩트 */
+  .tourney-bracket{gap:4px !important;flex-wrap:nowrap !important;align-items:stretch !important;}
+  .tb-col{min-width:0 !important;flex:1 1 0 !important;padding:4px 4px !important;gap:3px !important;border-radius:10px !important;border-width:1.5px !important;}
+  .tb-head{font-size:10.5px !important;line-height:1.1 !important;}
+  .tb-match{gap:1px !important;padding:2px 3px !important;border-radius:7px !important;border-width:1px !important;}
+  .tb-team{font-size:9.5px !important;padding:1px 3px !important;gap:3px !important;}
+  .tb-vs{font-size:7.5px !important;}
+  .weak-diagnosis{font-size:11px !important;padding:4px 7px !important;line-height:1.3 !important;border-radius:10px !important;}
+  /* 진행 중(play) 화면 */
+  .derby-play-bar{gap:4px !important;}
+  .derby-unit-tag,.derby-league-tag{font-size:10.5px !important;padding:1px 8px !important;}
+  .derby-units-btn{min-height:34px !important;padding:0 8px !important;font-size:11px !important;}
+  .tb-mini{font-size:10px !important;gap:3px !important;}
+  .tb-mini span{padding:0 7px !important;}
+  .derby-q{font-size:17px !important;line-height:1.35 !important;min-height:0 !important;gap:4px !important;}
+  .derby-q .derby-qtext{font-size:17px !important;}
+  .derby-opts{gap:6px !important;}
+  .derby-opt{min-width:96px !important;min-height:46px !important;font-size:19px !important;padding:0 10px !important;border-width:2px !important;border-radius:12px !important;box-shadow:0 3px 0 #fdba74 !important;}
+  .derby-opt:has(.frac){min-height:56px !important;}
+  .derby-hint{min-height:32px !important;font-size:12px !important;padding:4px 8px !important;border-radius:10px !important;line-height:1.3 !important;}
+  .derby-play .u6-nextrow{min-height:0 !important;}
+  .derby-fig .u6-svg{height:86px !important;max-height:86px !important;}
+  .derby-end-card{padding:10px 12px !important;gap:6px !important;}
+  .derby-end-title{font-size:22px !important;}
+  .tb-col.tb-col-final .tb-team{font-size:9.5px !important;}
+
+  /* ===== 13) 모달 · 드로어 ===== */
+  /* 개념 다시 보기 */
+  .co-overlay{padding:0 !important;align-items:stretch !important;}
+  .co-card{width:100vw !important;height:100vh !important;height:100dvh !important;border-radius:0 !important;border:none !important;}
+  .co-head{padding:max(6px, env(safe-area-inset-top)) 8px 6px !important;gap:4px 6px !important;flex-wrap:nowrap !important;}
+  .co-title{font-size:12.5px !important;line-height:1.2 !important;flex:1 1 auto !important;min-width:0 !important;white-space:normal !important;}
+  .co-close{min-height:36px !important;padding:0 10px !important;font-size:12px !important;border-radius:10px !important;white-space:nowrap !important;flex:0 0 auto !important;box-shadow:0 2px 0 #b84a00 !important;}
+  .co-tabs{padding:4px 8px 0 !important;gap:4px !important;flex-wrap:nowrap !important;overflow-x:auto !important;}
+  .co-tab{min-height:32px !important;padding:0 9px !important;font-size:11px !important;white-space:nowrap !important;flex:none !important;border-radius:10px !important;}
+  .co-body{margin:5px 6px !important;padding:7px 8px !important;border-radius:12px !important;}
+  .co-foot{padding:4px 8px max(6px, env(safe-area-inset-bottom)) !important;gap:8px !important;}
+  .co-foot .btn-ghost{min-height:36px !important;padding:0 12px !important;font-size:12.5px !important;border-radius:10px !important;}
+  .co-count{font-size:12.5px !important;min-width:40px !important;}
+  /* 단어 비밀해독집 */
+  .glossary-drawer{width:100vw !important;height:100vh !important;height:100dvh !important;border-radius:0 !important;top:0 !important;left:0 !important;transform:none !important;border-top-width:5px !important;}
+  .gl-head{padding:max(6px, env(safe-area-inset-top)) 10px 4px !important;gap:6px !important;}
+  .gl-title{font-size:15px !important;line-height:1.15 !important;}
+  .gl-close{min-height:36px !important;padding:0 10px !important;font-size:12px !important;border-radius:10px !important;}
+  .gl-chips{gap:4px !important;padding:2px 10px 5px !important;flex-wrap:wrap !important;overflow-x:visible !important;}
+  .gl-chip{min-height:34px !important;padding:0 9px !important;font-size:11.5px !important;border-width:2px !important;}
+  .gl-body{padding:2px 10px max(8px, env(safe-area-inset-bottom)) !important;gap:6px !important;}
+  /* 선수 기록 카드 */
+  #pc-body .pc-scout-table th{font-size:9.5px !important;padding:3px 2px !important;line-height:1.15 !important;white-space:nowrap !important;word-break:keep-all !important;}
+  #pc-body .pc-scout-table td{font-size:10.5px !important;padding:3px 2px !important;}
+  /* 자세한 풀이 보기 */
+  .sol-card{width:100vw !important;height:100vh !important;height:100dvh !important;max-height:none !important;border-radius:0 !important;}
+  .sol-overlay{padding:0 !important;align-items:stretch !important;}
+  .sol-head{padding:max(8px, env(safe-area-inset-top)) 10px 4px !important;gap:6px !important;}
+  .sol-title{font-size:16px !important;}
+  .sol-close{min-height:36px !important;padding:0 10px !important;font-size:12px !important;border-radius:10px !important;}
+  .sol-body{padding:2px 10px max(10px, env(safe-area-inset-bottom)) !important;gap:6px !important;font-size:13px !important;}
+
+  /* ===== 14) 로비 미세 보정 ===== */
+  #v54-m-grid .v54-go,.v54-m-go{min-height:34px !important;padding:0 10px !important;}
+  #lobby-avatar-btn{width:44px !important;height:44px !important;}
+}
+</style>
 <script src="data/5-1.js"></script>
 <script src="data/4-review.js"></script>
 <script src="data/5-2.js"></script>
@@ -2738,7 +3106,7 @@ const STORAGE_KEY = 'eagles_math_5_1_v1';
    deepHits · deepAttempts · championships · cupHistory · unitStats · diffStats · wrongLog · adapt · revenge · lastUnit
    계정 공용(모든 학기 공유): player · 아바타(eagles_avatar_v1) · locker · missions · parent · mute */
 const SEASON_KEYS = ['stars', 'hits', 'atBats', 'homeRuns', 'maxDistance', 'bestStreak', 'wrongLog', 'unitStats', 'diffStats', 'championships', 'championshipCount', 'cupHistory', 'deepHits', 'deepAttempts', 'totalAttempts', 'lastUnit', 'adapt', 'revenge'];
-const SEASON_ORDER = ['4-review', '5-1', '5-2', '6-1', '6-2'];
+const SEASON_ORDER = ['4-review', '5-1', '5-2', '6-1', '6-2', 'all-mix'];
 function blankSeasonBucket() {
   return {
     stars: {}, hits: 0, atBats: 0, homeRuns: 0, maxDistance: 0, bestStreak: 0, wrongLog: [], unitStats: {}, diffStats: {},
@@ -3487,7 +3855,7 @@ function renderU1Card2(root) {
       <div class="mini-result" id="cc-mini-result" hidden></div>
       <div class="cc-toolbar">
         <button class="btn-ghost" id="cc-mini-reset" type="button" style="background:#f1f5f9;color:#0b1930;border-color:#cbd5e1;">↺ 다시 해보기</button>
-        <button class="btn-refresh" id="cc-mini-new" type="button">새 숫자로 다시 ↻</button>
+        <button class="btn-refresh" id="cc-mini-new" type="button">새 숫자 ↻</button>
       </div>`;
     const expr = $('#cc-mini-expr', root), hint = $('#cc-mini-hint', root), res = $('#cc-mini-result', root);
     function drawMini() {
@@ -3573,7 +3941,7 @@ function renderU2Card1(root) {
         <div class="cc-try-q">👉 ${N}의 약수를 모두 눌러 보세요! (${N} ÷ 수 가 나누어떨어지면 약수!)</div>
         <div class="try-grid" id="cc-try-u21">${gridVals.map(n => `<button class="concept-chip" type="button" data-v="${n}">${n}</button>`).join('')}</div>
         <div class="try-msg" id="cc-try-u21-msg"></div>
-        <div class="cc-toolbar"><button class="btn-refresh" id="cc-u21-new" type="button">새 숫자로 다시 ↻</button></div>
+        <div class="cc-toolbar"><button class="btn-refresh" id="cc-u21-new" type="button">새 숫자 ↻</button></div>
       </div>`;
     const wrap = $('#cc-try-u21', root), msg = $('#cc-try-u21-msg', root);
     wrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
@@ -3632,7 +4000,7 @@ function renderU2Card2(root) {
         <div class="cc-try-q">👉 ${a}와 ${b}의 공약수를 모두 눌러 보세요! (둘 다 나누어떨어지게 하는 수)</div>
         <div class="try-grid" id="cc-try-u22">${gridVals.map(n => `<button class="concept-chip" type="button" data-v="${n}">${n}</button>`).join('')}</div>
         <div class="try-msg" id="cc-try-u22-msg"></div>
-        <div class="cc-toolbar"><button class="btn-refresh" id="cc-u22-new" type="button">새 숫자로 다시 ↻</button></div>
+        <div class="cc-toolbar"><button class="btn-refresh" id="cc-u22-new" type="button">새 숫자 ↻</button></div>
       </div>`;
     const wrap = $('#cc-try-u22', root), msg = $('#cc-try-u22-msg', root);
     wrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
@@ -3700,7 +4068,7 @@ function renderU2Card3(root) {
           ${opts.map(v => `<button class="try-opt ${solved && v === lc ? 'right' : ''}" type="button" data-v="${v}" ${solved ? 'disabled' : ''}>${v}</button>`).join('')}
         </div>
         <div class="try-msg ${solved ? 'good' : ''}" id="cc-try-u23-msg">${solved ? `정답! ${a}와 ${b}의 공배수 ${common.join(', ')} … 중 가장 작은 수 = ${lc}!` : ''}</div>
-        <div class="cc-toolbar"><button class="btn-refresh" id="cc-u23-new" type="button">새 숫자로 다시 ↻</button></div>
+        <div class="cc-toolbar"><button class="btn-refresh" id="cc-u23-new" type="button">새 숫자 ↻</button></div>
       </div>`;
     const wrap = $('#cc-try-u23', root), msg = $('#cc-try-u23-msg', root);
     wrap.querySelectorAll('.try-opt').forEach(btn => btn.addEventListener('click', () => {
@@ -4398,7 +4766,7 @@ function renderU3Card1(root) {
     <div class="fm-table" id="fm-table"></div>
     <div class="fm-controls">
       <button class="btn-orange" id="fm-go" type="button">⚾ 테스트 투입!</button>
-      <button class="btn-refresh" id="fm-refresh" type="button">새 숫자로 다시 ↻</button>
+      <button class="btn-refresh" id="fm-refresh" type="button">새 숫자 ↻</button>
     </div>
     <div class="fm-msg" id="fm-msg">규칙 상자에 들어간 수는 <b>${ruleTxt}</b> 로 바뀌어 나와요. 투입한 수와 출력을 짝지어 표에 모아 봐요!</div>`;
   const scene = $('#fm-scene', root), chip = $('#fm-chip', root), box = $('#fm-box', root);
@@ -4716,7 +5084,7 @@ function renderU4Card1(root) {
       <div class="cc-try" style="border-style:solid;background:#eff6ff;border-color:#93c5fd;">
         <div class="cc-try-q" style="color:#1d4ed8;">💡 칼선만 늘어났을 뿐 색칠한 전체 길이는 그대로 → ${fracHTML(n, d, 'sm')} = ${fracHTML(n * 2, d * 2, 'sm')} = ${fracHTML(n * 3, d * 3, 'sm')} … 크기가 같은 분수!</div>
       </div>
-      <div class="cc-toolbar"><button class="btn-refresh" id="fw-refresh" type="button">새 숫자로 다시 ↻</button></div>`;
+      <div class="cc-toolbar"><button class="btn-refresh" id="fw-refresh" type="button">새 숫자 ↻</button></div>`;
     const rows = $('#fw-rows', root), eq = $('#fw-eq', root), val = $('#fw-val', root), slider = $('#fw-slider', root);
     slider.addEventListener('input', () => {
       view = Number(slider.value);
@@ -4757,7 +5125,7 @@ function renderU4Card2(root) {
       <div class="u5h-linkline" style="justify-content:center;margin-top:4px;min-height:26px;">${state.calc ? state.calc : '바깥 막대 틀은 그대로! ÷ 를 하면 칼선이 사라져요.'}</div>
       <div class="red-btns" id="cc-red-btns">${[2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button class="red-btn" type="button" data-div="${k}">÷ ${k}</button>`).join('')}</div>
       <div class="try-msg ${done ? 'good' : ''}" id="cc-red-msg" style="text-align:center;font-size:16.5px;">${msgText || (done ? fracify(`기약분수 완성! ${state.orig.n}/${state.orig.d} = ${cur.n}/${cur.d}`) : fracify(`더 간단한 분수로 만들어 보세요! (지금 ${state.orig.n}/${state.orig.d})`))}</div>
-      <div class="cc-toolbar"><button class="btn-refresh" id="cc-red-refresh" type="button">새 숫자로 다시 ↻</button></div>`;
+      <div class="cc-toolbar"><button class="btn-refresh" id="cc-red-refresh" type="button">새 숫자 ↻</button></div>`;
     const msg = $('#cc-red-msg', root);
     if (msgTone === 'warn') msg.className = 'try-msg warn banner-pop';
     else if (msgTone === 'good') msg.className = 'try-msg good banner-pop';
@@ -4848,7 +5216,7 @@ function renderU4Card3(root) {
         </div>
       </div>
       <div class="u4-hint ${msgTone === 'warn' ? 'warn' : msgTone === 'good' ? 'good' : ''} ${msgTone ? 'banner-pop' : ''}" id="cc-cmp-msg">${msgText || '① 공통 분모를 먼저 골라 보세요!'}</div>
-      <div class="cc-toolbar"><button class="btn-refresh" id="cc-cmp-refresh" type="button">새 숫자로 다시 ↻</button></div>`;
+      <div class="cc-toolbar"><button class="btn-refresh" id="cc-cmp-refresh" type="button">새 숫자 ↻</button></div>`;
     const msg = $('#cc-cmp-msg', root);
     root.querySelectorAll('#cc-cmp-cd .try-opt').forEach(btn => btn.addEventListener('click', () => {
       const v = Number(btn.dataset.cd);
@@ -4958,7 +5326,7 @@ function renderU4Card4(root) {
         </div>
       </div>` : ''}
       <div class="u4-hint ${tone === 'warn' ? 'warn' : tone === 'good' ? 'good' : ''} ${tone ? 'banner-pop' : ''}" id="cc-dec-msg">${msg || '① 분모를 100으로 바꾸는 곱셈을 먼저 해 보세요!'}</div>
-      <div class="cc-toolbar"><button class="btn-refresh" id="cc-dec-refresh" type="button">새 숫자로 다시 ↻</button></div>`;
+      <div class="cc-toolbar"><button class="btn-refresh" id="cc-dec-refresh" type="button">새 숫자 ↻</button></div>`;
     const msgEl = $('#cc-dec-msg', root);
     root.querySelectorAll('[data-dec100]').forEach(btn => btn.addEventListener('click', () => {
       const v = Number(btn.dataset.dec100);
@@ -5070,7 +5438,7 @@ function renderU5Card1(root) {
       <div id="u5c1-host">${u5HandsHTML(st)}</div>
       ${trapHTML()}
       ${tasteHTML()}
-      <div class="cc-toolbar"><button class="btn-refresh" id="u5c1-new" type="button">새 숫자로 다시 ↻</button></div>`;
+      <div class="cc-toolbar"><button class="btn-refresh" id="u5c1-new" type="button">새 숫자 ↻</button></div>`;
     const host = $('#u5c1-host', root);
     const refresh = () => {
       host.innerHTML = u5HandsHTML(st);
@@ -5233,7 +5601,7 @@ function renderU5Card2(root) {
           <div class="u5r-btns">${subBtns}</div>
         </div>
       </div>
-      <div class="cc-toolbar"><button class="btn-refresh" id="u5c2-new" type="button">새 숫자로 다시 ↻</button></div>`;
+      <div class="cc-toolbar"><button class="btn-refresh" id="u5c2-new" type="button">새 숫자 ↻</button></div>`;
 
     /* ----- add block steps ----- */
     const addNext = $('#u5rc-add-next', root);
@@ -5450,7 +5818,7 @@ function renderU6Card1(root) {
             ? `🚶 둘레 = (가로 + 세로) × 2 = (${w} + ${h}) × 2 = <b>${per} cm</b>`
             : `🌱 넓이 = 가로 × 세로 = ${w} × ${h} = <b>${area} cm²</b>`}</div>
           <div class="u6-trap">🚨 함정 주의! 이 직사각형에서 <b>${area}</b>는 넓이, <b>${per}</b>는 둘레예요. <b>둘레는 cm(1 cm 선), 넓이는 cm²(1 cm² 칸)</b>!</div>
-          <div class="cc-toolbar"><button class="btn-refresh" id="u6c1-new" type="button">새 숫자로 다시 ↻</button></div>
+          <div class="cc-toolbar"><button class="btn-refresh" id="u6c1-new" type="button">새 숫자 ↻</button></div>
         </div>
       </div>
       <div class="u6-demo">
@@ -10590,7 +10958,7 @@ const PlayerCard = {
         <div class="pc-stat"><div class="k">누적 문제</div><div class="v" id="pc-stat-attempts">${totalAttempts}</div></div>
       </div>
       <table class="pc-table" id="pc-unit-table">
-        <thead><tr><th>단원</th><th>타율</th><th>홈런</th><th>맞힌 / 푼 수</th><th>별</th><th style="text-align:right;">추천</th></tr></thead>
+        <thead><tr><th>단원</th><th>타율</th><th>홈런</th><th>맞힘/푼 수</th><th>별</th><th style="text-align:right;">추천</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div class="pc-foot">
@@ -11169,7 +11537,7 @@ function endDerby() {
       </div>
       <div class="result-btns">
         <button class="btn-orange big" id="derby-again" type="button">같은 조건으로 다시 도전 ↻</button>
-        <button class="btn-navy big" id="derby-change" type="button">⚙ 단원·난이도 바꾸기</button>
+        <button class="btn-navy big" id="derby-change" type="button">⚙ 설정</button>
         <button class="btn-ghost" id="derby-to-lobby" type="button">◀ 로비로</button>
       </div>
     </div>`;
@@ -13987,6 +14355,17 @@ return QRCode;
     const box = document.getElementById('title-mascot'); if (!box) return;
     try { box.innerHTML = window.renderPowerProSVG(window.AvatarConfig ? window.AvatarConfig.get() : null, { pose: 'swing' }); } catch (e) {}
   }
+  /* v5.7.9 — 6번째 카드: 종합문제(초등 전학년 복합문제, 준비 중) */
+  (function registerAllMix() {
+    if (window.EAGLES_SEMESTERS && !window.EAGLES_SEMESTERS['all-mix']) {
+      window.EAGLES_SEMESTERS['all-mix'] = {
+        id: 'all-mix', short: '종합문제', label: '', status: 'coming', badge: '준비 중',
+        title: '초등 전학년 복합문제', desc: '',
+        units: [], stages: {}, conceptLabels: {}, playerUnits: [], derbyUnitTitles: {}, terms: [],
+        generators: { units: [], tiers: ['basic', 'appl', 'deep'] }
+      };
+    }
+  })();
   function renderSemester() {
     const grid = document.getElementById('sem-grid'); if (!grid) return;
     const data = window.EAGLES_SEMESTERS || {};
@@ -13995,13 +14374,17 @@ return QRCode;
       const s = data[id] || { id: id, label: id, status: 'coming', desc: '' };
       const open = s.status === 'open';
       const shortTxt = s.short || id;
-      const subTxt = (id === '4-review' && s.subtitle) ? `<div class="sem-desc sem-sub">${escapeHtml(s.subtitle)}</div>` : '';
+      /* v5.7.9 — 4학년 복습은 소단원 목록 대신 한 줄 요약, 종합문제는 부제 한 줄 */
+      const subTxt = id === '4-review' ? '<div class="sem-desc sem-sub">5학년 연계 핵심 5단원</div>'
+        : id === 'all-mix' ? '<div class="sem-desc sem-sub">초등 전학년 복합문제</div>' : '';
+      const descTxt = (id === '4-review' || id === 'all-mix') ? '' : (s.desc || '');
+      const labelTxt = id === 'all-mix' ? '' : (s.label || id);
       return `<button type="button" class="sem-card ${open ? 'open' : 'coming'}" data-sem="${id}" ${open ? '' : 'aria-disabled="true"'}>
         <div class="sem-badge">${open ? (s.badge || 'OPEN') : '준비 중'}</div>
         <div class="sem-short">${escapeHtml(shortTxt)}</div>
-        <div class="sem-label">${escapeHtml(s.label || id)}</div>
+        ${labelTxt ? `<div class="sem-label">${escapeHtml(labelTxt)}</div>` : ''}
         ${subTxt}
-        <div class="sem-desc">${escapeHtml(s.desc || '')}</div>
+        ${descTxt ? `<div class="sem-desc">${escapeHtml(descTxt)}</div>` : ''}
         <div class="sem-go">${open ? '입장 ▶' : '준비 중 🔒'}</div>
       </button>`;
     }).join('');
@@ -14013,6 +14396,9 @@ return QRCode;
         SFX.batCrack(0.5); if (msg) msg.textContent = '';
         if (window.EaglesSeason) window.EaglesSeason.set(id);
         showScreen('lobby');
+      } else if (id === 'all-mix') {
+        SFX.swoosh(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+        if (msg) msg.textContent = '종합문제는 5·6학년을 모두 마치면 열려요! 초등 전학년 복합문제로 실력을 뽑아 보자! ⚾';
       } else {
         SFX.wrong(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
         if (msg) msg.textContent = `${id} ${s ? s.label : ''}는 아직 준비 중이에요! 5-1부터 차근차근! ⚾`;
@@ -14651,7 +15037,7 @@ return QRCode;
       </div>
       <div class="result-btns">
         <button class="btn-orange big" id="weak-again" type="button">계속 연습 ▶</button>
-        <button class="btn-navy big" id="weak-change" type="button">⚙ 단원·난이도 바꾸기</button>
+        <button class="btn-navy big" id="weak-change" type="button">⚙ 설정</button>
         <button class="btn-ghost" id="weak-to-lobby" type="button">◀ 로비로</button>
       </div></div></div>`;
     end.hidden = false;
