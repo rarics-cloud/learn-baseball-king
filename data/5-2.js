@@ -4184,6 +4184,29 @@
   /* v5.8.4 — 소수점 자리 타일: 실제 소수 표기 그대로!
      · 1.9 × 2.8 → 5.32  : [5] . [3] [2]         (소수점이 5와 3 사이)
      · 0.04 × 0.7 → 0.028: [0] . [0] [2] [8]     (일의 자리 0 + 채운 0 강조 → 0.028) */
+  /* v5.8.5 — 자리값 표(1 · 0.1 · 0.01 · 0.001): 소수점 이동 뒤 어느 자리가 비었는지 한눈에 */
+  function pvTable(c) {
+    var parts = c.ans.split('.'), frac = parts[1] || '', v = [parts[0]].concat(frac.split(''));
+    var hd = '', val = '';
+    for (var i = 0; i < v.length; i++) {
+      var lab = i === 0 ? '1' : '0.' + new Array(i).join('0') + '1';
+      var isFill = i > 0 && i <= (c.zero || 0);
+      if (i === 1) { hd += '<span class="s52-pv-dot">·</span>'; val += '<span class="s52-pv-dot s52-pv-vdot"><i></i></span>'; }
+      hd += '<span' + (isFill ? ' class="hl"' : '') + '>' + lab + '</span>';
+      val += isFill
+        ? '<span class="s52-pv-c fill"><i class="s52-pv-pill">' + v[i] + '</i><em class="s52-pv-tag">빈 자리 채움!</em></span>'
+        : '<span class="s52-pv-c">' + v[i] + '</span>';
+    }
+    var note = '';
+    if (c.zero) {
+      var mis = '0.' + c.digits.replace(/^0+/, '');   /* 28 → 0.28 (0 하나 모자랄 때 나오는 실수) */
+      note = '<div class="s52-pv-note">0.1 자리가 비어 있어서 0을 채웠어요! (<span class="no">' + mis + ' ❌</span> → <span class="ok">' + c.ans + ' ⭕</span>)</div>';
+    }
+    return '<div class="s52-pvbox"><div class="s52-pv' + (v.length >= 4 ? ' c4' : '') + '">' +
+      '<div class="s52-pv-row s52-pv-hd">' + hd + '</div>' +
+      '<div class="s52-pv-row s52-pv-val">' + val + '</div>' +
+      '</div>' + note + '</div>';
+  }
   var S52_TILE_W = 30, S52_SLIDE_PAD = 2, S52_DOT_W = 9;
   function slideRow(c, D) {
     var leadZero = c.digits.length <= D;               /* 일의 자리가 0인 소수인가 */
@@ -4235,7 +4258,7 @@
         cap = '💡 <b>왜 더해요?</b> 분모끼리 곱하면 <b>' + d1 + ' × ' + d2 + ' = ' + dT + '</b>! 뒤에 붙는 <b>0의 개수</b>가 ' + c.ad + '개 + ' + c.bd + '개 = <b>' + D + '개</b>라서, 소수 자리 수도 ' + c.ad + ' + ' + c.bd + ' = <b>' + D + '자리</b>를 더하는 거예요!';
         capCls = 's52-insight s52-c4w-cap';
       } else {
-        stage = slideRow(c, D) + '<div class="s52-sbig res">= <b>' + c.ans + '</b></div>';
+        stage = slideRow(c, D) + '<div class="s52-sbig res">= <b>' + c.ans + '</b></div>' + pvTable(c);
         cap = c.note;
       }
       root.innerHTML =
@@ -4969,6 +4992,24 @@
     '.s52-dtile{width:30px;height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#0b1930;line-height:1;}',
     '.s52-dtile.fill0{color:#c2410c;background:#fde68a;border-radius:8px;box-shadow:0 0 0 2px #f59e0b;}',
     '.s52-sdot{position:absolute;bottom:8px;width:9px;height:9px;border-radius:50%;background:#ff6a00;transition:left .7s cubic-bezier(.4,0,.2,1);}',
+    /* v5.8.5 — 4단원④ Step③ 자리값 표 (1 · 0.1 · 0.01 · 0.001) */
+    '.s52-pvbox{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:4px;max-width:100%;}',
+    '.s52-pv{--pvc:54px;--pvd:14px;--pvh:84px;display:inline-block;background:#fff;border:2px solid #dbe3ee;border-radius:14px;padding:2px 10px 4px;box-shadow:0 2px 0 #e2e8f0;}',
+    '.s52-pv-row{display:grid;grid-template-columns:var(--pvc) var(--pvd) var(--pvc) var(--pvc);justify-content:center;align-items:start;justify-items:center;}',
+    '.s52-pv.c4 .s52-pv-row{grid-template-columns:var(--pvc) var(--pvd) var(--pvh) var(--pvc) var(--pvc);}',
+    '.s52-pv-hd{border-bottom:2px dashed #e2e8f0;padding-bottom:1px;margin-bottom:2px;}',
+    '.s52-pv-hd span{font-size:13px;font-weight:900;color:#475569;line-height:22px;height:22px;white-space:nowrap;letter-spacing:-.2px;}',
+    '.s52-pv-hd .hl{color:#b45309;background:#fde68a;border-radius:999px;padding:0 7px;}',
+    '.s52-pv-hd .s52-pv-dot{display:flex;align-items:center;justify-content:center;font-size:24px;line-height:22px;color:#ff6a00;padding:0;}',
+    '.s52-pv-c,.s52-pv-pill{height:46px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#0b1930;line-height:1;font-style:normal;}',
+    '.s52-pv-pill{width:38px;color:#c2410c;background:#fde68a;border-radius:9px;box-shadow:0 0 0 2px #f59e0b;animation:s52pvpop .35s ease both;}',
+    '.s52-pv-c.fill{height:auto;flex-direction:column;justify-content:flex-start;font-size:inherit;font-weight:inherit;}',
+    '.s52-pv-tag{font-style:normal;margin-top:3px;font-size:10.5px;font-weight:900;line-height:15px;color:#b45309;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:999px;padding:0 6px;white-space:nowrap;}',
+    '.s52-pv-vdot{height:46px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;box-sizing:border-box;}',
+    '.s52-pv-vdot i{display:block;width:9px;height:9px;border-radius:50%;background:#ff6a00;}',
+    '.s52-pv-note{font-size:12.5px;font-weight:900;color:#1e293b;text-align:center;line-height:1.4;}',
+    '.s52-pv-note .no{color:#dc2626;} .s52-pv-note .ok{color:#15803d;}',
+    '@keyframes s52pvpop{0%{transform:scale(.55);opacity:0;}100%{transform:scale(1);opacity:1;}}',
     /* 5단원 카드 */
     '.concept-card .s52-fit{width:auto !important;height:260px !important;max-width:100% !important;max-height:260px;margin:0 auto !important;display:block;}',
     '@media (min-width: 641px) and (min-height: 680px){ .concept-card .viz-box svg.s52-fit{height:clamp(150px,34vh,300px) !important;max-height:clamp(150px,34vh,300px) !important;} }',
@@ -5018,6 +5059,12 @@
     '  .s52-pred{min-width:84px !important;height:40px !important;font-size:14px !important;}',
     '  .s52-bv{width:52px;font-size:12px;} .s52-sbig{font-size:26px;} .s52-sb{font-size:11.5px;padding:3px 7px;} .s52-c4-note{font-size:12px;}',
     '  .s52-dtile{font-size:30px;height:42px;} .s52-dslide{height:48px;}',
+    '  .s52-pv{--pvc:42px;--pvd:10px;--pvh:70px;padding:2px 8px 3px;border-radius:12px;}',
+    '  .s52-pv-hd span{font-size:11px;height:19px;line-height:19px;} .s52-pv-hd .hl{padding:0 5px;}',
+    '  .s52-pv-hd .s52-pv-dot{font-size:20px;line-height:19px;}',
+    '  .s52-pv-c,.s52-pv-pill{height:38px;font-size:29px;} .s52-pv-pill{width:32px;border-radius:8px;}',
+    '  .s52-pv-vdot{height:38px;padding-bottom:6px;} .s52-pv-vdot i{width:8px;height:8px;}',
+    '  .s52-pv-tag{font-size:9.5px;line-height:13px;padding:0 5px;margin-top:2px;} .s52-pv-note{font-size:11px;}',
     '  .s52-rules span{font-size:11px;padding:2px 7px;}',
     '  .concept-card .s52-fit{height:190px !important;max-height:190px;}',
     '  .s52-meq{font-size:14px;gap:5px;} .s52-pask{font-size:11.5px;} .s52-pans{font-size:12px;} .s52-pans b{font-size:14px;}',
