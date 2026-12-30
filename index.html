@@ -2254,7 +2254,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.7</span></div>
+    <div class="title-foot">⚡ 5학년 1학기 · 1~6단원 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.8.0</span></div>
     <div class="title-credit" id="title-credit">© 103universe</div>
   </div>
 </section>
@@ -2264,7 +2264,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   <header class="sem-head">
     <div>
       <div class="sem-head-title">⚾ <b>학습야구왕</b> — 학년·학기 선택</div>
-      <div class="sem-head-sub">도전할 학기를 골라라! (4학년 복습 · 5-1 완성 · 종합문제는 준비 중)</div>
+      <div class="sem-head-sub">도전할 학기를 골라라! (4학년 복습 · 5-1 · 5-2 1~3단원 OPEN · 6학년·종합문제는 준비 중)</div>
     </div>
   </header>
   <div class="sem-grid" id="sem-grid"></div>
@@ -3626,6 +3626,10 @@ window.EaglesSeason = {
   ORDER: SEASON_ORDER.slice(),
   active() { return save.activeSeason || '5-1'; },
   isReview() { return this.active() === '4-review'; },
+  /* v5.8 — 모듈 학기(4-review · 5-2): 자체 생성기/개념/용어를 window.EAGLES_4REVIEW · EAGLES_52 에서 읽는다 */
+  isModule() { const a = this.active(); return a === '4-review' || a === '5-2'; },
+  keyPrefix() { const a = this.active(); return a === '4-review' ? 'r' : (a === '5-2' ? 's' : 'u'); },
+  module() { const a = this.active(); if (a === '4-review') return window.EAGLES_4REVIEW || null; if (a === '5-2') return window.EAGLES_52 || null; return null; },
   data(id) { const D = window.EAGLES_SEMESTERS || {}; return D[id || this.active()] || D['5-1'] || null; },
   unitCount() { const d = this.data(); const n = d && Array.isArray(d.units) && d.units.length ? d.units.length : 6; return Math.max(1, Math.min(12, n)); },
   units() { const n = this.unitCount(), out = []; for (let i = 1; i <= n; i++) out.push(i); return out; },
@@ -3852,10 +3856,11 @@ function totalU6Stars() { return [1, 2].reduce((t, st) => t + (save.stars[U6_STA
 
 function lobbyCardInner(u) {
   const num = `<div class="unit-num">${u.num}</div>`;
-  if (u.id && u.id.charAt(0) === 'r') {
-    /* v5.6 — 4학년 핵심 복습 단원 카드 (1~5단원) */
+  if (u.id && (u.id.charAt(0) === 'r' || u.id.charAt(0) === 's')) {
+    /* v5.6 — 4학년 핵심 복습 / v5.8 — 5-2 모듈 단원 카드 */
+    const modTag = u.id.charAt(0) === 'r' ? ' · 4학년 복습' : ' · 5-2';
     return `${num}
-      <div class="unit-kicker">${u.kicker} · 4학년 복습</div>
+      <div class="unit-kicker">${u.kicker}${modTag}</div>
       <div class="unit-title">${u.title}</div>
       <div class="unit-desc">${u.desc}</div>
       <div class="unit-mech">${u.mech}</div>
@@ -3954,8 +3959,11 @@ function lobbyCardInner(u) {
 }
 
 function lobbyUnitsForSeason() {
+  const S = window.EaglesSeason;
+  const M = S && typeof S.module === 'function' ? S.module() : null;
+  if (M && M.unitsMeta) return M.unitsMeta;
   const R = window.EAGLES_4REVIEW;
-  if (window.EaglesSeason && window.EaglesSeason.isReview() && R && R.unitsMeta) return R.unitsMeta;
+  if (S && S.isReview() && R && R.unitsMeta) return R.unitsMeta;
   return UNITS;
 }
 function updateSeasonChrome() {
@@ -3965,7 +3973,7 @@ function updateSeasonChrome() {
   if (sub) sub.textContent = d.logoSub || d.title || '초5 1학기 수학 · 1~6단원';
   const badge = document.getElementById('lobby-season-badge');
   if (badge) {
-    if (S.isReview()) { badge.hidden = false; badge.textContent = '📘 ' + (d.badgeLabel || d.label || '4학년 핵심 복습'); }
+    if (S.isModule()) { badge.hidden = false; badge.textContent = (d.badgeIcon || '📘') + ' ' + (d.badgeLabel || d.label || '4학년 핵심 복습'); }
     else { badge.hidden = true; badge.textContent = ''; }
   }
   document.body.dataset.season = S.active();
@@ -3979,8 +3987,17 @@ function renderLobby() {
   const map = $('#unit-map');
   map.innerHTML = '';
   const units = lobbyUnitsForSeason();
+  map.classList.toggle('units-3', units.length === 3);
   map.classList.toggle('units-4', units.length === 4);
   map.classList.toggle('units-5', units.length === 5);
+  /* v5.8 — 5-2: 아직 준비 중인 4~6단원 안내 한 줄 (누를 수 없는 안내문) */
+  (function seasonNote() {
+    const S = window.EaglesSeason; const d = S ? (S.data() || {}) : {};
+    let note = document.getElementById('lobby-soon-note');
+    if (!note) { note = document.createElement('div'); note.id = 'lobby-soon-note'; note.className = 'lobby-soon-note'; map.parentNode.insertBefore(note, map.nextSibling); }
+    if (S && S.active() === '5-2' && d.soonNote) { note.hidden = false; note.textContent = d.soonNote; }
+    else { note.hidden = true; note.textContent = ''; }
+  })();
   units.forEach(u => {
     const card = document.createElement('div');
     card.className = 'unit-card ' + (u.playable ? 'playable' : 'soon');
@@ -4008,12 +4025,18 @@ function toggleMute() { save.mute = !save.mute; persist(); syncMuteButtons(); }
 /* ---------- concept note ---------- */
 const CONCEPT_UNIT_LABELS = SEM51.conceptLabels;;
 function conceptCardsFor(unitKey) {
+  const S = window.EaglesSeason;
+  const M = S && typeof S.module === 'function' ? S.module() : null;
+  if (M && M.concepts && M.concepts[unitKey]) return M.concepts[unitKey];
   if (typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[unitKey]) return CONCEPT_CARDS[unitKey];
   const R = window.EAGLES_4REVIEW;
   if (R && R.concepts && R.concepts[unitKey]) return R.concepts[unitKey];
   return [];
 }
 function conceptUnitLabel(unitKey) {
+  const S = window.EaglesSeason;
+  const M = S && typeof S.module === 'function' ? S.module() : null;
+  if (M && M.labels && M.labels[unitKey]) return M.labels[unitKey];
   if (CONCEPT_UNIT_LABELS && CONCEPT_UNIT_LABELS[unitKey]) return CONCEPT_UNIT_LABELS[unitKey];
   const R = window.EAGLES_4REVIEW;
   return (R && R.labels && R.labels[unitKey]) || unitKey;
@@ -4103,7 +4126,7 @@ function renderConcept() {
 }
 function openConcept(unit, stage) { Concept.open(unit, stage); }
 function startConceptGame() {
-  if (Concept.unit && Concept.unit.charAt(0) === 'r') {
+  if (Concept.unit && (Concept.unit.charAt(0) === 'r' || Concept.unit.charAt(0) === 's')) {
     const n = Number(Concept.unit.slice(1)) || 1;
     if (typeof window.__startReviewPractice === 'function') window.__startReviewPractice(n);
     return;
@@ -4523,7 +4546,7 @@ function activeTermsList() {
 function glossaryUnitCountNow() { return (window.EaglesSeason && typeof window.EaglesSeason.unitCount === 'function') ? window.EaglesSeason.unitCount() : 6; }
 function glossaryUnitTitleNow(u) {
   try {
-    const S = window.EaglesSeason; if (S) { const d = S.data(); if (d && d.glossaryUnitTitles && d.glossaryUnitTitles[u]) return d.glossaryUnitTitles[u]; if (d && d.conceptLabels) { const k = (S.isReview && S.isReview() ? 'r' : 'u') + u; if (d.conceptLabels[k]) return d.conceptLabels[k]; } }
+    const S = window.EaglesSeason; if (S) { const d = S.data(); if (d && d.glossaryUnitTitles && d.glossaryUnitTitles[u]) return d.glossaryUnitTitles[u]; if (d && d.conceptLabels) { const k = (S.keyPrefix ? S.keyPrefix() : 'u') + u; if (d.conceptLabels[k]) return d.conceptLabels[k]; } }
   } catch (e) {}
   return (typeof GLOSSARY_UNIT_TITLES !== 'undefined' && GLOSSARY_UNIT_TITLES[u]) || (u + '단원');
 }
@@ -4630,7 +4653,7 @@ const Glossary = {
     if (!chips || !body) return;
     const termList = activeTermsList();
     const cnt = glossaryUnitCountNow();
-    const isRev = !!(window.EaglesSeason && window.EaglesSeason.isReview && window.EaglesSeason.isReview());
+    const isRev = !!(window.EaglesSeason && ((window.EaglesSeason.isModule && window.EaglesSeason.isModule()) || (window.EaglesSeason.isReview && window.EaglesSeason.isReview())));
     const chipDefs = [{ id: 'all', label: '전체' }];
     for (let i = 1; i <= cnt; i++) chipDefs.push({ id: String(i), label: i + '단원' });
     if (!isRev) chipDefs.push({ id: 'pair', label: '헷갈리는 짝!' });
@@ -7228,10 +7251,12 @@ const ConceptOverlay = {
   open: false, unit: 'u1', idx: 0,
   openFor(unit) {
     let key = String(unit == null ? 'u1' : unit);
-    const rv = !!(window.EaglesSeason && window.EaglesSeason.isReview && window.EaglesSeason.isReview());
+    const S = window.EaglesSeason;
+    const rv = !!(S && S.isReview && S.isReview());
+    const M = S && typeof S.module === 'function' ? S.module() : null;
     const m = key.match(/(\d+)/);
-    if (rv && m) key = 'r' + m[1];
-    const names = rv ? ((window.EAGLES_4REVIEW && window.EAGLES_4REVIEW.labels) || {}) : { u1: '1단원 · 자연수의 혼합 계산', u2: '2단원 · 약수와 배수', u3: '3단원 · 규칙과 대응', u4: '4단원 · 약분과 통분', u5: '5단원 · 분수의 덧셈과 뺄셈', u6: '6단원 · 다각형의 둘레와 넓이' };
+    if (M && m) key = S.keyPrefix() + m[1];
+    const names = M ? (M.labels || {}) : { u1: '1단원 · 자연수의 혼합 계산', u2: '2단원 · 약수와 배수', u3: '3단원 · 규칙과 대응', u4: '4단원 · 약분과 통분', u5: '5단원 · 분수의 덧셈과 뺄셈', u6: '6단원 · 다각형의 둘레와 넓이' };
     this.unit = key; this.idx = 0; this.open = true;
     $('#co-unit-name').textContent = names[key] || key;
     $('#concept-overlay').hidden = false;
@@ -11334,6 +11359,16 @@ window.__eagles = {
    (replaces the old v4 practice mode)
    ============================================================ */
 const PLAYER_UNITS = SEM51.playerUnits;;
+/* v5.8 — 모듈 학기(4-review · 5-2)는 그 학기의 단원 목록으로 선수 기록 카드 표를 그린다 */
+function playerUnitsNow() {
+  const S = window.EaglesSeason;
+  if (S && typeof S.isModule === 'function' && S.isModule()) {
+    const mod = typeof S.module === 'function' ? S.module() : null; const pre = typeof S.keyPrefix === 'function' ? S.keyPrefix() : 'u';
+    const arr = (mod && mod.unitsMeta) || [];
+    return arr.map(u => ({ num: u.num, name: u.title, keys: [pre + u.num], max: 3 }));
+  }
+  return PLAYER_UNITS;
+}
 function playerUnitStars(u) { return u.keys.reduce((t, k) => t + (save.stars[k] || 0), 0); }
 function playerUnitStat(num) { const s = (save.unitStats || {})[String(num)]; return s ? s : { hits: 0, attempts: 0, hr: 0 }; }
 const PlayerCard = {
@@ -11350,7 +11385,8 @@ const PlayerCard = {
     const totalStars = Object.keys(save.stars || {}).reduce((t, k) => t + (Number(save.stars[k]) || 0), 0);
     const totalAttempts = Number(save.totalAttempts) || 0;
     let rows = '';
-    PLAYER_UNITS.forEach(u => {
+    const _isMod = !!(window.EaglesSeason && typeof window.EaglesSeason.isModule === 'function' && window.EaglesSeason.isModule());
+    playerUnitsNow().forEach(u => {
       const st = playerUnitStat(u.num);
       const acc = st.attempts > 0 ? st.hits / st.attempts : 0;
       let badge;
@@ -11363,7 +11399,7 @@ const PlayerCard = {
         <td>${fmtAvg(st.hits, st.attempts)}</td>
         <td>${st.hr}개</td>
         <td>${st.hits} / ${st.attempts}</td>
-        <td>${playerUnitStars(u)} / ${u.max}</td>
+        <td>${_isMod ? '—' : (playerUnitStars(u) + ' / ' + u.max)}</td>
         <td>${badge}</td>
       </tr>`;
     });
@@ -11812,8 +11848,10 @@ const DERBY_Q = {
 function derbySeasonUnits() { return (window.EaglesSeason && typeof window.EaglesSeason.units === 'function') ? window.EaglesSeason.units() : [1, 2, 3, 4, 5, 6]; }
 function derbyUnitTitle(n) { return (window.EaglesSeason && typeof window.EaglesSeason.unitTitle === 'function') ? window.EaglesSeason.unitTitle(n) : (DERBY_UNIT_TITLES[n] || (n + '단원')); }
 function derbyGenForUnit(unit, diff) {
-  if (window.EaglesSeason && window.EaglesSeason.isReview && window.EaglesSeason.isReview() && window.EAGLES_4REVIEW && typeof window.EAGLES_4REVIEW.gen === 'function') {
-    return function () { return window.EAGLES_4REVIEW.gen(Number(unit), diff === 'hard' ? 'hard' : 'easy'); };
+  const S = window.EaglesSeason;
+  const M = S && typeof S.module === 'function' ? S.module() : null;
+  if (M && typeof M.gen === 'function') {
+    return function () { return M.gen(Number(unit), diff === 'hard' ? 'hard' : 'easy'); };
   }
   return DERBY_Q[unit][diff];
 }
@@ -14277,15 +14315,16 @@ return QRCode;
   function unitCountNow() { return seasonApi() ? seasonApi().unitCount() : 6; }
   function unitsNow() { return seasonApi() ? seasonApi().units() : [1, 2, 3, 4, 5, 6]; }
   function isReviewSeason() { return !!(seasonApi() && seasonApi().isReview()); }
+  function isModuleSeason() { return !!(seasonApi() && typeof seasonApi().isModule === 'function' && seasonApi().isModule()); }
   function unitTitleOf(n) { return seasonApi() ? seasonApi().unitTitle(n) : (DERBY_UNIT_TITLES[n] || (n + '단원')); }
-  function reviewMod() { return window.EAGLES_4REVIEW || null; }
+  function reviewMod() { return (seasonApi() && typeof seasonApi().module === 'function') ? seasonApi().module() : null; }
   function storyGenNow(unit) {
-    if (isReviewSeason()) { const R = reviewMod(); return (R && typeof R.story === 'function') ? R.story(unit) : null; }
+    if (isModuleSeason()) { const R = reviewMod(); return (R && typeof R.story === 'function') ? R.story(unit) : null; }
     const ST = window.EaglesStory; return (ST && typeof ST.gen === 'function') ? ST.gen(unit) : null;
   }
   function conceptCardsNow(unitNum) {
-    const key = (isReviewSeason() ? 'r' : 'u') + unitNum;
-    if (isReviewSeason()) { const R = reviewMod(); return (R && R.concepts && R.concepts[key]) || []; }
+    if (isModuleSeason()) { const R = reviewMod(); const key = seasonApi().keyPrefix() + unitNum; return (R && R.concepts && R.concepts[key]) || []; }
+    const key = 'u' + unitNum;
     return (typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[key]) || [];
   }
 
@@ -14786,7 +14825,7 @@ return QRCode;
     6: [deepU6Cutout, deepU6CrossPath, deepU6SameArea]
   };
   function deepGen(unit, variant) {
-    if (isReviewSeason()) {
+    if (isModuleSeason()) {
       const R = reviewMod();
       if (R && typeof R.deep === 'function') return R.deep(Number(unit), variant == null ? null : Number(variant));
       return null;
@@ -14796,7 +14835,7 @@ return QRCode;
     return fn();
   }
   function genQ(unit, tier) {
-    if (isReviewSeason()) {
+    if (isModuleSeason()) {
       const R = reviewMod();
       if (R && typeof R.gen === 'function') { const q = R.gen(Number(unit), tier); if (q) return q; }
     }
@@ -15048,7 +15087,7 @@ return QRCode;
     /* v5.5 — 📝 문장제 ON: 선택 단원 안에서만 문장제·서술형 출제.
        🔥 심화와 함께 ON이면 보스 타석(마지막 bossN타석)은 심화, 나머지 타석은 문장제! */
     const ST = window.EaglesStory;
-    const storyOn = !!(Tournament.story && (isReviewSeason() ? !!reviewMod() : (ST && typeof ST.gen === 'function')));
+    const storyOn = !!(Tournament.story && (isModuleSeason() ? !!(reviewMod() && typeof reviewMod().story === 'function') : (ST && typeof ST.gen === 'function')));
     for (let i = 0; i < def.count; i++) {
       const u = units[i]; const qTier = tiers[i] || 'easy';
       const bossSlot = Tournament.deep && qTier === 'deep' && i >= def.count - bossN;
@@ -19124,8 +19163,12 @@ return QRCode;
     let k = q.meta && q.meta.kind, use = N;
     const cd = T.match(/\/(\d+)/); curD = cd ? Number(cd[1]) : 0;
     if (k === 'story' && (!q.meta.tmpl || q.meta.tmpl[0] === 'r')) { const s = storyKind(T, N); if (s) { k = s[0]; use = s[1]; } }
-    if (!k || k[0] === '_' || !Object.prototype.hasOwnProperty.call(R, k)) return null;
-    let r = null; try { r = R[k](v, use, o, q, T, A, At); } catch (e) { r = null; }
+    if (!k || k[0] === '_') return null;
+    let fn = Object.prototype.hasOwnProperty.call(R, k) ? R[k] : null;
+    /* v5.8 — 5-2 모듈 학기의 오답 진단 규칙 (window.EAGLES_52.diag) */
+    if (!fn && window.EAGLES_52 && window.EAGLES_52.diag && Object.prototype.hasOwnProperty.call(window.EAGLES_52.diag, k)) fn = window.EAGLES_52.diag[k];
+    if (!fn) return null;
+    let r = null; try { r = fn(v, use, o, q, T, A, At); } catch (e) { r = null; }
     return r && !/NaN|undefined|Infinity/.test(r.s + r.t) ? r : null;
   }
   function card(q, i) {
@@ -19378,8 +19421,12 @@ return QRCode;
     }
   };
   function build(q) {
-    const k = q && q.meta && q.meta.kind; if (!k || !Object.prototype.hasOwnProperty.call(B, k)) return null;
-    if (q._easy === undefined) { let r = null; try { r = B[k](q, q.meta, q.ansText); } catch (e) { r = null; } q._easy = r && !/undefined|NaN|Infinity/.test(r) ? r : null; }
+    const k = q && q.meta && q.meta.kind; if (!k) return null;
+    let fn = Object.prototype.hasOwnProperty.call(B, k) ? B[k] : null;
+    /* v5.8 — 5-2 모듈 학기의 쉬운 풀이(그림·이야기) 빌더 (window.EAGLES_52.easy) */
+    if (!fn && window.EAGLES_52 && window.EAGLES_52.easy && Object.prototype.hasOwnProperty.call(window.EAGLES_52.easy, k)) fn = window.EAGLES_52.easy[k];
+    if (!fn) return null;
+    if (q._easy === undefined) { let r = null; try { r = fn(q, q.meta, q.ansText); } catch (e) { r = null; } q._easy = r && !/undefined|NaN|Infinity/.test(r) ? r : null; }
     return q._easy;
   }
   window.EaglesEasy = { build: build, expr: expr };
