@@ -4959,7 +4959,7 @@
     '.s52-c2x-legs .s52-gs-row{justify-content:center;}',
     '.s52-c2x-rotrow{display:flex;justify-content:center;}',
     '.s52-c2x-rotbtn{font-size:15px;min-height:42px;}',
-    '.s52-c2x-call{min-height:42px;display:flex;align-items:center;justify-content:center;}',
+    '.s52-c2x-call{min-height:42px;}',
     '@media (min-width: 641px){',
     '  .concept-card .s52-c2x-rotsvg .s52-rot-svg{max-width:372px !important;}',
     '  .s52-c2x-eq{font-size:23px;}',
