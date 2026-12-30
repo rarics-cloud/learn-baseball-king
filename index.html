@@ -3154,6 +3154,176 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   #pc-body .pc-table tbody td:nth-child(5)::before{content:"별";font-size:9.5px;font-weight:700;color:#64748b;}
 }
 </style>
+<style id="v5712-css">
+/* =====================================================================
+   v5.7.12 — ① PC/태블릿(≥641px) 개념 카드 세로 균형·여유·확대
+             ② 5-1 6단원 개념① 3탭 스위처
+             ③ 폰(≤640px) 전체화면 펀치홀 노치 안전 여백
+   ===================================================================== */
+
+/* ---------- ② 6단원 개념① 3탭 (기본 모양) ---------- */
+.u6c1-tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+.u6c1-tab{flex:1 1 0;min-width:0;max-width:330px;min-height:50px;padding:0 14px;border-radius:14px;border:2.5px solid #fdba74;background:#fff7ed;color:#9a3412;font-weight:900;font-size:17px;font-family:inherit;line-height:1.15;box-shadow:0 4px 0 #fdba74;cursor:pointer;touch-action:manipulation;transition:transform .08s,box-shadow .08s;white-space:nowrap;}
+.u6c1-tab:active{transform:translateY(2px);box-shadow:0 2px 0 #fdba74;}
+.u6c1-tab.on{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#ffd76a;box-shadow:0 4px 0 #b84a00;text-shadow:0 1px 0 rgba(0,0,0,.15);}
+.u6c1-tab.on:active{box-shadow:0 2px 0 #b84a00;}
+.u6c1-pane{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.u6c1-fig{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;}
+
+/* ---------- ① PC/태블릿(≥641px) ---------- */
+@media (min-width: 641px) and (min-height: 680px){
+  /* 카드 전체: 세로 가운데 정렬 + 일정한 여백 (높이 680px 미만은 기존 압축 레이아웃 유지) */
+  .concept-card{display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:12px;padding:14px 22px;}
+  .concept-card > *{flex:0 0 auto;min-width:0;margin-top:0 !important;margin-bottom:0 !important;}
+  .concept-card .cc-title{font-size:21px;line-height:1.25;margin:0 !important;}
+  .concept-card .cc-sub{font-size:13.5px !important;line-height:1.4;margin:0 !important;}
+
+  /* 서브 카드 여유 */
+  .concept-card .viz-box{padding:14px 18px;margin-top:0 !important;border-radius:16px;}
+  .concept-card .viz-grid2{gap:18px;}
+  .concept-card .viz-cap{font-size:14px;margin-top:6px;}
+  .concept-card .cc-try{padding:12px 18px 14px;margin-top:0 !important;border-radius:16px;}
+  .concept-card .cc-try-q{font-size:15.5px;margin-bottom:8px;line-height:1.35;}
+  .concept-card .try-msg{font-size:14px;min-height:20px;margin-top:4px;}
+  .concept-card .try-grid{gap:8px;}
+  .concept-card .try-grid .concept-chip{min-width:48px;height:46px;font-size:19px;border-radius:12px;}
+  .concept-card .concept-chip{min-width:44px;height:44px;font-size:18px;border-radius:12px;}
+  .concept-card .try-opt{min-width:108px;height:54px;font-size:25px;border-radius:16px;}
+  .concept-card .cc-toolbar{margin-top:10px;gap:10px;}
+  .concept-card .btn-refresh{min-height:42px;font-size:15px;padding:0 18px;border-radius:12px;}
+
+  /* 도형·다이어그램 확대 */
+  .concept-card .viz-box svg{max-height:clamp(150px,27vh,240px) !important;}
+  .concept-card .viz-grid2 .viz-box svg{max-height:clamp(130px,24vh,210px) !important;}
+  .concept-card .ladder-svg{width:100%;max-width:300px;height:auto;}
+  .concept-card .chips-line{gap:6px;margin:4px 0;}
+  .concept-card .chips-line .lab{font-size:14px;min-width:78px;}
+  .concept-card .overlap-line{font-size:15px;margin-top:4px;}
+  .concept-card .gcd-badge{font-size:16px;padding:8px 16px;margin-top:8px;border-radius:14px;}
+  .concept-card .gcd-badge b{font-size:26px;}
+  .concept-card .gcd-badge .gcd-note{font-size:12px;}
+  .concept-card .ladder-box{gap:8px;}
+  .concept-card .ladder-cap{font-size:13.5px;line-height:1.4;}
+  .concept-card .ladder-cap b{font-size:17px;}
+  .concept-card .numline-legend{font-size:12.5px;gap:14px;margin-top:6px;}
+
+  /* 1단원 개념② 계산 순서 터치 카드 — 토큰·힌트 크게 */
+  .concept-card .hint-line{background:#eef2ff;border:2px solid #c7d2fe;color:#1e293b;font-size:18px;}
+  .concept-card[data-card-id="u1-2"] .cc-title{font-size:25px;}
+  .concept-card[data-card-id="u1-2"] .cc-sub{font-size:16px !important;}
+  .concept-card[data-card-id="u1-2"] .mini-expr{gap:16px;}
+  .concept-card[data-card-id="u1-2"] .tok{min-height:90px;min-width:76px;font-size:56px;border-radius:20px;padding:0 16px;}
+  .concept-card[data-card-id="u1-2"] .tok.op{min-width:84px;}
+  .concept-card[data-card-id="u1-2"] .tok.paren{font-size:66px;min-width:28px;min-height:70px;padding:0 2px;}
+  .concept-card[data-card-id="u1-2"] .hint-line{font-size:22px;min-height:56px;padding:8px 22px;border-radius:16px;}
+  .concept-card[data-card-id="u1-2"] .mini-result{font-size:26px;}
+  .concept-card[data-card-id="u1-2"] .cc-toolbar{margin-top:16px;gap:14px;}
+  .concept-card[data-card-id="u1-2"] .cc-toolbar .btn-ghost{min-height:52px;font-size:18px;padding:0 22px;}
+  .concept-card[data-card-id="u1-2"] .cc-toolbar .btn-refresh{min-height:52px;font-size:18px;padding:0 22px;}
+
+  /* 4학년 복습 카드 */
+  .concept-card .r4-chip{font-size:14.5px;padding:6px 14px;min-height:40px;}
+  .concept-card .r4-preset-chips{gap:8px;margin:0 !important;}
+  .concept-card .r4-btn{font-size:16px;min-height:46px;padding:8px 20px;}
+  .concept-card .r4-eq{font-size:23px;padding:4px 0;}
+  .concept-card .r4-status{font-size:16px;padding:8px 12px;line-height:1.45;}
+  .concept-card .r4-tip-line{font-size:14.5px;padding:8px 12px;margin-top:0 !important;}
+  .concept-card .r4-svg{max-width:600px;}
+  .concept-card .r4-tbl th{font-size:17px;padding:4px 14px;}
+  .concept-card .r4-tbl td{font-size:20px;padding:4px 14px;}
+  /* 여유 있는 복습 카드는 그림을 더 크게 */
+  .concept-card[data-card-id="r2-c1"] .r4-svg{max-width:760px;}
+  .concept-card[data-card-id="r2-c2"] .r4-svg{max-width:820px;}
+  .concept-card[data-card-id="r3-c1"] .r4-svg{max-width:660px;}
+  .concept-card[data-card-id="r3-c2"] .r4-svg{max-width:740px;}
+  .concept-card[data-card-id="r4-c4"] .r4-svg{max-width:680px;}
+  .concept-card[data-card-id="r5-c2"] .r4-svg{max-width:740px;}
+
+  /* 이미 한 화면에 꽉 찬 카드는 간격을 살짝만 늘려 0 스크롤 유지 */
+  .concept-card[data-card-id="u2-1"]{gap:8px;padding:8px 20px;}
+  .concept-card[data-card-id="u3-2"]{gap:8px;padding:8px 20px;}
+  .concept-card[data-card-id="u4-1"]{gap:8px;padding:8px 20px;}
+  .concept-card[data-card-id="u4-3"]{gap:8px;padding:8px 20px;}
+  .concept-card[data-card-id="u2-3"]{gap:8px;padding:8px 20px;}
+  .concept-card[data-card-id="u2-3"] .viz-grid2 .viz-box svg{max-height:128px !important;}
+  .concept-card[data-card-id="u2-3"] .chips-line{margin:2px 0;}
+  .concept-card[data-card-id="u2-3"] .chips-line .concept-chip{min-width:38px;height:38px;font-size:16px;}
+  .concept-card[data-card-id="u2-3"] .gcd-badge{padding:5px 14px;margin-top:4px;font-size:15px;}
+  .concept-card[data-card-id="u2-3"] .gcd-badge b{font-size:23px;}
+  .concept-card[data-card-id="u2-3"] .overlap-line{font-size:14px;margin-top:2px;}
+  .concept-card[data-card-id="u2-3"] .numline-legend{margin-top:3px;}
+  .concept-card[data-card-id="u2-3"] .cc-try{padding:10px 16px 12px;}
+  .concept-card[data-card-id="u2-3"] .try-opt{min-width:100px;height:48px;font-size:22px;}
+  .concept-card[data-card-id="u2-3"] .cc-toolbar{margin-top:6px;}
+
+  /* 5단원 개념①: 원래 빽빽한 카드 — 기존 밀도 유지 (세로 가운데 정렬만) */
+  .concept-card[data-card-id="u5-1"]{gap:2px;padding:4px 16px;}
+  .concept-card[data-card-id="u5-1"] .cc-title{font-size:18.5px;}
+  .concept-card[data-card-id="u5-1"] .cc-sub{font-size:11.5px !important;}
+  .concept-card[data-card-id="u5-1"] .cc-toolbar{margin-top:0;}
+  .concept-card[data-card-id="u5-1"] .btn-refresh{min-height:36px;font-size:13px;padding:0 14px;}
+
+  /* ② 6단원 개념① 3탭 */
+  .u6c1-tabs{gap:12px;}
+  .u6c1-tab{max-width:340px;min-height:52px;font-size:18px;}
+  .u6c1-pane{gap:12px;}
+  .concept-card[data-card-id="u6-1"] .u6c1-grid{gap:22px;}
+  .concept-card[data-card-id="u6-1"] .u6c1-side{gap:14px;}
+  .concept-card[data-card-id="u6-1"] .u6-bigviz{padding:10px 14px;border-radius:16px;}
+  .concept-card[data-card-id="u6-1"] .u6c1-fig{width:100%;align-items:stretch;gap:10px;}
+  .concept-card[data-card-id="u6-1"] .u6-conv-formula{align-self:center;}
+  .concept-card[data-card-id="u6-1"] .u6-rect-svg{max-height:268px !important;}
+  .concept-card[data-card-id="u6-1"] .u6-poly-svg{max-height:330px !important;}
+  .concept-card[data-card-id="u6-1"] .u6-conv-svg{max-width:560px !important;max-height:286px !important;margin:0 auto;}
+  .concept-card[data-card-id="u6-1"] .u6-mode-btn{min-height:46px;font-size:15px;padding:0 14px;border-radius:12px;border-width:2.5px;}
+  .concept-card[data-card-id="u6-1"] .u6-formula{font-size:17px;padding:8px 12px;border-radius:12px;line-height:1.35;}
+  .concept-card[data-card-id="u6-1"] .u6-trap{font-size:14px;padding:8px 12px;border-radius:12px;line-height:1.4;}
+  .concept-card[data-card-id="u6-1"] .u6-conv-formula{font-size:16px;margin-top:0;max-width:520px;padding:6px 12px;}
+}
+
+/* ---------- ③ 폰(≤640px): 상단 여백 · 전체화면 펀치홀 노치 ---------- */
+@media (max-width: 640px){
+  /* 평상시(비전체화면) 폰 세로: 은은한 상단 여백 */
+  :is(#screen-title,#screen-semester,#screen-lobby,#screen-concept,#screen-u1,#screen-u2,#screen-u3,#screen-u4,#screen-u5,#screen-u6,#screen-result,#screen-derby,#screen-tournament,#screen-weak):not([hidden]){padding-top:max(10px, env(safe-area-inset-top)) !important;}
+
+  /* 전체화면: 안드로이드 크롬이 env(safe-area-inset-top)=0px을 보고해도 38px 확보 */
+  body.is-fs :is(#screen-title,#screen-semester,#screen-lobby,#screen-concept,#screen-u1,#screen-u2,#screen-u3,#screen-u4,#screen-u5,#screen-u6,#screen-result,#screen-derby,#screen-tournament,#screen-weak):not([hidden]),
+  html:fullscreen :is(#screen-title,#screen-semester,#screen-lobby,#screen-concept,#screen-u1,#screen-u2,#screen-u3,#screen-u4,#screen-u5,#screen-u6,#screen-result,#screen-derby,#screen-tournament,#screen-weak):not([hidden]){
+    padding-top:max(38px, env(safe-area-inset-top)) !important;
+    padding-bottom:max(6px, env(safe-area-inset-bottom)) !important;
+  }
+  body.is-fs :is(.co-card,.sol-card,.glossary-drawer),
+  html:fullscreen :is(.co-card,.sol-card,.glossary-drawer){padding-top:max(38px, env(safe-area-inset-top)) !important;}
+  body.is-fs .pc-head, html:fullscreen .pc-head{padding-top:max(38px, env(safe-area-inset-top)) !important;}
+
+  /* ② 6단원 개념① 3탭 — 폰 세로 */
+  .u6c1-tabs{gap:4px;margin:0;}
+  .u6c1-tab{min-height:36px;font-size:11.5px;padding:0 4px;border-radius:10px;border-width:2px;box-shadow:0 2px 0 #fdba74;flex:1 1 0;}
+  .u6c1-tab.on{box-shadow:0 2px 0 #b84a00;}
+  .u6c1-pane{gap:6px;}
+  #concept-card[data-card-id="u6-1"] .cc-sub{font-size:11px !important;}
+  #concept-card[data-card-id="u6-1"] .u6c1-grid{grid-template-columns:minmax(0,1fr) !important;gap:6px !important;}
+  #concept-card[data-card-id="u6-1"] .u6-bigviz{padding:4px !important;}
+  #concept-card[data-card-id="u6-1"] .u6-rect-svg{max-height:220px !important;width:100% !important;}
+  #concept-card[data-card-id="u6-1"] .u6-poly-svg{max-height:280px !important;}
+  #concept-card[data-card-id="u6-1"] .u6-conv-svg{max-width:100% !important;max-height:176px !important;}
+  #concept-card[data-card-id="u6-1"] .u6-conv-formula{font-size:12px !important;padding:4px 6px !important;margin:0 !important;}
+  #concept-card[data-card-id="u6-1"] .u6c1-side{gap:6px !important;}
+  #concept-card[data-card-id="u6-1"] .u6-mode-btn{min-height:38px !important;font-size:12.5px !important;padding:0 8px !important;}
+  #concept-card[data-card-id="u6-1"] .u6-formula{font-size:13px !important;padding:5px 8px !important;line-height:1.3 !important;}
+  #concept-card[data-card-id="u6-1"] .u6-trap{font-size:11.5px !important;padding:5px 8px !important;line-height:1.35 !important;}
+  #concept-card[data-card-id="u6-1"] .cc-toolbar{margin-top:4px !important;}
+}
+
+@media (max-width: 640px) and (display-mode: fullscreen){
+  :is(#screen-title,#screen-semester,#screen-lobby,#screen-concept,#screen-u1,#screen-u2,#screen-u3,#screen-u4,#screen-u5,#screen-u6,#screen-result,#screen-derby,#screen-tournament,#screen-weak):not([hidden]){
+    padding-top:max(38px, env(safe-area-inset-top)) !important;
+    padding-bottom:max(6px, env(safe-area-inset-bottom)) !important;
+  }
+  :is(.co-card,.sol-card,.glossary-drawer){padding-top:max(38px, env(safe-area-inset-top)) !important;}
+  .pc-head{padding-top:max(38px, env(safe-area-inset-top)) !important;}
+}
+</style>
 <script src="data/5-1.js"></script>
 <script src="data/4-review.js"></script>
 <script src="data/5-2.js"></script>
@@ -3821,6 +3991,7 @@ function renderConcept() {
   const root = $('#concept-card');
   root.innerHTML = '';
   root.scrollTop = 0;
+  root.dataset.cardId = card.id;
   card.render(root);
   $('#concept-count').textContent = `${Concept.idx + 1} / ${cards.length}`;
   const prev = $('#concept-prev');
@@ -5827,14 +5998,16 @@ function u6Arc(x1, y1, x2, y2, bulge, label, cls, gap) {
 function u6RegPolySVG(n, side) {
   const sidePx = 48 + side * 9;
   const R = sidePx / (2 * Math.sin(Math.PI / n));
-  const cx = 190, cy = 100, W = 380, H = 212;
+  /* v5.7.12: 빈 여백을 잘라내는 타이트 viewBox — 탭 카드에서 도형이 큼직하게 보이도록 */
+  const W = Math.max(150, Math.ceil(2 * R + 44)), H = Math.ceil(R + 12 + R + 70);
+  const cx = W / 2, cy = R + 12;
   const pts = [];
   for (let i = 0; i < n; i++) {
     const a = (Math.PI / 2) + (i + 0.5) * 2 * Math.PI / n;
     pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
   }
   const pstr = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-  let s = `<svg class="u6-rect-svg" viewBox="0 0 ${W} ${H}" style="max-height:212px;" role="img" aria-label="정${n}각형 한 변 ${side} cm">`;
+  let s = `<svg class="u6-rect-svg u6-poly-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="정${n}각형 한 변 ${side} cm">`;
   s += `<polygon points="${pstr}" fill="rgba(96,165,250,.22)" stroke="#15803d" stroke-width="3.4" stroke-linejoin="round"/>`;
   const a = pts[0], b = pts[n - 1];
   const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) + 4;
@@ -5874,16 +6047,24 @@ function u6AreaConvSVG(mode) {
   return s;
 }
 function renderU6Card1(root) {
-  const st = Object.assign({ i: 0, mode: 'per', reg: 1, conv: 'm2' }, Concept.sandbox.u6_1 || {});
+  const st = Object.assign({ i: 0, mode: 'per', reg: 1, conv: 'm2', tab: 0 }, Concept.sandbox.u6_1 || {});
+  const U6C1_TABS = [
+    { label: '둘레 vs 넓이', title: '둘레 vs 넓이 — 울타리 길이 vs 잔디 칸 수' },
+    { label: '정다각형 둘레', title: '정다각형의 둘레 — 한 변의 길이 × 변의 수!' },
+    { label: '넓이 단위 환산', title: '넓이 단위 환산 — 1 m²는 1 cm²가 몇 개일까?' }
+  ];
   function paint(st) {
     Concept.sandbox.u6_1 = st;
+    const tab = Math.max(0, Math.min(2, Number(st.tab) || 0));
+    const tinfo = U6C1_TABS[tab];
     const wh = U6C_RECT_POOL[st.i]; const w = wh[0], h = wh[1];
     const per = (w + h) * 2, area = w * h;
     const REGS = [{ n: 3, side: 4 }, { n: 4, side: 5 }, { n: 5, side: 3 }, { n: 6, side: 2 }];
     const rg = REGS[st.reg];
     const rname = rg.n === 3 ? '정삼각형' : rg.n === 4 ? '정사각형' : rg.n === 5 ? '정오각형' : '정육각형';
-    root.innerHTML = `
-      <div class="cc-title"><span class="badge">6단원 개념 ①</span> 둘레 vs 넓이 — 울타리 길이 vs 잔디 칸 수</div>
+    let pane = '';
+    if (tab === 0) {
+      pane = `
       <p class="cc-sub">같은 직사각형도 <b>재는 방법</b>이 달라요. 버튼을 눌러 <b>둘레(테두리)</b>와 <b>넓이(안쪽 칸)</b>를 번갈아 봐요!</p>
       <div class="u6c1-grid">
         <div class="u6-bigviz">${u6RectGridSVG(w, h, st.mode)}</div>
@@ -5898,51 +6079,62 @@ function renderU6Card1(root) {
           <div class="u6-trap">🚨 함정 주의! 이 직사각형에서 <b>${area}</b>는 넓이, <b>${per}</b>는 둘레예요. <b>둘레는 cm(1 cm 선), 넓이는 cm²(1 cm² 칸)</b>!</div>
           <div class="cc-toolbar"><button class="btn-refresh" id="u6c1-new" type="button">새 숫자 ↻</button></div>
         </div>
-      </div>
-      <div class="u6-demo">
-        <div class="u6-demo-h">📐 정다각형의 둘레 — 한 변의 길이 × 변의 수!</div>
-        <div class="u6c1-grid">
-          <div>${u6RegPolySVG(rg.n, rg.side)}</div>
-          <div class="u6c1-side">
-            <div class="u6-formula">${rname}의 둘레 = 한 변 × 변의 수 = ${rg.side} × ${rg.n} = <b>${rg.side * rg.n} cm</b></div>
-            <div class="u6-mode-row">
-              ${REGS.map((r, i) => `<button type="button" class="u6-mode-btn ${st.reg === i ? 'on' : ''}" data-reg="${i}">${r.n === 3 ? '정삼각형' : r.n === 4 ? '정사각형' : r.n === 5 ? '정오각형' : '정육각형'}</button>`).join('')}
-            </div>
-            <div class="u6-trap">💡 정다각형은 <b>모든 변의 길이가 같아요</b>! 그래서 한 변 × 변의 수로 둘레를 구해요.</div>
+      </div>`;
+    } else if (tab === 1) {
+      pane = `
+      <div class="u6c1-grid">
+        <div class="u6-bigviz">${u6RegPolySVG(rg.n, rg.side)}</div>
+        <div class="u6c1-side">
+          <div class="u6-mode-row">
+            ${REGS.map((r, i) => `<button type="button" class="u6-mode-btn ${st.reg === i ? 'on' : ''}" data-reg="${i}">${r.n === 3 ? '정삼각형' : r.n === 4 ? '정사각형' : r.n === 5 ? '정오각형' : '정육각형'}</button>`).join('')}
           </div>
-        </div>
-      </div>
-      <div class="u6-demo">
-        <div class="u6-demo-h">🔄 넓이 단위 환산 — 1 m²는 1 cm²가 몇 개일까?</div>
-        <div class="u6c1-grid">
-          <div>
-            ${u6AreaConvSVG(st.conv)}
-            <div class="u6-conv-formula">${st.conv === 'm2' ? '1 m² = 100 cm × 100 cm = <b>10,000 cm²</b>' : '1 km² = 1,000 m × 1,000 m = <b>1,000,000 m²</b>'}</div>
-          </div>
-          <div class="u6c1-side">
-            <div class="u6-mode-row">
-              <button type="button" class="u6-mode-btn ${st.conv === 'm2' ? 'on' : ''}" data-conv="m2">1 m² → cm²</button>
-              <button type="button" class="u6-mode-btn ${st.conv === 'km2' ? 'on' : ''}" data-conv="km2">1 km² → m²</button>
-            </div>
-            <div class="u6-trap">💡 가로·세로를 <b>같은 길이 단위로 바꾼 뒤</b> 곱해요! 1 m = 100 cm니까 1 m² = 100 × 100 = 10,000 cm²!</div>
-          </div>
+          <div class="u6-formula">${rname}의 둘레 = 한 변 × 변의 수 = ${rg.side} × ${rg.n} = <b>${rg.side * rg.n} cm</b></div>
+          <div class="u6-trap">💡 정다각형은 <b>모든 변의 길이가 같아요</b>! 그래서 한 변 × 변의 수로 둘레를 구해요.</div>
         </div>
       </div>`;
+    } else {
+      pane = `
+      <div class="u6c1-grid">
+        <div class="u6c1-fig">
+          <div class="u6-bigviz">${u6AreaConvSVG(st.conv)}</div>
+          <div class="u6-conv-formula">${st.conv === 'm2' ? '1 m² = 100 cm × 100 cm = <b>10,000 cm²</b>' : '1 km² = 1,000 m × 1,000 m = <b>1,000,000 m²</b>'}</div>
+        </div>
+        <div class="u6c1-side">
+          <div class="u6-mode-row">
+            <button type="button" class="u6-mode-btn ${st.conv === 'm2' ? 'on' : ''}" data-conv="m2">1 m² → cm²</button>
+            <button type="button" class="u6-mode-btn ${st.conv === 'km2' ? 'on' : ''}" data-conv="km2">1 km² → m²</button>
+          </div>
+          <div class="u6-trap">💡 가로·세로를 <b>같은 길이 단위로 바꾼 뒤</b> 곱해요! 1 m = 100 cm니까 1 m² = 100 × 100 = 10,000 cm²!</div>
+        </div>
+      </div>`;
+    }
+    root.innerHTML = `
+      <div class="cc-title"><span class="badge">6단원 개념 ①</span> ${tinfo.title}</div>
+      <div class="u6c1-tabs" role="tablist" aria-label="6단원 개념 ① 주제 전환">
+        ${U6C1_TABS.map((t, i) => `<button type="button" role="tab" aria-selected="${i === tab}" class="u6c1-tab ${i === tab ? 'on' : ''}" data-u6tab="${i}">${t.label}</button>`).join('')}
+      </div>
+      <div class="u6c1-pane" data-u6pane="${tab}">${pane}</div>`;
+    root.querySelectorAll('[data-u6tab]').forEach(b => b.addEventListener('click', () => {
+      const nt = Number(b.dataset.u6tab);
+      if (nt === tab) return;
+      SFX.swoosh(); paint(Object.assign({}, st, { tab: nt }));
+    }));
     root.querySelectorAll('.u6-mode-btn[data-mode]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.mode === st.mode) return;
-      SFX.swoosh(); paint({ i: st.i, mode: b.dataset.mode, reg: st.reg, conv: st.conv });
+      SFX.swoosh(); paint(Object.assign({}, st, { mode: b.dataset.mode }));
     }));
     root.querySelectorAll('.u6-mode-btn[data-reg]').forEach(b => b.addEventListener('click', () => {
       if (Number(b.dataset.reg) === st.reg) return;
-      SFX.swoosh(); paint({ i: st.i, mode: st.mode, reg: Number(b.dataset.reg), conv: st.conv });
+      SFX.swoosh(); paint(Object.assign({}, st, { reg: Number(b.dataset.reg) }));
     }));
     root.querySelectorAll('.u6-mode-btn[data-conv]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.conv === st.conv) return;
-      SFX.swoosh(); paint({ i: st.i, mode: st.mode, reg: st.reg, conv: b.dataset.conv });
+      SFX.swoosh(); paint(Object.assign({}, st, { conv: b.dataset.conv }));
     }));
-    $('#u6c1-new', root).addEventListener('click', () => {
+    const nb = $('#u6c1-new', root);
+    if (nb) nb.addEventListener('click', () => {
       let ni = st.i; while (ni === st.i) ni = rand(0, U6C_RECT_POOL.length - 1);
-      SFX.swoosh(); paint({ i: ni, mode: st.mode, reg: st.reg, conv: st.conv });
+      SFX.swoosh(); paint(Object.assign({}, st, { i: ni }));
     });
   }
   paint(st);
@@ -16147,6 +16339,11 @@ return QRCode;
     toggle() { if (this.active()) this.exit(); else this.req(); },
     sync() {
       const on = this.active();
+      /* v5.7.12: 안드로이드 크롬 전체화면에서는 env(safe-area-inset-top)이 0px로 떨어지므로
+         body.is-fs 클래스로 펀치홀 노치 안전 여백(38px)을 CSS에서 강제한다. */
+      let displayFs = false;
+      try { displayFs = !!(window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches); } catch (e) {}
+      if (document.body) document.body.classList.toggle('is-fs', on || displayFs);
       document.querySelectorAll('.fs-btn').forEach(b => {
         b.textContent = on ? '⤡' : '⛶';
         b.setAttribute('aria-label', on ? '전체화면 끄기' : '전체화면 켜기');
@@ -16179,6 +16376,11 @@ return QRCode;
   injectFsButtons();
   document.addEventListener('fullscreenchange', () => Fs.sync());
   document.addEventListener('webkitfullscreenchange', () => Fs.sync());
+  try {
+    const dmq = window.matchMedia('(display-mode: fullscreen)');
+    const onDm = () => Fs.sync();
+    if (dmq.addEventListener) dmq.addEventListener('change', onDm); else if (dmq.addListener) dmq.addListener(onDm);
+  } catch (e) {}
   window.addEventListener('resize', () => { try { PadUI._kick(); } catch (e) {} });
 
   /* first tap on the title stage → request fullscreen on touch / coarse-pointer tablets (rejections swallowed) */
