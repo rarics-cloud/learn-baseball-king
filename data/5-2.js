@@ -1397,17 +1397,52 @@
   var S4_STORY = [['s4_story_ribbon', s4_story_ribbon], ['s4_story_juice', s4_story_juice], ['s4_story_weight', s4_story_weight], ['s4_story_walk', s4_story_walk], ['s4_story_area', s4_story_area]];
 
   /* ============================================================
-     UNIT 5 — 직육면체와 정육면체 (v5.8.1)
+     UNIT 5 — 직육면체와 정육면체 (v5.8.1 · 라벨 배치 v5.8.7)
      ============================================================ */
   function cuboidSVG(w, d, h, opt) {
     opt = opt || {};
     var s = opt.scale || Math.min(10, 180 / (w + d * 0.5), 110 / h);
     if (!isFinite(s) || s < 3) s = 4;
-    var W = w * s, H = h * s, dd = Math.max(14, d * s * 0.5);
-    var x0 = 26, y0 = 16 + dd;
+    var W = w * s, H = h * s;
+    var dd = Math.max(14, d * s * 0.5);
+    var FS = 12.5, FFS = 11.5;
+    /* 라벨 글자 폭 어림(한글 1em · 숫자/영문 0.64em · 공백/쉼표/마침표 0.32em) — 라벨이 뷰박스 밖으로 잘리지 않게 여백 계산용 */
+    function tw(t, fs) {
+      var n = 0;
+      for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); n += (c === 32 || c === 44 || c === 46) ? 0.32 : (c >= 0x3131 ? 1.0 : 0.64); }
+      return n * fs + 3;
+    }
+    var FL = opt.faceLabels || null;
+    /* 치수 라벨(opt.dim일 때만): ''을 넘기면 그 라벨은 그리지 않는다 */
+    var lw = opt.dim ? (opt.lw !== undefined ? opt.lw : ('가로 ' + w + ' cm')) : '';
+    var ld = opt.dim ? (opt.ld !== undefined ? opt.ld : ('세로 ' + d + ' cm')) : '';
+    var lh = opt.dim ? (opt.lh !== undefined ? opt.lh : ('높이 ' + h + ' cm')) : '';
+    var wLw = lw ? tw(lw, FS) : 0, wLd = ld ? tw(ld, FS) : 0, wLh = lh ? tw(lh, FS) : 0;
+    var PAD = 8;
+    /* 왼쪽 여백: A–A2 모서리 바깥(왼쪽 위)에 놓는 '세로' 라벨과 아래 '가로' 라벨이 잘리지 않게 */
+    var x0 = 26;
+    if (ld) x0 = Math.max(x0, PAD + 8 + wLd - dd / 2);
+    if (lw) x0 = Math.max(x0, PAD + wLw / 2 - W / 2);
+    /* v5.8.7 — 면 이름(윗면·앞면…)은 도형 바깥 위/아래에 놓으므로 상·하 여백을 조금 더 쓴다(숨은 모서리 점선과 겹치지 않게) */
+    var topExtra = FL && FL.top ? 18 : 0, bottomExtra = FL && FL.front ? 18 : 0;
+    var y0 = 16 + topExtra + dd;
     var A = [x0, y0], B = [x0 + W, y0], C = [x0 + W, y0 + H], D = [x0, y0 + H];
     var A2 = [x0 + dd, y0 - dd], B2 = [x0 + W + dd, y0 - dd], C2 = [x0 + W + dd, y0 + H - dd], D2 = [x0 + dd, y0 + H - dd];
-    var VW = Math.round(x0 + W + dd + (opt.dim ? 92 : 12)), VH = Math.round(y0 + H + (opt.dim ? 28 : 12));
+    /* 라벨 자리 — 모두 도형 바깥: 가로=아래 모서리 D–C 아래 가운데 · 세로=A–A2 왼쪽 위 바깥 · 높이=B2–C2 오른쪽 바깥 */
+    var ldPos = [((A[0] + A2[0]) / 2) - 8, (A[1] + A2[1]) / 2 - 4];
+    var lhPos = [B2[0] + 9, (B2[1] + C2[1]) / 2 + 4];
+    /* 면 이름 자리: 윗면=뒤쪽 위 모서리 A2–B2 위 · 앞면=D–C 아래 가운데 · 오른쪽 면=B2–C2 오른쪽 바깥 */
+    var topPos = [x0 + W / 2 + dd, (y0 - dd) - 6];
+    var frontPos = [x0 + W / 2, (y0 + H) + 15];
+    var sideTxt = FL && FL.side ? FL.side : '';
+    var sidePos = [B2[0] + 7, (B2[1] + C2[1]) / 2 + 4];
+    var VW = x0 + W + dd + 12, VH = y0 + H + bottomExtra + 12;
+    if (lw) { VW = Math.max(VW, x0 + W / 2 + wLw / 2 + PAD); VH = Math.max(VH, D[1] + 17 + 4 + PAD); }
+    if (lh) VW = Math.max(VW, lhPos[0] + wLh + PAD);
+    if (FL && FL.top) VW = Math.max(VW, topPos[0] + tw(FL.top, FFS) / 2 + PAD);
+    if (FL && FL.front) VW = Math.max(VW, frontPos[0] + tw(FL.front, FFS) / 2 + PAD);
+    if (sideTxt) VW = Math.max(VW, sidePos[0] + tw(sideTxt, FFS) + PAD);
+    VW = Math.round(VW); VH = Math.round(VH);
     function P(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }
     function L(p, q, dash) { return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="' + (dash ? '#94a3b8' : '#1e3a8a') + '" stroke-width="' + (dash ? 2 : 2.6) + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="5 4"' : '') + '/>'; }
     var sv = '<svg class="r4-svg s52-svg s52-cuboid" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="직육면체 겨냥도">';
@@ -1416,20 +1451,14 @@
     sv += '<polygon points="' + P(B2) + ' ' + P(C2) + ' ' + P(C) + ' ' + P(B) + '" fill="#93c5fd" stroke="none"/>';
     if (!opt.noHidden) sv += L(D2, A2, true) + L(D2, C2, true) + L(D, D2, true);
     [[A, B], [B, C], [C, D], [D, A], [A, A2], [B, B2], [C, C2], [A2, B2], [B2, C2]].forEach(function (e) { sv += L(e[0], e[1], false); });
-    if (opt.faceLabels) {
-      var cTop = [(A[0] + B[0] + B2[0] + A2[0]) / 4, (A[1] + B[1] + B2[1] + A2[1]) / 4];
-      var cFront = [(A[0] + B[0] + C[0] + D[0]) / 4, (A[1] + B[1] + C[1] + D[1]) / 4];
-      var cSide = [(B[0] + C[0] + C2[0] + B2[0]) / 4, (B[1] + C[1] + C2[1] + B2[1]) / 4];
-      if (opt.faceLabels.top) sv += '<text x="' + cTop[0].toFixed(1) + '" y="' + (cTop[1] + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#075985" text-anchor="middle">' + opt.faceLabels.top + '</text>';
-      if (opt.faceLabels.front) sv += '<text x="' + cFront[0].toFixed(1) + '" y="' + (cFront[1] + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">' + opt.faceLabels.front + '</text>';
-      if (opt.faceLabels.side) sv += '<text x="' + cSide[0].toFixed(1) + '" y="' + (cSide[1] + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#1e40af" text-anchor="middle">' + opt.faceLabels.side + '</text>';
+    if (FL) {
+      if (FL.top) sv += '<text x="' + topPos[0].toFixed(1) + '" y="' + topPos[1].toFixed(1) + '" font-size="' + FFS + '" font-weight="900" fill="#075985" text-anchor="middle">' + FL.top + '</text>';
+      if (FL.front) sv += '<text x="' + frontPos[0].toFixed(1) + '" y="' + frontPos[1].toFixed(1) + '" font-size="' + FFS + '" font-weight="900" fill="#1e3a8a" text-anchor="middle">' + FL.front + '</text>';
+      if (FL.side) sv += '<text x="' + sidePos[0].toFixed(1) + '" y="' + sidePos[1].toFixed(1) + '" font-size="' + FFS + '" font-weight="900" fill="#1e40af" text-anchor="start">' + FL.side + '</text>';
     }
-    if (opt.dim) {
-      var lw = opt.lw || ('가로 ' + w + ' cm'), ld = opt.ld || ('세로 ' + d + ' cm'), lh = opt.lh || ('높이 ' + h + ' cm');
-      sv += '<text x="' + ((D[0] + C[0]) / 2).toFixed(1) + '" y="' + (D[1] + 15).toFixed(1) + '" font-size="12.5" font-weight="900" fill="#0b1930" text-anchor="middle">' + lw + '</text>';
-      sv += '<text x="' + ((B2[0] + B[0]) / 2 + 6).toFixed(1) + '" y="' + ((B2[1] + B[1]) / 2 - 4).toFixed(1) + '" font-size="12.5" font-weight="900" fill="#0b1930" text-anchor="start">' + ld + '</text>';
-      sv += '<text x="' + (C[0] + 6).toFixed(1) + '" y="' + ((B[1] + C[1]) / 2 + 4).toFixed(1) + '" font-size="12.5" font-weight="900" fill="#0b1930" text-anchor="start">' + lh + '</text>';
-    }
+    if (lw) sv += '<text x="' + (x0 + W / 2).toFixed(1) + '" y="' + (D[1] + 17).toFixed(1) + '" font-size="' + FS + '" font-weight="900" fill="#0b1930" text-anchor="middle">' + lw + '</text>';
+    if (ld) sv += '<text x="' + ldPos[0].toFixed(1) + '" y="' + ldPos[1].toFixed(1) + '" font-size="' + FS + '" font-weight="900" fill="#0b1930" text-anchor="end">' + ld + '</text>';
+    if (lh) sv += '<text x="' + lhPos[0].toFixed(1) + '" y="' + lhPos[1].toFixed(1) + '" font-size="' + FS + '" font-weight="900" fill="#0b1930" text-anchor="start">' + lh + '</text>';
     return sv + '</svg>';
   }
 
@@ -1604,7 +1633,7 @@
     sol += '<div class="sol-trap">🚨 실수 포인트: ' + S + ' ÷ 4 = ' + per + '를 빼먹고 ' + S + '에서 바로 빼면 안 돼요!</div>';
     sol += '<div class="sol-final">정답: ' + h + ' cm</div>';
     var wrongs = numWrongs(h, [per - w, per - d, S - w - d, h + 1, h - 1], ' cm');
-    return mkQ(5, q, nOpt(h, ' cm'), wrongs, sol, cuboidSVG(w, d, h, { dim: true, ld: '', lw: '가로 ' + w + ' cm', lh: '높이 ? cm' }), { kind: 'u5missedge', w: w, d: d, h: h, per: per, S: S, unit: ' cm' });
+    return mkQ(5, q, nOpt(h, ' cm'), wrongs, sol, cuboidSVG(w, d, h, { dim: true, lw: '가로 ' + w + ' cm', ld: '세로 ' + d + ' cm', lh: '높이 ? cm' }), { kind: 'u5missedge', w: w, d: d, h: h, per: per, S: S, unit: ' cm' });
   }
 
   /* ---------- 5-프로 ③ / 5-레전드 ④ : 전개도 판별 ---------- */
@@ -1778,7 +1807,7 @@
     sol += '<div class="sol-why">💡 모든 모서리 길이의 합 ÷ 4 = (가로 + 세로 + 높이)예요.</div>';
     sol += '<div class="sol-trap">🚨 실수 포인트: ' + S + '을 4로 나누는 것을 잊지 마세요!</div>';
     sol += '<div class="sol-final">정답: ' + h + ' cm</div>';
-    return mkQ(5, q, nOpt(h, ' cm'), numWrongs(h, [per - w, per - d, S - w - d, h + 1, h - 1], ' cm'), sol, cuboidSVG(w, d, h, { dim: true }), { kind: 'u5missedge', w: w, d: d, h: h, per: per, S: S, unit: ' cm', story: true, tmpl: 's5_story_missing' });
+    return mkQ(5, q, nOpt(h, ' cm'), numWrongs(h, [per - w, per - d, S - w - d, h + 1, h - 1], ' cm'), sol, cuboidSVG(w, d, h, { dim: true, lw: '가로 ' + w + ' cm', ld: '세로 ' + d + ' cm', lh: '높이 ? cm' }), { kind: 'u5missedge', w: w, d: d, h: h, per: per, S: S, unit: ' cm', story: true, tmpl: 's5_story_missing' });
   }
   function s5_story_compare() {
     var e, w, d, h, S1, S2, guard = 0;

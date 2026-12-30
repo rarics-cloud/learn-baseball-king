@@ -1683,6 +1683,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
           <div class="derby-unit-tag" id="derby-unit-tag">1단원</div>
           <div class="derby-league-tag" id="derby-league-tag">루키</div>
           <button type="button" class="derby-units-btn" id="derby-units-btn">⚙ 설정</button>
+          <button type="button" class="derby-qexpand-btn" data-qexpand="derby" aria-label="문제 크게 보기" aria-pressed="false">⤢ 크게</button>
         </div>
         <div class="derby-q" id="derby-q"></div>
         <div class="derby-opts" id="derby-opts"></div>
@@ -2254,7 +2255,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.8.6</span></div>
+    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.8.7</span></div>
     <div class="title-credit" id="title-credit">© 103universe</div>
   </div>
 </section>
@@ -2322,6 +2323,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         <div class="derby-league-tag" id="tourney-vs-tag">vs 곰돌이</div>
         <div class="derby-league-tag" id="tourney-league-tag">루키</div>
         <div class="derby-unit-tag" id="tourney-score-tag">0 : 0</div>
+        <button type="button" class="derby-qexpand-btn" data-qexpand="tournament" aria-label="문제 크게 보기" aria-pressed="false">⤢ 크게</button>
       </div>
       <div class="tb-mini" id="tourney-bracket-mini"></div>
       <div class="derby-q" id="tourney-q"></div>
@@ -2388,6 +2390,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
         <div class="derby-unit-tag" id="weak-unit-tag">1단원</div>
         <div class="derby-league-tag" id="weak-league-tag">루키</div>
         <button type="button" class="derby-units-btn" id="weak-stop-btn">⏹ 그만하기</button>
+        <button type="button" class="derby-qexpand-btn" data-qexpand="weak" aria-label="문제 크게 보기" aria-pressed="false">⤢ 크게</button>
       </div>
       <div class="derby-q" id="weak-q"></div>
       <div class="derby-opts" id="weak-opts"></div>
@@ -3423,6 +3426,46 @@ body.sol-open .v54-soft-banner,body.sol-open .v54-nudge-toast{visibility:hidden;
   .pad.expanded .pad-alpha{margin-left:0;gap:4px;font-size:11.5px;}
   .pad.expanded .pad-alpha input{width:82px;}
   .pad.expanded .pad-tool.expand{margin-left:auto;}
+}
+</style>
+
+<style id="v587-css">
+/* =====================================================================
+   v5.8.7 ① 야구 캔버스는 상단에 고정, 문제 카드만 따로 스크롤
+          ② [⤢ 크게] — 오른쪽 풀이·메모장 독은 그대로 두고 왼쪽 문제 카드만 크게
+   ===================================================================== */
+/* ① 더비·토너먼트·약점 보완 공통 (.derby-body 안: 야구 캔버스 + 문제 카드) */
+.derby-body{overflow:hidden;}
+.derby-body > .derby-stadium{flex:0 0 auto;height:clamp(220px,31vh,340px);}
+#derby-canvas{min-height:0;}
+.derby-body > .derby-play,.derby-body > .derby-setup{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;}
+.derby-body > .derby-play > *,.derby-body > .derby-setup > *{flex:0 0 auto;}
+.derby-body > .derby-play > :first-child,.derby-body > .derby-setup > :first-child{margin-top:auto;}
+.derby-body > .derby-play > :last-child,.derby-body > .derby-setup > :last-child{margin-bottom:auto;}
+/* ② 문제 카드 머리의 [⤢ 크게] 버튼 — 연습장 [⤢ 크게]와 같은 주황 버튼, 펼치면 파란색 [⤡ 작게] */
+.derby-qexpand-btn{min-height:42px;padding:0 12px;border-radius:12px;border:2.5px solid #fdba74;background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;font-weight:900;font-size:13.5px;font-family:inherit;line-height:1.1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 0 #b84a00;touch-action:manipulation;cursor:pointer;}
+.derby-qexpand-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b84a00;}
+.screen.q-expanded .derby-qexpand-btn{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#1e3a8a;box-shadow:0 3px 0 #1e3a8a;}
+/* 펼친 상태: 왼쪽 칼럼의 야구 캔버스만 접고, 문제 카드는 왼쪽 칼럼 높이 전체를 쓴다(오른쪽 독은 그대로 옆에!) */
+.screen.q-expanded > .derby-body > .derby-stadium{display:none !important;}
+.screen.q-expanded .derby-q .derby-qtext{font-size:26px !important;line-height:1.4;}
+.screen.q-expanded .derby-opt{min-height:72px !important;font-size:26px !important;}
+.screen.q-expanded .derby-fig .s52-svg{max-height:min(44vh,380px) !important;}
+.screen.q-expanded .derby-fig .u6-svg{height:200px !important;max-height:200px !important;}
+.screen.q-expanded .derby-hint{font-size:18px;}
+.screen.q-expanded .derby-play{padding-top:10px;padding-bottom:10px;}
+@media (max-width: 640px){
+  /* 폰 세로: 위쪽 야구 캔버스(150px)는 고정, 아래 문제 카드만 화면 안에서 따로 스크롤 */
+  :is(#screen-weak,#screen-tournament,#screen-derby):not([hidden]){display:flex !important;flex-direction:column !important;overflow:hidden !important;padding-bottom:0 !important;}
+  :is(#screen-weak,#screen-tournament,#screen-derby) > .derby-body{flex:1 1 auto !important;height:auto !important;min-height:0 !important;display:flex !important;flex-direction:column !important;overflow:hidden !important;gap:6px !important;padding:4px 6px max(6px, env(safe-area-inset-bottom)) !important;}
+  :is(#screen-weak,#screen-tournament,#screen-derby) > .derby-body > .derby-stadium{flex:0 0 auto !important;height:150px !important;min-height:0 !important;max-height:none !important;}
+  :is(#screen-weak,#screen-tournament,#screen-derby) > .derby-body > .derby-play,
+  :is(#screen-weak,#screen-tournament,#screen-derby) > .derby-body > .derby-setup{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;}
+  .derby-qexpand-btn{min-height:34px;padding:0 8px;font-size:11px;border-width:2px;border-radius:10px;box-shadow:0 2px 0 #b84a00;}
+  .screen.q-expanded .derby-q .derby-qtext{font-size:20px !important;}
+  .screen.q-expanded .derby-opt{min-height:54px !important;font-size:22px !important;}
+  .screen.q-expanded .derby-fig .s52-svg{max-height:min(34vh,220px) !important;}
+  .screen.q-expanded .derby-fig .u6-svg{height:150px !important;max-height:150px !important;}
 }
 </style>
 <script src="data/5-1.js"></script>
@@ -19490,6 +19533,98 @@ return QRCode;
   try { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); } catch (err) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensure); else ensure();
   window.EaglesPadPhone = { ensure: ensure, open: function () { openPad(null); }, ids: SOL_BTNS.slice() };
+})();
+
+
+/* ============================================================
+   v5.8.7 — ⤢ 문제 크게 (메모장처럼 '반만' 크게) + 자동 복귀
+   - 문제 카드 머리(.derby-play-bar)의 [⤢ 크게] 버튼으로 그 화면에 q-expanded 클래스 토글
+   - 펼치면 그 화면 왼쪽 칼럼에서 야구 캔버스만 접히고 문제 카드가 남은 높이를 다 쓴다
+     (오른쪽 풀이·✏️ 내 메모 연습장 독은 그대로 옆에 남는다 — 화면을 꽉 덮지 않는다)
+   - 다음 문제로 넘어가거나(다음 공 ▶) 정답을 골라 타격 연출이 시작되면 자동으로 작게 복귀
+   ============================================================ */
+(function initEaglesQExpandV587() {
+  'use strict';
+  var IDS = ['weak', 'tournament', 'derby'];
+  function scrOf(el) { return el && el.closest ? el.closest('.screen') : null; }
+  function setBtn(scr, on) {
+    if (!scr) return;
+    var btns = scr.querySelectorAll('[data-qexpand]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].textContent = on ? '⤡ 작게' : '⤢ 크게';
+      btns[i].setAttribute('aria-label', on ? '문제 작게 보기(원래 화면으로)' : '문제 크게 보기');
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function exitExpanded() {
+    var changed = false;
+    for (var i = 0; i < IDS.length; i++) {
+      var s = document.getElementById('screen-' + IDS[i]);
+      if (s && s.classList.contains('q-expanded')) { s.classList.remove('q-expanded'); setBtn(s, false); changed = true; }
+    }
+    return changed;
+  }
+  function anyExpanded() {
+    for (var i = 0; i < IDS.length; i++) {
+      var s = document.getElementById('screen-' + IDS[i]);
+      if (s && s.classList.contains('q-expanded')) return true;
+    }
+    return false;
+  }
+  function toggleExpanded(btn) {
+    var scr = scrOf(btn); if (!scr) return;
+    var on = !scr.classList.contains('q-expanded');
+    exitExpanded();
+    if (on) {
+      scr.classList.add('q-expanded');
+      setBtn(scr, true);
+      var pl = scr.querySelector('.derby-play'); if (pl) pl.scrollTop = 0;
+      try { if (typeof SFX !== 'undefined' && SFX && SFX.swoosh) SFX.swoosh(); } catch (e) {}
+    }
+  }
+  function curQ() {
+    try {
+      if (currentScreen === 'weak' && typeof Weak !== 'undefined' && Weak.cur) return Weak.cur;
+      if (currentScreen === 'tournament' && typeof Tournament !== 'undefined' && Tournament.cur) return Tournament.cur;
+      if (currentScreen === 'derby' && typeof Derby !== 'undefined' && Derby.cur) return Derby.cur;
+    } catch (e) {}
+    return null;
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var eb = t.closest('[data-qexpand]');
+    if (eb) { ev.preventDefault(); toggleExpanded(eb); return; }
+    if (!anyExpanded()) return;
+    /* 다음 문제로 이동 → 자동으로 작게 복귀 */
+    if (t.closest('#weak-next, #tourney-next, #derby-next')) { exitExpanded(); return; }
+    /* 정답을 고른 순간(캡처 단계 — 앱 핸들러보다 먼저!) → 캔버스를 다시 보여 주고 타격 연출 */
+    var opt = t.closest('.derby-opt');
+    if (opt) {
+      var q = curQ(); var i = Number(opt.getAttribute('data-i'));
+      if (q && q.opts && q.opts[i] && q.opts[i].ok) exitExpanded();
+    }
+  }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && anyExpanded()) exitExpanded(); });
+  /* 라운드 종료·화면 전환·문제 카드가 숨겨지면 자동 복귀 */
+  try {
+    var mo = new MutationObserver(function () {
+      if (!anyExpanded()) return;
+      for (var i = 0; i < IDS.length; i++) {
+        var s = document.getElementById('screen-' + IDS[i]);
+        if (!s || !s.classList.contains('q-expanded')) continue;
+        var pl = s.querySelector('.derby-play'), end = s.querySelector('.derby-end');
+        if (s.hidden || (pl && pl.hidden) || (end && !end.hidden)) { s.classList.remove('q-expanded'); setBtn(s, false); }
+      }
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+  } catch (e) {}
+  window.EaglesQExpand = {
+    toggle: function () { var b = document.querySelector('.screen:not([hidden]) [data-qexpand]'); if (b) toggleExpanded(b); },
+    expand: function () { var s = document.getElementById('screen-' + currentScreen); if (s) { exitExpanded(); s.classList.add('q-expanded'); setBtn(s, true); } },
+    collapse: exitExpanded,
+    isExpanded: anyExpanded
+  };
 })();
 
 })();
