@@ -3081,6 +3081,77 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   .r4-vname{font-size:17px !important;font-weight:900 !important;}
   .r4-baseline-lab{font-size:16px !important;font-weight:900 !important;}
   .r4-tri-deg,.r4-quad-deg,.r4-ang-lab{font-size:16.5px !important;font-weight:900 !important;}
+
+  /* ===== 16) v5.7.11: 선수 기록 카드 폰 세로 2줄 스탯 카드 + 미니얼굴 겹침 수정 ===== */
+  #pc-hero .pc-hero-ava{position:relative !important;margin-right:10px !important;}
+  #pc-hero .pc-hero-circle{width:28px !important;height:28px !important;right:-2px !important;bottom:-2px !important;left:auto !important;}
+  #pc-hero .pc-hero-grades{gap:5px !important;flex-wrap:wrap !important;align-items:center !important;}
+  #pc-body .pc-stats{gap:5px !important;}
+  #pc-body .pc-stat{padding:6px 4px !important;}
+  #pc-body .pc-stat span{font-size:10px !important;white-space:nowrap !important;}
+
+  #pc-body .pc-scout-wrap{overflow:visible !important;}
+  #pc-body .pc-table{display:block !important;border:0 !important;background:transparent !important;box-shadow:none !important;width:100% !important;}
+  #pc-body .pc-table thead{display:none !important;}
+  #pc-body .pc-table tbody{display:flex !important;flex-direction:column !important;gap:8px !important;width:100% !important;}
+  #pc-body .pc-table tbody tr{
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-areas:"unit unit unit badge" "avg hr acc star" !important;
+    gap:6px 4px !important;
+    align-items:center !important;
+    background:#fff !important;
+    border:1.5px solid #e2e8f0 !important;
+    border-radius:14px !important;
+    padding:10px 10px 9px !important;
+    box-shadow:0 2px 6px rgba(15,23,42,.05) !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+  }
+  #pc-body .pc-table tbody td{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    padding:0 !important;
+    border:0 !important;
+    background:transparent !important;
+    white-space:nowrap !important;
+    min-width:0 !important;
+    line-height:1.25 !important;
+    font-size:13px !important;
+    font-weight:800 !important;
+    color:#0f172a !important;
+    text-align:center !important;
+  }
+  #pc-body .pc-table tbody td:nth-child(1){
+    grid-area:unit !important;
+    align-items:flex-start !important;
+    text-align:left !important;
+    white-space:normal !important;
+    font-size:13px !important;
+    font-weight:900 !important;
+    color:#0b1930 !important;
+    padding-bottom:5px !important;
+    border-bottom:1px dashed #e2e8f0 !important;
+    width:100% !important;
+  }
+  #pc-body .pc-table tbody td:nth-child(6){
+    grid-area:badge !important;
+    align-items:flex-end !important;
+    padding-bottom:5px !important;
+    border-bottom:1px dashed #e2e8f0 !important;
+    width:100% !important;
+  }
+  #pc-body .pc-table tbody td:nth-child(6) .pc-badge{font-size:10.5px !important;padding:3px 7px !important;white-space:nowrap !important;}
+  #pc-body .pc-table tbody td:nth-child(2){grid-area:avg !important;background:#f8fafc !important;border-radius:8px !important;padding:5px 2px !important;}
+  #pc-body .pc-table tbody td:nth-child(3){grid-area:hr !important;background:#f8fafc !important;border-radius:8px !important;padding:5px 2px !important;}
+  #pc-body .pc-table tbody td:nth-child(4){grid-area:acc !important;background:#f8fafc !important;border-radius:8px !important;padding:5px 2px !important;}
+  #pc-body .pc-table tbody td:nth-child(5){grid-area:star !important;background:#f8fafc !important;border-radius:8px !important;padding:5px 2px !important;}
+  #pc-body .pc-table tbody td:nth-child(2)::before{content:"타율";font-size:9.5px;font-weight:700;color:#64748b;}
+  #pc-body .pc-table tbody td:nth-child(3)::before{content:"홈런";font-size:9.5px;font-weight:700;color:#64748b;}
+  #pc-body .pc-table tbody td:nth-child(4)::before{content:"맞힘/푼";font-size:9.5px;font-weight:700;color:#64748b;}
+  #pc-body .pc-table tbody td:nth-child(5)::before{content:"별";font-size:9.5px;font-weight:700;color:#64748b;}
 }
 </style>
 <script src="data/5-1.js"></script>
