@@ -1036,6 +1036,1183 @@
   var S3_STORY = [['s3_story_fence', s3_story_fence], ['s3_story_paper', s3_story_paper], ['s3_story_kite', s3_story_kite], ['s3_story_tile', s3_story_tile]];
 
   /* ============================================================
+     UNIT 4 — 소수의 곱셈 (v5.8.1)
+     · 모든 소수 계산은 '정수 × 10^n' 스케일 정수 연산으로만 → 부동소수 오류 0
+     · 소수점은 dTxt(m, d) 로 항상 깔끔하게(끝의 0 제거)
+     ============================================================ */
+  function dTxt(m, d) {
+    if (d <= 0) return String(m * Math.pow(10, -d));
+    var neg = m < 0, s = String(Math.abs(m));
+    while (s.length <= d) s = '0' + s;
+    var ip = s.slice(0, s.length - d), fp = s.slice(s.length - d).replace(/0+$/, '');
+    return (neg ? '-' : '') + ip + (fp ? '.' + fp : '');
+  }
+  function dParse(s) {
+    var mm = String(s == null ? '' : s).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+    if (!mm) return null;
+    var t = mm[0], neg = t.charAt(0) === '-'; if (neg) t = t.slice(1);
+    var pp = t.split('.'), fp = pp[1] || '';
+    return { m: (neg ? -1 : 1) * Number(pp[0] + fp), d: fp.length };
+  }
+  function dScaled(x, d) { return x.m * Math.pow(10, d - x.d); }
+  function dEqP(a, b) { if (!a || !b) return false; var d = Math.max(a.d, b.d); return dScaled(a, d) === dScaled(b, d); }
+  function dCmpP(a, b) { var d = Math.max(a.d, b.d), x = dScaled(a, d), y = dScaled(b, d); return x < y ? -1 : x > y ? 1 : 0; }
+  function dIs(p, m, d) { return !!p && dEqP(p, { m: m, d: d }); }
+  function dOpt(m, d, unit) { var s = dTxt(m, d) + (unit || ''); return { h: s, txt: s }; }
+  /* 소수 숫자를 '아래 맞춤 소수점' 타일 HTML 로 */
+  function decDnum(m, d) {
+    var neg = m < 0, s = String(Math.abs(m)); if (d > 0) while (s.length <= d) s = '0' + s;
+    var ip = d > 0 ? s.slice(0, s.length - d) : s, fp = d > 0 ? s.slice(s.length - d) : '';
+    var h = '<span class="s52-dnum">' + (neg ? '<b>−</b>' : '');
+    for (var i = 0; i < ip.length; i++) h += '<b>' + ip.charAt(i) + '</b>';
+    if (d > 0) { h += '<i></i>'; for (var j = 0; j < fp.length; j++) h += '<b>' + fp.charAt(j) + '</b>'; }
+    return h + '</span>';
+  }
+
+  /* 소수 곱셈 공통 오답: 자리 이동(÷10, ×10), 자연수 곱셈 어긋남, 더하기 실수 */
+  function decMulWrongCands(a, ad, b, bd) {
+    var P = a * b, D = ad + bd, out = [];
+    out.push({ m: P, d: D + 1, tag: 'shiftL' });
+    if (D >= 1) out.push({ m: P, d: D - 1, tag: 'shiftR' });
+    out.push({ m: P * 10, d: D, tag: 'shiftR' });
+    out.push({ m: P + b, d: D, tag: 'mulUp' });
+    if (P - b > 0) out.push({ m: P - b, d: D, tag: 'mulDown' });
+    out.push({ m: a * Math.pow(10, bd) + b * Math.pow(10, ad), d: D, tag: 'add' });
+    return out;
+  }
+  function decMulWrongs(a, ad, b, bd, unit) {
+    var P = a * b, D = ad + bd, ansT = dTxt(P, D) + (unit || '');
+    var cands = decMulWrongCands(a, ad, b, bd), out = [], seen = {};
+    seen[ansT] = 1;
+    for (var i = 0; i < cands.length && out.length < 3; i++) {
+      var c = cands[i], t = dTxt(c.m, c.d) + (unit || '');
+      if (seen[t] || c.m <= 0) continue; seen[t] = 1; out.push(dOpt(c.m, c.d, unit));
+    }
+    return out;
+  }
+  /* 풀이 공통 문장 (소수 × 소수 / 소수 × 자연수 모두) */
+  function decMulSolHtml(m, opts) {
+    opts = opts || {};
+    var P = m.a * m.b, D = m.ad + m.bd, aT = dTxt(m.a, m.ad), bT = dTxt(m.b, m.bd), ansT = dTxt(P, D), unit = m.unit || '';
+    var s = '';
+    if (m.ad === 1 && m.bd === 0 && m.a < 10) {
+      s += solStep('① 0.1이 몇 개인지 세어요', aT + '은 0.1이 <b>' + m.a + '개</b>예요.');
+      s += solStep('② 자연수처럼 곱해요', m.a + ' × ' + m.b + ' = <b>' + P + '</b> → 0.1이 ' + P + '개');
+      s += solStep('③ 소수점 찍기', '0.1이 ' + P + '개이면 <b>' + ansT + unit + '</b>이에요.');
+    } else {
+      s += solStep('① 소수점을 빼고 자연수처럼 곱해요', aT + ' → ' + m.a + ', ' + bT + ' → ' + m.b + '<br>' + m.a + ' × ' + m.b + ' = <b>' + P + '</b>');
+      s += solStep('② 소수점 자리 수 세기', aT + '는 소수 ' + m.ad + '자리, ' + bT + '는 소수 ' + m.bd + '자리 → ' + m.ad + ' + ' + m.bd + ' = <b>' + D + '자리</b>');
+      s += solStep('③ 소수점을 왼쪽으로 ' + D + '칸 옮겨요', P + ' → <b>' + ansT + unit + '</b>' + (P % 10 === 0 && D > 0 && m.bd > 0 ? ' (끝의 0은 지워요!)' : ''));
+    }
+    s += '<div class="sol-why">💡 ' + (opts.why || ('소수 × 소수는 자연수로 곱한 뒤, 두 소수의 소수 자리 수를 합한 만큼 소수점을 왼쪽으로 옮겨요.')) + '</div>';
+    s += '<div class="sol-trap">🚨 실수 포인트: ' + (opts.trap || ('소수 자리 수는 ' + m.ad + ' + ' + m.bd + ' = ' + D + '자리! 소수점을 ' + D + '칸 옮겨 ' + ansT + unit + josa(ansT, '으로/로') + '.')) + '</div>';
+    s += '<div class="sol-final">정답: ' + ansT + unit + '</div>';
+    return s;
+  }
+
+  /* ---------- 소수 SVG 그림 ---------- */
+  function decBarsSVG(a, n) { /* 0.a × n : 0.1이 a개인 막대 n묶음 */
+    var cw = 15, ch = 16, gap = 2, W = 46 + 10 * (cw + gap) + 12, rowH = ch + 6, H = 14 + n * rowH + 14;
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + a + '칸씩 ' + n + '묶음">';
+    for (var r = 0; r < n; r++) {
+      var y = 10 + r * rowH;
+      s += '<text x="40" y="' + (y + 13) + '" font-size="11" font-weight="900" fill="#475569" text-anchor="end">' + (r + 1) + '묶음</text>';
+      for (var c = 0; c < 10; c++) {
+        var x = 46 + c * (cw + gap);
+        s += '<rect x="' + x + '" y="' + y + '" width="' + cw + '" height="' + ch + '" rx="3" fill="' + (c < a ? '#fb923c' : '#fff') + '" stroke="' + (c < a ? '#c2410c' : '#cbd5e1') + '" stroke-width="1.6"/>';
+      }
+    }
+    s += '<text x="' + (46 + 5 * (cw + gap)) + '" y="' + (H - 3) + '" font-size="11" font-weight="900" fill="#64748b" text-anchor="middle">한 막대 = 1 (0.1이 10개)</text>';
+    return s + '</svg>';
+  }
+  function grid100SVG(a, b, opt) { /* 가로 0.a × 세로 0.b : 10×10 모눈 겹침 */
+    opt = opt || {};
+    var cell = opt.cell || 13, ox = 66, oy = 32, N = 10;
+    var W = ox + N * cell + 14, H = oy + N * cell + 14;
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="가로 0.' + a + ', 세로 0.' + b + '인 100칸 모눈">';
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var inX = c < a, inY = r < b;
+      var fill = inX && inY ? '#fb923c' : inX ? '#bfdbfe' : inY ? '#ddd6fe' : '#ffffff';
+      s += '<rect x="' + (ox + c * cell) + '" y="' + (oy + r * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + fill + '" stroke="#cbd5e1" stroke-width="0.8"/>';
+    }
+    s += '<rect x="' + ox + '" y="' + oy + '" width="' + (N * cell) + '" height="' + (N * cell) + '" fill="none" stroke="#334155" stroke-width="2"/>';
+    s += '<path d="M ' + ox + ' ' + (oy - 8) + ' H ' + (ox + a * cell) + '" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>';
+    s += '<text x="' + (ox + a * cell / 2) + '" y="' + (oy - 12) + '" font-size="12" font-weight="900" fill="#1d4ed8" text-anchor="middle">가로 0.' + a + '</text>';
+    s += '<path d="M ' + (ox - 8) + ' ' + oy + ' V ' + (oy + b * cell) + '" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>';
+    s += '<text x="' + (ox - 12) + '" y="' + (oy + b * cell / 2 + 4) + '" font-size="12" font-weight="900" fill="#6d28d9" text-anchor="end">세로 0.' + b + '</text>';
+    return s + '</svg>';
+  }
+  function decRectSVG(aTxt, bTxt, u) {
+    var w = 176, h = 88, x = 30, y = 24, W = x + w + 98, H = y + h + 36;
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="가로 ' + aTxt + ' 세로 ' + bTxt + ' 직사각형">';
+    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="3"/>';
+    s += '<text x="' + (x + w / 2) + '" y="' + (y + h + 24) + '" font-size="14" font-weight="900" fill="#1e3a8a" text-anchor="middle">가로 ' + aTxt + ' ' + u + '</text>';
+    s += '<text x="' + (x + w + 8) + '" y="' + (y + h / 2 + 5) + '" font-size="14" font-weight="900" fill="#1e3a8a" text-anchor="start">세로 ' + bTxt + ' ' + u + '</text>';
+    return s + '</svg>';
+  }
+
+  /* ---------- 4-루키 ① : 소수 × 자연수 ---------- */
+  function u4_dec_x_nat() {
+    var mode = pick(['tenth', 'tenth', 'mixed']);
+    var a, ad = 1, b;
+    if (mode === 'tenth') { a = rnd(2, 9); b = rnd(2, 6); }
+    else { do { a = rnd(11, 39); } while (a % 10 === 0); b = rnd(2, 4); }
+    var P = a * b, D = ad, aT = dTxt(a, ad), ansT = dTxt(P, D);
+    var q = '<span class="s52-eq">' + aT + ' × ' + b + ' = ?</span><br><span class="s52-sub">' + (a < 10 ? aT + '은 0.1이 ' + a + '개예요.' : aT + '은 1이 ' + Math.floor(a / 10) + '개, 0.1이 ' + (a % 10) + '개예요.') + '</span>';
+    var sol = decMulSolHtml({ a: a, ad: ad, b: b, bd: 0 });
+    var vis = a < 10 ? decBarsSVG(a, b) : '';
+    return mkQ(4, q, dOpt(P, D), decMulWrongs(a, ad, b, 0), sol, vis, { kind: 'u4decxn', a: a, ad: ad, b: b, bd: 0, unit: '' });
+  }
+
+  /* ---------- 4-루키 ② : 자연수 × 소수 ---------- */
+  function u4_nat_x_dec() {
+    var a, ad = 1, b;
+    if (Math.random() < 0.6) { b = rnd(2, 9); a = rnd(2, 6); }
+    else { do { b = rnd(11, 39); } while (b % 10 === 0); a = rnd(2, 4); }
+    var P = a * b, D = ad, bT = dTxt(b, ad), ansT = dTxt(P, D);
+    var q = '<span class="s52-eq">' + a + ' × ' + bT + ' = ?</span><br><span class="s52-sub">' + bT + josa(bT, '은/는') + ' 0.1이 ' + b + '개예요. ' + b + '개씩 ' + a + '묶음!</span>';
+    var sol = decMulSolHtml({ a: b, ad: ad, b: a, bd: 0 });
+    var vis = b < 10 ? decBarsSVG(b, a) : '';
+    return mkQ(4, q, dOpt(P, D), decMulWrongs(b, ad, a, 0), sol, vis, { kind: 'u4natxdec', a: b, ad: ad, b: a, bd: 0, unit: '' });
+  }
+
+  /* ---------- 4-루키 ③ : (소수 첫째 자리) × (소수 첫째 자리) ---------- */
+  function u4_dec_x_dec() {
+    var a = rnd(2, 9), b = rnd(2, 9);
+    var P = a * b, D = 2, aT = dTxt(a, 1), bT = dTxt(b, 1), ansT = dTxt(P, D);
+    var q = '<span class="s52-eq">' + aT + ' × ' + bT + ' = ?</span><br><span class="s52-sub">100칸 모눈으로 넓이를 구해 봐요 — 가로 ' + aT + ', 세로 ' + bT + '</span>';
+    var sol = decMulSolHtml({ a: a, ad: 1, b: b, bd: 1 });
+    var vis = grid100SVG(a, b, { cell: 12 });
+    return mkQ(4, q, dOpt(P, D), decMulWrongs(a, 1, b, 1), sol, vis, { kind: 'u4decxd', a: a, ad: 1, b: b, bd: 1, unit: '' });
+  }
+
+  /* ---------- 4-루키 ④ : 소수 × 10, 100, 1000 (소수점 오른쪽 이동) ---------- */
+  function u4_pow10() {
+    var k = pick([10, 10, 100, 100, 1000]);
+    var kd = k === 10 ? 1 : k === 100 ? 2 : 3;
+    var ad = pick([1, 2, 2, 3]);
+    var a; do { a = rnd(Math.pow(10, ad - 1), Math.pow(10, ad) - 1); } while (a % 10 === 0);
+    var aT = dTxt(a, ad);
+    var newD = ad - kd, ansM = newD >= 0 ? a : a * Math.pow(10, -newD), ansD = newD >= 0 ? newD : 0;
+    var ansT = dTxt(ansM, ansD);
+    var q = '<span class="s52-eq">' + aT + ' × ' + comma(k) + ' = ?</span><br><span class="s52-sub">소수점이 오른쪽으로 ' + kd + '칸 움직여요!</span>';
+    var sol = solStep('① 소수점의 이동 방향', '× ' + comma(k) + ' → 소수점이 <b>오른쪽</b>으로 ' + kd + '칸 옮겨요.');
+    sol += solStep('② 소수점 옮기기', aT + ' → 오른쪽으로 ' + kd + '칸 → <b>' + ansT + '</b>' + (newD < 0 ? ' (빈 자리는 0으로 채워요)' : ''));
+    sol += '<div class="sol-why">💡 10배, 100배, 1000배는 소수점을 오른쪽으로 1칸, 2칸, 3칸 옮기는 것과 같아요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: × ' + comma(k) + '는 수가 ' + comma(k) + '배 커지니 소수점을 <b>오른쪽</b>으로 옮겨야 해요! (왼쪽으로 옮기면 ÷ ' + comma(k) + ')</div>';
+    sol += '<div class="sol-final">정답: ' + ansT + '</div>';
+    var cands = [{ m: a, d: ad + kd }, { m: a, d: ad - (kd - 1) }, { m: a, d: ad - (kd + 1) }, { m: a, d: ad + kd + 1 }, { m: a + 1, d: ad }];
+    if (ad - (kd - 1) < 0) cands[1] = { m: a * Math.pow(10, (kd - 1) - ad), d: 0 };
+    if (ad - (kd + 1) < 0) cands[2] = { m: a * Math.pow(10, (kd + 1) - ad), d: 0 };
+    var wrongs = [], seen = {}; seen[ansT] = 1;
+    for (var i = 0; i < cands.length && wrongs.length < 3; i++) {
+      var c = cands[i]; if (c.d < 0) continue; var t = dTxt(c.m, c.d);
+      if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t });
+    }
+    return mkQ(4, q, { h: ansT, txt: ansT }, wrongs, sol, '', { kind: 'u4pow10', a: a, ad: ad, k: k, kd: kd, ansM: ansM, ansD: ansD, unit: '' });
+  }
+
+  /* ---------- 4-프로 ① : 소수 × 자연수 (소수 둘째 자리까지) ---------- */
+  function u4_dec_x_nat_pro() {
+    var ad = pick([1, 2, 2]);
+    var a; do { a = ad === 1 ? rnd(11, 49) : rnd(105, 499); } while (a % 10 === 0);
+    var b = rnd(3, 9);
+    var P = a * b, D = ad, aT = dTxt(a, ad), ansT = dTxt(P, D);
+    var q = '<span class="s52-eq">' + aT + ' × ' + b + ' = ?</span>';
+    var sol = decMulSolHtml({ a: a, ad: ad, b: b, bd: 0 });
+    return mkQ(4, q, dOpt(P, D), decMulWrongs(a, ad, b, 0), sol, '', { kind: 'u4decxnatp', a: a, ad: ad, b: b, bd: 0, unit: '' });
+  }
+
+  /* ---------- 4-프로 ② : 소수 × 소수 (받아올림·0 지우기) ---------- */
+  var U4_MUL_PAIRS = [[15, 1, 6, 1], [25, 1, 4, 1], [12, 1, 5, 1], [35, 1, 2, 1], [45, 1, 6, 1], [125, 2, 4, 1], [25, 2, 8, 1],
+    [75, 2, 4, 1], [85, 1, 4, 1], [24, 1, 15, 1], [16, 1, 25, 1], [35, 1, 24, 1], [45, 1, 12, 1], [15, 1, 14, 1], [65, 1, 12, 1], [125, 2, 8, 1]];
+  function u4_dec_x_dec_pro() {
+    var p = pick(U4_MUL_PAIRS), a = p[0], ad = p[1], b = p[2], bd = p[3];
+    var P = a * b, D = ad + bd, aT = dTxt(a, ad), bT = dTxt(b, bd), ansT = dTxt(P, D);
+    var q = '<span class="s52-eq">' + aT + ' × ' + bT + ' = ?</span><br><span class="s52-sub">' + aT + '은 소수 ' + ad + '자리, ' + bT + '는 소수 ' + bd + '자리!</span>';
+    var sol = decMulSolHtml({ a: a, ad: ad, b: b, bd: bd });
+    return mkQ(4, q, dOpt(P, D), decMulWrongs(a, ad, b, bd), sol, '', { kind: 'u4decxdecp', a: a, ad: ad, b: b, bd: bd, unit: '' });
+  }
+
+  /* ---------- 4-프로 ③ : 직사각형의 넓이 (소수 변) ---------- */
+  var U4_AREA_PAIRS = [[24, 1, 15, 1], [15, 1, 12, 1], [35, 1, 24, 1], [12, 1, 45, 1], [25, 1, 18, 1], [45, 1, 12, 1], [8, 1, 25, 1], [125, 2, 8, 1]];
+  function u4_area_rect() {
+    var p = pick(U4_AREA_PAIRS), a = p[0], ad = p[1], b = p[2], bd = p[3];
+    var P = a * b, D = ad + bd, aT = dTxt(a, ad), bT = dTxt(b, bd), ansT = dTxt(P, D);
+    var q = '가로 <b>' + aT + ' cm</b>, 세로 <b>' + bT + ' cm</b>인 직사각형의 넓이는 몇 cm²일까요?';
+    var sol = decMulSolHtml({ a: a, ad: ad, b: b, bd: bd, unit: ' cm²' }, { why: '직사각형의 넓이 = 가로 × 세로. 소수끼리 곱해도 자연수처럼 곱한 뒤 소수점을 자리 수만큼 옮겨요.' });
+    var vis = decRectSVG(aT, bT, 'cm');
+    return mkQ(4, q, dOpt(P, D, ' cm²'), decMulWrongs(a, ad, b, bd, ' cm²'), sol, vis, { kind: 'u4area', a: a, ad: ad, b: b, bd: bd, unit: ' cm²', ctx: '가로 ' + aT + ' cm × 세로 ' + bT + ' cm' });
+  }
+
+  /* ---------- 4-프로 ④ : 계산하지 않고 곱의 크기 비교 ---------- */
+  function u4_compare_pro() {
+    var As = [[24, 1], [35, 1], [42, 1], [18, 1], [56, 1], [64, 1], [75, 1]];
+    var ap = pick(As), A = ap[0], Ad = ap[1], AT = dTxt(A, Ad);
+    var small = [[8, 1], [5, 1], [2, 1], [9, 1], [4, 1], [6, 1]], big = [[12, 1], [15, 1], [2, 0], [25, 1], [11, 1], [3, 0]];
+    function facTxt(f) { return dTxt(f[0], f[1]); }
+    var s1 = pick(small), s2, g1 = pick(big);
+    do { s2 = pick(small); } while (facTxt(s2) === facTxt(s1));
+    var pool = [[s1, true], [s2, true], [g1, false], [[1, 0], false]];
+    var dup = {}; var list = [];
+    for (var i = 0; i < pool.length; i++) { var ft = facTxt(pool[i][0]); if (dup[ft]) continue; dup[ft] = 1; list.push(pool[i][0]); }
+    if (list.length < 4) { list.push([s1[0] === 8 ? 7 : 8, 1]); }
+    list = shuf(list);
+    var askMax = Math.random() < 0.6;
+    /* 곱하는 수의 대소 = 곱의 대소 (A > 0) */
+    var best = 0;
+    for (var k = 1; k < 4; k++) { var c = dCmpP({ m: list[k][0], d: list[k][1] }, { m: list[best][0], d: list[best][1] }); if (askMax ? c > 0 : c < 0) best = k; }
+    var expr = function (f) { return AT + ' × ' + facTxt(f); };
+    var order = list.slice().sort(function (x, y) { return dCmpP({ m: x[0], d: x[1] }, { m: y[0], d: y[1] }); });
+    var orderTxt = order.map(facTxt).join(' < ');
+    var q = '계산하지 않고 생각해요. <b>' + AT + '</b>에 곱했을 때 결과가 <b>' + (askMax ? '가장 큰' : '가장 작은') + '</b> 것은?';
+    var sol = solStep('① 곱하는 수를 1과 비교', '1보다 큰 수를 곱하면 ' + AT + '보다 <b>커지고</b>, 1보다 작은 수를 곱하면 <b>작아져요</b>. 1을 곱하면 그대로!');
+    sol += solStep('② 곱하는 수의 크기 비교', '곱하는 수를 작은 것부터 늘어놓으면 ' + orderTxt + ' → 가장 ' + (askMax ? '큰' : '작은') + ' 수는 <b>' + facTxt(list[best]) + '</b>');
+    sol += solStep('③ 결과가 가장 ' + (askMax ? '큰' : '작은') + ' 식', '<b>' + expr(list[best]) + '</b>');
+    sol += '<div class="sol-why">💡 같은 수 ' + AT + '에 곱하니까 곱하는 수가 클수록 결과도 커져요. 계산을 하지 않아도 크기를 비교할 수 있어요!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 1보다 작은 수를 곱하면 ' + AT + '보다 작아진다는 걸 잊지 마세요! 곱하는 수가 1보다 큰지 작은지부터 봐요.</div>';
+    sol += '<div class="sol-final">정답: ' + expr(list[best]) + '</div>';
+    var correct = { h: expr(list[best]), txt: expr(list[best]) };
+    var wrongs = [];
+    for (var j = 0; j < 4; j++) if (j !== best) wrongs.push({ h: expr(list[j]), txt: expr(list[j]) });
+    var ansTxtFinal = expr(list[best]);
+    list = list.map(function (f) { return { m: f[0], d: f[1], txt: facTxt(f) }; });
+    var meta = { kind: 'u4compare', A: A, Ad: Ad, AT: AT, ask: askMax ? 'max' : 'min', list: list, best: list[best], orderTxt: orderTxt, ansTxt: ansTxtFinal };
+    return mkQ(4, q, correct, wrongs, sol, '', meta);
+  }
+
+  /* ---------- 4-레전드 ① : 자연수 곱셈 결과로 소수점 옮기기 ---------- */
+  function u4_dot_shift() {
+    var A, B; do { A = rnd(12, 48); B = rnd(12, 39); } while (A % 10 === 0 || B % 10 === 0 || A === B);
+    var P = A * B;
+    var d1 = pick([1, 1, 2]), d2 = pick([1, 1, 2]);
+    var D = d1 + d2, aT = dTxt(A, d1), bT = dTxt(B, d2), ansT = dTxt(P, D);
+    var q = '<b>' + A + ' × ' + B + ' = ' + P + '</b>일 때, <b>' + aT + ' × ' + bT + '</b>의 계산 결과는 얼마일까요?';
+    var sol = solStep('① 자연수 곱셈을 이용해요', A + ' × ' + B + ' = <b>' + P + '</b>');
+    sol += solStep('② 소수점을 얼마나 옮겼나요?', aT + '는 ' + A + '를 10으로 나눈 수(소수 ' + d1 + '자리), ' + bT + '는 ' + B + '를 ' + (d2 === 1 ? '10' : '100') + josa(d2 === 1 ? '10' : '100', '으로/로') + ' 나눈 수(소수 ' + d2 + '자리) → 모두 <b>' + D + '자리</b> 왼쪽으로');
+    sol += solStep('③ 결과', P + ' → 소수점을 왼쪽으로 ' + D + '칸 → <b>' + ansT + '</b>');
+    sol += '<div class="sol-why">💡 소수 × 소수는 자연수끼리 곱한 결과에서 두 수의 소수 자리 수를 더한 만큼 소수점을 왼쪽으로 옮겨요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + P + ' 그대로 답하면 안 돼요! 소수 자리 수 ' + d1 + ' + ' + d2 + ' = ' + D + '칸을 꼭 옮겨요.</div>';
+    sol += '<div class="sol-final">정답: ' + ansT + '</div>';
+    var cands = [{ m: P, d: D + 1 }, { m: P, d: D - 1 }, { m: P, d: 0 }, { m: P, d: D + 2 }, { m: P * 10, d: D }];
+    var wrongs = [], seen = {}; seen[ansT] = 1;
+    for (var i = 0; i < cands.length && wrongs.length < 3; i++) {
+      var c = cands[i]; if (c.d < 0) continue; var t = dTxt(c.m, c.d);
+      if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t });
+    }
+    return mkQ(4, q, { h: ansT, txt: ansT }, wrongs, sol, '', { kind: 'u4dotshift', A: A, B: B, P: P, d1: d1, d2: d2, D: D, ansM: P, ansD: D, unit: '' });
+  }
+
+  /* ---------- 4-레전드 ② : 곱해서 나온 수로 곱하기 전 수 찾기(거꾸로) ---------- */
+  function u4_missing_factor() {
+    var k = rnd(2, 9), md = pick([1, 1, 2]);
+    var m; do { m = md === 1 ? rnd(2, 9) : rnd(11, 49); } while (m % 10 === 0);
+    var bT = dTxt(m, md), P = k * m, D = md, pT = dTxt(P, D);
+    var q = '어떤 수에 <b>' + bT + josa(bT, '을/를') + '</b> 곱했더니 <b>' + pT + '</b>' + josa(pT, '이/가') + ' 되었어요. 어떤 수는 얼마일까요?';
+    var sol = solStep('① □를 이용해 식 쓰기', '□ × ' + bT + ' = ' + pT);
+    sol += solStep('② 거꾸로 생각해요', '□ = ' + pT + ' ÷ ' + bT + ' → 자연수처럼 소수점을 빼고 ' + P + ' ÷ ' + m + ' = <b>' + k + '</b>');
+    sol += solStep('③ 확인', k + ' × ' + bT + ' = ' + pT + ' ✓');
+    sol += '<div class="sol-why">💡 곱해서 나온 수를 곱한 수로 나누면 곱하기 전 수가 나와요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + pT + '에서 ' + bT + '을 빼면 안 돼요! 곱셈을 거꾸로 할 때는 나눗셈(자연수 ' + P + ' ÷ ' + m + ')!</div>';
+    sol += '<div class="sol-final">정답: ' + k + '</div>';
+    var wrongs = numWrongs(k, [P, k + 1, k * 10, k - 1, P - m], '');
+    return mkQ(4, q, nOpt(k, ''), wrongs, sol, '', { kind: 'u4missfac', k: k, m: m, md: md, P: P, D: D, unit: '' });
+  }
+
+  /* ---------- 4-레전드 ③ : 세 수의 곱 (소수 × 소수 × 자연수) ---------- */
+  var U4_TRIPLES = [[5, 1, 6, 1, 4, 0], [15, 1, 4, 1, 2, 0], [8, 1, 5, 1, 3, 0], [25, 1, 3, 1, 2, 0], [12, 1, 5, 1, 6, 0], [3, 1, 7, 1, 10, 0], [35, 1, 2, 1, 4, 0], [45, 1, 2, 1, 5, 0]];
+  function u4_three_mul() {
+    var p = pick(U4_TRIPLES), a = p[0], ad = p[1], b = p[2], bd = p[3], c = p[4], cd = p[5];
+    var P1 = a * b, D1 = ad + bd, P = P1 * c, D = D1 + cd;
+    var aT = dTxt(a, ad), bT = dTxt(b, bd), cT = dTxt(c, cd), ansT = dTxt(P, D);
+    var q = '<span class="s52-eq">' + aT + ' × ' + bT + ' × ' + cT + ' = ?</span><br><span class="s52-sub">왼쪽부터 두 수씩 차례대로 곱해요.</span>';
+    var sol = solStep('① 앞의 두 수를 곱해요', aT + ' × ' + bT + ' → ' + a + ' × ' + b + ' = ' + P1 + ' → 소수 ' + D1 + '자리 = <b>' + dTxt(P1, D1) + '</b>');
+    sol += solStep('② 나온 수에 세 번째 수를 곱해요', dTxt(P1, D1) + ' × ' + cT + ' → ' + P1 + ' × ' + c + ' = ' + P + ' → 소수 ' + D + '자리 = <b>' + ansT + '</b>');
+    sol += '<div class="sol-why">💡 세 수의 곱도 두 수씩 차례대로! 소수 자리 수는 ' + D1 + ' + ' + cd + ' = ' + D + '자리예요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 두 수만 곱하고 멈추면 ' + dTxt(P1, D1) + '이 돼요. ' + cT + josa(cT, '도/도') + ' 꼭 곱해요!</div>';
+    sol += '<div class="sol-final">정답: ' + ansT + '</div>';
+    var cands = [{ m: P, d: D + 1 }, { m: P, d: D - 1 }, { m: P1, d: D1 }, { m: P + P1, d: D }, { m: (a + 1) * b * c, d: D }];
+    var wrongs = [], seen = {}; seen[ansT] = 1;
+    for (var i = 0; i < cands.length && wrongs.length < 3; i++) {
+      var cc = cands[i]; if (cc.d < 0) continue; var t = dTxt(cc.m, cc.d);
+      if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t });
+    }
+    return mkQ(4, q, { h: ansT, txt: ansT }, wrongs, sol, '', { kind: 'u4three', a: a, ad: ad, b: b, bd: bd, c: c, cd: cd, P1: P1, D1: D1, P: P, D: D, unit: '' });
+  }
+
+  /* ---------- 4-레전드 ④ : 거꾸로! 넓이와 한 변으로 다른 변 구하기 ---------- */
+  function u4_area_side_reverse() {
+    var m = rnd(3, 9), k = rnd(2, 9), P = m * k;
+    var aT = dTxt(m, 1), areaT = dTxt(P, 1);
+    var q = '넓이가 <b>' + areaT + ' cm²</b>인 직사각형이 있어요. 가로가 <b>' + aT + ' cm</b>일 때 세로는 몇 cm일까요?';
+    var sol = solStep('① 식 쓰기', aT + ' × □ = ' + areaT);
+    sol += solStep('② 자연수처럼 계산해요', '소수점을 빼고 ' + P + ' ÷ ' + m + ' = <b>' + k + '</b>');
+    sol += solStep('③ 확인', aT + ' × ' + k + ' = ' + areaT + ' ✓ → 세로는 <b>' + k + ' cm</b>');
+    sol += '<div class="sol-why">💡 직사각형의 넓이 = 가로 × 세로. 넓이를 가로로 나누면 세로가 나와요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + areaT + '에서 소수점을 빼지 않으면 ' + k + '이 안 나와요. ' + P + ' ÷ ' + m + ' = ' + k + '로 계산하고 세로는 자연수가 돼요!</div>';
+    sol += '<div class="sol-final">정답: ' + k + ' cm</div>';
+    var wrongs = numWrongs(k, [P, k + 1, k - 1, k * 10, k + 2], ' cm');
+    return mkQ(4, q, nOpt(k, ' cm'), wrongs, sol, '', { kind: 'u4siderev', m: m, k: k, P: P, D: 1, unit: ' cm' });
+  }
+
+  /* ---------- 4-문장제 ---------- */
+  function s4_story_ribbon() {
+    var a = rnd(4, 9), n = rnd(4, 8), P = a * n, aT = dTxt(a, 1), ansT = dTxt(P, 1);
+    var q = '색 테이프를 한 도막에 <b>' + aT + ' m</b>씩 잘라 ' + n + '도막을 만들었어요. 테이프는 모두 몇 m일까요?';
+    var sol = decMulSolHtml({ a: a, ad: 1, b: n, bd: 0, unit: ' m' }, { why: aT + '이 ' + n + '묶음 → 0.1이 ' + a + '개씩 ' + n + '묶음 = ' + P + '개 = ' + ansT + ' m' });
+    var vis = decBarsSVG(a, n);
+    return mkQ(4, q, dOpt(P, 1, ' m'), decMulWrongs(a, 1, n, 0, ' m'), sol, vis, { kind: 'u4decxn', a: a, ad: 1, b: n, bd: 0, unit: ' m', story: true, tmpl: 's4_story_ribbon', ctx: '색 테이프 ' + aT + ' m씩 ' + n + '도막' });
+  }
+  function s4_story_juice() {
+    var a = rnd(12, 25); if (a % 10 === 0) a += 2; var n = rnd(3, 6), P = a * n, aT = dTxt(a, 1), ansT = dTxt(P, 1);
+    var q = '주스가 한 병에 <b>' + aT + ' L</b>씩 들어 있어요. 이런 주스 ' + n + '병에는 모두 몇 L가 들어 있을까요?';
+    var sol = decMulSolHtml({ a: a, ad: 1, b: n, bd: 0, unit: ' L' }, { why: '한 병의 양 ' + aT + ' L를 ' + n + '번 더하는 것과 같아요: ' + aT + ' × ' + n + ' = ' + ansT + ' L' });
+    return mkQ(4, q, dOpt(P, 1, ' L'), decMulWrongs(a, 1, n, 0, ' L'), sol, '', { kind: 'u4decxn', a: a, ad: 1, b: n, bd: 0, unit: ' L', story: true, tmpl: 's4_story_juice', ctx: '주스 ' + aT + ' L씩 ' + n + '병' });
+  }
+  function s4_story_weight() {
+    var a; do { a = rnd(115, 399); } while (a % 10 === 0); var n = rnd(3, 7), P = a * n, aT = dTxt(a, 2), ansT = dTxt(P, 2), D = 2;
+    var q = '상자 한 개의 무게가 <b>' + aT + ' kg</b>이에요. 이런 상자 ' + n + '개의 무게는 모두 몇 kg일까요?';
+    var sol = decMulSolHtml({ a: a, ad: 2, b: n, bd: 0, unit: ' kg' }, { why: '상자 한 개 무게 ' + aT + ' kg × ' + n + '개 = ' + ansT + ' kg' });
+    return mkQ(4, q, dOpt(P, D, ' kg'), decMulWrongs(a, 2, n, 0, ' kg'), sol, '', { kind: 'u4decxnatp', a: a, ad: 2, b: n, bd: 0, unit: ' kg', story: true, tmpl: 's4_story_weight', ctx: '상자 ' + aT + ' kg × ' + n + '개' });
+  }
+  function s4_story_walk() {
+    var a = rnd(23, 48); if (a % 10 === 0) a += 3; var n = rnd(3, 6), P = a * n, aT = dTxt(a, 1), ansT = dTxt(P, 1);
+    var q = '민호는 한 시간 동안 <b>' + aT + ' km</b>씩 걸었어요. 같은 빠르기로 ' + n + '시간을 걸으면 모두 몇 km를 걸을까요?';
+    var sol = decMulSolHtml({ a: a, ad: 1, b: n, bd: 0, unit: ' km' }, { why: '한 시간에 ' + aT + ' km × ' + n + '시간 = ' + ansT + ' km' });
+    return mkQ(4, q, dOpt(P, 1, ' km'), decMulWrongs(a, 1, n, 0, ' km'), sol, '', { kind: 'u4decxn', a: a, ad: 1, b: n, bd: 0, unit: ' km', story: true, tmpl: 's4_story_walk', ctx: '한 시간 ' + aT + ' km × ' + n + '시간' });
+  }
+  function s4_story_area() {
+    var p = pick([[24, 1, 15, 1], [15, 1, 12, 1], [25, 1, 14, 1], [12, 1, 35, 1]]);
+    var a = p[0], ad = p[1], b = p[2], bd = p[3], P = a * b, D = ad + bd, aT = dTxt(a, ad), bT = dTxt(b, bd), ansT = dTxt(P, D);
+    var q = '직사각형 모양 화단의 가로는 <b>' + aT + ' m</b>, 세로는 <b>' + bT + ' m</b>예요. 화단의 넓이는 몇 m²일까요?';
+    var sol = decMulSolHtml({ a: a, ad: ad, b: b, bd: bd, unit: ' m²' }, { why: '직사각형의 넓이 = 가로 × 세로 = ' + aT + ' × ' + bT + ' = ' + ansT + ' m²' });
+    var vis = decRectSVG(aT, bT, 'm');
+    return mkQ(4, q, dOpt(P, D, ' m²'), decMulWrongs(a, ad, b, bd, ' m²'), sol, vis, { kind: 'u4area', a: a, ad: ad, b: b, bd: bd, unit: ' m²', story: true, tmpl: 's4_story_area', ctx: '화단 가로 ' + aT + ' m × 세로 ' + bT + ' m' });
+  }
+
+  /* ---------- 4단원 풀 ---------- */
+  var S4_EASY = [u4_dec_x_nat, u4_nat_x_dec, u4_dec_x_dec, u4_pow10];
+  var S4_HARD = [u4_dec_x_nat_pro, u4_dec_x_dec_pro, u4_area_rect, u4_compare_pro];
+  var S4_DEEP = [u4_dot_shift, u4_missing_factor, u4_three_mul, u4_area_side_reverse];
+  var S4_STORY = [['s4_story_ribbon', s4_story_ribbon], ['s4_story_juice', s4_story_juice], ['s4_story_weight', s4_story_weight], ['s4_story_walk', s4_story_walk], ['s4_story_area', s4_story_area]];
+
+  /* ============================================================
+     UNIT 5 — 직육면체와 정육면체 (v5.8.1)
+     ============================================================ */
+  function cuboidSVG(w, d, h, opt) {
+    opt = opt || {};
+    var s = opt.scale || Math.min(10, 180 / (w + d * 0.5), 110 / h);
+    if (!isFinite(s) || s < 3) s = 4;
+    var W = w * s, H = h * s, dd = Math.max(14, d * s * 0.5);
+    var x0 = 26, y0 = 16 + dd;
+    var A = [x0, y0], B = [x0 + W, y0], C = [x0 + W, y0 + H], D = [x0, y0 + H];
+    var A2 = [x0 + dd, y0 - dd], B2 = [x0 + W + dd, y0 - dd], C2 = [x0 + W + dd, y0 + H - dd], D2 = [x0 + dd, y0 + H - dd];
+    var VW = Math.round(x0 + W + dd + (opt.dim ? 92 : 12)), VH = Math.round(y0 + H + (opt.dim ? 28 : 12));
+    function P(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }
+    function L(p, q, dash) { return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="' + (dash ? '#94a3b8' : '#1e3a8a') + '" stroke-width="' + (dash ? 2 : 2.6) + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="5 4"' : '') + '/>'; }
+    var sv = '<svg class="r4-svg s52-svg s52-cuboid" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="직육면체 겨냥도">';
+    sv += '<polygon points="' + P(A) + ' ' + P(B) + ' ' + P(C) + ' ' + P(D) + '" fill="#e0f2fe" stroke="none"/>';
+    sv += '<polygon points="' + P(A2) + ' ' + P(B2) + ' ' + P(B) + ' ' + P(A) + '" fill="#bae6fd" stroke="none"/>';
+    sv += '<polygon points="' + P(B2) + ' ' + P(C2) + ' ' + P(C) + ' ' + P(B) + '" fill="#93c5fd" stroke="none"/>';
+    if (!opt.noHidden) sv += L(D2, A2, true) + L(D2, C2, true) + L(D, D2, true);
+    [[A, B], [B, C], [C, D], [D, A], [A, A2], [B, B2], [C, C2], [A2, B2], [B2, C2]].forEach(function (e) { sv += L(e[0], e[1], false); });
+    if (opt.faceLabels) {
+      var cTop = [(A[0] + B[0] + B2[0] + A2[0]) / 4, (A[1] + B[1] + B2[1] + A2[1]) / 4];
+      var cFront = [(A[0] + B[0] + C[0] + D[0]) / 4, (A[1] + B[1] + C[1] + D[1]) / 4];
+      var cSide = [(B[0] + C[0] + C2[0] + B2[0]) / 4, (B[1] + C[1] + C2[1] + B2[1]) / 4];
+      if (opt.faceLabels.top) sv += '<text x="' + cTop[0].toFixed(1) + '" y="' + (cTop[1] + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#075985" text-anchor="middle">' + opt.faceLabels.top + '</text>';
+      if (opt.faceLabels.front) sv += '<text x="' + cFront[0].toFixed(1) + '" y="' + (cFront[1] + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">' + opt.faceLabels.front + '</text>';
+      if (opt.faceLabels.side) sv += '<text x="' + cSide[0].toFixed(1) + '" y="' + (cSide[1] + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#1e40af" text-anchor="middle">' + opt.faceLabels.side + '</text>';
+    }
+    if (opt.dim) {
+      var lw = opt.lw || ('가로 ' + w + ' cm'), ld = opt.ld || ('세로 ' + d + ' cm'), lh = opt.lh || ('높이 ' + h + ' cm');
+      sv += '<text x="' + ((D[0] + C[0]) / 2).toFixed(1) + '" y="' + (D[1] + 15).toFixed(1) + '" font-size="12.5" font-weight="900" fill="#0b1930" text-anchor="middle">' + lw + '</text>';
+      sv += '<text x="' + ((B2[0] + B[0]) / 2 + 6).toFixed(1) + '" y="' + ((B2[1] + B[1]) / 2 - 4).toFixed(1) + '" font-size="12.5" font-weight="900" fill="#0b1930" text-anchor="start">' + ld + '</text>';
+      sv += '<text x="' + (C[0] + 6).toFixed(1) + '" y="' + ((B[1] + C[1]) / 2 + 4).toFixed(1) + '" font-size="12.5" font-weight="900" fill="#0b1930" text-anchor="start">' + lh + '</text>';
+    }
+    return sv + '</svg>';
+  }
+
+  function netSVG(cells, opt) {
+    opt = opt || {};
+    var cs = opt.cs || 20, pad = 3;
+    var minC = 99, maxC = -99, minR = 99, maxR = -99, i;
+    for (i = 0; i < cells.length; i++) { var c = cells[i].c, r = cells[i].r; if (c < minC) minC = c; if (c > maxC) maxC = c; if (r < minR) minR = r; if (r > maxR) maxR = r; }
+    var cols = maxC - minC + 1, rows = maxR - minR + 1;
+    var VW = cols * cs + pad * 2, VH = rows * cs + pad * 2;
+    var s = '<svg class="r4-svg s52-svg s52-netsvg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="전개도">';
+    for (i = 0; i < cells.length; i++) {
+      var f = cells[i], x = pad + (f.c - minC) * cs, y = pad + (f.r - minR) * cs;
+      s += '<rect x="' + x + '" y="' + y + '" width="' + cs + '" height="' + cs + '" fill="' + (f.fill || '#e0f2fe') + '" stroke="' + (f.stroke || '#1e3a8a') + '" stroke-width="' + (opt.sw || 1.8) + '"/>';
+      if (f.label) s += '<text x="' + (x + cs / 2).toFixed(1) + '" y="' + (y + cs / 2 + cs * 0.19).toFixed(1) + '" font-size="' + Math.round(cs * 0.52) + '" font-weight="900" fill="#0b1930" text-anchor="middle">' + f.label + '</text>';
+    }
+    return s + '</svg>';
+  }
+  function cellsOf(arr) { var o = []; for (var i = 0; i < arr.length; i++) o.push({ c: arr[i][0], r: arr[i][1] }); return o; }
+  /* 접었을 때 정육면체가 되는 전개도(11종 중 8종) · 안 되는 모양 8종(이유 포함) */
+  var U5_NETS_OK = [
+    [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]],
+    [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [2, 2]],
+    [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]],
+    [[2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2]],
+    [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]],
+    [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [4, 1]],
+    [[1, 0], [0, 1], [1, 1], [2, 1], [2, 2], [3, 2]],
+    [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2]]
+  ];
+  var U5_NETS_BAD = [
+    { cells: [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [2, 0]], why: '네 칸 줄의 <b>같은 쪽</b>에 붙은 두 면이 있어서 접으면 두 면이 겹쳐요.' },
+    { cells: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], why: '2×3 직사각형 모양은 접으면 두 면이 겹치고 빈 곳이 생겨요.' },
+    { cells: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]], why: '여섯 면이 한 줄로 이어지면 둘러쌀 수 있는 옆면이 모자라요(면이 겹쳐요).' },
+    { cells: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [0, 1]], why: '다섯 면이 한 줄이면 접었을 때 두 면이 겹쳐요.' },
+    { cells: [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0], [2, 1]], why: '2×3 직사각형과 같은 모양이라 접으면 면이 겹쳐요.' },
+    { cells: [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [1, 2]], why: 'ㄱ자처럼 꺾인 두 면이 접었을 때 같은 자리로 와서 겹쳐요.' },
+    { cells: [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [0, 3]], why: '한 줄이 네 칸인데 옆으로 붙은 면이 같은 쪽에 몰려 있어 겹쳐요.' },
+    { cells: [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [2, 3]], why: '아래쪽 세 면이 한 방향으로 꺾여 접으면 두 면이 겹쳐요.' }
+  ];
+  function netOptH(cells, lab) {
+    return '<span class="s52-netopt"><span class="s52-netlab">' + lab + '</span>' + netSVG(cells, { cs: 12, sw: 1.6 }) + '</span>';
+  }
+
+  /* ---------- 5-루키 ① : 면·모서리·꼭짓점 개수 ---------- */
+  function u5_count_elem() {
+    var ask = pick(['면', '모서리', '꼭짓점']);
+    var isCube = Math.random() < 0.4;
+    var ans = ask === '면' ? 6 : ask === '모서리' ? 12 : 8;
+    var others = ask === '면' ? [8, 12, 4] : ask === '모서리' ? [6, 8, 10] : [6, 12, 4];
+    var name = isCube ? '정육면체' : '직육면체';
+    var q = name + '에서 <b>' + ask + josa(ask, '은/는') + '</b> 모두 몇 개일까요?';
+    var sol = solStep('① ' + ask + '가 무엇인지 떠올려요', ask === '면' ? '면 = 입체도형을 둘러싸고 있는 평평한 부분 (위·아래·앞·뒤·왼쪽·오른쪽)' : ask === '모서리' ? '모서리 = 두 면이 만나는 선' : '꼭짓점 = 세 모서리가 만나는 점');
+    sol += solStep('② 세어 보기', ask === '면' ? '위, 아래, 앞, 뒤, 왼쪽, 오른쪽 → <b>6개</b>' : ask === '모서리' ? '가로 4개 + 세로 4개 + 높이 4개 → <b>12개</b>' : '위 4개 + 아래 4개 → <b>8개</b>');
+    sol += '<div class="sol-why">💡 ' + name + (isCube ? '는 면·모서리·꼭짓점의 개수가 직육면체와 <b>똑같아요</b>: 면 6개, 모서리 12개, 꼭짓점 8개!' : '는 면 6개, 모서리 12개, 꼭짓점 8개예요.') + '</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 모서리(12개)와 꼭짓점(8개)을 헷갈리지 마세요. 선은 모서리, 점은 꼭짓점!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '개</div>';
+    var vis = cuboidSVG(isCube ? 4 : 5, isCube ? 4 : 3, isCube ? 4 : 3, { lw: '', ld: '', lh: '' });
+    return mkQ(5, q, nOpt(ans, '개'), numWrongs(ans, others, '개'), sol, vis, { kind: 'u5count', ask: ask, ans: ans, cube: isCube });
+  }
+
+  /* ---------- 5-루키 ② : 한 꼭짓점에 모이는 면·모서리 / 한 면의 꼭짓점·모서리 ---------- */
+  function u5_meet() {
+    var t = pick(['faceAtVertex', 'edgeAtVertex', 'vertexOnFace', 'edgeOnFace']);
+    var ans = (t === 'faceAtVertex' || t === 'edgeAtVertex') ? 3 : 4;
+    var qt = t === 'faceAtVertex' ? '한 꼭짓점에 모이는 면' : t === 'edgeAtVertex' ? '한 꼭짓점에 모이는 모서리' : t === 'vertexOnFace' ? '한 면에 있는 꼭짓점' : '한 면에 있는 모서리';
+    var q = '직육면체에서 <b>' + qt + josa(qt, '은/는') + '</b> 모두 몇 개일까요?';
+    var sol = solStep('① 무엇을 세는지 확인', t === 'faceAtVertex' ? '꼭짓점 하나에 평평한 면이 몇 장 모이는지 세어요.' : t === 'edgeAtVertex' ? '꼭짓점 하나에서 뻗어 나가는 모서리가 몇 개인지 세어요.' : t === 'vertexOnFace' ? '한 면(직사각형)의 꼭짓점을 세어요.' : '한 면(직사각형)의 변(모서리)을 세어요.');
+    sol += solStep('② 세어 보기', ans === 3 ? '위·앞·옆에서 하나씩 → <b>3개</b>' : '네 모서리(꼭짓점) → <b>4개</b>');
+    sol += '<div class="sol-why">💡 꼭짓점에는 면 3개와 모서리 3개가 모여요. 한 면은 직사각형이므로 꼭짓점 4개, 모서리 4개예요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 꼭짓점에 모이는 것은 3개, 한 면에 있는 것은 4개! 3과 4를 구별해요.</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '개</div>';
+    var vis = cuboidSVG(5, 3, 3);
+    var others = ans === 3 ? [4, 2, 6] : [3, 6, 2];
+    return mkQ(5, q, nOpt(ans, '개'), numWrongs(ans, others, '개'), sol, vis, { kind: 'u5meet', t: t, ans: ans });
+  }
+
+  /* ---------- 5-루키 ③ : 마주 보는 면(합동인 면) ---------- */
+  function u5_facepair() {
+    var t = pick(['pairs', 'cubeFace', 'oppRel']);
+    if (t === 'pairs') {
+      var q = '직육면체에서 서로 합동인 면은 모두 몇 쌍일까요?';
+      var sol = solStep('① 마주 보는 면끼리 짝지어요', '위↔아래, 앞↔뒤, 왼쪽↔오른쪽 → 마주 보는 면끼리 모양과 크기가 같아요.');
+      sol += solStep('② 쌍 세기', '3쌍 → 모두 <b>6개</b>의 면이 2개씩 3쌍으로 짝을 이뤄요.');
+      sol += '<div class="sol-why">💡 직육면체는 마주 보는 면이 서로 합동이에요.</div>';
+      sol += '<div class="sol-trap">🚨 실수 포인트: 면은 6개지만 쌍은 <b>3쌍</b>이에요. 6과 3을 구별해요!</div>';
+      sol += '<div class="sol-final">정답: 3쌍</div>';
+      return mkQ(5, q, nOpt(3, '쌍'), numWrongs(3, [6, 2, 4], '쌍'), sol, cuboidSVG(5, 3, 3), { kind: 'u5facepair', t: t, ans: 3, ansTxt: '3쌍' });
+    }
+    if (t === 'cubeFace') {
+      var q2 = '정육면체에서 한 면의 모양과 크기가 같은 면은 모두 몇 개일까요?';
+      var sol2 = solStep('① 정육면체의 면', '정육면체는 모두 합동인 정사각형 6개로 둘러싸여 있어요.');
+      sol2 += solStep('② 세어 보기', '한 면과 모양·크기가 같은 면 = <b>6개 모두</b>');
+      sol2 += '<div class="sol-why">💡 정육면체는 6개의 면이 모두 합동인 정사각형이에요.</div>';
+      sol2 += '<div class="sol-trap">🚨 실수 포인트: 정육면체는 <b>모든</b> 면이 합동이에요. 직육면체처럼 3쌍만 같은 게 아니에요.</div>';
+      sol2 += '<div class="sol-final">정답: 6개</div>';
+      return mkQ(5, q2, nOpt(6, '개'), numWrongs(6, [3, 4, 8], '개'), sol2, cuboidSVG(4, 4, 4), { kind: 'u5facepair', t: t, ans: 6, ansTxt: '6개' });
+    }
+    var q3 = '직육면체에서 마주 보는 두 면은 서로 어떻게 될까요?';
+    var opts = ['서로 합동이다', '항상 수직이다', '모양이 다르다', '크기가 다르다'];
+    var sol3 = solStep('① 마주 보는 면 찾기', '위↔아래, 앞↔뒤, 왼쪽↔오른쪽 면은 서로 마주 보고 있어 만나지 않아요.');
+    sol3 += solStep('② 모양과 크기', '마주 보는 두 면은 모양도 크기도 똑같아서 포개어져요 → <b>서로 합동이다</b>');
+    sol3 += '<div class="sol-why">💡 직육면체에서 마주 보는 면은 서로 합동이에요.</div>';
+    sol3 += '<div class="sol-trap">🚨 실수 포인트: 마주 보는 면은 만나지 않으니 수직이 아니에요. 평행하고 서로 합동이에요!</div>';
+    sol3 += '<div class="sol-final">정답: 서로 합동이다</div>';
+    var wrongs = [];
+    for (var i = 1; i < 4; i++) wrongs.push(tOpt(opts[i]));
+    return mkQ(5, q3, tOpt(opts[0]), wrongs, sol3, cuboidSVG(5, 3, 3), { kind: 'u5facepair', t: t, ans: 0, ansTxt: opts[0], opts: opts });
+  }
+
+  /* ---------- 5-루키 ④ : 입체도형 이름·성질 ---------- */
+  function u5_shape_name() {
+    var t = pick(['find', 'common']);
+    if (t === 'find') {
+      var q = '면이 모두 합동인 정사각형 6개로 둘러싸인 입체도형은 무엇일까요?';
+      var opts = ['정육면체', '직육면체', '원기둥', '삼각기둥'];
+      var sol = solStep('① 단서 확인', '면이 6개이고, 그 면이 모두 정사각형이며 서로 합동이에요.');
+      sol += solStep('② 어떤 도형?', '모든 면이 합동인 정사각형 6개로 둘러싸인 도형 = <b>정육면체</b>');
+      sol += '<div class="sol-why">💡 정육면체는 직육면체 중에서 모든 면이 정사각형인 특별한 직육면체예요.</div>';
+      sol += '<div class="sol-trap">🚨 실수 포인트: 직육면체는 마주 보는 면끼리만 합동이에요. 면 6개가 <b>모두</b> 합동이면 정육면체!</div>';
+      sol += '<div class="sol-final">정답: 정육면체</div>';
+      var wrongs = [];
+      for (var i = 1; i < 4; i++) wrongs.push(tOpt(opts[i]));
+      return mkQ(5, q, tOpt('정육면체'), wrongs, sol, cuboidSVG(4, 4, 4), { kind: 'u5shape', t: t, ansTxt: '정육면체' });
+    }
+    var q2 = '직육면체와 정육면체의 공통점으로 알맞은 것은?';
+    var opts2 = ['면이 6개이다', '모서리의 길이가 모두 같다', '면이 모두 정사각형이다', '꼭짓점이 12개이다'];
+    var sol2 = solStep('① 공통점 찾기', '직육면체든 정육면체든 면은 <b>6개</b>, 모서리는 <b>12개</b>, 꼭짓점은 <b>8개</b>예요.');
+    sol2 += solStep('② 틀린 설명 가려내기', '모서리 길이가 모두 같은 것과 면이 모두 정사각형인 것은 <b>정육면체만</b>의 특징! 꼭짓점은 12개가 아니라 8개예요.');
+    sol2 += '<div class="sol-why">💡 정육면체는 직육면체의 성질을 모두 가지고 있으면서, 모든 면이 정사각형인 도형이에요.</div>';
+    sol2 += '<div class="sol-trap">🚨 실수 포인트: 꼭짓점은 8개, 모서리가 12개예요. 12는 꼭짓점이 아니에요!</div>';
+    sol2 += '<div class="sol-final">정답: 면이 6개이다</div>';
+    var wrongs2 = [];
+    for (var j = 1; j < 4; j++) wrongs2.push(tOpt(opts2[j]));
+    return mkQ(5, q2, tOpt(opts2[0]), wrongs2, sol2, cuboidSVG(4, 4, 4), { kind: 'u5shape', t: t, ansTxt: opts2[0], opts: opts2 });
+  }
+
+  /* ---------- 5-프로 ① : 모든 모서리 길이의 합 ---------- */
+  function u5_edge_sum() {
+    var cube = Math.random() < 0.35;
+    if (cube) {
+      var e = rnd(3, 12), ans = 12 * e;
+      var q = '한 모서리의 길이가 <b>' + e + ' cm</b>인 정육면체가 있어요. 모든 모서리 길이의 합은 몇 cm일까요?';
+      var sol = solStep('① 모서리의 수', '정육면체의 모서리는 모두 <b>12개</b>이고 길이가 모두 같아요.');
+      sol += solStep('② 계산', e + ' × 12 = <b>' + ans + ' cm</b>');
+      sol += '<div class="sol-why">💡 정육면체는 길이가 같은 모서리가 12개 → (한 모서리) × 12!</div>';
+      sol += '<div class="sol-trap">🚨 실수 포인트: 면은 6개지만 모서리는 <b>12개</b>예요. ' + e + ' × 6 = ' + (e * 6) + '은 면의 수로 곱한 실수!</div>';
+      sol += '<div class="sol-final">정답: ' + ans + ' cm</div>';
+      var wrongs = numWrongs(ans, [e * 6, e * 4, e * 8, ans + 12, ans - 12], ' cm');
+      return mkQ(5, q, nOpt(ans, ' cm'), wrongs, sol, cuboidSVG(e, e, e, { dim: true, lw: '한 모서리 ' + e + ' cm', ld: '', lh: '' }), { kind: 'u5edgesum', shape: 'cube', e: e, per: e, sum: ans, unit: ' cm' });
+    }
+    var w = rnd(4, 12), d = rnd(3, 10), h = rnd(2, 9), per = w + d + h, ans2 = 4 * per;
+    var q2 = '가로 <b>' + w + ' cm</b>, 세로 <b>' + d + ' cm</b>, 높이 <b>' + h + ' cm</b>인 직육면체의 모든 모서리 길이의 합은 몇 cm일까요?';
+    var sol2 = solStep('① 모서리를 종류별로 묶어요', '가로 모서리 4개, 세로 모서리 4개, 높이 모서리 4개 → 한 묶음에 ' + w + ' + ' + d + ' + ' + h + ' = <b>' + per + ' cm</b>');
+    sol2 += solStep('② 4묶음이에요', '(' + w + ' + ' + d + ' + ' + h + ') × 4 = ' + per + ' × 4 = <b>' + ans2 + ' cm</b>');
+    sol2 += '<div class="sol-why">💡 직육면체는 가로·세로·높이 모서리가 각각 4개씩 있어요. (가로 + 세로 + 높이) × 4!</div>';
+    sol2 += '<div class="sol-trap">🚨 실수 포인트: ' + per + ' × 4를 빼먹고 ' + per + '에서 멈추면 한 묶음의 길이만 구한 거예요!</div>';
+    sol2 += '<div class="sol-final">정답: ' + ans2 + ' cm</div>';
+    var wrongs2 = numWrongs(ans2, [per, 2 * per, ans2 + 4, ans2 - 4, w * d * h], ' cm');
+    return mkQ(5, q2, nOpt(ans2, ' cm'), wrongs2, sol2, cuboidSVG(w, d, h, { dim: true }), { kind: 'u5edgesum', shape: 'cuboid', w: w, d: d, h: h, per: per, sum: ans2, unit: ' cm' });
+  }
+
+  /* ---------- 5-프로 ② : 모서리 합으로 남은 모서리 찾기 ---------- */
+  function u5_missing_edge() {
+    var w = rnd(4, 12), d = rnd(3, 10), h = rnd(2, 9);
+    var per = w + d + h, S = 4 * per;
+    var q = '모든 모서리 길이의 합이 <b>' + S + ' cm</b>인 직육면체가 있어요. 가로가 <b>' + w + ' cm</b>, 세로가 <b>' + d + ' cm</b>일 때 높이는 몇 cm일까요?';
+    var sol = solStep('① 한 묶음의 길이 구하기', '모서리는 4묶음이니까 ' + S + ' ÷ 4 = <b>' + per + ' cm</b> (가로 + 세로 + 높이)');
+    sol += solStep('② 높이 구하기', per + ' − ' + w + ' − ' + d + ' = <b>' + h + ' cm</b>');
+    sol += solStep('③ 확인', '(' + w + ' + ' + d + ' + ' + h + ') × 4 = ' + per + ' × 4 = ' + S + ' cm ✓');
+    sol += '<div class="sol-why">💡 (가로 + 세로 + 높이) × 4 = 모든 모서리 길이의 합이에요. 거꾸로 ÷ 4부터!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + S + ' ÷ 4 = ' + per + '를 빼먹고 ' + S + '에서 바로 빼면 안 돼요!</div>';
+    sol += '<div class="sol-final">정답: ' + h + ' cm</div>';
+    var wrongs = numWrongs(h, [per - w, per - d, S - w - d, h + 1, h - 1], ' cm');
+    return mkQ(5, q, nOpt(h, ' cm'), wrongs, sol, cuboidSVG(w, d, h, { dim: true, ld: '', lw: '가로 ' + w + ' cm', lh: '높이 ? cm' }), { kind: 'u5missedge', w: w, d: d, h: h, per: per, S: S, unit: ' cm' });
+  }
+
+  /* ---------- 5-프로 ③ / 5-레전드 ④ : 전개도 판별 ---------- */
+  function u5_net_pick(askValid) {
+    var i;
+    var okCells = shuf(U5_NETS_OK.slice()).slice(0, 3);
+    var bad = shuf(U5_NETS_BAD.slice()).slice(0, 3);
+    var entries = [];
+    var OKWHY = '접으면 6개의 면이 겹치지 않고 모두 덮여요.';
+    if (askValid) {
+      entries.push({ cells: okCells[0], valid: true, why: OKWHY });
+      for (i = 0; i < 3; i++) entries.push({ cells: bad[i].cells, valid: false, why: bad[i].why });
+    } else {
+      var tb = bad[0];
+      entries.push({ cells: tb.cells, valid: false, why: tb.why });
+      for (i = 0; i < 3; i++) entries.push({ cells: okCells[i], valid: true, why: OKWHY });
+    }
+    entries = shuf(entries);
+    var labs = ['가', '나', '다', '라'];
+    var optList = [], correctLab = '', correctEntry = null, all = [];
+    for (i = 0; i < 4; i++) {
+      var e = entries[i], lab = labs[i];
+      all.push({ lab: lab, valid: e.valid, why: e.why, cells: e.cells });
+      optList.push({ h: netOptH(cellsOf(e.cells), lab), txt: lab });
+      if (e.valid === askValid) { correctLab = lab; correctEntry = e; }
+    }
+    var q = askValid ? '직육면체의 <b>전개도가 될 수 있는 것</b>은 어느 것일까요?' : '직육면체의 <b>전개도가 될 수 없는 것</b>은 어느 것일까요?';
+    var sol = solStep('① 전개도가 되려면?', '접었을 때 6개의 면이 서로 겹치지 않고 빈 곳 없이 직육면체를 모두 덮어야 해요.');
+    sol += solStep('② 하나씩 접어 보기', all.map(function (x) { return x.lab + ': ' + (x.valid ? '⭕ 전개도가 돼요' : '❌ ' + x.why); }).join('<br>'));
+    sol += solStep('③ 답 고르기', '<b>' + correctLab + '</b> — ' + (askValid ? correctEntry.why : correctEntry.why));
+    sol += '<div class="sol-why">💡 전개도는 접었을 때 6개의 면이 겹치지 않고 정육면체·직육면체를 빈틈없이 만들어야 해요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 네 칸 줄의 같은 쪽에 붙은 면은 접으면 겹쳐요! 접었을 때 어떤 면이 어디로 가는지 손으로 접어 보며 생각해요.</div>';
+    sol += '<div class="sol-final">정답: ' + correctLab + '</div>';
+    var wrongs = [];
+    for (i = 0; i < 4; i++) if (labs[i] !== correctLab) wrongs.push({ h: netOptH(cellsOf(entries[i].cells), labs[i]), txt: labs[i] });
+    return mkQ(5, q, { h: netOptH(cellsOf(correctEntry.cells), correctLab), txt: correctLab }, wrongs, sol, '', { kind: 'u5net', askValid: askValid, all: all, ansLab: correctLab, ansWhy: correctEntry.why });
+  }
+  function u5_net_valid() { return u5_net_pick(true); }
+  function u5_net_invalid() { return u5_net_pick(false); }
+
+  /* ---------- 5-프로 ④ : 전개도에서 마주 보는 면 ---------- */
+  var U5_OPP = { '가': '바', '바': '가', '나': '라', '라': '나', '다': '마', '마': '다' };
+  function u5_labeledNet(idx) {
+    /* 읽는 순서(위→아래, 왼→오른)로 가~바 라벨을 붙인다 */
+    var raw = U5_NETS_OK[idx].slice().sort(function (a, b) { return (a[1] - b[1]) || (a[0] - b[0]); });
+    var labs = ['가', '나', '다', '라', '마', '바'];
+    var out = [];
+    for (var i = 0; i < raw.length; i++) out.push({ c: raw[i][0], r: raw[i][1], label: labs[i], fill: (i % 2 === 0 ? '#e0f2fe' : '#fef3c7') });
+    return out;
+  }
+  function u5_net_opp() {
+    var idx = pick([0, 1, 2]);
+    var cells = u5_labeledNet(idx);
+    var faces = ['가', '나', '다', '라', '마', '바'];
+    var askFace = pick(faces), ans = U5_OPP[askFace];
+    var q = '다음 전개도를 접어 직육면체를 만들었어요. 면 <b>' + askFace + '</b>' + josa(askFace, '과/와') + ' 마주 보는 면은 어느 것일까요?';
+    var sol = solStep('① 네 칸 줄에서 찾기', '가운데 네 칸 줄(나·다·라·마)에서 한 칸 건너뛴 면끼리 마주 봐요: <b>나↔라</b>, <b>다↔마</b>');
+    sol += solStep('② 양쪽 날개', '위아래로 붙은 두 날개는 서로 마주 봐요: <b>가↔바</b>');
+    sol += solStep('③ 답', '면 ' + askFace + josa(askFace, '과/와') + ' 마주 보는 면은 <b>' + ans + '</b>');
+    sol += '<div class="sol-why">💡 전개도에서 마주 보는 면은 접었을 때 서로 반대쪽에 있는 면이에요. 네 칸 줄에서는 한 칸 건너뛴 면끼리 마주 봐요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 이웃한 면(바로 옆 칸)은 접으면 <b>수직</b>으로 만나요. 마주 보는 면은 한 칸 건너뛰어야 해요!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '</div>';
+    var cand = shuf(faces.filter(function (f) { return f !== askFace && f !== ans; })).slice(0, 3);
+    var wrongs = cand.map(function (f) { return tOpt(f); });
+    var vis = netSVG(cells, { cs: 30, sw: 2.2 });
+    return mkQ(5, q, tOpt(ans), wrongs, sol, vis, { kind: 'u5netopp', askFace: askFace, ans: ans, opp: U5_OPP, cells: cells, netIdx: idx });
+  }
+
+  /* ---------- 5-프로 ⑤ : 평행·수직 ---------- */
+  function u5_parallel() {
+    var t = pick(['parallelFace', 'perpCount']);
+    if (t === 'parallelFace') {
+      var q = '직육면체에서 <b>윗면</b>과 평행한 면은 어느 것일까요?';
+      var opts = ['아랫면', '앞면', '왼쪽 면', '오른쪽 면'];
+      var sol = solStep('① 평행이란?', '두 면이 만나지 않고 아무리 늘여도 만나지 않을 때 평행하다고 해요.');
+      sol += solStep('② 윗면과 만나지 않는 면', '윗면의 반대쪽에 있는 면은 <b>아랫면</b>이에요.');
+      sol += '<div class="sol-why">💡 윗면과 아랫면은 서로 만나지 않아요 → 평행! 앞면·뒤면·왼쪽 면·오른쪽 면은 윗면과 만나면서 <b>수직</b>이에요.</div>';
+      sol += '<div class="sol-trap">🚨 실수 포인트: 윗면과 수직인 면은 앞·뒤·왼쪽·오른쪽 4개예요. 평행한 면은 딱 1개(아랫면)!</div>';
+      sol += '<div class="sol-final">정답: 아랫면</div>';
+      var wrongs = [];
+      for (var i = 1; i < 4; i++) wrongs.push(tOpt(opts[i]));
+      return mkQ(5, q, tOpt('아랫면'), wrongs, sol, cuboidSVG(5, 3, 3, { faceLabels: { top: '윗면', front: '앞면', side: '오른쪽 면' } }), { kind: 'u5parallel', t: t, ansTxt: '아랫면', opts: opts });
+    }
+    var q2 = '직육면체에서 <b>윗면</b>과 수직인 면은 모두 몇 개일까요?';
+    var sol2 = solStep('① 수직이란?', '두 면이 직각으로 만날 때 수직이라고 해요.');
+    sol2 += solStep('② 윗면과 직각으로 만나는 면', '앞면, 뒷면, 왼쪽 면, 오른쪽 면 → 모두 <b>4개</b>');
+    sol2 += '<div class="sol-why">💡 윗면의 네 변을 따라 만나는 면(앞·뒤·왼쪽·오른쪽)이 모두 윗면과 수직이에요.</div>';
+    sol2 += '<div class="sol-trap">🚨 실수 포인트: 평행한 면은 1개(아랫면), 수직인 면은 4개예요! 1과 4를 구별해요.</div>';
+    sol2 += '<div class="sol-final">정답: 4개</div>';
+    var wrongs2 = numWrongs(4, [1, 2, 6, 3], '개');
+    return mkQ(5, q2, nOpt(4, '개'), wrongs2, sol2, cuboidSVG(5, 3, 3, { faceLabels: { top: '윗면', front: '앞면', side: '오른쪽 면' } }), { kind: 'u5parallel', t: t, ans: 4, ansTxt: '4개' });
+  }
+
+  /* ---------- 5-레전드 ① : 정육면체 모서리 합 → 한 모서리 ---------- */
+  function u5_cube_edge_from_sum(pref) {
+    var e = rnd(3, 12), S = 12 * e;
+    var q = (pref || '') + '정육면체의 모든 모서리 길이의 합이 <b>' + S + ' cm</b>일 때, 한 모서리의 길이는 몇 cm일까요?';
+    var sol = solStep('① 모서리의 수', '정육면체의 모서리는 길이가 모두 같은 <b>12개</b>예요.');
+    sol += solStep('② 한 모서리 구하기', S + ' ÷ 12 = <b>' + e + ' cm</b>');
+    sol += solStep('③ 확인', e + ' × 12 = ' + S + ' cm ✓');
+    sol += '<div class="sol-why">💡 (한 모서리) × 12 = 모든 모서리 길이의 합 → 거꾸로 ÷ 12!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ÷ 4를 하면 직육면체의 한 묶음처럼 계산한 거예요. 정육면체는 모서리가 12개!</div>';
+    sol += '<div class="sol-final">정답: ' + e + ' cm</div>';
+    var wrongs = numWrongs(e, [S / 4, S / 6, Math.round(S / 8), e + 1, e - 1, S / 2], ' cm');
+    return mkQ(5, q, nOpt(e, ' cm'), wrongs, sol, cuboidSVG(e, e, e, { dim: true, lw: '한 모서리 ? cm', ld: '', lh: '' }), { kind: 'u5cubeedge', e: e, S: S, unit: ' cm' });
+  }
+
+  /* ---------- 5-레전드 ② : 평행·수직 개수 세기 ---------- */
+  function u5_relcount() {
+    var t = pick(['paraEdge', 'paraFace', 'perpFace']);
+    var ans = t === 'paraEdge' ? 3 : t === 'paraFace' ? 1 : 4;
+    var q = t === 'paraEdge' ? '직육면체에서 한 모서리와 <b>평행한 모서리</b>는 모두 몇 개일까요? <span class="s52-sub">(그 모서리 자신은 빼고)</span>'
+      : t === 'paraFace' ? '직육면체에서 한 면과 <b>평행한 면</b>은 모두 몇 개일까요?'
+      : '직육면체에서 한 면과 <b>수직인 면</b>은 모두 몇 개일까요?';
+    var sol = t === 'paraEdge' ? solStep('① 평행한 모서리 찾기', '가로 모서리는 4개인데, 그중 자기 자신을 빼면 <b>3개</b>가 나와 평행해요.')
+      : t === 'paraFace' ? solStep('① 평행한 면 찾기', '한 면과 만나지 않는 면은 반대쪽에 있는 <b>1개</b>뿐이에요.')
+      : solStep('① 수직인 면 찾기', '한 면의 네 변을 따라 만나는 면(앞·뒤·양옆처럼)이 4개 있어요.');
+    sol += t === 'paraEdge' ? solStep('② 확인', '나와 같은 방향의 모서리는 모두 4개 → 4 − 1(자기 자신) = <b>3개</b>')
+      : t === 'paraFace' ? solStep('② 확인', '윗면과 평행한 면은 아랫면 1개뿐이에요.')
+      : solStep('② 확인', '윗면을 기준으로 앞면·뒷면·왼쪽 면·오른쪽 면 → <b>4개</b>');
+    sol += '<div class="sol-why">💡 모서리는 같은 방향끼리 4개가 서로 평행해요. 면은 마주 보는 1개와 평행하고, 네 옆면과 수직이에요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 평행한 모서리를 셀 때 <b>자기 자신</b>을 넣어 4개라고 하면 안 돼요! 평행한 면은 1개, 수직인 면은 4개!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '개</div>';
+    var others = t === 'paraEdge' ? [4, 2, 8] : t === 'paraFace' ? [2, 3, 4] : [2, 3, 6];
+    return mkQ(5, q, nOpt(ans, '개'), numWrongs(ans, others, '개'), sol, cuboidSVG(5, 3, 3, { faceLabels: { top: '윗면', front: '앞면', side: '오른쪽 면' } }), { kind: 'u5relcount', t: t, ans: ans });
+  }
+
+  /* ---------- 5-레전드 ③ : 겨냥도에 보이는 / 가려진 모서리 ---------- */
+  function u5_hidden_edge() {
+    var ask = pick(['hidden', 'visible']);
+    var ans = ask === 'hidden' ? 3 : 9;
+    var q = ask === 'hidden' ? '직육면체를 겨냥도로 그릴 때, 보이지 않아서 그리지 않는 모서리는 모두 몇 개일까요?'
+      : '직육면체를 겨냥도로 그릴 때, 겨냥도에 그리는 모서리(보이는 모서리)는 모두 몇 개일까요?';
+    var sol = solStep('① 겨냥도란?', '입체도형을 한쪽에서 본 모습을 그린 그림으로, <b>보이는 모서리만</b> 그려요.');
+    sol += solStep('② 모서리 12개 중', ask === 'hidden' ? '보이는 모서리 9개를 빼면 가려진 모서리는 12 − 9 = <b>3개</b>' : '앞면 4개 + 옆·위로 뻗은 3개 + 위·옆 뒤쪽 2개 = <b>9개</b>');
+    sol += '<div class="sol-why">💡 겨냥도에서 보이는 모서리는 9개, 가려져서 그리지 않는 모서리는 3개예요. 9 + 3 = 12개!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 겨냥도에는 <b>보이는 모서리만</b> 그려요. 모서리 12개를 다 그리면 겨냥도가 아니에요.</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '개</div>';
+    var others = ask === 'hidden' ? [1, 2, 4] : [6, 8, 10];
+    return mkQ(5, q, nOpt(ans, '개'), numWrongs(ans, others, '개'), sol, cuboidSVG(5, 3, 3, { noHidden: true }), { kind: 'u5hidden', ask: ask, ans: ans });
+  }
+
+  /* ---------- 5-문장제 ---------- */
+  function s5_story_frame() {
+    var w = rnd(10, 20), d = rnd(6, 15), h = rnd(3, 10), per = w + d + h, ans = 4 * per;
+    var q = '직육면체 모양의 선물 상자(가로 ' + w + ' cm, 세로 ' + d + ' cm, 높이 ' + h + ' cm)의 모든 모서리를 따라 리본을 붙이려고 해요. 필요한 리본은 모두 몇 cm일까요?';
+    var sol = solStep('① 구하는 것', '모든 모서리 길이의 합 = 리본의 길이');
+    sol += solStep('② 한 묶음의 길이', w + ' + ' + d + ' + ' + h + ' = <b>' + per + ' cm</b>');
+    sol += solStep('③ 4묶음', per + ' × 4 = <b>' + ans + ' cm</b>');
+    sol += '<div class="sol-why">💡 가로·세로·높이 모서리가 각각 4개씩 있어서 (가로 + 세로 + 높이) × 4를 해요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + per + ' × 4를 잊지 마세요! 4를 곱해야 모든 모서리예요.</div>';
+    sol += '<div class="sol-final">정답: ' + ans + ' cm</div>';
+    return mkQ(5, q, nOpt(ans, ' cm'), numWrongs(ans, [per, 2 * per, ans + 4, ans - 4, w * d * h], ' cm'), sol, cuboidSVG(w, d, h, { dim: true }), { kind: 'u5edgesum', shape: 'cuboid', w: w, d: d, h: h, per: per, sum: ans, unit: ' cm', story: true, tmpl: 's5_story_frame' });
+  }
+  function s5_story_cube_wire() {
+    var e = rnd(5, 15), ans = 12 * e;
+    var q = '길이가 같은 철사 막대 ' + e + ' cm짜리로 정육면체의 틀을 만들려고 해요. 정육면체의 모든 모서리에는 철사가 몇 개 필요하고, 모두 몇 cm일까요?';
+    var sol = solStep('① 필요한 모서리 수', '정육면체의 모서리는 모두 <b>12개</b>예요.');
+    sol += solStep('② 필요한 철사의 길이', e + ' × 12 = <b>' + ans + ' cm</b>');
+    sol += '<div class="sol-why">💡 정육면체는 길이가 같은 모서리 12개로 만들어져요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 면이 6개라고 × 6을 하면 안 돼요. 틀을 만들 때 필요한 건 모서리 12개!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + ' cm</div>';
+    return mkQ(5, q, nOpt(ans, ' cm'), numWrongs(ans, [e * 6, e * 4, e * 8, ans + 12, ans - 12], ' cm'), sol, cuboidSVG(e, e, e, { dim: true, lw: '한 모서리 ' + e + ' cm', ld: '', lh: '' }), { kind: 'u5edgesum', shape: 'cube', e: e, per: e, sum: ans, unit: ' cm', story: true, tmpl: 's5_story_cube_wire' });
+  }
+  function s5_story_missing() {
+    var w = rnd(6, 14), d = rnd(4, 10), h = rnd(2, 9), per = w + d + h, S = 4 * per;
+    var q = '모든 모서리 길이의 합이 ' + S + ' cm인 직육면체 모양의 과자 상자가 있어요. 가로가 ' + w + ' cm, 세로가 ' + d + ' cm일 때 높이는 몇 cm일까요?';
+    var sol = solStep('① 한 묶음의 길이', S + ' ÷ 4 = ' + per + ' cm');
+    sol += solStep('② 높이', per + ' − ' + w + ' − ' + d + ' = <b>' + h + ' cm</b>');
+    sol += solStep('③ 확인', '(' + w + ' + ' + d + ' + ' + h + ') × 4 = ' + S + ' cm ✓');
+    sol += '<div class="sol-why">💡 모든 모서리 길이의 합 ÷ 4 = (가로 + 세로 + 높이)예요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + S + '을 4로 나누는 것을 잊지 마세요!</div>';
+    sol += '<div class="sol-final">정답: ' + h + ' cm</div>';
+    return mkQ(5, q, nOpt(h, ' cm'), numWrongs(h, [per - w, per - d, S - w - d, h + 1, h - 1], ' cm'), sol, cuboidSVG(w, d, h, { dim: true }), { kind: 'u5missedge', w: w, d: d, h: h, per: per, S: S, unit: ' cm', story: true, tmpl: 's5_story_missing' });
+  }
+  function s5_story_compare() {
+    var e, w, d, h, S1, S2, guard = 0;
+    do { e = rnd(4, 12); w = rnd(6, 16); d = rnd(4, 10); h = rnd(3, 9); S1 = 12 * e; S2 = 4 * (w + d + h); guard++; } while (S1 === S2 && guard < 40);
+    if (S1 === S2) S2 += 4;
+    var ansTxt = S1 > S2 ? '정육면체' : '직육면체';
+    var q = '한 모서리가 ' + e + ' cm인 정육면체와 가로 ' + w + ' cm, 세로 ' + d + ' cm, 높이 ' + h + ' cm인 직육면체가 있어요. 모든 모서리 길이의 합이 더 큰 것은 어느 것일까요?';
+    var sol = solStep('① 정육면체의 모든 모서리 길이의 합', e + ' × 12 = <b>' + S1 + ' cm</b>');
+    sol += solStep('② 직육면체의 모든 모서리 길이의 합', '(' + w + ' + ' + d + ' + ' + h + ') × 4 = ' + (w + d + h) + ' × 4 = <b>' + S2 + ' cm</b>');
+    sol += solStep('③ 비교', S1 + ' cm와 ' + S2 + ' cm → <b>' + ansTxt + '</b>' + josa(ansTxt, '이/가') + ' 더 커요!');
+    sol += '<div class="sol-why">💡 정육면체는 × 12, 직육면체는 (가로 + 세로 + 높이) × 4로 각각 구한 뒤 비교해요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 직육면체도 모서리가 12개지만 종류별로 4개씩이에요. 구한 뒤 크기를 꼭 비교해요!</div>';
+    sol += '<div class="sol-final">정답: ' + ansTxt + '</div>';
+    var opts = ['정육면체', '직육면체', '같다', '알 수 없다'];
+    var wrongs = [];
+    for (var i = 0; i < opts.length; i++) if (opts[i] !== ansTxt) wrongs.push(tOpt(opts[i]));
+    return mkQ(5, q, tOpt(ansTxt), wrongs, sol, '', { kind: 'u5edgecmp', e: e, w: w, d: d, h: h, S1: S1, S2: S2, ansTxt: ansTxt, story: true, tmpl: 's5_story_compare' });
+  }
+  function s5_story_wire_cube() {
+    var e = rnd(4, 12), S = 12 * e;
+    var q = '길이가 ' + S + ' cm인 철사를 남는 부분 없이 모두 사용해 정육면체 모양의 틀을 만들었어요. 이 정육면체의 한 모서리는 몇 cm일까요?';
+    var sol = solStep('① 모서리의 수', '정육면체의 모서리는 <b>12개</b>이고 길이가 모두 같아요.');
+    sol += solStep('② 한 모서리', S + ' ÷ 12 = <b>' + e + ' cm</b>');
+    sol += '<div class="sol-why">💡 철사 전체 길이를 모서리 12개로 똑같이 나눠요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ÷ 6(면의 수)으로 나누면 안 돼요. 틀은 모서리 12개!</div>';
+    sol += '<div class="sol-final">정답: ' + e + ' cm</div>';
+    return mkQ(5, q, nOpt(e, ' cm'), numWrongs(e, [S / 4, S / 6, Math.round(S / 8), e + 1, e - 1], ' cm'), sol, cuboidSVG(e, e, e, { dim: true, lw: '한 모서리 ? cm', ld: '', lh: '' }), { kind: 'u5cubeedge', e: e, S: S, unit: ' cm', story: true, tmpl: 's5_story_wire_cube' });
+  }
+
+  /* ---------- 5단원 풀 ---------- */
+  var S5_EASY = [u5_count_elem, u5_meet, u5_facepair, u5_shape_name];
+  var S5_HARD = [u5_edge_sum, u5_missing_edge, u5_net_valid, u5_net_opp, u5_parallel];
+  var S5_DEEP = [u5_cube_edge_from_sum, u5_relcount, u5_hidden_edge, u5_net_invalid];
+  var S5_STORY = [['s5_story_frame', s5_story_frame], ['s5_story_cube_wire', s5_story_cube_wire], ['s5_story_missing', s5_story_missing], ['s5_story_compare', s5_story_compare], ['s5_story_wire_cube', s5_story_wire_cube]];
+
+  /* ============================================================
+     UNIT 6 — 평균과 가능성 (v5.8.1)
+     · 평균은 항상 깔끔한 값(정수 또는 소수 한 자리)만 나오도록 생성
+     ============================================================ */
+  function tOptL(s) { return { h: '<span class="s52-optx">' + s + '</span>', txt: String(s) }; }
+  function u6_sum(nums) { var s = 0; for (var i = 0; i < nums.length; i++) s += nums[i]; return s; }
+  var U6_LEVELS = ['불가능하다', '아닐 것 같다', '반반이다', '일 것 같다', '확실하다'];
+  var U6_LEVEL_SHORT = ['불가능', '아닐 것 같다', '반반이다', '일 것 같다', '확실'];
+  var U6_LEVEL_HUE = ['#94a3b8', '#38bdf8', '#a78bfa', '#fb923c', '#22c55e'];
+
+  function u6RulerHTML(level) {
+    var h = '<div class="s52-ruler"><span class="s52-rline"></span>';
+    for (var i = 0; i < 5; i++) h += '<div class="s52-rstop' + (i === level ? ' on' : '') + '" style="--k:' + U6_LEVEL_HUE[i] + '"><i></i><b>' + U6_LEVEL_SHORT[i] + '</b></div>';
+    return h + '</div>';
+  }
+  function jarHTML(label, red, blue) {
+    var h = '<div class="s52-jar"><span class="s52-jar-l">' + label + '</span><div class="s52-jar-b">', i;
+    for (i = 0; i < red; i++) h += '<i class="r"></i>';
+    for (i = 0; i < blue; i++) h += '<i class="b"></i>';
+    return h + '</div><span class="s52-jar-c">빨간 ' + red + ' · 파란 ' + blue + '</span></div>';
+  }
+  function hbarHTML(parts) {
+    var h = '<div class="s52-hbar">';
+    for (var i = 0; i < parts.length; i++) h += '<span class="s52-hseg ' + (parts[i].cls || '') + '" style="flex:' + parts[i].v + '">' + parts[i].label + '</span>';
+    return h + '</div>';
+  }
+  function meanBarsSVG(nums, mean10) {
+    var n = nums.length, mx = mean10 / 10, i;
+    for (i = 0; i < n; i++) if (nums[i] > mx) mx = nums[i];
+    var H0 = 88, scale = H0 / (Math.ceil(mx) + 1);
+    var bw = 24, gap = 10, ox = 22, oy = 12, W = ox + n * (bw + gap) + 14, H = oy + H0 + 24;
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="평균 막대그래프">';
+    for (i = 0; i < n; i++) {
+      var h = nums[i] * scale, x = ox + i * (bw + gap);
+      s += '<rect x="' + x + '" y="' + (oy + H0 - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="4" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.6"/>';
+      s += '<text x="' + (x + bw / 2) + '" y="' + (oy + H0 + 16) + '" font-size="12" font-weight="900" fill="#1e3a8a" text-anchor="middle">' + nums[i] + '</text>';
+    }
+    var y = oy + H0 - (mean10 / 10) * scale;
+    s += '<line x1="' + (ox - 6) + '" y1="' + y.toFixed(1) + '" x2="' + (W - 6) + '" y2="' + y.toFixed(1) + '" stroke="#ff6a00" stroke-width="2.6" stroke-dasharray="7 5"/>';
+    s += '<text x="' + (W - 8) + '" y="' + (y - 5).toFixed(1) + '" font-size="12" font-weight="900" fill="#c2410c" text-anchor="end">평균 ' + dTxt(mean10, 1) + '</text>';
+    return s + '</svg>';
+  }
+
+  /* ---------- 6 공통: 평균 문제 만들기 (tenths 단위) ---------- */
+  function u6_meanQ(nums, opts) {
+    opts = opts || {};
+    var n = nums.length, sum = u6_sum(nums), mean10 = sum * 10 / n, meanT = dTxt(mean10, 1);
+    var listT = nums.join(', ');
+    var q = (opts.pre || '') + '<b>' + listT + '</b>' + josa(listT, '의/의') + ' 평균은 얼마일까요?';
+    var sol = solStep('① 모두 더해요', listT + ' → 합은 <b>' + sum + '</b>');
+    sol += solStep('② 개수로 똑같이 나눠요', '수의 개수는 <b>' + n + '개</b> → ' + sum + ' ÷ ' + n + ' = <b>' + meanT + '</b>');
+    sol += '<div class="sol-why">💡 평균 = (모두 더한 값) ÷ (수의 개수). 어느 수 하나에 치우치지 않은 ‘고르게 나눈 값’이에요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + sum + josa(sum, '은/는') + ' 모두 더한 값(합)이에요! 개수 ' + n + '으로 한 번 더 나눠야 평균!</div>';
+    sol += '<div class="sol-final">정답: ' + meanT + '</div>';
+    var cands = [sum * 10, mean10 + 10, mean10 - 10, Math.floor(mean10 / 10) * 10, Math.ceil(mean10 / 10) * 10, mean10 + 5, mean10 - 5];
+    var wrongs = [], seen = {}; seen[meanT] = 1;
+    for (var i = 0; i < cands.length && wrongs.length < 3; i++) {
+      var c = cands[i]; if (c <= 0 || c === mean10) continue;
+      var t = dTxt(c, 1); if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t });
+    }
+    return mkQ(6, q, { h: meanT, txt: meanT }, wrongs, sol, meanBarsSVG(nums, mean10), { kind: 'u6mean', nums: nums, n: n, sum: sum, mean10: mean10, unit: '' });
+  }
+
+  /* ---------- 6-루키 ① : 평균 구하기 (정수 평균) ---------- */
+  function u6_mean_basic() {
+    var n = pick([3, 4]), nums = [], sum = 0, guard = 0;
+    do { nums = []; for (var i = 0; i < n; i++) nums.push(rnd(2, 16)); sum = u6_sum(nums); guard++; } while (sum % n !== 0 && guard < 80);
+    if (sum % n !== 0) { nums[n - 1] += (n - sum % n); }
+    return u6_meanQ(nums, {});
+  }
+
+  /* ---------- 6-프로 ① : 평균 구하기 (소수 한 자리 평균·5개) ---------- */
+  function u6_mean_dec() {
+    var n = pick([4, 5]), nums = [], sum = 0, mean10 = 0, guard = 0;
+    do { nums = []; for (var i = 0; i < n; i++) nums.push(rnd(3, 18)); sum = u6_sum(nums); mean10 = sum * 10 / n; guard++; } while ((sum * 10) % n !== 0 && guard < 120);
+    if ((sum * 10) % n !== 0) { nums[n - 1] += (n - (sum * 10) % n) / 10; }
+    return u6_meanQ(nums, {});
+  }
+  function u6_mean5() {
+    var n = 5, nums = [], sum = 0, guard = 0;
+    do { nums = []; for (var i = 0; i < n; i++) nums.push(rnd(11, 30)); sum = u6_sum(nums); guard++; } while ((sum * 10) % n !== 0 && guard < 120);
+    if ((sum * 10) % n !== 0) { nums[n - 1] += (n - (sum * 10) % n) / 10; }
+    return u6_meanQ(nums, { pre: '어느 야구 선수가 5경기에서 얻은 점수예요. ' });
+  }
+
+  /* ---------- 6-프로 ② : 빠진 수 찾기 (전체 합 = 평균 × 개수) ---------- */
+  function u6_missing() {
+    var n = pick([3, 4]), others = [], sum = 0, i;
+    for (i = 0; i < n - 1; i++) others.push(rnd(3, 14));
+    sum = u6_sum(others);
+    var ans = 4 + ((n - (sum + 4) % n) % n);
+    var total = sum + ans, mean = total / n;
+    var q = '<b>' + others.join(', ') + '</b>, 그리고 어떤 수 — 모두 <b>' + n + '개</b>의 수의 평균이 <b>' + mean + '</b>' + josa(mean, '일/일') + ' 때, 어떤 수는 얼마일까요?';
+    var sol = solStep('① 전체 합 구하기', '평균 ' + mean + ' × 개수 ' + n + ' = <b>' + total + '</b> (전체 합 = 평균 × 개수)');
+    sol += solStep('② 어떤 수 구하기', '전체 합 ' + total + ' − ' + others.join(' − ') + ' = <b>' + ans + '</b>');
+    sol += solStep('③ 확인', '(' + others.join(' + ') + ' + ' + ans + ') ÷ ' + n + ' = ' + total + ' ÷ ' + n + ' = ' + mean + ' ✓');
+    sol += '<div class="sol-why">💡 평균에서 거꾸로 생각해요: 전체 합 = 평균 × 개수! 전체 합에서 나머지 수들을 빼면 빠진 수가 나와요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 평균 ' + mean + '에 ' + n + '을 곱하는 것을 잊고 ' + mean + '에서 바로 빼면 안 돼요!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '</div>';
+    var wrongs = numWrongs(ans, [total, sum, ans + 1, ans - 1, ans + 2, mean], '');
+    return mkQ(6, q, nOpt(ans, ''), wrongs, sol, hbarHTML([{ v: sum, cls: 'blue', label: '나머지 합 ' + sum }, { v: ans, cls: 'orange', label: '?' }]), { kind: 'u6missing', n: n, others: others, sum: sum, mean: mean, total: total, ans: ans, unit: '' });
+  }
+
+  /* ---------- 6-루키 ② : 가능성 5단계 ---------- */
+  function u6_prob_word(pref) {
+    var kind = pick(['jar', 'jar', 'jar', 'die', 'card']);
+    var level = 0, desc = '', why = '', red = 0, blue = 0, total = 0, ask = '';
+    if (kind === 'jar') {
+      var jk = pick(['certain', 'likely', 'half', 'unlikely', 'impossible']);
+      if (jk === 'certain') { red = rnd(3, 6); blue = 0; level = 4; }
+      else if (jk === 'likely') { red = rnd(3, 5); blue = rnd(1, red - 1); level = 3; }
+      else if (jk === 'half') { red = rnd(2, 5); blue = red; level = 2; }
+      else if (jk === 'unlikely') { blue = rnd(3, 5); red = rnd(1, blue - 1); level = 1; }
+      else { red = 0; blue = rnd(3, 6); level = 0; }
+      total = red + blue;
+      var has = []; if (red > 0) has.push('빨간 공 ' + red + '개'); if (blue > 0) has.push('파란 공 ' + blue + '개');
+      desc = '주머니에 ' + has.join(', ') + '가 들어 있어요.';
+      ask = '주머니에서 공을 한 개 꺼낼 때, 빨간 공이 나올 가능성은?';
+      if (level === 4) why = '빨간 공만 ' + red + '개 들어 있어서 <b>반드시</b> 빨간 공이 나와요.';
+      else if (level === 0) why = '빨간 공이 <b>하나도 없어서</b> 절대로 빨간 공이 나올 수 없어요.';
+      else if (level === 2) why = '빨간 공 ' + red + '개, 파란 공 ' + blue + '개로 <b>수가 같아</b> 반반이에요.';
+      else if (level === 3) why = '빨간 공 ' + red + '개 > 파란 공 ' + blue + '개 → 빨간 공이 나올 쪽이 <b>반보다 커요</b>.';
+      else why = '빨간 공 ' + red + '개 < 파란 공 ' + blue + '개 → 빨간 공이 나올 쪽이 <b>반보다 작아요</b>.';
+    } else if (kind === 'die') {
+      var dk = pick(['seven', 'any', 'odd', 'one', 'big']);
+      if (dk === 'seven') { level = 0; ask = '주사위를 한 번 던져 7의 눈이 나올 가능성은?'; why = '주사위의 눈은 1~6뿐이라서 7은 <b>절대로</b> 나오지 않아요.'; }
+      else if (dk === 'any') { level = 4; ask = '주사위를 한 번 던져 1부터 6까지의 눈 중 하나가 나올 가능성은?'; why = '주사위를 던지면 1~6 중 <b>반드시</b> 하나가 나와요.'; }
+      else if (dk === 'odd') { level = 2; ask = '주사위를 한 번 던져 홀수가 나올 가능성은?'; why = '홀수 1·3·5 (3가지), 짝수 2·4·6 (3가지)으로 <b>수가 같아</b> 반반이에요.'; }
+      else if (dk === 'one') { level = 1; ask = '주사위를 한 번 던져 1의 눈이 나올 가능성은?'; why = '6가지 중 1의 눈은 <b>1가지뿐</b>이라 반보다 작아요.'; }
+      else { level = 2; ask = '주사위를 한 번 던져 4 이상의 수가 나올 가능성은?'; why = '4 이상은 4·5·6 (3가지), 나머지 1·2·3 (3가지)으로 <b>수가 같아</b> 반반이에요.'; }
+      desc = '주사위의 눈은 1부터 6까지 여섯 가지예요.';
+    } else {
+      var ck = pick(['ten', 'even', 'any', 'three']);
+      if (ck === 'ten') { level = 1; ask = '1부터 10까지 수가 적힌 카드에서 10이 적힌 카드가 나올 가능성은?'; why = '10가지 중 1가지뿐이라 반보다 작아요.'; }
+      else if (ck === 'even') { level = 2; ask = '1부터 10까지 수가 적힌 카드에서 짝수가 나올 가능성은?'; why = '짝수 2·4·6·8·10 (5가지), 홀수 (5가지)로 <b>수가 같아</b> 반반이에요.'; }
+      else if (ck === 'three') { level = 1; ask = '1부터 10까지 수가 적힌 카드에서 3의 배수가 나올 가능성은?'; why = '3의 배수는 3·6·9 (3가지)로 10가지 중 3가지 → 반보다 작아요.'; }
+      else { level = 4; ask = '1부터 10까지 수가 적힌 카드에서 한 장을 뽑았을 때, 1부터 10까지 중 하나가 나올 가능성은?'; why = '카드가 모두 1~10이라 <b>반드시</b> 그중 하나가 나와요.'; }
+      desc = '1부터 10까지 수가 적힌 카드가 1장씩 있어요.';
+    }
+    var q = (pref || '') + desc + '<br><b>' + ask + '</b>';
+    var sol = solStep('① 어떤 일이 일어날 수 있나요?', desc + '<br>' + ask.replace(/은\?$/, ''));
+    sol += solStep('② 경우의 수 비교', why);
+    sol += solStep('③ 5단계로 나타내기', '불가능 · 아닐 것 같다 · 반반이다 · 일 것 같다 · 확실 → <b>' + U6_LEVELS[level] + '</b>');
+    sol += '<div class="sol-why">💡 가능성은 ‘불가능 · 아닐 것 같다 · 반반이다 · 일 것 같다 · 확실’의 5단계로 나타내요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ‘확실’은 반드시 일어날 때, ‘불가능’은 절대로 일어나지 않을 때만! 반반(같은 수)과 비교해서 크면 ‘일 것 같다’, 작으면 ‘아닐 것 같다’예요.</div>';
+    sol += '<div class="sol-final">정답: ' + U6_LEVELS[level] + '</div>';
+    var others = shuf([0, 1, 2, 3, 4].filter(function (x) { return x !== level; })).slice(0, 3);
+    var wrongs = others.map(function (i) { return tOptL(U6_LEVELS[i]); });
+    return mkQ(6, q, tOptL(U6_LEVELS[level]), wrongs, sol, u6RulerHTML(level), { kind: 'u6prob', level: level, desc: desc, ask: ask, why: why, word: true });
+  }
+
+  /* ---------- 6-루키③/프로④ : 두 주머니 가능성 비교 ---------- */
+  function u6_prob_compare(pref) {
+    var hard = Math.random() < 0.6, ra, ba, rb, bb, type;
+    if (!hard) {
+      type = 'same';
+      var tot = pick([4, 5, 6]);
+      do { ra = rnd(1, tot - 1); rb = rnd(1, tot - 1); } while (ra === rb);
+      ba = tot - ra; bb = tot - rb;
+    } else {
+      type = 'half';
+      var ta = pick([3, 4, 5, 7]), tb = pick([4, 5, 6, 8]);
+      ra = Math.floor(ta / 2) + 1 + rnd(0, ta - Math.floor(ta / 2) - 1); ba = ta - ra;
+      rb = rnd(1, Math.max(1, Math.ceil(tb / 2) - 1)); bb = tb - rb;
+      if (ra / ta <= 0.5 || rb / tb >= 0.5) { ra = Math.floor(ta / 2) + 1; ba = ta - ra; rb = Math.max(1, Math.floor((tb - 1) / 2)); bb = tb - rb; }
+    }
+    var aBig = type === 'same' ? ra > rb : true;
+    if (Math.random() < 0.5) { var tr = ra; ra = rb; rb = tr; tr = ba; ba = bb; bb = tr; aBig = !aBig; }
+    var ta2 = ra + ba, tb2 = rb + bb;
+    var ansTxt = aBig ? '가 주머니' : '나 주머니';
+    var q = (pref || '') + '가 주머니에는 빨간 공 ' + ra + '개, 파란 공 ' + ba + '개, 나 주머니에는 빨간 공 ' + rb + '개, 파란 공 ' + bb + '개가 들어 있어요. 각 주머니에서 공을 한 개 꺼낼 때, <b>빨간 공이 나올 가능성이 더 큰</b> 주머니는?';
+    var whyA = type === 'same' ? ('두 주머니 모두 공이 ' + ta2 + '개로 같아요. 빨간 공이 ' + ra + '개인 가 주머니와 ' + rb + '개인 나 주머니 중 빨간 공이 더 많은 쪽이 가능성이 커요.')
+      : ('가 주머니: ' + ta2 + '개 중 빨간 공 ' + ra + '개 → ' + (ra * 2 > ta2 ? '반(절반)보다 많아요' : ra * 2 === ta2 ? '반반이에요' : '반보다 적어요') + '<br>나 주머니: ' + tb2 + '개 중 빨간 공 ' + rb + '개 → ' + (rb * 2 > tb2 ? '반(절반)보다 많아요' : rb * 2 === tb2 ? '반반이에요' : '반보다 적어요'));
+    var sol = solStep('① 두 주머니의 공 수를 확인', '가 주머니: 빨간 ' + ra + '개, 파란 ' + ba + '개 (전체 ' + ta2 + '개)<br>나 주머니: 빨간 ' + rb + '개, 파란 ' + bb + '개 (전체 ' + tb2 + '개)');
+    sol += solStep('② 빨간 공이 나올 가능성 비교', whyA);
+    sol += solStep('③ 답', '<b>' + ansTxt + '</b>' + josa(ansTxt, '이/가') + ' 빨간 공이 나올 가능성이 더 커요.');
+    sol += '<div class="sol-why">💡 가능성은 ‘빨간 공이 전체의 얼마큼인지’로 비교해요. 전체 수가 같으면 빨간 공이 많은 쪽, 전체 수가 다르면 반반(절반)보다 많은지 적은지를 먼저 봐요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 빨간 공의 개수만 보고 고르면 안 돼요! 전체 공 수와 함께 비교해요.</div>';
+    sol += '<div class="sol-final">정답: ' + ansTxt + '</div>';
+    var opts = ['가 주머니', '나 주머니', '같다', '알 수 없다'];
+    var wrongs = [];
+    for (var i = 0; i < 4; i++) if (opts[i] !== ansTxt) wrongs.push(tOptL(opts[i]));
+    var pic = jarHTML('가', ra, ba) + jarHTML('나', rb, bb);
+    return mkQ(6, q, tOptL(ansTxt), wrongs, sol, pic, { kind: 'u6probcmp', type: type, ra: ra, ba: ba, rb: rb, bb: bb, ta: ta2, tb: tb2, aBig: aBig, ansTxt: ansTxt, word: !!pref });
+  }
+
+  /* ---------- 6-레전드 ① : 목표 평균이 되려면 필요한 점수 ---------- */
+  function u6_target(pref) {
+    var n = pick([3, 4]), games = [], i, cur, ans, total, target, guard = 0;
+    do {
+      games = []; for (i = 0; i < n; i++) games.push(rnd(8, 20));
+      cur = u6_sum(games);
+      ans = rnd(8, 26); total = cur + ans;
+      ans += ((n + 1) - total % (n + 1)) % (n + 1); total = cur + ans; target = total / (n + 1);
+      guard++;
+    } while (target * n <= cur && guard < 60);
+    if (target * n <= cur) { target += 1; total = target * (n + 1); ans = total - cur; }
+    var q = (pref || '') + '지난 ' + n + '경기에서 각각 <b>' + games.join(', ') + '점</b>을 얻었어요. ' + (n + 1) + '번째 경기 후 평균이 <b>' + target + '점</b>이 되려면, ' + (n + 1) + '번째 경기에서 몇 점을 얻어야 할까요?';
+    var sol = solStep('① 목표로 하는 전체 합', '평균 ' + target + '점 × ' + (n + 1) + '경기 = <b>' + total + '점</b>');
+    sol += solStep('② 지금까지의 합', games.join(' + ') + ' = <b>' + cur + '점</b>');
+    sol += solStep('③ 새 경기에서 필요한 점수', total + ' − ' + cur + ' = <b>' + ans + '점</b>');
+    sol += '<div class="sol-why">💡 평균 목표는 ‘전체 합’으로 바꿔 생각해요: 목표 평균 × 경기 수 = 목표 전체 합!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + target + '점을 그대로 답하면 안 돼요. 목표 전체 합 ' + total + '점에서 지금까지 합 ' + cur + '점을 빼야 해요!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '점</div>';
+    var wrongs = numWrongs(ans, [total, cur, target, ans + 1, ans - 1, ans + 2, total - ans], '점');
+    var vis = hbarHTML([{ v: cur, cls: 'blue', label: '지금까지 ' + cur + '점' }, { v: ans, cls: 'orange', label: '새 경기 ?점' }, { v: target, cls: 'green', label: '목표 합 ' + total }]);
+    return mkQ(6, q, nOpt(ans, '점'), wrongs, sol, vis, { kind: 'u6target', n: n, games: games, cur: cur, target: target, total: total, ans: ans, unit: '점', word: !!pref });
+  }
+
+  /* ---------- 6-레전드 ② : 평균 × 개수 = 전체 합 ---------- */
+  function u6_total(pref) {
+    var n = pick([4, 5, 6]), m10 = rnd(55, 95), total10 = m10 * n;
+    var meanT = dTxt(m10, 1), totalT = dTxt(total10, 1);
+    var q = (pref || '') + n + '명의 평균 점수가 <b>' + meanT + '점</b>이에요. ' + n + '명의 점수를 모두 더하면 몇 점일까요?';
+    var sol = solStep('① 평균의 뜻', '평균 ' + meanT + '점은 ' + n + '명이 ' + meanT + '점씩 똑같이 나눴다는 뜻이에요.');
+    sol += solStep('② 전체 합 구하기', '전체 합 = 평균 × 사람 수 = ' + meanT + ' × ' + n + ' = <b>' + totalT + '점</b>');
+    sol += '<div class="sol-why">💡 (전체 합) ÷ (개수) = 평균 → 거꾸로 (전체 합) = 평균 × 개수!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 평균 ' + meanT + '점은 한 사람 몫이에요. ' + n + '명 전체를 구하려면 곱해야 해요!</div>';
+    sol += '<div class="sol-final">정답: ' + totalT + '점</div>';
+    var cands = [m10, total10 + 10, total10 - 10, Math.round(total10 / n) * 10, total10 + n * 10];
+    var wrongs = [], seen = {}; seen[totalT] = 1;
+    for (var i = 0; i < cands.length && wrongs.length < 3; i++) {
+      var c = cands[i]; if (c <= 0) continue; var t = dTxt(c, 1) + '점'; if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t });
+    }
+    return mkQ(6, q, { h: totalT + '점', txt: totalT + '점' }, wrongs, sol, '', { kind: 'u6total', n: n, m10: m10, total10: total10, unit: '점', word: !!pref });
+  }
+
+  /* ---------- 6-레전드 ③ : 두 팀 전체의 평균 ---------- */
+  function u6_twoteams() {
+    var pairs = [[3, 2], [3, 4], [4, 2], [4, 3], [5, 2], [5, 3], [5, 4], [4, 5], [2, 3], [3, 5]];
+    var pr = pick(pairs), a1 = pr[0], a2 = pr[1], cnt = a1 + a2;
+    var m1 = rnd(5, 9), s1 = a1 * m1, m2 = 8, s2 = 0, tot = 0, ans10 = 0, k;
+    for (var t = 0; t < 40; t++) {
+      m2 = rnd(7, 14); s2 = a2 * m2; tot = s1 + s2; ans10 = tot * 10 / cnt;
+      if ((tot * 10) % cnt === 0 && Math.floor(ans10) === ans10 && (m1 + m2) * 5 !== ans10) break;
+      if (t === 39) { m2 = m1 - 2 > 0 ? m1 - 2 : m1 + 2; s2 = a2 * m2; tot = s1 + s2; ans10 = tot * 10 / cnt; }
+    }
+    if ((tot * 10) % cnt !== 0 || (m1 + m2) * 5 === ans10) { a1 = 3; a2 = 2; cnt = 5; m1 = 6; m2 = 9; s1 = 18; s2 = 18; tot = 36; ans10 = 72; }
+    var ansT = dTxt(ans10, 1), avg2T = dTxt((m1 + m2) * 5, 1);
+    var q = '가 팀 ' + a1 + '명의 평균은 <b>' + m1 + '점</b>, 나 팀 ' + a2 + '명의 평균은 <b>' + m2 + '점</b>이에요. 두 팀 ' + cnt + '명 전체의 평균은 몇 점일까요?';
+    var sol = solStep('① 각 팀의 점수 합 구하기', '가 팀: ' + m1 + ' × ' + a1 + ' = <b>' + s1 + '점</b><br>나 팀: ' + m2 + ' × ' + a2 + ' = <b>' + s2 + '점</b>');
+    sol += solStep('② 전체 합과 전체 인원', '전체 합 = ' + s1 + ' + ' + s2 + ' = <b>' + tot + '점</b>, 전체 인원 = ' + a1 + ' + ' + a2 + ' = <b>' + cnt + '명</b>');
+    sol += solStep('③ 전체 평균', tot + ' ÷ ' + cnt + ' = <b>' + ansT + '점</b>');
+    sol += '<div class="sol-why">💡 팀마다 인원이 다르면 평균을 바로 더해 2로 나눌 수 없어요. 전체 합을 전체 인원으로 나눠야 해요!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: (' + m1 + ' + ' + m2 + ') ÷ 2 = ' + avg2T + '점은 인원이 다를 때 틀린 답이에요!</div>';
+    sol += '<div class="sol-final">정답: ' + ansT + '점</div>';
+    var cands = [(m1 + m2) * 5, ans10 + 10, ans10 - 10, ans10 + 5, tot * 10];
+    var wrongs = [], seen = {}; seen[ansT] = 1;
+    for (var i = 0; i < cands.length && wrongs.length < 3; i++) {
+      var c = cands[i]; if (c <= 0) continue; var t = dTxt(c, 1) + '점'; if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t });
+    }
+    return mkQ(6, q, { h: ansT + '점', txt: ansT + '점' }, wrongs, sol, '', { kind: 'u6teams', a1: a1, a2: a2, m1: m1, m2: m2, s1: s1, s2: s2, tot: tot, cnt: cnt, ans10: ans10, unit: '점' });
+  }
+
+  /* ---------- 6-레전드 ④ : 가능성이 가장 큰 것 고르기 ---------- */
+  var U6_EVENTS = [
+    { txt: '주사위 1의 눈', num: 1, den: 6 }, { txt: '주사위 짝수', num: 3, den: 6 }, { txt: '주사위 4 이상', num: 3, den: 6 },
+    { txt: '동전 앞면', num: 1, den: 2 }, { txt: '1~5 카드에서 3', num: 1, den: 5 }, { txt: '1~10 카드에서 7', num: 1, den: 10 },
+    { txt: '1~10 카드에서 짝수', num: 5, den: 10 }, { txt: '1~5 카드에서 짝수', num: 2, den: 5 }, { txt: '빨간 3·파란 2에서 빨간 공', num: 3, den: 5 },
+    { txt: '빨간 1·파란 4에서 빨간 공', num: 1, den: 5 }, { txt: '빨간 2·파란 4에서 빨간 공', num: 2, den: 6 }, { txt: '빨간 1·파란 2에서 빨간 공', num: 1, den: 3 },
+    { txt: '빨간 1·파란 3에서 빨간 공', num: 1, den: 4 }, { txt: '빨간 3·파란 1에서 파란 공', num: 1, den: 4 }, { txt: '빨간 5·파란 1에서 빨간 공', num: 5, den: 6 },
+    { txt: '주사위 3 이하', num: 3, den: 6 }
+  ];
+  function u6_prob_most() {
+    var chosen = [], used = {}, guard = 0, i;
+    function valKey(e) { return e.num + '/' + e.den; }
+    function sameVal(a, b) { return a.num * b.den === b.num * a.den; }
+    while (chosen.length < 4 && guard < 200) {
+      var e = pick(U6_EVENTS); guard++;
+      var dup = false;
+      for (i = 0; i < chosen.length; i++) if (sameVal(chosen[i], e)) { dup = true; break; }
+      if (dup || used[e.txt]) continue; used[e.txt] = 1; chosen.push(e);
+    }
+    while (chosen.length < 4) chosen.push({ txt: '주사위 ' + (chosen.length + 2) + ' 이하', num: 1, den: 6 });
+    var askMax = Math.random() < 0.55;
+    var sorted = chosen.slice().sort(function (a, b) { return b.num * a.den - a.num * b.den; });
+    var best = askMax ? sorted[0] : sorted[sorted.length - 1];
+    var orderTxt = sorted.map(function (x) { return x.txt + ' (' + x.den + '가지 중 ' + x.num + '가지)'; }).join(' > ');
+    var q = '다음 중 일어날 <b>가능성이 ' + (askMax ? '가장 큰' : '가장 작은') + '</b> 것은?';
+    var sol = solStep('① 전체 경우와 일어나는 경우', chosen.map(function (x) { return x.txt + ' → ' + x.den + '가지 중 ' + x.num + '가지'; }).join('<br>'));
+    sol += solStep('② 크기 비교', orderTxt);
+    sol += solStep('③ 답', '<b>' + best.txt + '</b> (' + best.den + '가지 중 ' + best.num + '가지)');
+    sol += '<div class="sol-why">💡 가능성의 크기를 비교할 때는 전체 경우가 몇 가지이고 그중 일어나는 경우가 몇 가지인지 함께 봐요. 반반(1/2)보다 큰지 작은지로 나눠 봐도 좋아요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 일어나는 경우의 수만 보고 고르면 안 돼요! 전체 경우의 수도 함께 비교해요.</div>';
+    sol += '<div class="sol-final">정답: ' + best.txt + '</div>';
+    var correct = tOptL(best.txt);
+    var wrongs = chosen.filter(function (x) { return x !== best; }).map(function (x) { return tOptL(x.txt); });
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'u6probmost', ask: askMax ? 'max' : 'min', events: chosen, best: best.txt, unit: '' });
+  }
+
+  /* ---------- 6-문장제 ---------- */
+  function s6_story_games() {
+    var n = 5, nums = [], sum = 0, guard = 0;
+    do { nums = []; for (var i = 0; i < n; i++) nums.push(rnd(2, 12)); sum = u6_sum(nums); guard++; } while (sum % n !== 0 && guard < 80);
+    if (sum % n !== 0) nums[n - 1] += (n - sum % n);
+    var q = '지난 5경기에서 우리 팀이 얻은 점수는 <b>' + nums.join(', ') + '점</b>이에요. 한 경기당 평균 득점은 몇 점일까요?';
+    var mean = u6_sum(nums) / n, sm = u6_sum(nums);
+    var sol = solStep('① 5경기 점수 더하기', nums.join(' + ') + ' = <b>' + sm + '점</b>');
+    sol += solStep('② 경기 수로 똑같이 나누기', sm + ' ÷ 5 = <b>' + mean + '점</b>');
+    sol += '<div class="sol-why">💡 평균 득점 = (전체 득점) ÷ (경기 수). 경기마다 점수가 달라도 고르게 나누면 한 경기 평균이 나와요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + sm + '점은 5경기 전체 점수예요. 5로 나눠야 한 경기 평균!</div>';
+    sol += '<div class="sol-final">정답: ' + mean + '점</div>';
+    var cands = [sm * 10, mean * 10 + 10, mean * 10 - 10, mean * 10 + 5];
+    var wrongs = [], seen = {}; seen[String(mean)] = 1;
+    for (var j = 0; j < cands.length && wrongs.length < 3; j++) { var t = dTxt(cands[j], 1) + '점'; if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t }); }
+    return mkQ(6, q, { h: mean + '점', txt: mean + '점' }, wrongs, sol, meanBarsSVG(nums, mean * 10), { kind: 'u6mean', nums: nums, n: 5, sum: sm, mean10: mean * 10, unit: '점', story: true, tmpl: 's6_story_games', ctx: '5경기 득점 평균' });
+  }
+  function s6_story_score() {
+    var n = 3, sc = [], guard = 0, cur, ans, total, target;
+    do {
+      sc = [rnd(70, 88), rnd(72, 90), rnd(68, 86)]; cur = u6_sum(sc);
+      ans = rnd(80, 100); total = cur + ans;
+      if (total % 4 !== 0) { ans += (4 - total % 4) % 4; total = cur + ans; }
+      target = total / 4; guard++;
+    } while ((target <= cur / n || ans > 100) && guard < 80);
+    if (target <= cur / n || ans > 100) { sc = [80, 84, 82]; cur = 246; target = 86; total = 344; ans = 98; }
+    var q = '지민이는 수학 쪽지 시험을 ' + n + '번 봐서 <b>' + sc.join('점, ') + '점</b>을 받았어요. 4번째 시험을 본 후 평균이 <b>' + target + '점</b>이 되려면 4번째 시험에서 몇 점을 받아야 할까요?';
+    var sol = solStep('① 목표 전체 점수', '평균 ' + target + '점 × 4번 = <b>' + total + '점</b>');
+    sol += solStep('② 지금까지 받은 점수', sc.join(' + ') + ' = <b>' + cur + '점</b>');
+    sol += solStep('③ 4번째 시험에 필요한 점수', total + ' − ' + cur + ' = <b>' + ans + '점</b>');
+    sol += '<div class="sol-why">💡 목표 평균으로 만들기 위해 필요한 전체 점수를 먼저 구하고, 지금까지의 점수 합을 빼요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: ' + target + '점을 그대로 답하지 말고 목표 전체 점수 ' + total + '점에서 빼야 해요!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '점</div>';
+    var wrongs = numWrongs(ans, [total, cur, target, ans + 1, ans - 1, ans + 2, total - ans], '점');
+    var vis = hbarHTML([{ v: cur, cls: 'blue', label: '지금까지 ' + cur + '점' }, { v: ans, cls: 'orange', label: '4번째 ?점' }, { v: target, cls: 'green', label: '목표 합 ' + total }]);
+    return mkQ(6, q, nOpt(ans, '점'), wrongs, sol, vis, { kind: 'u6target', n: 3, games: sc, cur: cur, target: target, total: total, ans: ans, unit: '점', story: true, tmpl: 's6_story_score', ctx: '목표 평균을 위한 점수' });
+  }
+  function s6_story_marble() {
+    var red = rnd(3, 5), blue = rnd(1, red - 1); if (blue < 1) blue = 1;
+    var level = 3, total = red + blue;
+    var q = '주머니에 빨간 구슬 ' + red + '개와 파란 구슬 ' + blue + '개가 들어 있어요. 주머니에서 구슬을 한 개 꺼낼 때, 빨간 구슬이 나올 가능성을 가장 알맞게 나타낸 것은?';
+    var why = '빨간 구슬 ' + red + '개 > 파란 구슬 ' + blue + '개 → 빨간 구슬이 나올 쪽이 반보다 커요.';
+    var sol = solStep('① 구슬의 수 비교', '전체 ' + total + '개 중 빨간 구슬 ' + red + '개, 파란 구슬 ' + blue + '개');
+    sol += solStep('② 반반과 비교', '빨간 구슬이 파란 구슬보다 많아요 → 반반(' + (total / 2) + '개씩)보다 빨간 구슬이 나올 가능성이 커요!');
+    sol += solStep('③ 5단계로', '불가능 · 아닐 것 같다 · 반반이다 · <b>일 것 같다</b> · 확실');
+    sol += '<div class="sol-why">💡 빨간 구슬이 파란 구슬보다 많으면 ‘일 것 같다’, 적으면 ‘아닐 것 같다’, 같으면 ‘반반이다’예요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 빨간 구슬만 보고 ‘확실하다’고 하면 안 돼요. 파란 구슬도 들어 있으니 반드시 나오지는 않아요!</div>';
+    sol += '<div class="sol-final">정답: 일 것 같다</div>';
+    var others = shuf([0, 1, 2, 4]).slice(0, 3);
+    var wrongs = others.map(function (i) { return tOptL(U6_LEVELS[i]); });
+    return mkQ(6, q, tOptL(U6_LEVELS[level]), wrongs, sol, u6RulerHTML(level) + jarHTML('주머니', red, blue), { kind: 'u6prob', level: level, desc: '주머니에 빨간 구슬 ' + red + '개, 파란 구슬 ' + blue + '개', ask: '빨간 구슬이 나올 가능성은?', why: why, word: true, story: true, tmpl: 's6_story_marble' });
+  }
+  function s6_story_height() {
+    var n = 5, m10 = rnd(1300, 1480), total10 = m10 * n;
+    var meanT = dTxt(m10, 1), totalT = dTxt(total10, 1);
+    var q = '어느 반 5명의 평균 키가 <b>' + meanT + ' cm</b>이에요. 이 5명의 키를 모두 더하면 몇 cm일까요?';
+    var sol = solStep('① 평균의 뜻', '평균 키 ' + meanT + ' cm는 5명이 ' + meanT + ' cm씩 고르게 나눴다는 뜻이에요.');
+    sol += solStep('② 전체 합 구하기', '평균 × 사람 수 = ' + meanT + ' × 5 = <b>' + totalT + ' cm</b>');
+    sol += '<div class="sol-why">💡 키의 합 = 평균 키 × 사람 수!</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 평균 키 ' + meanT + ' cm는 한 사람 정도의 키예요. 5명 전체를 구하려면 5를 곱해야 해요!</div>';
+    sol += '<div class="sol-final">정답: ' + totalT + ' cm</div>';
+    var cands = [m10, total10 + 10, total10 - 10, Math.round(total10 / 5) * 10, total10 + 50];
+    var wrongs = [], seen = {}; seen[totalT] = 1;
+    for (var i = 0; i < cands.length && wrongs.length < 3; i++) { var c = cands[i]; if (c <= 0) continue; var t = dTxt(c, 1) + ' cm'; if (seen[t]) continue; seen[t] = 1; wrongs.push({ h: t, txt: t }); }
+    return mkQ(6, q, { h: totalT + ' cm', txt: totalT + ' cm' }, wrongs, sol, '', { kind: 'u6total', n: 5, m10: m10, total10: total10, unit: ' cm', story: true, tmpl: 's6_story_height' });
+  }
+  function s6_story_bread() {
+    var n = 4, mean = rnd(40, 55), total = mean * n, others = [], i, sum = 0;
+    for (i = 0; i < n - 1; i++) others.push(rnd(mean - 8, mean + 8));
+    sum = u6_sum(others); var ans = total - sum; if (ans < 5 || ans > 90) { others[0] += ans - 30; sum = u6_sum(others); ans = total - sum; }
+    var q = '어느 가게에서 4일 동안 판 붕어빵 수의 평균은 ' + mean + '개였어요. 첫 3일 동안 판 붕어빵 수가 ' + others.join('개, ') + '개일 때, 넷째 날 판 붕어빵은 몇 개일까요?';
+    var sol = solStep('① 4일 전체의 합', '평균 ' + mean + '개 × 4일 = <b>' + total + '개</b>');
+    sol += solStep('② 첫 3일의 합', others.join(' + ') + ' = <b>' + sum + '개</b>');
+    sol += solStep('③ 넷째 날', total + ' − ' + sum + ' = <b>' + ans + '개</b>');
+    sol += '<div class="sol-why">💡 평균에서 전체 합을 구한 뒤, 나머지 날의 합을 빼면 넷째 날이 나와요.</div>';
+    sol += '<div class="sol-trap">🚨 실수 포인트: 평균 ' + mean + '개에 4를 곱하지 않고 바로 빼면 안 돼요!</div>';
+    sol += '<div class="sol-final">정답: ' + ans + '개</div>';
+    var wrongs = numWrongs(ans, [total, sum, ans + 1, ans - 1, mean], '개');
+    return mkQ(6, q, nOpt(ans, '개'), wrongs, sol, hbarHTML([{ v: sum, cls: 'blue', label: '첫 3일 ' + sum + '개' }, { v: ans, cls: 'orange', label: '?개' }]), { kind: 'u6missing', n: 4, others: others, sum: sum, mean: mean, total: total, ans: ans, unit: '개', story: true, tmpl: 's6_story_bread' });
+  }
+  function s6_story_compare() {
+    var q = '', meta = null;
+    for (var tries = 0; tries < 30; tries++) {
+      var total = pick([5, 6]); var ra = rnd(1, total - 1), rb = rnd(1, total - 1); if (ra === rb) continue;
+      var ba = total - ra, bb = total - rb;
+      if (Math.random() < 0.5) { var tr = ra; ra = rb; rb = tr; tr = ba; ba = bb; bb = tr; }
+      var aBig = ra > rb, ansTxt = aBig ? '가 주머니' : '나 주머니';
+      q = '가 주머니에는 빨간 구슬 ' + ra + '개와 파란 구슬 ' + ba + '개, 나 주머니에는 빨간 구슬 ' + rb + '개와 파란 구슬 ' + bb + '개가 들어 있어요. 각 주머니에서 구슬을 한 개 꺼낼 때, 빨간 구슬이 나올 가능성이 더 큰 주머니는?';
+      var whyA = '두 주머니 모두 구슬이 ' + total + '개로 같아요. 빨간 구슬이 가 주머니는 ' + ra + '개, 나 주머니는 ' + rb + '개 → 빨간 구슬이 더 많은 쪽이 가능성이 커요.';
+      var sol = solStep('① 구슬 수 확인', '가 주머니: 빨간 ' + ra + '개, 파란 ' + ba + '개 (전체 ' + total + '개)<br>나 주머니: 빨간 ' + rb + '개, 파란 ' + bb + '개 (전체 ' + total + '개)');
+      sol += solStep('② 비교', whyA);
+      sol += solStep('③ 답', '<b>' + ansTxt + '</b>' + josa(ansTxt, '이/가') + ' 더 커요.');
+      sol += '<div class="sol-why">💡 전체 구슬 수가 같으면 빨간 구슬이 많은 쪽이 빨간 구슬이 나올 가능성이 커요.</div>';
+      sol += '<div class="sol-trap">🚨 실수 포인트: 빨간 구슬 수만 세지 말고 파란 구슬까지 합친 전체 수를 함께 확인해요!</div>';
+      sol += '<div class="sol-final">정답: ' + ansTxt + '</div>';
+      var opts = ['가 주머니', '나 주머니', '같다', '알 수 없다'];
+      var wrongs = []; for (var i = 0; i < 4; i++) if (opts[i] !== ansTxt) wrongs.push(tOptL(opts[i]));
+      return mkQ(6, q, tOptL(ansTxt), wrongs, sol, jarHTML('가', ra, ba) + jarHTML('나', rb, bb), { kind: 'u6probcmp', type: 'same', ra: ra, ba: ba, rb: rb, bb: bb, ta: total, tb: total, aBig: aBig, ansTxt: ansTxt, word: true, story: true, tmpl: 's6_story_compare' });
+    }
+    return u6_prob_compare('야구 연습에서 ');
+  }
+
+  /* ---------- 6단원 풀 ---------- */
+  var S6_EASY = [u6_mean_basic, u6_prob_word, u6_prob_compare];
+  var S6_HARD = [u6_mean_dec, u6_mean5, u6_missing, u6_prob_compare];
+  var S6_DEEP = [u6_target, u6_total, u6_twoteams, u6_prob_most];
+  var S6_STORY = [['s6_story_games', s6_story_games], ['s6_story_score', s6_story_score], ['s6_story_marble', s6_story_marble], ['s6_story_height', s6_story_height], ['s6_story_bread', s6_story_bread], ['s6_story_compare', s6_story_compare]];
+
+  /* ============================================================
      5-2 오답 진단 (EaglesDiag 확장: window.EAGLES_52.diag)
      fn(v, N, o, q, T, A, At) → { s: 원인, t: 힌트 }
      ============================================================ */
@@ -1341,6 +2518,308 @@
       return O('정답 ' + m.correct + '와 달라요.', '선대칭이면서 점대칭인 도형: 정사각형 · 직사각형 · 마름모!');
     }
   };
+
+  /* ============================================================
+     5-2 4~6단원 오답 진단 (v5.8.1) — S52_DIAG 에 이어 붙임
+     ============================================================ */
+  function dgDecMul(o, m) {
+    if (!m) return null;
+    var p = dParse(o.txt); if (!p) return null;
+    var P = m.a * m.b, D = m.ad + m.bd;
+    var aT = dTxt(m.a, m.ad), bT = dTxt(m.b, m.bd), ansT = dTxt(P, D), unit = m.unit || '';
+    if (dIs(p, P, D)) return null;
+    var ctx = m.ctx ? ('(' + m.ctx + ') ') : '';
+    var ansV = ansT + unit;
+    var full = ctx + m.a + ' × ' + m.b + ' = ' + P + ' → 소수점을 ' + D + '칸 왼쪽으로 → ' + ansV;
+    if (dIs(p, P, D + 1)) return O('소수점을 한 자리 <b>더 왼쪽으로</b> 옮겼어요! (' + ansT + unit + '의 10분의 1)', '소수 자리 수는 ' + m.ad + ' + ' + m.bd + ' = ' + D + '자리예요. ' + full);
+    if (D >= 1 && (dIs(p, P, D - 1) || dIs(p, P * 10, D))) return O('소수점을 한 자리 <b>덜 옮겼어요</b> (자연수처럼 계산했어요).', full);
+    var sumM = m.a * Math.pow(10, m.bd) + m.b * Math.pow(10, m.ad);
+    if (dIs(p, sumM, D)) return O('곱하지 않고 <b>더했어요</b>!', '곱셈은 ' + aT + ' × ' + bT + ' → ' + full);
+    if (dIs(p, P + m.b, D) || dIs(p, P - m.b, D) || dIs(p, P + m.a, D) || dIs(p, P - m.a, D)) return O('자연수 곱셈 ' + m.a + ' × ' + m.b + ' = ' + P + '에서 한 번 어긋났어요.', '다시 곱해 보고 소수점을 ' + D + '칸 옮겨요: ' + full);
+    return O('정답 ' + ansV + '과 소수점 위치나 값이 달라요.', full);
+  }
+
+  var S52_DIAG_456 = {
+    /* ================= 4단원 · 소수의 곱셈 ================= */
+    u4decxn: function (v, N, o, q) { return dgDecMul(o, q.meta); },
+    u4natxdec: function (v, N, o, q) { return dgDecMul(o, q.meta); },
+    u4decxd: function (v, N, o, q) { return dgDecMul(o, q.meta); },
+    u4decxnatp: function (v, N, o, q) { return dgDecMul(o, q.meta); },
+    u4decxdecp: function (v, N, o, q) { return dgDecMul(o, q.meta); },
+    u4area: function (v, N, o, q) { return dgDecMul(o, q.meta); },
+    u4pow10: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var p = dParse(o.txt); if (!p) return null;
+      var ansT = dTxt(m.ansM, m.ansD), aT = dTxt(m.a, m.ad), kS = comma(m.k);
+      if (dEqP(p, { m: m.ansM, d: m.ansD })) return null;
+      if (dIs(p, m.a, m.ad + m.kd)) return O('소수점을 <b>왼쪽</b>으로 옮겼어요! (÷ ' + kS + '할 때와 같아요)', '× ' + kS + '는 ' + kS + '배 <b>커지는</b> 것이니 소수점을 오른쪽으로 ' + m.kd + '칸 → ' + ansT);
+      if (dEqP(p, { m: m.ansM, d: m.ansD + 1 })) return O('소수점을 한 칸 <b>더 왼쪽</b>으로 옮겼어요!', aT + ' × ' + kS + ' → 소수점을 오른쪽으로 ' + m.kd + '칸 → ' + ansT);
+      if (dEqP(p, { m: m.ansM * 10, d: m.ansD })) return O('소수점을 한 칸 <b>덜</b> 옮겼어요!', aT + ' × ' + kS + ' → 소수점을 오른쪽으로 ' + m.kd + '칸 → ' + ansT);
+      return O('정답 ' + ansT + '과 달라요.', '× ' + kS + ' → 소수점을 오른쪽으로 ' + m.kd + '칸 옮겨요: ' + aT + ' → ' + ansT);
+    },
+    u4compare: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var txt = String(o.txt); if (txt === m.ansTxt) return null;
+      var ch = null, i; for (i = 0; i < m.list.length; i++) if (m.AT + ' × ' + m.list[i].txt === txt) ch = m.list[i];
+      if (!ch) return null;
+      var hint = '곱하는 수를 크기순으로: ' + m.orderTxt + ' → 가장 ' + (m.ask === 'max' ? '큰' : '작은') + ' 식은 ' + m.ansTxt;
+      var one = { m: 1, d: 0 }, cmp1 = dCmpP({ m: ch.m, d: ch.d }, one);
+      if (cmp1 < 0) return O('1보다 작은 수 ' + ch.txt + '를 곱하면 ' + m.AT + '보다 <b>작아져요</b>!', hint);
+      if (cmp1 === 0) return O('1을 곱하면 ' + m.AT + ' <b>그대로</b>예요.', hint);
+      if (m.ask === 'max') return O('곱하는 수 ' + ch.txt + '보다 ' + m.best.txt + josa(m.best.txt, '이/가') + ' 더 커요!', '같은 수 ' + m.AT + '에 곱하니까 곱하는 수가 클수록 결과도 커져요. ' + hint);
+      return O('곱하는 수 ' + ch.txt + '보다 ' + m.best.txt + josa(m.best.txt, '이/가') + ' 더 작아요!', '같은 수 ' + m.AT + '에 곱하니까 곱하는 수가 작을수록 결과도 작아져요. ' + hint);
+    },
+    u4dotshift: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var p = dParse(o.txt); if (!p) return null;
+      var ansT = dTxt(m.P, m.D), P = m.P, D = m.D;
+      if (dIs(p, P, D)) return null;
+      var aT = dTxt(m.A, m.d1), bT = dTxt(m.B, m.d2);
+      var hint = aT + '는 소수 ' + m.d1 + '자리, ' + bT + '는 소수 ' + m.d2 + '자리 → ' + m.d1 + ' + ' + m.d2 + ' = ' + D + '칸 왼쪽으로 → ' + ansT;
+      if (dIs(p, P, 0)) return O('자연수 곱 ' + m.A + ' × ' + m.B + ' = ' + P + ' 그대로 답했어요!', hint);
+      if (dIs(p, P, D + 1)) return O('소수점을 한 칸 <b>더 왼쪽</b>으로 옮겼어요!', hint);
+      if (D >= 1 && dIs(p, P, D - 1)) return O('소수점을 한 칸 <b>덜</b> 옮겼어요!', hint);
+      if (dIs(p, P, D + 2)) return O('소수점을 두 칸 더 왼쪽으로 옮겼어요.', hint);
+      return O('정답 ' + ansT + '과 달라요.', hint);
+    },
+    u4missfac: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; if (!isFinite(v)) return null;
+      var bT = dTxt(m.m, m.md), pT = dTxt(m.P, m.D), k = m.k;
+      if (v === k) return null;
+      if (v === m.P) return O('곱한 결과 ' + pT + '를 그대로 답했어요. 곱하기 전 수를 찾아야 해요!', '□ = ' + pT + ' ÷ ' + bT + ' → 소수점을 빼고 ' + m.P + ' ÷ ' + m.m + ' = ' + k);
+      if (v === k * 10) return O('10배 큰 수를 골랐어요. 소수점 위치를 확인해요.', k + ' × ' + bT + ' = ' + pT + ' ✓');
+      if (v === m.P - m.m) return O('곱하는 대신 <b>뺐어요</b>! 곱셈을 거꾸로 할 때는 나눗셈이에요.', m.P + ' ÷ ' + m.m + ' = ' + k);
+      if (Math.abs(v - k) === 1 || Math.abs(v - k) === 2) return O('계산이 한 번 어긋났어요.', k + ' × ' + bT + ' = ' + pT + '인지 확인해요.');
+      return O('정답 ' + k + '과 달라요.', '□ × ' + bT + ' = ' + pT + ' → □ = ' + m.P + ' ÷ ' + m.m + ' = ' + k);
+    },
+    u4three: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var p = dParse(o.txt); if (!p) return null;
+      var P = m.P, D = m.D, P1 = m.P1, D1 = m.D1, ansT = dTxt(P, D), oneT = dTxt(P1, D1), cT = dTxt(m.c, m.cd);
+      if (dIs(p, P, D)) return null;
+      var hint = '두 수씩 차례대로: ' + oneT + ' × ' + cT + ' = ' + ansT;
+      if (dIs(p, P1, D1)) return O('두 수만 곱하고 멈췄어요! ' + cT + josa(cT, '도/도') + ' 곱해야 해요.', hint);
+      if (dIs(p, P, D + 1)) return O('소수점을 한 칸 더 왼쪽으로 옮겼어요!', '소수 자리 수 ' + D1 + ' + ' + m.cd + ' = ' + D + '칸 → ' + ansT);
+      if (D >= 1 && dIs(p, P, D - 1)) return O('소수점을 한 칸 덜 옮겼어요!', '소수 자리 수 ' + D + '칸 → ' + ansT);
+      return O('정답 ' + ansT + '과 달라요.', hint);
+    },
+    u4siderev: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; if (!isFinite(v)) return null;
+      var aT = dTxt(m.m, 1), areaT = dTxt(m.P, 1), k = m.k;
+      if (v === k) return null;
+      if (v === m.P) return O(m.P + '은 ' + aT + ' × □에서 소수점을 뺀 값이에요. 소수점을 빼고 ' + m.P + ' ÷ ' + m.m + ' = ' + k + '!', '확인: ' + aT + ' × ' + k + ' = ' + areaT);
+      if (v === k * 10) return O('10배 큰 수를 골랐어요.', '확인: ' + aT + ' × ' + k + ' = ' + areaT);
+      if (Math.abs(v - k) === 1 || Math.abs(v - k) === 2) return O('한 번 더 확인해요.', aT + ' × ' + k + ' = ' + areaT + ' ✓');
+      return O('정답 ' + k + ' cm와 달라요.', '세로 = 넓이 ÷ 가로 → ' + areaT + ' ÷ ' + aT + ' → ' + m.P + ' ÷ ' + m.m + ' = ' + k);
+    },
+
+    /* ================= 5단원 · 직육면체와 정육면체 ================= */
+    u5count: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; var ask = m.ask;
+      if (v === m.ans) return null;
+      if (ask === '면') { if (v === 12) return O('12개는 <b>모서리</b>의 수예요!', '면은 입체도형을 둘러싼 평평한 부분: 위·아래·앞·뒤·왼쪽·오른쪽 → 6개'); if (v === 8) return O('8개는 <b>꼭짓점</b>의 수예요!', '면은 평평한 부분 → 6개'); return O('면은 6개예요.', '위·아래, 앞·뒤, 왼쪽·오른쪽 → 6개'); }
+      if (ask === '모서리') { if (v === 6) return O('6개는 <b>면</b>의 수예요!', '모서리는 두 면이 만나는 선: 가로 4 + 세로 4 + 높이 4 = 12개'); if (v === 8) return O('8개는 <b>꼭짓점</b>의 수예요!', '모서리는 선 → 12개'); return O('모서리는 12개예요.', '가로 4 + 세로 4 + 높이 4 = 12개'); }
+      if (v === 6) return O('6개는 <b>면</b>의 수예요!', '꼭짓점은 모서리가 만나는 점: 위 4개 + 아래 4개 = 8개');
+      if (v === 12) return O('12개는 <b>모서리</b>의 수예요!', '꼭짓점은 점 → 8개');
+      return O('꼭짓점은 8개예요.', '위 4개 + 아래 4개 = 8개');
+    },
+    u5meet: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.ans) return null;
+      var hint = m.ans === 3 ? '한 꼭짓점에 면 3개·모서리 3개가 모여요.' : '한 면은 직사각형이라 꼭짓점 4개, 모서리 4개예요.';
+      if (v === 4 || v === 3) return O((v === 4 ? '4개는 <b>한 면</b>에 있는 수예요.' : '3개는 <b>한 꼭짓점</b>에 모이는 수예요.'), hint);
+      return O('정답 ' + m.ans + '개와 달라요.', hint);
+    },
+    u5facepair: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var txt = String(o.txt); if (txt === m.ansTxt || v === m.ans) return null;
+      if (m.t === 'pairs') {
+        if (v === 6) return O('6은 <b>면</b>의 수예요! 마주 보는 면끼리 2개씩 짝지어요.', '위↔아래, 앞↔뒤, 왼쪽↔오른쪽 → 3쌍');
+        if (v === 2) return O('2쌍이 아니라 3쌍이에요.', '6개의 면이 2개씩 3쌍으로 짝을 이뤄요.');
+        return O('합동인 면은 3쌍이에요.', '위↔아래, 앞↔뒤, 왼쪽↔오른쪽 → 3쌍');
+      }
+      if (m.t === 'cubeFace') {
+        if (v === 3) return O('3은 직육면체에서 합동인 면의 <b>쌍 수</b>예요!', '정육면체는 6개의 면이 모두 합동인 정사각형이에요 → 6개');
+        if (v === 8) return O('8은 <b>꼭짓점</b>의 수예요.', '정육면체의 면은 모두 6개이고 서로 합동이에요.');
+        return O('정육면체는 면 6개가 모두 합동이에요.', '모든 면이 합동인 정사각형 → 6개');
+      }
+      if (txt === '항상 수직이다') return O('마주 보는 면은 서로 만나지 않아요. 만나지 않으면 수직이 아니에요!', '마주 보는 면은 평행하고 모양·크기가 같아서 합동이에요.');
+      if (txt === '모양이 다르다' || txt === '크기가 다르다') return O('마주 보는 두 면은 모양도 크기도 똑같아요!', '포개어지는 두 면은 서로 합동이에요.');
+      return O('마주 보는 면은 서로 합동이에요.', '위↔아래, 앞↔뒤, 왼쪽↔오른쪽 면은 서로 합동이에요.');
+    },
+    u5shape: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var txt = String(o.txt); if (txt === m.ansTxt) return null;
+      if (m.t === 'find') {
+        if (txt === '직육면체') return O('직육면체는 마주 보는 면끼리만 합동이에요. 면 6개가 <b>모두</b> 합동인 정사각형이면 정육면체!', '정육면체의 모든 면은 합동인 정사각형이에요.');
+        if (txt === '원기둥') return O('원기둥은 둥근 면(굽은 면)이 있어요.', '면이 모두 정사각형 6개로 둘러싸인 도형 → 정육면체');
+        if (txt === '삼각기둥') return O('삼각기둥은 면이 5개예요.', '면 6개가 모두 합동인 정사각형 → 정육면체');
+      } else {
+        if (txt === '모서리의 길이가 모두 같다') return O('모서리 길이가 모두 같은 것은 <b>정육면체만</b>의 특징이에요.', '직육면체와 정육면체 모두 면 6개, 모서리 12개, 꼭짓점 8개예요.');
+        if (txt === '면이 모두 정사각형이다') return O('면이 모두 정사각형인 것은 <b>정육면체만</b>의 특징이에요.', '공통점은 면이 6개라는 것!');
+        if (txt === '꼭짓점이 12개이다') return O('꼭짓점은 <b>8개</b>예요! 12개는 모서리의 수예요.', '면 6개 · 모서리 12개 · 꼭짓점 8개가 공통점!');
+      }
+      return O('정답 ' + m.ansTxt + '와 달라요.', '직육면체와 정육면체의 성질을 하나씩 따져 봐요.');
+    },
+    u5edgesum: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.sum) return null;
+      var hint = m.shape === 'cube' ? '정육면체는 길이가 같은 모서리가 12개 → ' + m.e + ' × 12 = ' + m.sum + ' cm' : '(' + m.w + ' + ' + m.d + ' + ' + m.h + ') × 4 = ' + m.per + ' × 4 = ' + m.sum + ' cm';
+      if (m.shape === 'cuboid') {
+        if (v === m.per) return O('한 묶음(가로 + 세로 + 높이)만 구했어요! ×4를 빠뜨렸어요.', '가로·세로·높이 모서리가 각각 4개씩 → ' + hint);
+        if (v === 2 * m.per) return O('2배만 했어요. 모서리는 4묶음이에요.', hint);
+        if (v === m.w * m.d * m.h) return O('그건 <b>부피</b>(가로 × 세로 × 높이)예요! 문제는 모든 모서리 길이의 합이에요.', hint);
+        if (Math.abs(v - m.sum) === 4 || Math.abs(v - m.sum) === 8) return O('계산이 한 번 어긋났어요.', hint);
+        return O('정답 ' + m.sum + ' cm와 달라요.', hint);
+      }
+      if (v === m.e * 6) return O('6은 <b>면</b>의 수예요! 모서리는 12개!', hint);
+      if (v === m.e * 4) return O('직육면체처럼 ×4를 했어요. 정육면체는 모서리가 12개!', hint);
+      if (v === m.e * 8) return O('8은 <b>꼭짓점</b>의 수예요! 모서리는 12개!', hint);
+      return O('정답 ' + m.sum + ' cm와 달라요.', hint);
+    },
+    u5missedge: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.h) return null;
+      var hint = '(' + m.w + ' + ' + m.d + ' + ' + m.h + ') × 4 = ' + m.S + ' cm이므로 ' + m.S + ' ÷ 4 = ' + m.per + ', ' + m.per + ' − ' + m.w + ' − ' + m.d + ' = ' + m.h + ' cm';
+      if (v === m.per - m.w) return O('세로를 빼는 것을 잊었어요! ' + m.per + ' − ' + m.w + ' = ' + (m.d + m.h) + '는 세로 + 높이예요.', hint);
+      if (v === m.per - m.d) return O('가로를 빼는 것을 잊었어요! ' + m.per + ' − ' + m.d + ' = ' + (m.w + m.h) + '는 가로 + 높이예요.', hint);
+      if (v === m.S - m.w - m.d) return O('모서리 합 ' + m.S + '에서 바로 뺐어요. 먼저 ÷ 4를 해서 한 묶음의 길이를 구해요.', hint);
+      if (Math.abs(v - m.h) === 1) return O('계산이 한 번 어긋났어요.', hint);
+      return O('정답 ' + m.h + ' cm와 달라요.', hint);
+    },
+    u5net: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var lab = String(o.txt); if (lab === m.ansLab) return null;
+      var e = null, i; for (i = 0; i < m.all.length; i++) if (m.all[i].lab === lab) e = m.all[i];
+      if (!e) return null;
+      if (m.askValid && !e.valid) return O('"' + lab + '" 모양은 전개도가 될 수 없어요. ' + e.why, '전개도는 접었을 때 6개의 면이 겹치지 않고 모두 덮여야 해요. 정답은 "' + m.ansLab + '"!');
+      if (!m.askValid && e.valid) return O('"' + lab + '" 모양은 접으면 직육면체가 되는 전개도예요!', '접었을 때 면이 겹치거나 빈 곳이 생기는 모양을 골라야 해요. 정답은 "' + m.ansLab + '"!');
+      return O('정답 "' + m.ansLab + '"와 달라요.', '전개도는 접었을 때 면이 겹치지 않고 빈틈없이 덮어야 해요.');
+    },
+    u5netopp: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var f = String(o.txt); if (f === m.ans) return null;
+      var hint = '네 칸 줄에서 한 칸 건너뛴 면끼리 마주 봐요: 나↔라, 다↔마 / 양쪽 날개: 가↔바 → 면 ' + m.askFace + josa(m.askFace, '과/와') + ' 마주 보는 면은 ' + m.ans;
+      if (f === m.askFace) return O('그건 문제에서 고른 면 자신이에요!', hint);
+      return O('면 ' + f + josa(f, '은/는') + ' 면 ' + m.askFace + josa(m.askFace, '과/와') + ' 이웃한 면이에요. 접으면 만나서 <b>수직</b>이 돼요!', hint);
+    },
+    u5parallel: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null;
+      if (m.t === 'parallelFace') {
+        var txt = String(o.txt); if (txt === m.ansTxt) return null;
+        return O(txt + josa(txt, '은/는') + ' 윗면과 만나면서 <b>수직</b>으로 만나요! 평행은 만나지 않아야 해요.', '윗면의 반대쪽에 있는 면은 아랫면 하나예요.');
+      }
+      if (!isFinite(v) || v === m.ans) return null;
+      if (v === 1) return O('1개는 윗면과 <b>평행한</b> 면(아랫면)의 수예요!', '윗면과 수직인 면: 앞면·뒷면·왼쪽 면·오른쪽 면 → 4개');
+      if (v === 6) return O('자기 자신(윗면)은 수직이 아니에요. 네 옆면만 세요.', '앞·뒤·왼쪽·오른쪽 → 4개');
+      return O('정답 4개와 달라요.', '윗면과 직각으로 만나는 네 옆면 → 4개');
+    },
+    u5cubeedge: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.e) return null;
+      var hint = m.S + ' ÷ 12 = ' + m.e + ' cm (정육면체의 모서리는 12개)';
+      if (v === m.S / 4) return O('÷4는 직육면체의 한 묶음처럼 계산한 거예요. 정육면체의 모서리는 <b>12개</b>!', hint);
+      if (v === m.S / 6) return O('÷6은 면의 수로 나눈 거예요. 모서리는 12개!', hint);
+      if (v === Math.round(m.S / 8)) return O('÷8은 꼭짓점의 수로 나눈 거예요!', hint);
+      return O('정답 ' + m.e + ' cm와 달라요.', hint);
+    },
+    u5relcount: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.ans) return null;
+      var hint = m.t === 'paraEdge' ? '같은 방향 모서리 4개 중 자기 자신을 빼면 3개!' : m.t === 'paraFace' ? '한 면과 마주 보는 반대쪽 면 1개!' : '한 면의 네 변을 따라 만나는 면 4개!';
+      if (m.t === 'paraEdge') {
+        if (v === 4) return O('자기 자신을 포함해 4개로 셌어요. 평행한 <b>다른</b> 모서리는 3개!', hint);
+        if (v === 8) return O('8은 꼭짓점의 수예요.', hint);
+      }
+      if (m.t === 'paraFace') {
+        if (v === 4) return O('4개는 한 면과 <b>수직인</b> 면의 수예요!', hint);
+        if (v === 3) return O('3은 한 꼭짓점에 모이는 면의 수예요.', hint);
+      }
+      if (m.t === 'perpFace') {
+        if (v === 1) return O('1개는 한 면과 <b>평행한</b> 면의 수예요!', hint);
+        if (v === 3) return O('3은 한 꼭짓점에 모이는 면의 수예요.', hint);
+        if (v === 6) return O('자기 자신은 빼고 세요.', hint);
+      }
+      return O('정답 ' + m.ans + '개와 달라요.', hint);
+    },
+    u5hidden: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.ans) return null;
+      if (m.ask === 'hidden') return O('가려진 모서리는 뒤쪽 아래에 모인 <b>3개</b>예요.', '모서리 12개 = 겨냥도에 그리는 9개 + 그리지 않는 3개');
+      if (v === 12) return O('12개는 모든 모서리예요. 겨냥도에는 <b>보이는 모서리만</b> 그려요.', '보이는 모서리 9개 + 가려진 모서리 3개 = 12개');
+      if (v === 6) return O('6은 면의 수예요! 보이는 모서리는 9개!', '보이는 모서리 9개 + 가려진 모서리 3개 = 12개');
+      return O('정답 ' + m.ans + '개와 달라요.', '보이는 모서리 9개, 가려진 모서리 3개 → 9 + 3 = 12개');
+    },
+    u5edgecmp: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var txt = String(o.txt); if (txt === m.ansTxt) return null;
+      var calc = '정육면체: ' + m.e + ' × 12 = ' + m.S1 + ' cm / 직육면체: (' + m.w + ' + ' + m.d + ' + ' + m.h + ') × 4 = ' + m.S2 + ' cm';
+      if (txt === '같다') return O('두 합이 같지 않아요! ' + calc, '더 큰 것은 ' + m.ansTxt + '!');
+      if (txt === '알 수 없다') return O('두 도형의 모든 모서리 길이의 합을 각각 구할 수 있어요.', calc);
+      return O('정답은 ' + m.ansTxt + '예요. ' + calc, '정육면체는 × 12, 직육면체는 (가로 + 세로 + 높이) × 4로 구해 비교해요.');
+    },
+
+    /* ================= 6단원 · 평균과 가능성 ================= */
+    u6mean: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null;
+      var meanV = m.mean10 / 10, meanT = dTxt(m.mean10, 1);
+      if (Math.abs(v - meanV) < 1e-9) return null;
+      var hint = m.nums.join(' + ') + ' = ' + m.sum + ' → ' + m.sum + ' ÷ ' + m.n + ' = ' + meanT;
+      if (Math.abs(v - m.sum) < 1e-9) return O('모두 더한 값(합) ' + m.sum + '에서 멈췄어요! 평균 = 합 ÷ 개수', hint);
+      if ((m.n - 1) > 0 && m.sum % (m.n - 1) === 0 && Math.abs(v - m.sum / (m.n - 1)) < 1e-9) return O('개수를 하나 적게 나눴어요! 수는 ' + m.n + '개예요.', hint);
+      if (Math.abs(v - meanV) === 1 || Math.abs(v - meanV) === 2) return O('나눗셈이 한 번 어긋났어요.', hint);
+      return O('정답 ' + meanT + '과 달라요.', hint);
+    },
+    u6missing: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.ans) return null;
+      var hint = '전체 합 = 평균 ' + m.mean + ' × ' + m.n + '개 = ' + m.total + ' → ' + m.total + ' − ' + m.sum + ' = ' + m.ans;
+      if (v === m.total) return O('전체 합 ' + m.total + '을 그대로 답했어요! 전체 합에서 주어진 수들의 합 ' + m.sum + '을 빼야 해요.', hint);
+      if (v === m.sum) return O('주어진 수들의 합 ' + m.sum + '이에요. 전체 합에서 빼야 빠진 수가 나와요.', hint);
+      if (v === m.mean) return O('평균 ' + m.mean + '을 그대로 답했어요. 평균 × 개수로 전체 합부터 구해요.', hint);
+      if (Math.abs(v - m.ans) <= 2) return O('뺄셈이 한 번 어긋났어요.', hint);
+      return O('정답 ' + m.ans + '과 달라요.', hint);
+    },
+    u6prob: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var lv = U6_LEVELS.indexOf(String(o.txt)); if (lv < 0 || lv === m.level) return null;
+      var head;
+      if (lv === 4) head = '‘확실하다’는 <b>반드시</b> 일어날 때만 써요.';
+      else if (lv === 0) head = '‘불가능하다’는 <b>절대로</b> 일어나지 않을 때만 써요.';
+      else if (lv === 2) head = '‘반반이다’는 두 경우의 수가 <b>똑같을</b> 때예요.';
+      else if (lv === 3) head = '‘일 것 같다’는 반(절반)이 넘을 때예요.';
+      else head = '‘아닐 것 같다’는 반(절반)보다 작을 때예요.';
+      return O(head + ' ' + m.why, '5단계: 불가능 · 아닐 것 같다 · 반반이다 · 일 것 같다 · 확실 → 정답은 ‘' + U6_LEVELS[m.level] + '’');
+    },
+    u6probcmp: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var t = String(o.txt); if (t === m.ansTxt) return null;
+      var why = m.type === 'same' ? ('두 주머니 모두 전체 ' + m.ta + '개로 같아요. 빨간 공이 더 많은 쪽이 가능성이 커요: 가 ' + m.ra + '개, 나 ' + m.rb + '개 → ' + m.ansTxt + '!')
+        : ('가: ' + m.ta + '개 중 빨간 공 ' + m.ra + '개 → 반보다 ' + (m.ra * 2 > m.ta ? '많아요' : m.ra * 2 === m.ta ? '반반이에요' : '적어요') + ' / 나: ' + m.tb + '개 중 빨간 공 ' + m.rb + '개 → 반보다 ' + (m.rb * 2 > m.tb ? '많아요' : m.rb * 2 === m.tb ? '반반이에요' : '적어요'));
+      if (t === '같다') return O('두 주머니의 빨간 공이 나올 가능성은 <b>같지 않아요</b>.', why);
+      if (t === '알 수 없다') return O('공의 수를 세어 보면 가능성을 비교할 수 있어요.', why);
+      return O('가 주머니: 빨간 공 ' + m.ra + '개 / 전체 ' + m.ta + '개, 나 주머니: 빨간 공 ' + m.rb + '개 / 전체 ' + m.tb + '개 → 가능성이 더 큰 쪽은 ' + m.ansTxt + '!', why);
+    },
+    u6target: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null; if (v === m.ans) return null;
+      var hint = '목표 전체 합 = ' + m.target + ' × ' + (m.n + 1) + ' = ' + m.total + ' → ' + m.total + ' − ' + m.cur + ' = ' + m.ans + m.unit;
+      if (v === m.total) return O('목표로 하는 <b>전체 합</b> ' + m.total + m.unit + '이에요. 거기서 지금까지의 합 ' + m.cur + m.unit + '을 빼야 새 경기 점수가 나와요.', hint);
+      if (v === m.cur) return O('지금까지 ' + m.n + '경기의 <b>합</b> ' + m.cur + m.unit + '이에요.', hint);
+      if (v === m.target) return O('목표 <b>평균</b> ' + m.target + m.unit + '을 그대로 답했어요. 평균 × 경기 수로 전체 합부터 구해요.', hint);
+      if (Math.abs(v - m.ans) <= 2) return O('뺄셈이 한 번 어긋났어요.', hint);
+      return O('정답 ' + m.ans + m.unit + '와 달라요.', hint);
+    },
+    u6total: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null;
+      var meanT = dTxt(m.m10, 1), totalT = dTxt(m.total10, 1), meanV = m.m10 / 10;
+      if (Math.abs(v - m.total10 / 10) < 1e-9) return null;
+      var hint = '전체 합 = 평균 × 사람 수 = ' + meanT + ' × ' + m.n + ' = ' + totalT + m.unit;
+      if (Math.abs(v - meanV) < 1e-9) return O('평균 ' + meanT + m.unit + '은 <b>한 사람 몫</b>이에요. ' + m.n + '명 전체는 곱해야 해요!', hint);
+      if (Math.abs(v - meanV / m.n) < 0.011) return O('평균을 다시 ' + m.n + '으로 나눴어요. 전체 합은 <b>곱하기</b>!', hint);
+      return O('정답 ' + totalT + m.unit + '와 달라요.', hint);
+    },
+    u6teams: function (v, N, o, q) {
+      var m = q.meta; if (!m || !isFinite(v)) return null;
+      var ansT = dTxt(m.ans10, 1), avg2 = (m.m1 + m.m2) / 2;
+      if (Math.abs(v - m.ans10 / 10) < 1e-9) return null;
+      var hint = '전체 합 ' + m.s1 + ' + ' + m.s2 + ' = ' + m.tot + '점 ÷ 전체 인원 ' + m.cnt + '명 = ' + ansT + '점';
+      if (Math.abs(v - avg2) < 1e-9) return O('(' + m.m1 + ' + ' + m.m2 + ') ÷ 2 = ' + avg2 + '점은 두 팀의 <b>인원이 다를 때</b> 틀려요!', hint);
+      if (Math.abs(v - m.tot) < 1e-9) return O('전체 합 ' + m.tot + '점을 그대로 답했어요. 전체 인원 ' + m.cnt + '명으로 나눠야 해요.', hint);
+      return O('정답 ' + ansT + '점과 달라요.', hint);
+    },
+    u6probmost: function (v, N, o, q) {
+      var m = q.meta; if (!m) return null; var txt = String(o.txt); if (txt === m.best) return null;
+      var ch = null, be = null, i; for (i = 0; i < m.events.length; i++) { if (m.events[i].txt === txt) ch = m.events[i]; if (m.events[i].txt === m.best) be = m.events[i]; }
+      if (!ch || !be) return null;
+      var cmp = ch.num * be.den - be.num * ch.den;
+      var say = '“‘' + ch.txt + '’는 ' + ch.den + '가지 중 ' + ch.num + '가지, ‘' + be.txt + '’는 ' + be.den + '가지 중 ' + be.num + '가지예요.';
+      if (m.ask === 'max') return O(say + ' 고른 쪽이 정답보다 <b>작아요</b>!', '전체 경우 수가 다르면 함께 비교해요. 반반(절반)보다 큰지 작은지로 나눠 보면 찾기 쉬워요 → ' + m.best);
+      return O(say + ' 고른 쪽이 정답보다 <b>커요</b>!', '전체 경우 수가 다르면 함께 비교해요. 반반(절반)보다 큰지 작은지로 나눠 보면 찾기 쉬워요 → ' + m.best);
+    }
+  };
+  Object.keys(S52_DIAG_456).forEach(function (k) { S52_DIAG[k] = S52_DIAG_456[k]; });
 
   /* ============================================================
      5-2 쉬운 풀이 (EaglesEasy 확장: window.EAGLES_52.easy)
@@ -1684,6 +3163,266 @@
   };
 
   /* ============================================================
+     5-2 4~6단원 쉬운 풀이 (v5.8.1) — S52_EASY 에 이어 붙임
+     builder(q, meta, ansText) → ezPack HTML
+     ============================================================ */
+  function ezDecMul(q, m) {
+    if (!m) return null;
+    var P = m.a * m.b, D = m.ad + m.bd, aT = dTxt(m.a, m.ad), bT = dTxt(m.b, m.bd), ansT = dTxt(P, D), unit = m.unit || '';
+    if (!P) return null;
+    var pic = '<div class="s52-jpic">' + decDnum(m.a, m.ad) + '<span class="s52-jop">×</span>' + decDnum(m.b, m.bd) + '<span class="s52-jop">=</span>' + decDnum(m.a, 0) + '<span class="s52-jop">×</span>' + decDnum(m.b, 0) + '<span class="s52-jop">=</span>' + decDnum(P, 0) + '<span class="s52-jarr">소수점 ' + D + '칸 ←</span>' + decDnum(P, D) + '</div>';
+    var steps = [
+      [m.ctx ? ('무엇을 구하나요? — ' + m.ctx) : '소수점을 빼고 자연수처럼 계산해요', (m.ctx ? m.ctx + '<br>' : '') + aT + ' → ' + m.a + ', ' + bT + ' → ' + m.b + '<br><b>' + m.a + ' × ' + m.b + ' = ' + P + '</b>'],
+      ['소수점 자리 수를 세요', aT + '는 소수 ' + m.ad + '자리, ' + bT + '는 소수 ' + m.bd + '자리 → ' + m.ad + ' + ' + m.bd + ' = <b>' + D + '자리</b>', pic],
+      ['소수점을 왼쪽으로 ' + D + '칸 옮겨요', P + ' → <b>' + ansT + unit + '</b>' + (P % 10 === 0 && D > 0 && m.bd > 0 ? ' <span class="s52-sub">(끝의 0은 지워요!)</span>' : '')]
+    ];
+    var trap = (m.ad === 0 || m.bd === 0)
+      ? '소수 자리 수만큼 소수점을 꼭 옮겨요: ' + D + '칸 왼쪽 → ' + ansT + unit
+      : '소수 자리 수는 ' + m.ad + ' + ' + m.bd + ' = ' + D + '자리! 자연수 곱 ' + P + '에서 소수점을 ' + D + '칸 왼쪽으로 옮겨요.';
+    return ezPack(steps, '', '소수끼리 곱해도 자연수처럼 먼저 곱한 뒤, 두 수의 소수 자리 수를 합한 만큼 소수점을 왼쪽으로 옮겨요.', trap, ansT + unit);
+  }
+
+  var S52_EASY_456 = {
+    /* ================= 4단원 · 소수의 곱셈 ================= */
+    u4decxn: ezDecMul, u4natxdec: ezDecMul, u4decxd: ezDecMul, u4decxnatp: ezDecMul, u4decxdecp: ezDecMul, u4area: ezDecMul,
+    u4pow10: function (q, m) {
+      var aT = dTxt(m.a, m.ad), ansT = dTxt(m.ansM, m.ansD), kS = comma(m.k);
+      return ezPack([
+        ['× ' + kS + '는 소수점을 어느 쪽으로?', '× ' + kS + '는 ' + kS + '배 <b>커지는</b> 것 → 소수점이 <b>오른쪽</b>으로 ' + m.kd + '칸 이동해요.'],
+        ['소수점 옮기기', aT + '의 소수점을 오른쪽으로 ' + m.kd + '칸 → <b>' + ansT + '</b>' + (m.ad < m.kd ? '<br>자리가 모자라면 빈 자리를 0으로 채워요!' : ''), '<div class="s52-jpic">' + decDnum(m.a, m.ad) + '<span class="s52-jop">× ' + kS + ' →</span>' + decDnum(m.ansM, m.ansD) + '</div>']
+      ], '', '10배·100배·1000배는 소수점을 오른쪽으로 1·2·3칸 옮기는 것과 같아요.', '× ' + kS + '는 커지는 것! 소수점을 왼쪽으로 옮기면 ÷ ' + kS + '예요.', ansT);
+    },
+    u4compare: function (q, m) {
+      var rows = m.list.map(function (x) { var c = dCmpP({ m: x.m, d: x.d }, { m: 1, d: 0 }); return x.txt + ' → ' + (c > 0 ? '1보다 큼 ↑ ' + m.AT + '보다 커져요' : c === 0 ? '1과 같음 = ' + m.AT + ' 그대로' : '1보다 작음 ↓ ' + m.AT + '보다 작아져요'); }).join('<br>');
+      return ezPack([
+        ['곱하는 수를 1과 비교해요', '1보다 큰 수를 곱하면 ' + m.AT + '보다 커지고, 1보다 작은 수를 곱하면 작아져요. 1을 곱하면 그대로예요.'],
+        ['보기마다 비교해요', rows],
+        ['가장 ' + (m.ask === 'max' ? '큰' : '작은') + ' 것', '곱하는 수의 크기 순서: ' + m.orderTxt + ' → <b>' + m.ansTxt + '</b>']
+      ], '', '같은 수 ' + m.AT + '에 곱하니까 곱하는 수가 클수록 곱한 결과도 커져요.', '1보다 작은 수를 곱하면 결과가 ' + m.AT + '보다 작아진다는 걸 잊지 마세요!', m.ansTxt);
+    },
+    u4dotshift: function (q, m) {
+      var ansT = dTxt(m.P, m.D), aT = dTxt(m.A, m.d1), bT = dTxt(m.B, m.d2);
+      var ta = m.d1 === 1 ? '10' : '100', tb = m.d2 === 1 ? '10' : '100';
+      return ezPack([
+        ['자연수 곱셈을 이용해요', m.A + ' × ' + m.B + ' = <b>' + m.P + '</b>'],
+        ['소수점을 몇 칸 옮겼나요?', aT + '는 ' + m.A + '를 ' + ta + josa(ta, '으로/로') + ' 나눈 수(소수 ' + m.d1 + '자리), ' + bT + '는 ' + m.B + '를 ' + tb + josa(tb, '으로/로') + ' 나눈 수(소수 ' + m.d2 + '자리) → 모두 ' + m.d1 + ' + ' + m.d2 + ' = <b>' + m.D + '자리</b>'],
+        ['소수점을 왼쪽으로 ' + m.D + '칸', m.P + ' → <b>' + ansT + '</b>']
+      ], '', '두 소수의 소수 자리 수를 더한 만큼 자연수 곱의 결과에서 소수점을 왼쪽으로 옮겨요.', m.P + ' 그대로 답하지 말고 소수점을 ' + m.D + '칸 옮겨요!', ansT);
+    },
+    u4missfac: function (q, m) {
+      var bT = dTxt(m.m, m.md), pT = dTxt(m.P, m.D);
+      return ezPack([
+        ['식으로 써 봐요', '□ × ' + bT + ' = ' + pT],
+        ['거꾸로 생각해요', '□ = ' + pT + ' ÷ ' + bT + ' → 소수점을 빼고 <b>' + m.P + ' ÷ ' + m.m + ' = ' + m.k + '</b>'],
+        ['확인해요', m.k + ' × ' + bT + ' = ' + pT + ' ✓']
+      ], '', '곱해서 나온 수를 곱한 수로 나누면 곱하기 전 수가 나와요.', pT + '에서 ' + bT + '을 빼면 안 돼요! 곱셈을 거꾸로 하면 나눗셈이에요.', String(m.k));
+    },
+    u4three: function (q, m) {
+      var oneT = dTxt(m.P1, m.D1), ansT = dTxt(m.P, m.D), cT = dTxt(m.c, m.cd), aT = dTxt(m.a, m.ad), bT = dTxt(m.b, m.bd);
+      return ezPack([
+        ['① 앞의 두 수를 곱해요', aT + ' × ' + bT + ' → ' + m.a + ' × ' + m.b + ' = ' + m.P1 + ' → 소수 ' + m.D1 + '자리 = <b>' + oneT + '</b>'],
+        ['② 나온 수에 세 번째 수를 곱해요', oneT + ' × ' + cT + ' → ' + m.P1 + ' × ' + m.c + ' = ' + m.P + ' → 소수 ' + m.D + '자리 = <b>' + ansT + '</b>'],
+        ['③ 소수 자리 수 확인', '소수 자리 수 = ' + m.D1 + ' + ' + m.cd + ' = <b>' + m.D + '자리</b>']
+      ], '', '세 수의 곱도 두 수씩 차례로 곱하고, 소수 자리 수는 더해 가요.', '두 수만 곱하고 멈추지 말고 ' + cT + josa(cT, '도/도') + ' 곱해요!', ansT);
+    },
+    u4siderev: function (q, m) {
+      var aT = dTxt(m.m, 1), areaT = dTxt(m.P, 1), k = m.k;
+      return ezPack([
+        ['직사각형의 넓이 공식', '가로 × 세로 = 넓이 → ' + aT + ' × □ = ' + areaT],
+        ['자연수처럼 계산해요', '소수점을 빼고 ' + m.P + ' ÷ ' + m.m + ' = <b>' + k + '</b>'],
+        ['확인해요', aT + ' × ' + k + ' = ' + areaT + ' ✓ → 세로는 <b>' + k + ' cm</b>']
+      ], '', '넓이를 가로로 나누면 세로가 나와요. 소수점을 빼고 자연수처럼 계산한 뒤 확인해요.', '세로는 자연수가 돼요. ' + aT + ' × ' + k + ' = ' + areaT + '인지 꼭 확인해요!', k + ' cm');
+    },
+
+    /* ================= 5단원 · 직육면체와 정육면체 ================= */
+    u5count: function (q, m) {
+      var name = m.cube ? '정육면체' : '직육면체';
+      return ezPack([
+        [m.ask + josa(m.ask, '이/가') + ' 무엇일까요?', m.ask === '면' ? '면 = 입체도형을 둘러싼 평평한 부분이에요.' : m.ask === '모서리' ? '모서리 = 두 면이 만나는 선이에요.' : '꼭짓점 = 세 모서리가 만나는 점이에요.'],
+        ['하나씩 세어 봐요', m.ask === '면' ? '위, 아래, 앞, 뒤, 왼쪽, 오른쪽 → <b>6개</b>' : m.ask === '모서리' ? '가로 4개 + 세로 4개 + 높이 4개 → <b>12개</b>' : '위 4개 + 아래 4개 → <b>8개</b>', cuboidSVG(m.cube ? 4 : 5, m.cube ? 4 : 3, m.cube ? 4 : 3)],
+        [name + '도 같아요', name + '의 면 6개, 모서리 12개, 꼭짓점 8개!']
+      ], '', name + '와 직육면체는 면·모서리·꼭짓점의 개수가 똑같아요.', '선은 모서리(12개), 점은 꼭짓점(8개), 평평한 부분은 면(6개)!', m.ans + '개');
+    },
+    u5meet: function (q, m) {
+      var isV = m.t === 'faceAtVertex' || m.t === 'edgeAtVertex';
+      return ezPack([
+        ['무엇을 세나요?', m.t === 'faceAtVertex' ? '꼭짓점 하나에 모이는 평평한 면' : m.t === 'edgeAtVertex' ? '꼭짓점 하나에서 뻗어 나가는 모서리' : m.t === 'vertexOnFace' ? '한 면(직사각형)에 있는 꼭짓점' : '한 면(직사각형)의 변(모서리)'],
+        ['세어 봐요', isV ? '위·앞·옆 방향에서 하나씩 → <b>3개</b>' : '직사각형의 꼭짓점(모서리)은 → <b>4개</b>']
+      ], '', isV ? '한 꼭짓점에 면 3개, 모서리 3개가 모여요.' : '한 면은 직사각형이라 꼭짓점 4개, 모서리 4개예요.', isV ? '4개는 한 면에 있는 수예요! 꼭짓점에 모이는 건 3개!' : '3개는 한 꼭짓점에 모이는 수예요! 한 면은 4개!', m.ans + '개');
+    },
+    u5facepair: function (q, m) {
+      if (m.t === 'pairs') return ezPack([
+        ['마주 보는 면끼리 짝지어요', '위↔아래, 앞↔뒤, 왼쪽↔오른쪽'],
+        ['쌍의 수', '6개의 면이 2개씩 짝을 이뤄 <b>3쌍</b>', cuboidSVG(5, 3, 3)]
+      ], '', '직육면체는 마주 보는 면끼리 서로 합동이에요.', '6은 면의 수! 쌍은 3쌍이에요.', '3쌍');
+      if (m.t === 'cubeFace') return ezPack([
+        ['정육면체의 면', '6개의 면이 모두 합동인 정사각형이에요.'],
+        ['같은 면의 수', '한 면과 모양·크기가 같은 면은 <b>6개 모두</b>', cuboidSVG(4, 4, 4)]
+      ], '', '정육면체는 모든 면이 합동이에요.', '직육면체처럼 3쌍만 같은 게 아니에요. 6개 모두 같아요!', '6개');
+      return ezPack([
+        ['마주 보는 두 면', '위↔아래, 앞↔뒤, 왼쪽↔오른쪽 면은 서로 마주 보고 만나지 않아요.'],
+        ['모양과 크기', '마주 보는 두 면은 포개어져요 → <b>서로 합동이다</b>']
+      ], '', '마주 보는 면은 평행하고 서로 합동이에요.', '만나지 않으니 수직이 아니에요!', '서로 합동이다');
+    },
+    u5shape: function (q, m) {
+      if (m.t === 'find') return ezPack([
+        ['단서를 찾아요', '면이 6개이고, 모두 정사각형이며 서로 합동이에요.'],
+        ['어떤 도형?', '모든 면이 합동인 정사각형 6개로 둘러싸인 도형 → <b>정육면체</b>', cuboidSVG(4, 4, 4)]
+      ], '', '정육면체는 직육면체 중 모든 면이 정사각형인 도형이에요.', '직육면체는 마주 보는 면끼리만 합동이에요. 모두 합동이면 정육면체!', '정육면체');
+      return ezPack([
+        ['공통점을 찾아요', '직육면체와 정육면체 모두 면 6개, 모서리 12개, 꼭짓점 8개예요.'],
+        ['틀린 설명을 가려요', '모서리 길이가 모두 같은 것, 면이 모두 정사각형인 것은 정육면체만! 꼭짓점은 8개(12개 아님) → <b>면이 6개이다</b>']
+      ], '', '정육면체는 직육면체의 성질을 모두 가져요.', '꼭짓점은 8개, 모서리가 12개예요!', '면이 6개이다');
+    },
+    u5edgesum: function (q, m) {
+      if (m.shape === 'cube') return ezPack([
+        ['모서리의 수', '정육면체의 모서리는 길이가 모두 같은 <b>12개</b>예요.'],
+        ['계산', m.e + ' × 12 = <b>' + m.sum + ' cm</b>', cuboidSVG(m.e, m.e, m.e, { dim: true, lw: '한 모서리 ' + m.e + ' cm', ld: '', lh: '' })]
+      ], '', '정육면체는 길이가 같은 모서리가 12개 → (한 모서리) × 12!', '면은 6개지만 모서리는 12개! ' + m.e + ' × 12 = ' + m.sum + ' cm', m.sum + ' cm');
+      return ezPack([
+        ['모서리를 종류별로 묶어요', '가로 4개, 세로 4개, 높이 4개 → 한 묶음 = ' + m.w + ' + ' + m.d + ' + ' + m.h + ' = <b>' + m.per + ' cm</b>'],
+        ['4묶음이에요', '(' + m.w + ' + ' + m.d + ' + ' + m.h + ') × 4 = ' + m.per + ' × 4 = <b>' + m.sum + ' cm</b>', cuboidSVG(m.w, m.d, m.h, { dim: true })]
+      ], '', '직육면체는 가로·세로·높이 모서리가 각각 4개씩 → (가로 + 세로 + 높이) × 4!', m.per + ' × 4를 빼먹지 마세요! 한 묶음만 구하면 ' + m.per + ' cm예요.', m.sum + ' cm');
+    },
+    u5missedge: function (q, m) {
+      return ezPack([
+        ['한 묶음의 길이부터', '모서리는 4묶음 → ' + m.S + ' ÷ 4 = <b>' + m.per + ' cm</b> (가로 + 세로 + 높이)'],
+        ['높이 구하기', m.per + ' − ' + m.w + ' − ' + m.d + ' = <b>' + m.h + ' cm</b>'],
+        ['확인', '(' + m.w + ' + ' + m.d + ' + ' + m.h + ') × 4 = ' + m.S + ' cm ✓', cuboidSVG(m.w, m.d, m.h, { dim: true })]
+      ], '', '(가로 + 세로 + 높이) × 4 = 모든 모서리 길이의 합 → 거꾸로 ÷ 4부터!', m.S + '에서 바로 빼지 말고 먼저 ÷ 4 = ' + m.per + '!', m.h + ' cm');
+    },
+    u5net: function (q, m) {
+      var rows = m.all.map(function (x) { return x.lab + ': ' + (x.valid ? '⭕ 전개도가 돼요' : '❌ ' + x.why); }).join('<br>');
+      var pic = '';
+      for (var i = 0; i < m.all.length; i++) if (m.all[i].lab === m.ansLab) pic = netSVG(cellsOf(m.all[i].cells), { cs: 16, sw: 1.8 });
+      return ezPack([
+        ['전개도가 되려면?', '접었을 때 6개의 면이 서로 겹치지 않고 빈 곳 없이 모두 덮어야 해요.'],
+        ['하나씩 접어 봐요', rows],
+        ['정답', '<b>' + m.ansLab + '</b> — ' + m.ansWhy, pic]
+      ], '', '전개도는 접었을 때 6개의 면이 겹치지 않고 입체도형을 빈틈없이 만들어야 해요.', '네 칸 줄의 같은 쪽에 붙은 면은 접으면 겹쳐요!', m.ansLab);
+    },
+    u5netopp: function (q, m) {
+      return ezPack([
+        ['네 칸 줄에서 찾기', '가운데 네 칸 줄(나·다·라·마)에서 한 칸 건너뛴 면끼리 마주 봐요: <b>나↔라</b>, <b>다↔마</b>'],
+        ['양쪽 날개', '위아래로 붙은 날개는 서로 마주 봐요: <b>가↔바</b>'],
+        ['답', '면 ' + m.askFace + josa(m.askFace, '과/와') + ' 마주 보는 면은 <b>' + m.ans + '</b>', netSVG(m.cells, { cs: 24, sw: 2 })]
+      ], '', '전개도에서 마주 보는 면은 접었을 때 서로 반대쪽에 있는 면이에요.', '이웃한 면은 접으면 수직으로 만나요. 마주 보는 면은 한 칸 건너뛰어요!', m.ans);
+    },
+    u5parallel: function (q, m) {
+      if (m.t === 'parallelFace') return ezPack([
+        ['평행이란?', '두 면이 만나지 않고 아무리 늘여도 만나지 않을 때 평행해요.'],
+        ['윗면과 만나지 않는 면', '반대쪽에 있는 <b>아랫면</b> 하나뿐이에요.', cuboidSVG(5, 3, 3, { faceLabels: { top: '윗면', front: '앞면', side: '오른쪽 면' } })]
+      ], '', '윗면과 아랫면은 서로 만나지 않아 평행해요.', '앞면·뒤면·왼쪽 면·오른쪽 면은 윗면과 만나서 수직이에요.', '아랫면');
+      return ezPack([
+        ['수직이란?', '두 면이 직각으로 만날 때 수직이라고 해요.'],
+        ['윗면과 직각으로 만나는 면', '앞면, 뒷면, 왼쪽 면, 오른쪽 면 → <b>4개</b>', cuboidSVG(5, 3, 3, { faceLabels: { top: '윗면', front: '앞면', side: '오른쪽 면' } })]
+      ], '', '윗면의 네 변을 따라 만나는 면들이 모두 윗면과 수직이에요.', '평행한 면은 1개(아랫면), 수직인 면은 4개예요!', '4개');
+    },
+    u5cubeedge: function (q, m) {
+      return ezPack([
+        ['모서리의 수', '정육면체의 모서리는 길이가 모두 같은 <b>12개</b>예요.'],
+        ['한 모서리 구하기', m.S + ' ÷ 12 = <b>' + m.e + ' cm</b>'],
+        ['확인', m.e + ' × 12 = ' + m.S + ' cm ✓']
+      ], '', '(한 모서리) × 12 = 모든 모서리 길이의 합 → 거꾸로 ÷ 12!', '÷ 4(직육면체 한 묶음)나 ÷ 6(면의 수)이 아니라 ÷ 12예요!', m.e + ' cm');
+    },
+    u5relcount: function (q, m) {
+      if (m.t === 'paraEdge') return ezPack([
+        ['같은 방향 모서리는 4개', '가로 모서리 4개는 서로 평행해요.'],
+        ['자기 자신은 빼요', '4개 − 자기 자신 1개 = <b>3개</b>']
+      ], '', '같은 방향의 모서리 4개 중 자기 자신을 뺀 3개가 평행한 모서리예요.', '자기 자신을 포함해 4개로 세면 안 돼요!', '3개');
+      if (m.t === 'paraFace') return ezPack([
+        ['만나지 않는 면을 찾아요', '한 면과 마주 보는 반대쪽 면은 딱 1개예요.'],
+        ['답', '<b>1개</b> — 평행한 면은 1개, 수직인 면은 4개!']
+      ], '', '직육면체에서 한 면과 평행한 면은 반대쪽 1개뿐이에요.', '4개는 수직인 면의 수예요!', '1개');
+      return ezPack([
+        ['직각으로 만나는 면', '한 면의 네 변을 따라 만나는 면이 4개 있어요.'],
+        ['답', '앞·뒤·왼쪽·오른쪽 → <b>4개</b>']
+      ], '', '한 면과 수직인 면은 네 옆면 4개예요.', '1개는 평행한 면의 수예요!', '4개');
+    },
+    u5hidden: function (q, m) {
+      return ezPack([
+        ['겨냥도란?', '입체도형을 한쪽에서 본 모습으로, <b>보이는 모서리만</b> 그려요.'],
+        ['12개를 나눠요', '보이는 모서리 9개 + 가려지고 그리지 않는 모서리 3개 = 12개'],
+        ['답', m.ask === 'hidden' ? '가려진 모서리 → <b>3개</b>' : '겨냥도에 그리는 모서리 → <b>9개</b>', cuboidSVG(5, 3, 3, { noHidden: true })]
+      ], '', '겨냥도에는 보이는 모서리 9개만 그려요. 가려진 모서리 3개는 그리지 않아요.', '모서리 12개를 다 그리면 겨냥도가 아니에요!', m.ans + '개');
+    },
+    u5edgecmp: function (q, m) {
+      return ezPack([
+        ['정육면체의 모든 모서리 길이의 합', m.e + ' × 12 = <b>' + m.S1 + ' cm</b>'],
+        ['직육면체의 모든 모서리 길이의 합', '(' + m.w + ' + ' + m.d + ' + ' + m.h + ') × 4 = ' + m.S2 + ' cm'],
+        ['비교', m.S1 + ' cm와 ' + m.S2 + ' cm → <b>' + m.ansTxt + '</b>' + josa(m.ansTxt, '이/가') + ' 더 커요!']
+      ], '', '정육면체는 × 12, 직육면체는 (가로 + 세로 + 높이) × 4로 각각 구한 뒤 비교해요.', '직육면체도 모서리는 12개지만 종류별로 4개씩이에요.', m.ansTxt);
+    },
+
+    /* ================= 6단원 · 평균과 가능성 ================= */
+    u6missing: function (q, m) {
+      var u = m.unit || '';
+      return ezPack([
+        ['전체 합 구하기', '평균 ' + m.mean + ' × 개수 ' + m.n + ' = <b>' + m.total + u + '</b> (전체 합 = 평균 × 개수)'],
+        ['빠진 수 구하기', m.others.join(' + ') + ' = ' + m.sum + u + '<br>' + m.total + ' − ' + m.sum + ' = <b>' + m.ans + u + '</b>'],
+        ['확인', '(' + m.others.join(' + ') + ' + ' + m.ans + ') ÷ ' + m.n + ' = ' + m.mean + ' ✓', hbarHTML([{ v: m.sum, cls: 'blue', label: '나머지 합 ' + m.sum }, { v: m.ans, cls: 'orange', label: '?' }])]
+      ], '', '평균에서 거꾸로: 전체 합 = 평균 × 개수! 전체 합에서 나머지 수들의 합을 빼면 빠진 수가 나와요.', '평균 ' + m.mean + '에 ' + m.n + '을 곱하는 것을 잊고 바로 빼면 안 돼요!', m.ans + u);
+    },
+    u6mean: function (q, m) {
+      var meanT = dTxt(m.mean10, 1);
+      return ezPack([
+        ['모두 더해요', m.nums.join(' + ') + ' = <b>' + m.sum + '</b>'],
+        ['개수로 똑같이 나눠요', '수의 개수 <b>' + m.n + '개</b> → ' + m.sum + ' ÷ ' + m.n + ' = <b>' + meanT + '</b>', meanBarsSVG(m.nums, m.mean10)],
+        ['평균 확인', '막대 높이를 모두 같게 맞추면 ' + meanT + '!']
+      ], '', '평균 = (모두 더한 값) ÷ (수의 개수). 고르게 나눈 값이에요.', m.sum + '은 합이에요! ' + m.n + '으로 나눠야 평균!', meanT + (m.unit || ''));
+    },
+    u6prob: function (q, m) {
+      return ezPack([
+        ['어떤 일이 일어날 수 있나요?', m.desc + '<br>' + m.ask],
+        ['경우의 수 비교', m.why],
+        ['5단계 위치', '불가능 · 아닐 것 같다 · 반반이다 · 일 것 같다 · 확실 → <b>' + U6_LEVELS[m.level] + '</b>', u6RulerHTML(m.level)]
+      ], '', '가능성은 ‘불가능 · 아닐 것 같다 · 반반이다 · 일 것 같다 · 확실’ 5단계로 나타내요.', '‘확실’은 반드시 일어날 때, ‘불가능’은 절대로 일어나지 않을 때만!', U6_LEVELS[m.level]);
+    },
+    u6probcmp: function (q, m) {
+      var why2 = m.type === 'same' ? ('두 주머니 모두 전체 ' + m.ta + '개로 같아요. 빨간 공이 더 많은 쪽이 가능성이 커요: 가 ' + m.ra + '개, 나 ' + m.rb + '개')
+        : ('가: ' + m.ta + '개 중 빨간 공 ' + m.ra + '개 → 반보다 ' + (m.ra * 2 > m.ta ? '많아요' : m.ra * 2 === m.ta ? '반반이에요' : '적어요') + '<br>나: ' + m.tb + '개 중 빨간 공 ' + m.rb + '개 → 반보다 ' + (m.rb * 2 > m.tb ? '많아요' : m.rb * 2 === m.tb ? '반반이에요' : '적어요'));
+      return ezPack([
+        ['두 주머니의 공을 세어요', '가 주머니: 빨간 ' + m.ra + '개, 파란 ' + m.ba + '개 (전체 ' + m.ta + '개)<br>나 주머니: 빨간 ' + m.rb + '개, 파란 ' + m.bb + '개 (전체 ' + m.tb + '개)', jarHTML('가', m.ra, m.ba) + jarHTML('나', m.rb, m.bb)],
+        ['가능성 비교', why2],
+        ['답', '<b>' + m.ansTxt + '</b>' + josa(m.ansTxt, '이/가') + ' 빨간 공이 나올 가능성이 더 커요!']
+      ], '', '가능성은 빨간 공이 전체의 얼마큼인지로 비교해요. 전체 수가 같으면 빨간 공이 많은 쪽, 다르면 반반(절반)과 비교해요.', '빨간 공의 개수만 보지 말고 전체 공 수와 함께 비교해요!', m.ansTxt);
+    },
+    u6target: function (q, m) {
+      var u = m.unit || '점';
+      return ezPack([
+        ['목표로 하는 전체 합', '평균 ' + m.target + u + ' × ' + (m.n + 1) + '경기 = <b>' + m.total + u + '</b>'],
+        ['지금까지의 합', m.games.join(' + ') + ' = <b>' + m.cur + u + '</b>'],
+        ['새 경기에서 필요한 점수', m.total + ' − ' + m.cur + ' = <b>' + m.ans + u + '</b>', hbarHTML([{ v: m.cur, cls: 'blue', label: '지금까지 ' + m.cur }, { v: m.ans, cls: 'orange', label: '새 경기 ?' }, { v: m.target, cls: 'green', label: '목표 합 ' + m.total }])]
+      ], '', '평균 목표는 전체 합으로 바꿔 생각해요: 목표 평균 × 경기 수 = 목표 전체 합!', m.target + u + '을 그대로 답하면 안 돼요. 목표 전체 합에서 지금까지 합을 빼요.', m.ans + u);
+    },
+    u6total: function (q, m) {
+      var meanT = dTxt(m.m10, 1), totalT = dTxt(m.total10, 1), u = m.unit || '점';
+      return ezPack([
+        ['평균의 뜻', '평균 ' + meanT + u + josa(meanT + u, '은/는') + ' ' + m.n + '명이 ' + meanT + u + '씩 똑같이 나눴다는 뜻이에요.'],
+        ['전체 합 구하기', '전체 합 = 평균 × 사람 수 = ' + meanT + ' × ' + m.n + ' = <b>' + totalT + u + '</b>']
+      ], '', '(전체 합) ÷ (개수) = 평균 → 거꾸로 (전체 합) = 평균 × 개수!', '평균은 한 사람 몫이에요. ' + m.n + '명 전체는 곱해야 해요!', totalT + u);
+    },
+    u6teams: function (q, m) {
+      var ansT = dTxt(m.ans10, 1), avg2 = (m.m1 + m.m2) / 2;
+      return ezPack([
+        ['각 팀의 점수 합', '가 팀: ' + m.m1 + ' × ' + m.a1 + ' = ' + m.s1 + '점<br>나 팀: ' + m.m2 + ' × ' + m.a2 + ' = ' + m.s2 + '점'],
+        ['전체 합과 전체 인원', '전체 합 = ' + m.s1 + ' + ' + m.s2 + ' = <b>' + m.tot + '점</b>, 전체 인원 = ' + m.a1 + ' + ' + m.a2 + ' = <b>' + m.cnt + '명</b>'],
+        ['전체 평균', m.tot + ' ÷ ' + m.cnt + ' = <b>' + ansT + '점</b>']
+      ], '', '팀마다 인원이 다르면 전체 합을 전체 인원으로 나눠야 해요.', '(' + m.m1 + ' + ' + m.m2 + ') ÷ 2 = ' + avg2 + '점처럼 평균끼리 더해 2로 나누면 틀려요!', ansT + '점');
+    },
+    u6probmost: function (q, m) {
+      var sorted = m.events.slice().sort(function (a, b) { return b.num * a.den - a.num * b.den; });
+      var rows = sorted.map(function (x) { return x.txt + ' → ' + x.den + '가지 중 ' + x.num + '가지 (' + (x.num * 2 > x.den ? '반반보다 커요' : x.num * 2 === x.den ? '반반' : '반반보다 작아요') + ')'; }).join('<br>');
+      return ezPack([
+        ['전체 경우와 일어나는 경우를 봐요', m.events.map(function (x) { return x.txt + ' → ' + x.den + '가지 중 ' + x.num + '가지'; }).join('<br>')],
+        ['크기순으로 늘어놓아요', rows],
+        ['정답', '<b>' + m.best + '</b> (' + (m.ask === 'max' ? '가장 큰' : '가장 작은') + ' 가능성)']
+      ], '', '가능성은 전체 경우가 몇 가지이고 그중 일어나는 경우가 몇 가지인지 함께 비교해요.', '일어나는 경우의 수만 보지 말고 전체 경우의 수도 함께 봐요!', m.best);
+    }
+  };
+  Object.keys(S52_EASY_456).forEach(function (k) { S52_EASY[k] = S52_EASY_456[k]; });
+
+  /* ============================================================
      인터랙티브 개념 카드 (1단원 2장 · 2단원 2장 · 3단원 2장)
      ============================================================ */
   var S52 = { sandbox: {} };
@@ -1881,21 +3620,23 @@
           '</div>' +
         '</div>' +
         '<div class="s52-cancel-wrap">' + cancelHTML + '</div>' +
-        '<div class="s52-tip">💡 (분자 × 분자) / (분모 × 분모) → <b>' + n + '/' + dd + '</b>' + (r.g > 1 ? ' → 약분하면 <b>' + fracTxtOf(r.n, r.d) + '</b>!' : ' (기약분수!)') + '</div>';
+        '<div class="s52-tip">💡 (분자 × 분자) / (분모 × 분모) → <b>' + n + '/' + dd + '</b>' + (r.g > 1 ? ' → 약분하면 <b>' + fracTxtOf(r.n, r.d) + '</b>!' : ' (기약분수!)') +
+          ' <button type="button" class="s52-tab s52-tab-k s52-c2c-link" data-s2b-why="1">왜 대각선으로 약분돼요? →</button></div>';
       root.querySelectorAll('[data-s2b-p]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.idx = Number(b2.getAttribute('data-s2b-p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s2b-cancel]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.cancel = !S52.sandbox.s2b.cancel; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s2b-why]').forEach(function (b2) { b2.addEventListener('click', function () { try { SFX.swoosh(); } catch (e) {} var nx = document.getElementById('concept-next'); if (nx && !nx.hidden) nx.click(); }); });
     }
     paint();
   }
 
   /* ---------- 3단원 개념 ① : 도형의 합동 ---------- */
   function congruenceSVG(tab, overlap) {
-    var A = [[112, 30], [34, 150], [206, 136]];
-    var B = A.map(function (p) { return [p[0] + 232, p[1]]; });
+    var A = [[150, 40], [70, 166], [240, 152]];
+    var B = A.map(function (p) { return [p[0] + 276, p[1]]; });
     var la = ['ㄱ', 'ㄴ', 'ㄷ'], lb = ['ㄹ', 'ㅁ', 'ㅂ'];
     var cols = ['#dc2626', '#2563eb', '#16a34a'];
     var pairs = [[0, 1], [1, 2], [2, 0]];
-    var off = [[0, -17], [-25, 21], [27, 19]];
+    var off = [[0, -17], [-26, 21], [26, 19]];
     function pts(T) { return T.map(function (p) { return p[0] + ',' + p[1]; }).join(' '); }
     function arc(T, i, col) {
       var p = T[i], u = T[(i + 1) % 3], v = T[(i + 2) % 3];
@@ -1915,20 +3656,21 @@
         var rad = tab === 'pt' ? 5.5 : 3.6;
         h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + rad + '" fill="' + c + '"/>';
         if (tab === 'pt') h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="none" stroke="' + cols[i] + '" stroke-width="2.5" opacity=".7"/>';
-        h += '<text x="' + (p[0] + off[i][0]) + '" y="' + (p[1] + off[i][1]) + '" font-size="17" font-weight="900" fill="' + (tab === 'pt' ? cols[i] : '#0b1930') + '" text-anchor="middle">' + names[i] + '</text>';
+        h += '<text class="s52-vl' + (ti ? ' lbl-p' + i : '') + '" x="' + (p[0] + off[i][0]) + '" y="' + (p[1] + off[i][1]) + '" font-size="18" font-weight="900" fill="' + (tab === 'pt' ? cols[i] : '#0b1930') + '" text-anchor="middle">' + names[i] + '</text>';
       });
       return h;
     }
-    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 460 180" role="img" aria-label="합동인 두 삼각형">';
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 580 208" role="img" aria-label="합동인 두 삼각형">';
     s += '<g class="s52-cong-a">' + group(A, 0) + '</g>';
     s += '<g class="s52-cong-b">' + group(B, 1) + '</g>';
     s += '</svg>';
     return s;
   }
   function cardS3a(root) {
-    if (!S52.sandbox.s3a) S52.sandbox.s3a = { tab: 'pt', overlap: false };
+    if (!S52.sandbox.s3a) S52.sandbox.s3a = { tab: 'pt', overlap: false, _shown: false };
     function paint() {
       var st = S52.sandbox.s3a;
+      var from = (st._shown !== st.overlap) ? st._shown : st.overlap;
       var tabs = [['pt', '대응점'], ['side', '대응변'], ['angle', '대응각']].map(function (t) {
         return '<button type="button" class="s52-tab' + (st.tab === t[0] ? ' on' : '') + '" data-s3a-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join('');
@@ -1941,12 +3683,17 @@
           '<button type="button" class="s52-toggle' + (st.overlap ? ' on' : '') + '" data-s3a-overlap="1">' + (st.overlap ? '✓ 겹쳐 보기 (포개짐)' : '🔁 겹쳐 보기') + '</button>' +
         '</div>' +
         '<div class="viz-box s52-cong-box">' +
-          '<div class="s52-cong-stage' + (st.overlap ? ' overlap' : '') + '">' + congruenceSVG(st.tab, st.overlap) + '</div>' +
+          '<div class="s52-cong-stage' + (from ? ' overlap' : '') + '">' + congruenceSVG(st.tab, st.overlap) + '</div>' +
           '<div class="s52-cong-note">' + explain + '</div>' +
         '</div>' +
         '<div class="s52-tip">💡 <b>합동</b>: 모양과 크기가 완전히 같아서 <b>포개어지는</b> 두 도형! 대응변의 길이, 대응각의 크기가 모두 같아요.</div>';
       root.querySelectorAll('[data-s3a-tab]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3a.tab = b.getAttribute('data-s3a-tab'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s3a-overlap]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3a.overlap = !S52.sandbox.s3a.overlap; try { (S52.sandbox.s3a.overlap ? SFX.correct : SFX.swoosh)(); } catch (e) {} paint(); }); });
+      st._shown = st.overlap;
+      if (from !== st.overlap) {
+        var stageEl = root.querySelector('.s52-cong-stage');
+        if (stageEl) requestAnimationFrame(function () { requestAnimationFrame(function () { if (stageEl) stageEl.classList.toggle('overlap', st.overlap); }); });
+      }
     }
     paint();
   }
@@ -1977,10 +3724,11 @@
     return s;
   }
   function cardS3b(root) {
-    if (!S52.sandbox.s3b) S52.sandbox.s3b = { tab: 'line', folded: false, angle: 0 };
+    if (!S52.sandbox.s3b) S52.sandbox.s3b = { tab: 'line', folded: false, angle: 0, _shownFold: false };
     var raf = null;
     function paint() {
       var st = S52.sandbox.s3b;
+      var foldFrom = (st._shownFold !== st.folded) ? st._shownFold : st.folded;
       if (st.tab === 'line') {
         root.innerHTML =
           '<div class="cc-title"><span class="badge">3단원 개념 ②</span> 선대칭도형 vs 점대칭도형</div>' +
@@ -1989,7 +3737,7 @@
             '<button type="button" class="s52-tab" data-s3b-tab="point">🔄 점대칭 (180° 돌리기)</button>' +
           '</div>' +
           '<div class="viz-box s52-sym-box">' +
-            '<div class="s52-sym-stage">' + lineSymSVG(st.folded) + '</div>' +
+            '<div class="s52-sym-stage">' + lineSymSVG(foldFrom) + '</div>' +
             '<div class="s52-sym-side">' +
               '<div class="s52-sym-note">' + (st.folded ? '✂️ 오른쪽을 접었더니 왼쪽과 <b>정확히 포개졌어요</b> → 선대칭도형! 대칭축은 대응점을 이은 선분을 수직으로 이등분해요.' : '대칭축(점선)을 따라 오른쪽을 접으면 왼쪽과 포개질까요?') + '</div>' +
               '<button type="button" class="s52-toggle' + (st.folded ? ' on' : '') + '" data-s3b-fold="1">' + (st.folded ? '↩️ 펼치기' : '🪞 접어 보기') + '</button>' +
@@ -2015,6 +3763,11 @@
       }
       root.querySelectorAll('[data-s3b-tab]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3b.tab = b.getAttribute('data-s3b-tab'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s3b-fold]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3b.folded = !S52.sandbox.s3b.folded; try { (S52.sandbox.s3b.folded ? SFX.correct : SFX.swoosh)(); } catch (e) {} paint(); }); });
+      if (st.tab === 'line' && foldFrom !== st.folded) {
+        var halfEl = root.querySelector('.s52-half.right');
+        if (halfEl) requestAnimationFrame(function () { requestAnimationFrame(function () { if (halfEl) halfEl.classList.toggle('folded', st.folded); }); });
+      }
+      st._shownFold = st.folded;
       var rg = root.querySelector('#s52-pt-range');
       if (rg) rg.addEventListener('input', function () { setAngle(Number(rg.value)); });
       root.querySelectorAll('[data-s3b-spin]').forEach(function (b) { b.addEventListener('click', function () { spinTo(180); }); });
@@ -2039,16 +3792,434 @@
   }
 
   /* ============================================================
+     v5.8.1 추가 인터랙티브 개념 카드
+     · 2단원 개념 ③ 왜 대각선으로 약분돼요?
+     · 4단원 개념 ①~④ (묶음·분수 / 100칸 모눈 / 왜 작아질까 / 소수점 이동·0 채우기)
+     · 5단원 개념 ①~② (면·모서리·꼭짓점·평행·수직 / 겨냥도 vs 전개도)
+     · 6단원 개념 ①~② (평균 고르게 나누기 / 가능성 0~1 눈금)
+     ============================================================ */
+
+  /* ---------- 2단원 개념 ③ : 왜 대각선으로 약분돼요? ---------- */
+  function s52Cfr(nH, dH, cls) { return '<span class="s52-cfr ' + (cls || '') + '"><span class="n">' + nH + '</span><span class="bar"></span><span class="d">' + dH + '</span></span>'; }
+  function cardS2c(root) {
+    var presets = [[2, 3, 3, 4], [1, 2, 2, 3], [3, 5, 2, 3]];
+    if (!S52.sandbox.s2c) S52.sandbox.s2c = { idx: 0, step: 0 };
+    var CA = '#2563eb', CB = '#c2410c', CC = '#7c3aed', CD = '#15803d';
+    function cn(t, col) { return '<b class="s52-cn" style="color:' + col + '">' + t + '</b>'; }
+    function cut(t, to) { return '<span class="s52-cx"><s>' + t + '</s><i>' + to + '</i></span>'; }
+    function paint() {
+      var st = S52.sandbox.s2c, p = presets[st.idx], a = p[0], b = p[1], c = p[2], d = p[3];
+      var n = a * c, dd = b * d, r = reduceFrac(n, dd);
+      var g1 = gcdN(a, d), g2 = gcdN(c, b);
+      var finalT = fracTxtOf(r.n, r.d);
+      var presetsHTML = presets.map(function (pp, i) {
+        return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s2c-p="' + i + '">' + fracHTML(pp[0], pp[1], 'sm') + ' × ' + fracHTML(pp[2], pp[3], 'sm') + '</button>';
+      }).join('');
+      var stepTabs = ['① 합치기', '② 자리 바꾸기', '③ 미리 약분!'].map(function (t, i) {
+        return '<button type="button" class="s52-tab s52-tab-k' + (st.step === i ? ' on' : '') + '" data-s2c-step="' + i + '">' + t + '</button>';
+      }).join('');
+      var body = '', note = '';
+      if (st.step === 0) {
+        body = '<div class="s52-eqrow">' + s52Cfr(cn(a, CA), cn(b, CB)) + '<i class="s52-eq-o">×</i>' + s52Cfr(cn(c, CC), cn(d, CD)) + '<i class="s52-eq-o">=</i>' +
+          s52Cfr(cn(a, CA) + '<em>×</em>' + cn(c, CC), cn(b, CB) + '<em>×</em>' + cn(d, CD)) + '<i class="s52-eq-o">=</i>' + s52Cfr(n, dd) + '</div>';
+        note = '한 분수로 합쳐요! 분자는 <b style="color:#2563eb">분자끼리</b>, 분모는 <b style="color:#c2410c">분모끼리</b> 곱해요. (' + a + '×' + c + ' = ' + n + ', ' + b + '×' + d + ' = ' + dd + ')';
+      } else if (st.step === 1) {
+        body = '<div class="s52-eqrow">' + s52Cfr(n, cn(d, CD) + '<em>×</em>' + cn(b, CB)) + '<i class="s52-eq-o">=</i>' +
+          s52Cfr(cn(a, CA), cn(d, CD)) + '<i class="s52-eq-o">×</i>' + s52Cfr(cn(c, CC), cn(b, CB)) + '</div>' +
+          '<div class="s52-bubble">곱셈은 순서를 바꿔도 값이 똑같아요! (' + b + '×' + d + ' = ' + d + '×' + b + ' = ' + dd + ')</div>';
+        note = '분모끼리 곱한 ' + b + '×' + d + '를 <b>' + d + '×' + b + '</b>로 자리를 바꿔요! 그러면 ' + s52Cfr(cn(a, CA), cn(d, CD), 'xs') + ' × ' + s52Cfr(cn(c, CC), cn(b, CB), 'xs') + ' 두 분수로 나뉘어요!';
+      } else {
+        var n1 = g1 > 1 ? cut(a, a / g1) : cn(a, CA), d1 = g1 > 1 ? cut(d, d / g1) : cn(d, CD);
+        var n2 = g2 > 1 ? cut(c, c / g2) : cn(c, CC), d2 = g2 > 1 ? cut(b, b / g2) : cn(b, CB);
+        var f1Txt = (a / g1 === d / g1) ? '<b class="s52-cn" style="color:#15803d">1</b>' : s52Cfr(g1 > 1 ? cut(a, a / g1) : cn(a, CA), g1 > 1 ? cut(d, d / g1) : cn(d, CD));
+        var f2Txt = (c / g2 === b / g2) ? '<b class="s52-cn" style="color:#15803d">1</b>' : s52Cfr(g2 > 1 ? cut(c, c / g2) : cn(c, CC), g2 > 1 ? cut(b, b / g2) : cn(b, CB));
+        body = '<div class="s52-eqrow">' + s52Cfr(n1, d1) + '<i class="s52-eq-o">×</i>' + s52Cfr(n2, d2) + '<i class="s52-eq-o">=</i>' + f1Txt + '<i class="s52-eq-o">×</i>' + f2Txt + '<i class="s52-eq-o">=</i><span class="s52-cres">' + s52Cfr(r.n, r.d, 'xs') + '</span></div>';
+        note = (g1 > 1 ? '위 ' + cn(a, CA) + '와 아래 ' + cn(d, CD) + josa(d, '은/는') + ' ' + g1 + josa(g1, '으로/로') + ' 약분! ' : '') +
+          (g2 > 1 ? '위 ' + cn(c, CC) + '와 아래 ' + cn(b, CB) + josa(b, '은/는') + ' ' + g2 + josa(g2, '으로/로') + ' 약분! ' : '') +
+          '→ 세로로 마주 본 위·아래 숫자끼리 약분하면 ' + s52Cfr(r.n, r.d, 'xs') + ' !';
+      }
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">2단원 개념 ③</span> 왜 대각선으로 약분돼요?</div>' +
+        '<div class="s52-tabs">' + presetsHTML + '</div>' +
+        '<div class="s52-tabs s52-tabs-sm">' + stepTabs + '</div>' +
+        '<div class="viz-box s52-c2c-box">' + body +
+          '<div class="s52-c2c-note">' + note + '</div>' +
+          '<div class="s52-stepbtns"><button type="button" class="s52-toggle" data-s2c-prev="1"' + (st.step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s52-toggle on" data-s2c-next="1"' + (st.step === 2 ? ' disabled' : '') + '>' + (st.step < 2 ? '다음 단계 ▶' : '완료!') + '</button></div>' +
+        '</div>' +
+        '<div class="s52-take"><b>💡 핵심!</b> 대각선이라서 약분되는 게 아니에요! 한 분수로 합치면 어차피 <b>위·아래 짝</b>이라, 쓰기 편하게 미리 대각선으로 짝지어 약분하는 거예요!</div>' +
+        '<div class="s52-warn">⚠️ <b>주의!</b> 덧셈(' + a + '/' + b + ' + ' + c + '/' + d + ')에서는 절대 안 돼요! <b>곱셈(×)</b>일 때만 자리를 바꿀 수 있어요.</div>';
+      root.querySelectorAll('[data-s2c-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s2c.idx = Number(bt.getAttribute('data-s2c-p')); S52.sandbox.s2c.step = 0; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s2c-step]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s2c.step = Number(bt.getAttribute('data-s2c-step')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      var pv = root.querySelector('[data-s2c-prev]'); if (pv) pv.addEventListener('click', function () { if (S52.sandbox.s2c.step > 0) { S52.sandbox.s2c.step--; try { SFX.swoosh(); } catch (e) {} paint(); } });
+      var nx = root.querySelector('[data-s2c-next]'); if (nx) nx.addEventListener('click', function () { if (S52.sandbox.s2c.step < 2) { S52.sandbox.s2c.step++; try { SFX.correct(); } catch (e) {} paint(); } });
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ① : 소수 × 자연수 (묶음 & 분수 연결) ---------- */
+  function tenthsGroupsHTML(a, n) {
+    var q = Math.floor(a / 10), r = a % 10, h = '';
+    for (var g = 0; g < n; g++) {
+      h += '<div class="s52-tgrp"><span class="s52-tgn">' + (g + 1) + '</span>';
+      for (var w = 0; w < q; w++) { h += '<span class="s52-twhole">'; for (var i = 0; i < 10; i++) h += '<i class="on"></i>'; h += '</span>'; }
+      if (r > 0) { h += '<span class="s52-tpart">'; for (var j = 0; j < 10; j++) h += '<i class="' + (j < r ? 'on' : '') + '"></i>'; h += '</span>'; }
+      h += '</div>';
+    }
+    return h;
+  }
+  function cardS4a(root) {
+    var presets = [[4, 1, 3], [6, 1, 3], [12, 1, 4]];
+    if (!S52.sandbox.s4a) S52.sandbox.s4a = { idx: 1 };
+    function paint() {
+      var st = S52.sandbox.s4a, p = presets[st.idx], a = p[0], n = p[2];
+      var P = a * n, aT = dTxt(a, 1), ansT = dTxt(P, 1);
+      var wholes = Math.floor(P / 10), rem = P % 10;
+      var tabs = presets.map(function (pp, i) { return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s4a-p="' + i + '">' + dTxt(pp[0], 1) + ' × ' + pp[2] + '</button>'; }).join('');
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">4단원 개념 ①</span> 소수 × 자연수 — 묶음 & 분수 연결</div>' +
+        '<div class="s52-tabs">' + tabs + '</div>' +
+        '<div class="viz-box s52-c1-box">' +
+          '<div class="s52-tgroups">' + tenthsGroupsHTML(a, n) + '</div>' +
+          '<div class="s52-tregroup"><span>0.1이 <b>' + P + '개</b> → 1이 <b>' + wholes + '개</b>' + (rem > 0 ? ', 0.1이 <b>' + rem + '개</b>' : '') + ' = <b class="s52-big">' + ansT + '</b></span></div>' +
+        '</div>' +
+        '<div class="cc-try" style="border-style:solid;background:#eff6ff;border-color:#93c5fd;text-align:center;">' +
+          '<div class="cc-try-q" style="color:#1d4ed8;">분수로 바꿔도 똑같아요!</div>' +
+          '<div class="s52-eq-big">' + fracHTML(a, 10, 'md') + ' <span class="s52-eq-op">×</span> ' + n + ' <span class="s52-eq-op">=</span> ' + fracHTML(P, 10, 'md') + ' <span class="s52-eq-op">=</span> <b class="s52-big">' + ansT + '</b></div>' +
+        '</div>' +
+        '<div class="s52-tip">💡 ' + aT + josa(aT, '은/는') + ' 0.1이 <b>' + a + '개</b>! ' + n + '묶음이면 0.1이 ' + a + ' × ' + n + ' = <b>' + P + '개</b> → 10개가 모이면 1이 돼서 <b>' + ansT + '</b>!</div>';
+      root.querySelectorAll('[data-s4a-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s4a.idx = Number(bt.getAttribute('data-s4a-p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ② : 100칸 모눈 넓이 겹침 ---------- */
+  function cardS4b(root) {
+    var presets = [[4, 8], [6, 4], [7, 3], [5, 5]];
+    if (!S52.sandbox.s4b) S52.sandbox.s4b = { idx: 1 };
+    function paint() {
+      var st = S52.sandbox.s4b, p = presets[st.idx], a = p[0], b = p[1], P = a * b;
+      var ansT = dTxt(P, 2);
+      var tabs = presets.map(function (pp, i) { return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s4b-p="' + i + '">0.' + pp[0] + ' × 0.' + pp[1] + '</button>'; }).join('');
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">4단원 개념 ②</span> 100칸 모눈 겹침 — 왜 0.1 × 0.1 = 0.01?</div>' +
+        '<div class="s52-tabs">' + tabs + '</div>' +
+        '<div class="viz-box s52-c2m-box">' + grid100SVG(a, b, { cell: 13 }) +
+          '<div class="s52-c2m-side">' +
+            '<div class="s52-gs-row"><span class="dot blue"></span>가로 0.' + a + ' = 10칸 중 ' + a + '칸</div>' +
+            '<div class="s52-gs-row"><span class="dot purple"></span>세로 0.' + b + ' = 10칸 중 ' + b + '칸</div>' +
+            '<div class="s52-gs-row"><span class="dot orange"></span>겹친 작은 칸 = ' + a + ' × ' + b + ' = <b>' + P + '칸</b></div>' +
+            '<div class="s52-onecell">한 칸 = 0.01</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="s52-insight">🤔 ' + a + ' × ' + b + ' = ' + P + josa(P, '은/는') + ' 맞아요! 그런데 ' + P + josa(P, '은/는') + ' <b>뭐의 ' + P + '개</b>? → 작은 칸 <b>0.01이 ' + P + '개</b> = <b>' + ansT + '</b>!</div>' +
+        '<div class="s52-eq3"><span class="s52-eq3-i">모눈 <b>' + P + '칸</b></span><span class="s52-eq-op">↔</span><span class="s52-eq3-i">' + fracHTML(a, 10, 'sm') + ' × ' + fracHTML(b, 10, 'sm') + ' = ' + fracHTML(P, 100, 'sm') + '</span><span class="s52-eq-op">↔</span><span class="s52-eq3-i">소수 <b>' + ansT + '</b></span></div>' +
+        '<div class="s52-tip">💡 한 변이 0.1인 작은 정사각형은 1을 100칸으로 나눈 <b>한 칸(0.01)</b>! 그래서 0.1 × 0.1 = 0.01이에요.</div>';
+      root.querySelectorAll('[data-s4b-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s4b.idx = Number(bt.getAttribute('data-s4b-p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ③ : 곱했는데 왜 더 작아질까? ---------- */
+  function cardS4c(root) {
+    var base = 24, bd = 1; /* 2.4 m */
+    var mults = [{ m: 2, d: 0, t: '× 2' }, { m: 12, d: 1, t: '× 1.2' }, { m: 1, d: 0, t: '× 1' }, { m: 5, d: 1, t: '× 0.5' }, { m: 2, d: 1, t: '× 0.2' }];
+    if (!S52.sandbox.s4c) S52.sandbox.s4c = { mi: 3, picked: null };
+    function paint() {
+      var st = S52.sandbox.s4c, mu = mults[st.mi], P = base * mu.m, D = bd + mu.d;
+      var resT = dTxt(P, D), baseT = dTxt(base, bd), muT = dTxt(mu.m, mu.d);
+      var dir = dCmpP({ m: mu.m, d: mu.d }, { m: 1, d: 0 }) > 0 ? 'up' : dCmpP({ m: mu.m, d: mu.d }, { m: 1, d: 0 }) === 0 ? 'same' : 'down';
+      var maxV = Math.max(base, P / Math.pow(10, D));
+      var wBase = base / maxV * 100, wRes = (P / Math.pow(10, D)) / maxV * 100;
+      var chips = mults.map(function (x, i) { return '<button type="button" class="s52-tab s52-tab-k' + (st.mi === i ? ' on' : '') + '" data-s4c-m="' + i + '">' + x.t + '</button>'; }).join('');
+      var preds = [['up', '커져요 ↗', '#16a34a'], ['same', '그대로 =', '#2563eb'], ['down', '작아져요 ↘', '#c2410c']].map(function (pr) {
+        var cls = 'try-opt s52-pred' + (st.picked === pr[0] ? (pr[0] === dir ? ' right' : ' nope') : '');
+        return '<button type="button" class="' + cls + '" data-s4c-pick="' + pr[0] + '" style="border-color:' + pr[2] + ';color:' + pr[2] + '">' + pr[1] + '</button>';
+      }).join('');
+      var revealed = st.picked != null;
+      var ok = st.picked === dir;
+      var msg = !revealed ? '먼저 결과가 ' + baseT + '보다 커질지, 그대로일지, 작아질지 <b>맞혀 보세요!</b>'
+        : (ok ? '✅ 정답! ' : '❌ 아쉬워요! ') + baseT + ' × ' + muT + ' = ' + resT + ' → 처음 ' + baseT + '보다 <b>' + (dir === 'up' ? '커졌어요' : dir === 'same' ? '그대로예요' : '작아졌어요') + '</b>!' +
+          (dir === 'down' ? ' (1보다 작은 수를 곱했으니 ' + baseT + '보다 작아져요)' : dir === 'up' ? ' (1보다 큰 수를 곱했으니 ' + baseT + '보다 커져요)' : ' (1을 곱했으니 그대로예요)');
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">4단원 개념 ③</span> 곱했는데 왜 더 작아질까?</div>' +
+        '<div class="s52-tabs">' + chips + '</div>' +
+        '<div class="viz-box s52-c3-box">' +
+          '<div class="cc-try-q" style="text-align:center;color:#1d4ed8;">결과가 처음 막대 <b>' + baseT + ' m</b>보다 어떻게 될까요?</div>' +
+          '<div class="try-options s52-preds">' + preds + '</div>' +
+          '<div class="s52-bars">' +
+            '<div class="s52-brow"><span class="s52-bl">처음</span><span class="s52-btrack"><i class="s52-bfill base" style="width:' + wBase.toFixed(1) + '%"></i></span><b class="s52-bv">' + baseT + ' m</b></div>' +
+            '<div class="s52-brow"><span class="s52-bl">결과</span><span class="s52-btrack"><i class="s52-bfill res ' + dir + '" style="width:' + (revealed ? wRes.toFixed(1) : 0) + '%"></i></span><b class="s52-bv">' + (revealed ? resT + ' m' : '? m') + '</b></div>' +
+          '</div>' +
+          '<div class="try-msg ' + (revealed ? (ok ? 'good' : 'warn') : 'warn') + '">' + msg + '</div>' +
+        '</div>' +
+        '<div class="s52-rules"><span class="' + (dir === 'up' ? 'on' : '') + '">1보다 큰 수 → 커짐 ↗</span><span class="' + (dir === 'same' ? 'on' : '') + '">1 → 그대로 =</span><span class="' + (dir === 'down' ? 'on' : '') + '">1보다 작은 수 → 작아짐 ↘</span></div>' +
+        '<div class="s52-tip">💡 곱셈이 항상 커지는 건 아니에요! <b>1보다 작은 수</b>를 곱하면 처음 수보다 <b>작아져요</b>.</div>';
+      root.querySelectorAll('[data-s4c-m]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s4c.mi = Number(bt.getAttribute('data-s4c-m')); S52.sandbox.s4c.picked = null; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s4c-pick]').forEach(function (bt) { bt.addEventListener('click', function () {
+        st.picked = bt.getAttribute('data-s4c-pick'); try { (st.picked === dir ? SFX.correct : SFX.wrong)(); } catch (e) {} paint();
+      }); });
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ④ : 자연수 곱셈 + 소수점 이동 & 앞자리 0 채우기 ---------- */
+  function slideRow(digits, toPos, zeroCount) {
+    var h = '<div class="s52-dslide">';
+    for (var i = 0; i < digits.length; i++) h += '<span class="s52-dtile' + (i < (zeroCount || 0) ? ' fill0' : '') + '">' + digits.charAt(i) + '</span>';
+    h += '<span class="s52-sdot" data-to="' + (toPos * 30 - 4) + '" style="left:' + (digits.length * 30 - 4) + 'px"></span></div>';
+    return h;
+  }
+  function cardS4d(root) {
+    var cases = [
+      { label: '기본 · 1.9 × 2.8', aTxt: '1.9', bTxt: '2.8', a: 19, ad: 1, b: 28, bd: 1, digits: '532', toPos: 1, ans: '5.32', zero: 0, note: '소수 자리 1 + 1 = 2자리 → 소수점을 왼쪽으로 2칸!' },
+      { label: '주의! · 0.04 × 0.7', aTxt: '0.04', bTxt: '0.7', a: 4, ad: 2, b: 7, bd: 1, digits: '028', toPos: 1, ans: '0.028', zero: 1, note: '4 × 7 = 28은 2자리뿐! 필요한 3자리를 채우려고 앞에 0을 채워요!' }
+    ];
+    if (!S52.sandbox.s4d) S52.sandbox.s4d = { tab: 0, step: 0 };
+    var st = S52.sandbox.s4d;
+    function paint() {
+      var c = cases[st.tab], P = c.a * c.b, D = c.ad + c.bd, step = st.step;
+      var tabs = cases.map(function (x, i) { return '<button type="button" class="s52-tab s52-tab-k' + (st.tab === i ? ' on' : '') + '" data-s4d-tab="' + i + '">' + x.label + '</button>'; }).join('');
+      var stepTabs = ['① 자연수처럼 곱', '② 자리 수 세기', '③ 소수점 옮기기'].map(function (t, i) { return '<button type="button" class="s52-tab s52-tab-k' + (step === i ? ' on' : '') + '" data-s4d-step="' + i + '">' + t + '</button>'; }).join('');
+      var stage = '', cap = '';
+      if (step === 0) {
+        stage = '<div class="s52-sbig">' + c.a + ' × ' + c.b + ' = <b>' + P + '</b></div>';
+        cap = '소수점을 빼고 자연수처럼 곱해요: ' + c.a + ' × ' + c.b + ' = <b>' + P + '</b>';
+      } else if (step === 1) {
+        stage = '<div class="s52-sbadges"><span class="s52-sb">' + c.aTxt + ' → 소수 ' + c.ad + '자리</span><span class="s52-sb">' + c.bTxt + ' → 소수 ' + c.bd + '자리</span><span class="s52-sb tot">' + c.ad + ' + ' + c.bd + ' = <b>' + D + '자리</b></span></div>';
+        cap = '두 소수의 소수 자리 수를 더하면 소수점을 옮길 칸 수가 나와요! <b>' + D + '자리</b>';
+      } else {
+        stage = slideRow(c.digits, c.toPos, c.zero) + '<div class="s52-sbig res">= <b>' + c.ans + '</b></div>';
+        cap = c.note;
+      }
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">4단원 개념 ④</span> 자연수 곱셈 + 소수점 이동</div>' +
+        '<div class="s52-tabs">' + tabs + '</div>' +
+        '<div class="s52-tabs s52-tabs-sm">' + stepTabs + '</div>' +
+        '<div class="viz-box s52-c4-box">' + stage + '<div class="s52-c4-note">' + cap + '</div>' +
+          '<div class="s52-stepbtns"><button type="button" class="s52-toggle" data-s4d-prev="1"' + (step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s52-toggle on" data-s4d-next="1"' + (step === 2 ? ' disabled' : '') + '>' + (step < 2 ? '다음 단계 ▶' : '완료!') + '</button></div>' +
+        '</div>' +
+        (st.tab === 1 ? '<div class="s52-warn">⚠️ <b>자주 하는 실수!</b> 0.5 × 0.5 = 2.5 ❌ → 소수 1 + 1 = 2자리 → <b>0.25</b> ⭕</div>'
+          : '<div class="s52-take"><b>💡 핵심!</b> 자연수처럼 곱한 뒤, 소수 자리 수를 <b>더한 만큼</b> 소수점을 왼쪽으로 옮겨요. 자리가 모자라면 <b>0을 채워요</b>!</div>');
+      root.querySelectorAll('[data-s4d-tab]').forEach(function (bt) { bt.addEventListener('click', function () { st.tab = Number(bt.getAttribute('data-s4d-tab')); st.step = 0; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s4d-step]').forEach(function (bt) { bt.addEventListener('click', function () { st.step = Number(bt.getAttribute('data-s4d-step')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      var pv = root.querySelector('[data-s4d-prev]'); if (pv) pv.addEventListener('click', function () { if (st.step > 0) { st.step--; try { SFX.swoosh(); } catch (e) {} paint(); } });
+      var nx = root.querySelector('[data-s4d-next]'); if (nx) nx.addEventListener('click', function () { if (st.step < 2) { st.step++; try { SFX.correct(); } catch (e) {} paint(); } });
+      if (step === 2) {
+        setTimeout(function () {
+          var d = root.querySelector('.s52-sdot');
+          if (d) { try { SFX.swoosh(); } catch (e) {} d.style.left = d.getAttribute('data-to') + 'px'; }
+        }, 80);
+      }
+    }
+    paint();
+  }
+
+  /* ---------- 5단원 개념 ① : 면·모서리·꼭짓점 & 평행/수직 ---------- */
+  function cubePartsSVG(mode) {
+    var s = 19, w = 6, d = 4, h = 5;
+    var W = w * s, H = h * s, dd = d * s * 0.5, x0 = 42, y0 = 24 + dd;
+    var A = [x0, y0], B = [x0 + W, y0], C = [x0 + W, y0 + H], D = [x0, y0 + H];
+    var A2 = [x0 + dd, y0 - dd], B2 = [x0 + W + dd, y0 - dd], C2 = [x0 + W + dd, y0 + H - dd], D2 = [x0 + dd, y0 + H - dd];
+    var VW = Math.round(x0 + W + dd + 26), VH = Math.round(y0 + H + 18);
+    function P(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }
+    function poly(pts, fill, stroke, sw, dash, op) {
+      return '<polygon points="' + pts.map(P).join(' ') + '" fill="' + fill + '" stroke="' + (stroke || 'none') + '" stroke-width="' + (sw || 0) + '" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="6 4"' : '') + (op ? ' fill-opacity="' + op + '"' : '') + '/>';
+    }
+    function line(a, b, col, sw, dash) { return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="6 4"' : '') + '/>'; }
+    function vtx(p, r, fill, stroke, sw) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="' + (stroke || '#fff') + '" stroke-width="' + (sw || 2) + '"/>'; }
+    var sv = '<svg class="r4-svg s52-svg s52-fit s52-u5cube" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="직육면체에서 ' + mode + ' 보기">';
+    var visE = [[A, B], [B, C], [C, D], [D, A], [A, A2], [B, B2], [C, C2], [A2, B2], [B2, C2]];
+    var hidE = [[D, D2], [D2, A2], [D2, C2]];
+    if (mode === 'faces') {
+      sv += poly([A, B, C, D], '#e0f2fe', '#2563eb', 2.4);
+      sv += poly([A2, B2, B, A], '#bae6fd', '#2563eb', 2.4);
+      sv += poly([B2, C2, C, B], '#93c5fd', '#2563eb', 2.4);
+      sv += poly([D, C, C2, D2], '#fdba74', '#c2410c', 2.4, true, 0.55);
+      sv += poly([A2, B2, C2, D2], '#c4b5fd', '#6d28d9', 2.4, true, 0.45);
+      sv += poly([A, D, D2, A2], '#86efac', '#15803d', 2.4, true, 0.5);
+      sv += '<text x="' + ((A2[0] + B2[0] + B[0] + A[0]) / 4).toFixed(1) + '" y="' + ((A2[1] + B2[1] + B[1] + A[1]) / 4 + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="#075985" text-anchor="middle">윗면</text>';
+      sv += '<text x="' + ((A[0] + B[0] + C[0] + D[0]) / 4).toFixed(1) + '" y="' + ((A[1] + B[1] + C[1] + D[1]) / 4 + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="#1e3a8a" text-anchor="middle">앞면</text>';
+      sv += '<text x="' + ((B[0] + C[0] + C2[0] + B2[0]) / 4).toFixed(1) + '" y="' + ((B[1] + C[1] + C2[1] + B2[1]) / 4 + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="#1e40af" text-anchor="middle">오른쪽</text>';
+      sv += '<text x="' + ((D[0] + C[0] + C2[0] + D2[0]) / 4 + 8).toFixed(1) + '" y="' + ((D[1] + C[1] + C2[1] + D2[1]) / 4 + 15).toFixed(1) + '" font-size="10.5" font-weight="900" fill="#9a3412" text-anchor="middle">아랫면(가려짐)</text>';
+    } else if (mode === 'edges') {
+      sv += poly([A, B, C, D], '#f8fafc', 'none'); sv += poly([A2, B2, B, A], '#f1f5f9', 'none'); sv += poly([B2, C2, C, B], '#e2e8f0', 'none');
+      hidE.forEach(function (e) { sv += line(e[0], e[1], '#94a3b8', 3, true); });
+      visE.forEach(function (e) { sv += line(e[0], e[1], '#ff6a00', 5, false); });
+    } else if (mode === 'vertices') {
+      sv += poly([A, B, C, D], '#f8fafc', 'none'); sv += poly([A2, B2, B, A], '#f1f5f9', 'none'); sv += poly([B2, C2, C, B], '#e2e8f0', 'none');
+      hidE.forEach(function (e) { sv += line(e[0], e[1], '#cbd5e1', 1.8, true); });
+      visE.forEach(function (e) { sv += line(e[0], e[1], '#94a3b8', 1.8, false); });
+      sv += vtx(D2, 6.5, '#fff', '#64748b', 3);
+      [A, B, C, D, A2, B2, C2].forEach(function (p) { sv += vtx(p, 6.5, '#ff6a00', '#fff', 2.2); });
+    } else if (mode === 'parallel') {
+      sv += poly([A, B, C, D], '#f1f5f9', '#cbd5e1', 1.6);
+      sv += poly([B2, C2, C, B], '#f1f5f9', '#cbd5e1', 1.6);
+      sv += poly([A2, B2, B, A], '#fdba74', '#c2410c', 3.2, false, 0.92);
+      sv += poly([D, C, C2, D2], '#fdba74', '#c2410c', 3.2, true, 0.38);
+      hidE.forEach(function (e) { if (!(e[0] === D && e[1] === D2)) sv += line(e[0], e[1], '#334155', 2.2, false); });
+      sv += line(D, D2, '#94a3b8', 1.8, true);
+      sv += '<text x="' + ((A2[0] + B2[0] + B[0] + A[0]) / 4).toFixed(1) + '" y="' + ((A2[1] + B2[1] + B[1] + A[1]) / 4 + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#7c2d12" text-anchor="middle">윗면</text>';
+      sv += '<text x="' + ((D[0] + C[0] + C2[0] + D2[0]) / 4 - 4).toFixed(1) + '" y="' + ((D[1] + C[1] + C2[1] + D2[1]) / 4 + 16).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#c2410c" text-anchor="middle">아랫면</text>';
+    } else if (mode === 'perp') {
+      sv += poly([A2, B2, C2, D2], '#f8fafc', 'none'); sv += poly([D, C, C2, D2], '#f1f5f9', 'none'); sv += poly([A, D, D2, A2], '#f1f5f9', 'none');
+      sv += poly([A2, B2, B, A], '#bae6fd', '#0369a1', 3);
+      sv += poly([A, B, C, D], '#fdba74', '#c2410c', 3);
+      sv += poly([B2, C2, C, B], '#f1f5f9', '#cbd5e1', 1.6);
+      hidE.forEach(function (e) { sv += line(e[0], e[1], '#94a3b8', 2, true); });
+      var mx = (A[0] + B[0]) / 2, my = A[1];
+      sv += '<path d="M ' + (mx - 11).toFixed(1) + ' ' + my.toFixed(1) + ' V ' + (my + 11).toFixed(1) + ' H ' + mx.toFixed(1) + '" fill="none" stroke="#15803d" stroke-width="3.4" stroke-linecap="round"/>';
+      sv += '<text x="' + (mx + 30).toFixed(1) + '" y="' + (my + 16).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#15803d" text-anchor="middle">직각!</text>';
+      sv += '<text x="' + ((A2[0] + B2[0] + B[0] + A[0]) / 4).toFixed(1) + '" y="' + ((A2[1] + B2[1] + B[1] + A[1]) / 4 + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#075985" text-anchor="middle">윗면</text>';
+      sv += '<text x="' + ((A[0] + B[0] + C[0] + D[0]) / 4).toFixed(1) + '" y="' + ((A[1] + B[1] + C[1] + D[1]) / 4 - 2).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#7c2d12" text-anchor="middle">앞면</text>';
+    }
+    return sv + '</svg>';
+  }
+  function cardS5a(root) {
+    if (!S52.sandbox.s5a) S52.sandbox.s5a = { mode: 'faces' };
+    var modes = [['faces', '면 6개'], ['edges', '모서리 12개'], ['vertices', '꼭짓점 8개'], ['parallel', '평행한 면'], ['perp', '수직인 면']];
+    function paint() {
+      var mode = S52.sandbox.s5a.mode;
+      var tabs = modes.map(function (m) { return '<button type="button" class="s52-tab s52-tab-k' + (mode === m[0] ? ' on' : '') + '" data-s5a-m="' + m[0] + '">' + m[1] + '</button>'; }).join('');
+      var cap = mode === 'faces' ? '면은 입체도형을 둘러싼 <b>평평한 부분</b>이에요. 보이는 면 3개 + 가려진 면 3개(점선) = <b>6개</b>!'
+        : mode === 'edges' ? '모서리는 <b>두 면이 만나는 선</b>이에요. 가로 4 + 세로 4 + 높이 4 = <b>12개</b>!'
+        : mode === 'vertices' ? '꼭짓점은 <b>세 모서리가 만나는 점</b>이에요. 위 4개 + 아래 4개 = <b>8개</b>!'
+        : mode === 'parallel' ? '윗면과 아랫면은 아무리 늘여도 만나지 않아요 → <b>평행</b>! (앞↔뒤, 왼쪽↔오른쪽도 평행)'
+        : '윗면과 앞면은 <b>직각</b>으로 만나요 → <b>수직</b>! 한 면과 수직인 면은 네 옆면 <b>4개</b>예요.';
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">5단원 개념 ①</span> 면 · 모서리 · 꼭짓점 & 평행/수직</div>' +
+        '<div class="s52-tabs">' + tabs + '</div>' +
+        '<div class="viz-box s52-u5stage">' + cubePartsSVG(mode) + '<div class="s52-cong-note">' + cap + '</div></div>' +
+        '<div class="s52-tip">💡 직육면체와 정육면체 모두 <b>면 6개 · 모서리 12개 · 꼭짓점 8개</b>! 탭을 눌러 직접 확인해 보세요.</div>';
+      root.querySelectorAll('[data-s5a-m]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s5a.mode = bt.getAttribute('data-s5a-m'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+    }
+    paint();
+  }
+
+  /* ---------- 5단원 개념 ② : 겨냥도 vs 전개도 ---------- */
+  function cardS5b(root) {
+    if (!S52.sandbox.s5b) S52.sandbox.s5b = { tab: 'iso' };
+    function paint() {
+      var tab = S52.sandbox.s5b.tab;
+      var tabs = '<button type="button" class="s52-tab' + (tab === 'iso' ? ' on' : '') + '" data-s5b-t="iso">📦 겨냥도</button><button type="button" class="s52-tab' + (tab === 'net' ? ' on' : '') + '" data-s5b-t="net">📐 전개도</button>';
+      var body = '';
+      if (tab === 'iso') {
+        var sv = cuboidSVG(6, 4, 4, { scale: 21 });
+        body = '<div class="viz-box s52-u5stage">' + sv +
+          '<div class="s52-legend s52-iso-leg"><span><i style="background:#1e3a8a"></i>실선 = 보이는 모서리 <b>9개</b></span><span><i style="background:#94a3b8"></i>점선 = 가려진 모서리 <b>3개</b></span></div>' +
+          '<div class="s52-cong-note">겨냥도는 한쪽에서 본 모습 그대로, <b>보이는 모서리 9개</b>만 그리고 가려진 3개는 그리지 않아요. (점선은 ‘숨은 모서리’를 보여 주는 표시!)</div></div>';
+      } else {
+        var cells = [
+          { c: 1, r: 0, label: '가', fill: '#fecaca', stroke: '#b91c1c' },
+          { c: 0, r: 1, label: '나', fill: '#bfdbfe', stroke: '#1d4ed8' },
+          { c: 1, r: 1, label: '다', fill: '#bbf7d0', stroke: '#15803d' },
+          { c: 2, r: 1, label: '라', fill: '#bfdbfe', stroke: '#1d4ed8' },
+          { c: 3, r: 1, label: '마', fill: '#bbf7d0', stroke: '#15803d' },
+          { c: 1, r: 2, label: '바', fill: '#fecaca', stroke: '#b91c1c' }
+        ];
+        body = '<div class="viz-box s52-u5stage">' + netSVG(cells, { cs: 36, sw: 2.4 }) +
+          '<div class="s52-legend s52-net-leg"><span><i style="background:#fecaca;border:2px solid #b91c1c"></i>가 ↔ 바</span><span><i style="background:#bfdbfe;border:2px solid #1d4ed8"></i>나 ↔ 라</span><span><i style="background:#bbf7d0;border:2px solid #15803d"></i>다 ↔ 마</span></div>' +
+          '<div class="s52-cong-note">전개도를 접으면 <b>같은 색 면끼리 마주 보는 면(평행)</b>이 돼요! 네 칸 줄에서는 <b>한 칸 건너뛴</b> 면끼리 마주 봐요.</div></div>';
+      }
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">5단원 개념 ②</span> 겨냥도 vs 전개도</div>' +
+        '<div class="s52-tabs">' + tabs + '</div>' + body +
+        '<div class="s52-tip">💡 <b>겨냥도</b>는 입체도형을 본 모습 그대로 그린 그림, <b>전개도</b>는 접었을 때 입체도형이 되는 펼친 그림이에요.</div>';
+      root.querySelectorAll('[data-s5b-t]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s5b.tab = bt.getAttribute('data-s5b-t'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+    }
+    paint();
+  }
+
+  /* ---------- 6단원 개념 ① : 평균 — 고르게 나누기 ---------- */
+  function cardS6a(root) {
+    function makeNums() {
+      for (var t = 0; t < 60; t++) {
+        var n = pick([3, 4]), m = rnd(4, 7);
+        var nums = [], s = 0, i;
+        for (i = 0; i < n - 1; i++) { var v = rnd(Math.max(1, m - 2), m + 3); nums.push(v); s += v; }
+        var last = m * n - s; if (last < 1 || last > m + 4) continue;
+        nums.push(last);
+        var allSame = true, below = false, above = false;
+        for (i = 0; i < n; i++) { if (nums[i] !== m) allSame = false; if (nums[i] < m) below = true; if (nums[i] > m) above = true; }
+        if (allSame || !below || !above) continue;
+        return { nums: nums, mean: m };
+      }
+      return { nums: [2, 5, 8], mean: 5 };
+    }
+    if (!S52.sandbox.s6a) { var g0 = makeNums(); S52.sandbox.s6a = { nums: g0.nums, mean: g0.mean, leveled: false }; }
+    function paint() {
+      var st = S52.sandbox.s6a, n = st.nums.length, sum = u6_sum(st.nums), mean = st.mean;
+      var cols = '';
+      for (var i = 0; i < n; i++) {
+        var v = st.leveled ? mean : st.nums[i], blocks = '';
+        for (var k = 0; k < v; k++) blocks += '<i class="s52-mblk' + (st.leveled && k >= st.nums[i] ? ' add' : '') + '"></i>';
+        cols += '<div class="s52-mcol"><div class="s52-mstack">' + blocks + '</div><span class="s52-mnum">' + (st.leveled ? mean : st.nums[i]) + '</span></div>';
+      }
+      var eq1 = st.nums.join(' + ') + ' = <b>' + sum + '</b>';
+      var eq2 = sum + ' ÷ ' + n + ' = <b>' + mean + '</b>';
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">6단원 개념 ①</span> 평균의 뜻 — 고르게 나누기</div>' +
+        '<div class="viz-box s52-m-box">' +
+          '<div class="s52-mcols">' + cols + '</div>' +
+          '<div class="s52-mmeanline">평균 높이 ' + mean + '</div>' +
+          '<div class="s52-meq"><span class="s52-meq1">' + eq1 + '</span><span class="s52-eq-op">→</span><span class="s52-meq1">' + eq2 + '</span><span class="s52-meq2">' + (st.leveled ? '평균 = ' + mean + '!' : '평균 = ?') + '</span></div>' +
+          '<div class="s52-stepbtns">' +
+            '<button type="button" class="s52-toggle' + (st.leveled ? ' on' : '') + '" data-s6a-lv="1">' + (st.leveled ? '↩ 되돌리기' : '✨ 고르게 만들기!') + '</button>' +
+            '<button type="button" class="s52-toggle" data-s6a-new="1">새 숫자 ↻</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="s52-tip">💡 ' + (st.leveled ? '높이가 모두 ' + mean + '으로 같아졌어요! 이렇게 <b>고르게 나눈 값</b>이 평균이에요. (합계) ÷ (개수) = ' + sum + ' ÷ ' + n + ' = ' + mean : '블록 높이가 제각각이에요. <b>고르게 만들기!</b>를 눌러 모두 같은 높이로 맞춰 보세요.') + '</div>';
+      root.querySelectorAll('[data-s6a-lv]').forEach(function (bt) { bt.addEventListener('click', function () { st.leveled = !st.leveled; try { (st.leveled ? SFX.correct : SFX.swoosh)(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s6a-new]').forEach(function (bt) { bt.addEventListener('click', function () { var g = makeNums(); st.nums = g.nums; st.mean = g.mean; st.leveled = false; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+    }
+    paint();
+  }
+
+  /* ---------- 6단원 개념 ② : 가능성 (불가능~확실) ---------- */
+  function cardS6b(root) {
+    var ex = [
+      { chip: '빨간 공만 5개', red: 5, blue: 0, lv: 4, why: '빨간 공만 있으니 반드시 빨간 공이 나와요 → 확실!' },
+      { chip: '빨간 4 · 파란 1', red: 4, blue: 1, lv: 3, why: '빨간 공이 파란 공보다 많아요 → 반보다 커요 → 일 것 같다!' },
+      { chip: '빨간 2 · 파란 2', red: 2, blue: 2, lv: 2, why: '빨간 공과 파란 공의 수가 같아요 → 반반이다!' },
+      { chip: '빨간 1 · 파란 4', red: 1, blue: 4, lv: 1, why: '빨간 공이 파란 공보다 적어요 → 반보다 작아요 → 아닐 것 같다!' },
+      { chip: '빨간 0 · 파란 4', red: 0, blue: 4, lv: 0, why: '빨간 공이 하나도 없어요 → 절대로 안 나와요 → 불가능!' }
+    ];
+    if (!S52.sandbox.s6b) S52.sandbox.s6b = { idx: 2 };
+    function paint() {
+      var st = S52.sandbox.s6b, e = ex[st.idx];
+      var chips = ex.map(function (x, i) { return '<button type="button" class="s52-tab s52-tab-k' + (st.idx === i ? ' on' : '') + '" data-s6b-i="' + i + '">' + x.chip + '</button>'; }).join('');
+      var pos = e.lv * 25;
+      var stops = U6_LEVEL_SHORT.map(function (t, i) { return '<div class="s52-pstop' + (i === e.lv ? ' on' : '') + '" style="left:' + (i * 25) + '%"><i></i><span>' + t + '</span></div>'; }).join('');
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">6단원 개념 ②</span> 가능성 — 불가능부터 확실까지</div>' +
+        '<div class="s52-tabs s52-tabs-sm">' + chips + '</div>' +
+        '<div class="viz-box s52-p-box">' +
+          '<div class="s52-pjar">' + jarHTML('주머니', e.red, e.blue) + '<div class="s52-pask">공을 한 개 꺼낼 때,<br><b>빨간 공이 나올 가능성은?</b></div></div>' +
+          '<div class="s52-pruler"><span class="s52-prline"></span><span class="s52-pr0">0</span><span class="s52-pr1">1</span>' +
+            '<span class="s52-pneedle" style="left:' + pos + '%"></span>' + stops + '</div>' +
+          '<div class="s52-pans"><b>' + U6_LEVELS[e.lv] + '</b> — ' + e.why + '</div>' +
+        '</div>' +
+        '<div class="s52-tip">💡 가능성은 0(불가능)부터 1(확실)까지의 눈금으로: <b>반반(절반)보다 크면 ‘일 것 같다’, 작으면 ‘아닐 것 같다’</b>!</div>';
+      root.querySelectorAll('[data-s6b-i]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s6b.idx = Number(bt.getAttribute('data-s6b-i')); try { SFX.swoosh(); } catch (e2) {} paint(); }); });
+    }
+    paint();
+  }
+
+  /* ============================================================
      메타데이터 · 용어(단어 비밀해독집) · 학기 등록
      ============================================================ */
   var UNITS_META = [
     { id: 's1', num: 1, kicker: '1단원', title: '수의 범위와 올림·버림·반올림', desc: '이상·이하·초과·미만으로 범위를 나타내고, 올림·버림·반올림으로 수를 어림해요!', mech: '📏 수직선 범위 ●○ · 🎯 자리값 어림', playable: true },
     { id: 's2', num: 2, kicker: '2단원', title: '분수의 곱셈', desc: '분수 × 자연수부터 분수 × 분수, 대분수의 곱셈까지 한 번에!', mech: '🍕 막대 묶음 · 🟧 격자 겹침', playable: true },
-    { id: 's3', num: 3, kicker: '3단원', title: '합동과 대칭', desc: '합동인 도형의 성질부터 선대칭도형·점대칭도형을 직접 접고 돌려 보며!', mech: '🔁 겹쳐 보기 · 🪞 접기 · 🔄 180° 회전', playable: true }
+    { id: 's3', num: 3, kicker: '3단원', title: '합동과 대칭', desc: '합동인 도형의 성질부터 선대칭도형·점대칭도형을 직접 접고 돌려 보며!', mech: '🔁 겹쳐 보기 · 🪞 접기 · 🔄 180° 회전', playable: true },
+    { id: 's4', num: 4, kicker: '4단원', title: '소수의 곱셈', desc: '소수 × 자연수·소수 × 소수 — 100칸 모눈과 분수 연결로 원리부터 차근차근!', mech: '🔟 0.1 막대 묶음 · 🟧 100칸 모눈 겹침 · ↔ 분수 연결', playable: true },
+    { id: 's5', num: 5, kicker: '5단원', title: '직육면체와 정육면체', desc: '면·모서리·꼭짓점, 평행과 수직, 겨냥도와 전개도까지 입체도형 한 번에!', mech: '🧊 겨냥도 · 📐 전개도 · 📏 모서리 길이의 합', playable: true },
+    { id: 's6', num: 6, kicker: '6단원', title: '평균과 가능성', desc: '고르게 나누는 평균의 뜻부터 5단계 가능성과 평균 구하기까지!', mech: '🧱 블록 고르게 나누기 · 🎯 가능성 눈금 0~1', playable: true }
   ];
-  var UNIT_TITLES = { 1: '수의 범위와 올림·버림·반올림', 2: '분수의 곱셈', 3: '합동과 대칭' };
-  var CONCEPT_LABELS = { s1: '1단원 · 수의 범위와 올림·버림·반올림', s2: '2단원 · 분수의 곱셈', s3: '3단원 · 합동과 대칭' };
-  var GLOSSARY_TITLES = { 1: '1단원 · 수의 범위와 올림·버림·반올림', 2: '2단원 · 분수의 곱셈', 3: '3단원 · 합동과 대칭' };
+  var UNIT_TITLES = { 1: '수의 범위와 올림·버림·반올림', 2: '분수의 곱셈', 3: '합동과 대칭', 4: '소수의 곱셈', 5: '직육면체와 정육면체', 6: '평균과 가능성' };
+  var CONCEPT_LABELS = { s1: '1단원 · 수의 범위와 올림·버림·반올림', s2: '2단원 · 분수의 곱셈', s3: '3단원 · 합동과 대칭', s4: '4단원 · 소수의 곱셈', s5: '5단원 · 직육면체와 정육면체', s6: '6단원 · 평균과 가능성' };
+  var GLOSSARY_TITLES = { 1: '1단원 · 수의 범위와 올림·버림·반올림', 2: '2단원 · 분수의 곱셈', 3: '3단원 · 합동과 대칭', 4: '4단원 · 소수의 곱셈', 5: '5단원 · 직육면체와 정육면체', 6: '6단원 · 평균과 가능성' };
 
   var TERMS52 = [
     /* ---- 1단원 ---- */
@@ -2077,14 +4248,42 @@
     { term: '선대칭도형', unit: 3, label: '선대칭도형', easy: '어떤 직선을 따라 접었을 때 양쪽이 완전히 겹치는 도형이에요.', hook: '🪞 접어서 겹치면 선대칭!', hanja: '線 선 선 + 對 + 稱 일컬을 칭', ex: '정사각형(대칭축 4개), 직사각형(2개), 이등변삼각형(1개)' },
     { term: '점대칭도형', unit: 3, label: '점대칭도형', easy: '한 점을 중심으로 180° 돌렸을 때 처음과 똑같이 겹치는 도형이에요.', hook: '🔄 180° 돌려서 겹치면 점대칭!', hanja: '點 점 점 + 對 + 稱', ex: '평행사변형(점대칭), 마름모(선대칭+점대칭)' },
     { term: '대칭축', unit: 3, label: '대칭축', easy: '선대칭도형을 접었을 때 완전히 포개지게 하는 직선이에요.', hook: '➖ 대응점을 이은 선분을 수직으로 이등분해요.', hanja: '對 + 稱 + 軸 굴대 축', ex: '직사각형의 대칭축은 2개 (대각선은 대칭축이 아니에요!)' },
-    { term: '대칭의 중심', unit: 3, label: '대칭의 중심', easy: '점대칭도형에서 180° 돌리는 기준이 되는 점이에요.', hook: '⭕ 대응점을 이은 선분의 한가운데!', hanja: '對 + 稱 + 中 가운데 중 + 心 마음 심', ex: '대응점 사이 12 cm → 중심까지 6 cm' }
+    { term: '대칭의 중심', unit: 3, label: '대칭의 중심', easy: '점대칭도형에서 180° 돌리는 기준이 되는 점이에요.', hook: '⭕ 대응점을 이은 선분의 한가운데!', hanja: '對 + 稱 + 中 가운데 중 + 心 마음 심', ex: '대응점 사이 12 cm → 중심까지 6 cm' },
+    /* ---- 4단원 ---- */
+    { term: '소수점', unit: 4, label: '소수점', easy: '소수에서 정수 부분과 소수 부분을 가르는 점이에요.', hook: '소수 × 소수는 두 소수의 소수 자리 수를 <b>더한 만큼</b> 소수점을 왼쪽으로 옮겨요!', hanja: '小 작을 소 + 數 셈 수 + 點 점 점', ex: '1.2 × 0.4 → 소수 1 + 1 = 2자리 → 0.48' },
+    { term: '소수 첫째 자리', unit: 4, label: '소수 첫째 자리', easy: '소수점 아래 첫 번째 자리예요. 0.1이 몇 개인지 나타내는 자리예요.', hook: '0.1의 자리!', hanja: '小 + 數 + 첫째 + 字 글자 자', ex: '0.4에서 4, 1.2에서 2가 소수 첫째 자리 수' },
+    { term: '소수 둘째 자리', unit: 4, label: '소수 둘째 자리', easy: '소수점 아래 두 번째 자리예요. 0.01이 몇 개인지 나타내는 자리예요.', hook: '0.01의 자리! 0.1 × 0.1 = 0.01', hanja: '小 + 數 + 둘째 + 字 글자 자', ex: '0.35에서 5가 소수 둘째 자리 수' },
+    { term: '소수 셋째 자리', unit: 4, label: '소수 셋째 자리', easy: '소수점 아래 세 번째 자리예요. 0.001이 몇 개인지 나타내는 자리예요.', hook: '0.001의 자리! 자리가 모자라면 앞에 0을 채워요', hanja: '小 + 數 + 셋째 + 字 글자 자', ex: '0.04 × 0.7 = 0.028 (2 + 1 = 3자리)' },
+    /* ---- 5단원 ---- */
+    { term: '직육면체', unit: 5, label: '직육면체', easy: '면이 6개인 상자 모양 입체도형이에요. 마주 보는 면끼리 서로 합동이에요.', hook: '면 6 · 모서리 12 · 꼭짓점 8!', hanja: '直 곧을 직 + 六 여섯 육 + 面 낯 면 + 體 몸 체', ex: '가로 4 cm, 세로 3 cm, 높이 2 cm 직육면체' },
+    { term: '정육면체', unit: 5, label: '정육면체', easy: '모든 면이 합동인 정사각형 6개로 둘러싸인 입체도형이에요.', hook: '직육면체의 특별한 친구 — 모든 면이 정사각형!', hanja: '正 바를 정 + 六 여섯 육 + 面 + 體', ex: '주사위 모양' },
+    { term: '면', unit: 5, label: '면', easy: '입체도형을 둘러싸고 있는 평평한 부분이에요.', hook: '평평한 부분! 직육면체는 면이 6개', hanja: '面 낯 면', ex: '위, 아래, 앞, 뒤, 왼쪽, 오른쪽 면' },
+    { term: '모서리', unit: 5, label: '모서리', easy: '두 면이 만나는 선이에요.', hook: '선! 직육면체는 모서리가 12개', hanja: '모서리 — 순우리말', ex: '가로 4 + 세로 4 + 높이 4 = 12개' },
+    { term: '꼭짓점', unit: 5, label: '꼭짓점', easy: '세 모서리가 만나는 점이에요.', hook: '점! 직육면체는 꼭짓점이 8개', hanja: '꼭짓점 — 순우리말', ex: '위 4개 + 아래 4개 = 8개' },
+    { term: '평행', unit: 5, label: '평행', easy: '두 면이 만나지 않고 아무리 늘여도 만나지 않는 관계예요.', hook: '∥ 만나지 않아요! 마주 보는 면', hanja: '平 평평할 평 + 行 다닐 행', ex: '윗면과 아랫면은 평행' },
+    { term: '수직', unit: 5, label: '수직', easy: '두 면이 직각으로 만나는 관계예요.', hook: '⊥ 직각으로 만나요! 한 면에 수직인 면은 4개', hanja: '垂 드리울 수 + 直 곧을 직', ex: '윗면과 앞면은 수직' },
+    { term: '겨냥도', unit: 5, label: '겨냥도', easy: '입체도형을 한쪽에서 본 모습 그대로 그린 그림이에요.', hook: '보이는 모서리만 9개 그려요! 가려진 3개는 안 그려요', hanja: '겨냥도 — 순우리말', ex: '보이는 모서리 9개 + 가려진 모서리 3개 = 12개' },
+    { term: '전개도', unit: 5, label: '전개도', easy: '입체도형을 잘라서 펼친 그림이에요. 접으면 입체도형이 돼요.', hook: '접으면 상자! 겹치지 않고 6개의 면을 모두 덮어야 해요', hanja: '展 펼칠 전 + 開 열 개 + 圖 그림 도', ex: '전개도에서 한 칸 건너뛴 면끼리 마주 봐요' },
+    { term: '밑면', unit: 5, label: '밑면', easy: '입체도형에서 위아래에 있는 면이에요.', hook: '위아래 면! 기둥 모양은 밑면이 2개', hanja: '밑 — 순우리말 + 面 낯 면', ex: '직육면체의 밑면은 윗면과 아랫면' },
+    { term: '옆면', unit: 5, label: '옆면', easy: '밑면을 제외하고 옆을 둘러싸고 있는 면이에요.', hook: '옆을 둘러싼 면!', hanja: '옆 — 순우리말 + 面 낯 면', ex: '직육면체를 둘러싼 앞·뒤·왼쪽·오른쪽 면' },
+    /* ---- 6단원 ---- */
+    { term: '평균', unit: 6, label: '평균', easy: '여러 수를 고르게 나눈 값이에요.', hook: '(합계) ÷ (개수) = 평균!', hanja: '平 평평할 평 + 均 고를 균', ex: '4, 7, 10의 평균 → 21 ÷ 3 = 7' },
+    { term: '가능성', unit: 6, label: '가능성', easy: '어떤 일이 일어날 수 있는 정도를 5단계로 나타낸 것이에요.', hook: '불가능 · 아닐 것 같다 · 반반이다 · 일 것 같다 · 확실!', hanja: '可 옳을 가 + 能 능할 능 + 性 성질 성', ex: '빨간 공만 있으면 빨간 공이 나올 가능성은 확실하다' },
+    { term: '확실하다', unit: 6, label: '확실하다', easy: '어떤 일이 반드시 일어나는 것이에요. 가능성이 1이에요.', hook: '100% 반드시 일어나요!', hanja: '確 확실할 확 + 實 열매 실', ex: '빨간 공만 5개 → 빨간 공이 나온다 = 확실하다' },
+    { term: '반반이다', unit: 6, label: '반반이다', easy: '일어날 가능성과 일어나지 않을 가능성이 똑같은 것이에요. 가능성이 절반이에요.', hook: '두 경우의 수가 같을 때! 예) 빨간 2개, 파란 2개', hanja: '半 반 반 + 半 반 반', ex: '주사위 홀수 3가지, 짝수 3가지 → 반반이다' },
+    { term: '아닐 것 같다', unit: 6, label: '아닐 것 같다', easy: '일어나지 않을 가능성이 더 큰 것이에요. 가능성이 반보다 작아요.', hook: '반(절반)보다 작아요!', hanja: '아닐 것 같다 — 순우리말', ex: '빨간 공 1개, 파란 공 4개 → 아닐 것 같다' },
+    { term: '일 것 같다', unit: 6, label: '일 것 같다', easy: '일어날 가능성이 더 큰 것이에요. 가능성이 반보다 커요.', hook: '반(절반)보다 커요!', hanja: '일 것 같다 — 순우리말', ex: '빨간 공 4개, 파란 공 1개 → 일 것 같다' },
+    { term: '불가능하다', unit: 6, label: '불가능하다', easy: '어떤 일이 절대로 일어나지 않는 것이에요. 가능성이 0이에요.', hook: '0! 절대로 일어나지 않아요', hanja: '不 아닐 불 + 可 + 能', ex: '빨간 공이 없는데 빨간 공이 나온다 → 불가능하다' }
   ];
 
   /* ---------- 개념 카드 등록 (s1·s2·s3) ---------- */
   var CONCEPTS52 = {
     s1: [{ id: 's1-c1', render: cardS1a }, { id: 's1-c2', render: cardS1b }],
-    s2: [{ id: 's2-c1', render: cardS2a }, { id: 's2-c2', render: cardS2b }],
-    s3: [{ id: 's3-c1', render: cardS3a }, { id: 's3-c2', render: cardS3b }]
+    s2: [{ id: 's2-c1', render: cardS2a }, { id: 's2-c2', render: cardS2b }, { id: 's2-c3', render: cardS2c }],
+    s3: [{ id: 's3-c1', render: cardS3a }, { id: 's3-c2', render: cardS3b }],
+    s4: [{ id: 's4-c1', render: cardS4a }, { id: 's4-c2', render: cardS4b }, { id: 's4-c3', render: cardS4c }, { id: 's4-c4', render: cardS4d }],
+    s5: [{ id: 's5-c1', render: cardS5a }, { id: 's5-c2', render: cardS5b }],
+    s6: [{ id: 's6-c1', render: cardS6a }, { id: 's6-c2', render: cardS6b }]
   };
 
   /* ---------- 5-2 CSS (한 번만 주입) ---------- */
@@ -2154,8 +4353,16 @@
     '.s52-cx i{font-style:normal;font-size:16px;color:#15803d;font-weight:900;}',
     /* 3단원 ① 합동 */
     '.s52-cong-box{display:flex;flex-direction:column;gap:4px;}',
-    '.s52-cong-stage .s52-cong-b{transition:transform .6s cubic-bezier(.34,1.2,.64,1);}',
-    '.s52-cong-stage.overlap .s52-cong-b{transform:translate(-232px,0);}',
+    '.s52-cong-stage .s52-cong-b{transition:transform 1.1s cubic-bezier(.4,0,.2,1);}',
+    '.s52-cong-stage .s52-cong-b polygon{transition:opacity .7s ease;}',
+    '.s52-cong-stage .s52-cong-a polygon{transition:opacity .7s ease;}',
+    '.s52-cong-stage.overlap .s52-cong-b{transform:translate(-276px,0);}',
+    '.s52-cong-stage.overlap .s52-cong-a polygon{opacity:.72;}',
+    '.s52-cong-stage.overlap .s52-cong-b polygon{opacity:.58;}',
+    '.s52-cong-stage .s52-cong-b text{transition:transform .6s ease;}',
+    '.s52-cong-stage.overlap .s52-cong-b text.lbl-p0{transform:translate(24px,0);}',
+    '.s52-cong-stage.overlap .s52-cong-b text.lbl-p1{transform:translate(-24px,0);}',
+    '.s52-cong-stage.overlap .s52-cong-b text.lbl-p2{transform:translate(24px,0);}',
     '.s52-cong-note{font-size:14px;font-weight:900;color:#1e293b;text-align:center;line-height:1.4;}',
     /* 3단원 ② 대칭 */
     '.s52-sym-box{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;}',
@@ -2163,11 +4370,126 @@
     '.concept-card .s52-sym-stage .s52-svg{max-height:230px;}',
     '.s52-sym-side{display:flex;flex-direction:column;gap:8px;align-items:center;flex:1 1 190px;min-width:170px;}',
     '.s52-sym-note{font-size:14px;font-weight:900;color:#1e293b;text-align:center;line-height:1.45;}',
-    '.s52-half{transition:transform .6s ease;}',
+    '.s52-half{transition:transform 1s ease-in-out;}',
     '.s52-half.right{transform-box:view-box;transform-origin:150px 90px;}',
     '.s52-half.right.folded{transform:scaleX(-1);}',
     '.s52-ptrot{transform-box:view-box;transform-origin:150px 80px;}',
     '.s52-slider{width:100%;max-width:220px;accent-color:#ff6a00;}',
+    /* ===== v5.8.1 추가 카드·옵션 CSS ===== */
+    '.s52-optx{font-size:17px;font-weight:900;line-height:1.22;display:inline-block;}',
+    '.derby-opt:has(.s52-optx){min-height:64px;height:auto;padding:8px 14px;max-width:300px;}',
+    '.derby-opt:has(.s52-netopt){min-height:64px;height:auto;padding:6px 10px;}',
+    '.s52-netopt{display:inline-flex;flex-direction:column;align-items:center;gap:2px;}',
+    '.s52-netlab{font-size:13px;font-weight:900;color:#132645;line-height:1;}',
+    '.derby-opt .s52-netsvg{height:42px;width:auto;max-width:92px;display:block;margin:0 !important;max-height:none !important;}',
+    '.s52-dnum{display:inline-flex;align-items:flex-end;height:42px;font-size:28px;font-weight:900;color:#0b1930;line-height:1;}',
+    '.s52-dnum b{display:inline-flex;align-items:center;justify-content:center;height:42px;min-width:15px;font-weight:900;}',
+    '.s52-dnum i{display:inline-block;width:11px;height:42px;position:relative;flex:none;}',
+    '.s52-dnum i::after{content:"";position:absolute;left:50%;bottom:4px;width:7px;height:7px;border-radius:50%;background:#ff6a00;transform:translateX(-50%);}',
+    '.s52-jpic{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}',
+    '.s52-jop{font-size:22px;font-weight:900;color:#64748b;}',
+    '.s52-jarr{font-size:12.5px;font-weight:900;color:#c2410c;background:#ffedd5;border-radius:999px;padding:3px 8px;}',
+    '.sol-pic .s52-jpic{margin:2px 0;} .sol-pic .s52-dnum{height:34px;font-size:22px;} .sol-pic .s52-dnum b{height:34px;} .sol-pic .s52-dnum i{height:34px;}',
+    '.s52-ruler{position:relative;display:flex;justify-content:space-between;gap:4px;margin:4px auto 2px;max-width:520px;padding:10px 6px 2px;}',
+    '.s52-ruler::before{content:"";position:absolute;left:8%;right:8%;top:14px;height:6px;border-radius:999px;background:linear-gradient(90deg,#cbd5e1,#38bdf8,#a78bfa,#fb923c,#22c55e);}',
+    '.s52-rstop{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}',
+    '.s52-rstop i{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--k);margin-top:0;}',
+    '.s52-rstop b{font-size:11px;font-weight:900;color:#475569;text-align:center;line-height:1.15;white-space:nowrap;}',
+    '.s52-rstop.on i{background:var(--k);box-shadow:0 0 0 3px rgba(255,106,0,.25);} .s52-rstop.on b{color:#0b1930;}',
+    '.s52-jar{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:4px 8px;margin:2px 3px;}',
+    '.s52-jar-l{font-size:12.5px;font-weight:900;color:#334155;} .s52-jar-b{display:inline-flex;flex-wrap:wrap;gap:3px;max-width:120px;}',
+    '.s52-jar-b i{width:12px;height:12px;border-radius:50%;display:inline-block;} .s52-jar-b i.r{background:#ef4444;} .s52-jar-b i.b{background:#3b82f6;}',
+    '.s52-jar-c{font-size:11px;font-weight:800;color:#64748b;white-space:nowrap;}',
+    '.s52-hbar{display:flex;width:100%;max-width:420px;height:34px;border-radius:10px;overflow:hidden;border:2px solid #cbd5e1;margin:4px auto;}',
+    '.s52-hseg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;min-width:34px;}',
+    '.s52-hseg.blue{background:#3b82f6;} .s52-hseg.orange{background:#fb923c;} .s52-hseg.green{background:#22c55e;}',
+    '.sol-pic .s52-hbar{max-width:300px;height:28px;} .sol-pic .s52-hseg{font-size:11px;}',
+    /* 2단원 ③ */
+    '.s52-c2c-box{display:flex;flex-direction:column;align-items:center;gap:6px;}',
+    '.s52-eqrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:26px;font-weight:900;color:#0b1930;}',
+    '.s52-eq-o{font-style:normal;color:#94a3b8;font-weight:900;font-size:24px;}',
+    '.s52-cfr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;padding:0 4px;}',
+    '.s52-cfr .n,.s52-cfr .d{display:inline-flex;align-items:center;gap:2px;padding:1px 3px;font-size:30px;font-weight:900;}',
+    '.s52-cfr .bar{display:block;width:100%;min-width:30px;height:3.5px;background:#0b1930;border-radius:2px;}',
+    '.s52-cfr em{font-style:normal;color:#94a3b8;font-size:.8em;padding:0 2px;}',
+    '.s52-cfr.xs .n,.s52-cfr.xs .d{font-size:22px;}',
+    '.s52-cres{display:inline-flex;align-items:center;font-size:34px;font-weight:900;color:#0b1930;background:#fde047;border-radius:10px;padding:1px 8px;}',
+    '.s52-cfr .s52-cx s{font-size:24px;} .s52-cfr .s52-cx i{font-size:19px;} .s52-cfr.xs .s52-cx s{font-size:17px;} .s52-cfr.xs .s52-cx i{font-size:14px;}',
+    '.s52-bubble{font-size:13.5px;font-weight:900;color:#1d4ed8;background:#eff6ff;border:2px solid #93c5fd;border-radius:999px;padding:3px 12px;text-align:center;}',
+    '.s52-c2c-note{font-size:14px;font-weight:900;color:#1e293b;text-align:center;line-height:1.45;}',
+    '.s52-stepbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}',
+    '.s52-take{font-size:13.5px;font-weight:800;color:#166534;background:#dcfce7;border:2px solid #86efac;border-radius:12px;padding:5px 12px;line-height:1.45;text-align:center;margin-top:6px;}',
+    '.s52-warn{font-size:13.5px;font-weight:800;color:#9a3412;background:#ffedd5;border:2px solid #fdba74;border-radius:12px;padding:5px 12px;line-height:1.45;text-align:center;margin-top:5px;}',
+    '.s52-c2c-link{min-height:34px !important;margin-left:6px;font-size:12.5px !important;}',
+    /* 4단원 카드 */
+    '.s52-tgroups{display:flex;flex-direction:column;align-items:center;gap:4px;}',
+    '.s52-tgrp{display:flex;align-items:center;gap:4px;}',
+    '.s52-tgn{font-size:12px;font-weight:900;color:#475569;width:16px;text-align:right;}',
+    '.s52-twhole{display:inline-flex;gap:1px;padding:2px;border:2.5px solid #2563eb;border-radius:5px;margin-right:3px;background:#eff6ff;}',
+    '.s52-tpart{display:inline-flex;gap:1px;padding:2px 0;}',
+    '.s52-tgrp i{width:13px;height:16px;border:1.2px solid #cbd5e1;border-radius:2px;background:#fff;display:inline-block;}',
+    '.s52-tgrp i.on{background:#fb923c;border-color:#c2410c;}',
+    '.s52-tregroup{font-size:15px;font-weight:900;color:#1e293b;text-align:center;margin-top:4px;}',
+    '.s52-big{font-size:24px;color:#c2410c;}',
+    '.s52-c2m-box{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;}',
+    '.concept-card .s52-c2m-box .s52-svg{width:100%;max-width:210px;margin:0 !important;}',
+    '.s52-c2m-side{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:150px;}',
+    '.s52-onecell{font-size:12.5px;font-weight:900;color:#fff;background:#c2410c;border-radius:999px;padding:2px 9px;}',
+    '.s52-insight{font-size:14px;font-weight:900;color:#7c2d12;background:#fef3c7;border:2px solid #fbbf24;border-radius:12px;padding:5px 12px;text-align:center;margin-top:6px;line-height:1.45;}',
+    '.s52-eq3{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-weight:900;font-size:14px;color:#0b1930;}',
+    '.s52-eq3-i{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid #e2e8f0;border-radius:10px;padding:3px 8px;}',
+    '.s52-c3-box{display:flex;flex-direction:column;gap:6px;align-items:center;}',
+    '.s52-preds{gap:8px !important;}',
+    '.s52-pred{min-width:104px !important;height:46px !important;font-size:17px !important;box-shadow:none !important;}',
+    '.s52-bars{width:100%;max-width:460px;display:flex;flex-direction:column;gap:4px;}',
+    '.s52-brow{display:flex;align-items:center;gap:6px;}',
+    '.s52-bl{font-size:12px;font-weight:900;color:#475569;width:30px;flex:none;}',
+    '.s52-btrack{flex:1;height:20px;background:#f1f5f9;border-radius:8px;overflow:hidden;border:2px solid #e2e8f0;}',
+    '.s52-bfill{display:block;height:100%;border-radius:6px;transition:width .55s cubic-bezier(.4,0,.2,1);}',
+    '.s52-bfill.base{background:#93c5fd;} .s52-bfill.res.up{background:#4ade80;} .s52-bfill.res.same{background:#60a5fa;} .s52-bfill.res.down{background:#fb923c;}',
+    '.s52-bv{font-size:13px;font-weight:900;color:#0b1930;width:62px;flex:none;}',
+    '.s52-rules{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px;}',
+    '.s52-rules span{font-size:12.5px;font-weight:900;color:#64748b;background:#f1f5f9;border-radius:999px;padding:3px 10px;border:2px solid transparent;}',
+    '.s52-rules span.on{color:#fff;background:#ff6a00;border-color:#c2410c;}',
+    '.s52-sbig{font-size:34px;font-weight:900;color:#0b1930;} .s52-sbig.res{font-size:30px;color:#c2410c;}',
+    '.s52-sbadges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}',
+    '.s52-sb{font-size:14px;font-weight:900;color:#1e3a8a;background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:4px 10px;}',
+    '.s52-sb.tot{color:#fff;background:#2563eb;border-color:#1d4ed8;}',
+    '.s52-c4-box{display:flex;flex-direction:column;align-items:center;gap:6px;}',
+    '.s52-c4-note{font-size:14px;font-weight:900;color:#1e293b;text-align:center;line-height:1.45;}',
+    '.s52-dslide{position:relative;display:inline-flex;align-items:center;height:56px;padding:0 2px;}',
+    '.s52-dtile{width:30px;height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#0b1930;line-height:1;}',
+    '.s52-dtile.fill0{color:#c2410c;background:#fde68a;border-radius:8px;box-shadow:0 0 0 2px #f59e0b;}',
+    '.s52-sdot{position:absolute;bottom:8px;width:9px;height:9px;border-radius:50%;background:#ff6a00;transition:left .7s cubic-bezier(.4,0,.2,1);}',
+    /* 5단원 카드 */
+    '.concept-card .s52-fit{width:auto !important;height:260px !important;max-width:100% !important;max-height:260px;margin:0 auto !important;display:block;}',
+    '@media (min-width: 641px) and (min-height: 680px){ .concept-card .viz-box svg.s52-fit{height:clamp(150px,34vh,300px) !important;max-height:clamp(150px,34vh,300px) !important;} }',
+    '.s52-u5stage{display:flex;flex-direction:column;align-items:center;gap:6px;}',
+    '.s52-iso-leg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle;}',
+    '.s52-net-leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:middle;}',
+    /* 6단원 카드 */
+    '.s52-m-box{display:flex;flex-direction:column;align-items:center;gap:4px;}',
+    '.s52-mcols{display:flex;align-items:flex-end;justify-content:center;gap:22px;padding:4px 0 2px;border-bottom:3px dashed #ff6a00;}',
+    '.s52-mcol{display:flex;flex-direction:column;align-items:center;gap:3px;}',
+    '.s52-mstack{display:flex;flex-direction:column-reverse;gap:2px;align-items:center;}',
+    '.s52-mblk{display:block;width:30px;height:11px;border-radius:4px;background:#bfdbfe;border:1.5px solid #2563eb;}',
+    '.s52-mblk.add{animation:s52pop .5s ease;}',
+    '@keyframes s52pop{0%{transform:scale(.4);opacity:0;background:#fde047;}100%{transform:scale(1);opacity:1;}}',
+    '.s52-mnum{font-size:14px;font-weight:900;color:#1e3a8a;}',
+    '.s52-mmeanline{font-size:12px;font-weight:900;color:#c2410c;}',
+    '.s52-meq{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:900;color:#0b1930;}',
+    '.s52-meq2{background:#fde047;border-radius:999px;padding:2px 12px;color:#713f12;}',
+    '.s52-p-box{display:flex;flex-direction:column;align-items:center;gap:6px;}',
+    '.s52-pjar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;}',
+    '.s52-pask{font-size:13.5px;font-weight:900;color:#1e293b;line-height:1.35;}',
+    '.s52-pruler{position:relative;width:calc(100% - 70px);max-width:440px;height:66px;margin:12px 0 2px;}',
+    '.s52-prline{position:absolute;left:0;right:0;top:14px;height:8px;border-radius:999px;background:linear-gradient(90deg,#cbd5e1,#38bdf8,#a78bfa,#fb923c,#22c55e);}',
+    '.s52-pr0,.s52-pr1{position:absolute;top:-8px;font-size:12px;font-weight:900;color:#64748b;} .s52-pr0{left:-14px;} .s52-pr1{right:-14px;}',
+    '.s52-pneedle{position:absolute;top:-8px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #0b1930;transform:translateX(-9px);transition:left .55s cubic-bezier(.4,0,.2,1);z-index:2;}',
+    '.s52-pstop{position:absolute;top:8px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:900;color:#475569;white-space:nowrap;}',
+    '.s52-pstop i{width:15px;height:15px;border-radius:50%;background:#fff;border:3.5px solid #64748b;display:block;}',
+    '.s52-pstop.on i{border-color:#ff6a00;background:#ff6a00;} .s52-pstop.on span{color:#0b1930;}',
+    '.s52-pans{font-size:14px;font-weight:800;color:#1e293b;text-align:center;line-height:1.45;} .s52-pans b{font-size:16px;color:#c2410c;}',
     /* 폰 세로 */
     '@media (max-width: 640px){',
     '  .s52-tab{min-height:38px;padding:0 10px;font-size:12.5px;border-radius:11px;box-shadow:0 2px 0 #fdba74;}',
@@ -2179,6 +4501,20 @@
     '  .concept-card .s52-grid-wrap{gap:10px;} .concept-card .s52-grid-wrap .s52-svg{max-width:220px;}',
     '  .concept-card .s52-sym-stage .s52-svg{max-height:170px;}',
     '  .s52-cong-note,.s52-sym-note{font-size:12.5px;}',
+    '  .s52-optx{font-size:14px;} .derby-opt .s52-netsvg{height:34px;max-width:76px;}',
+    '  .s52-eqrow{font-size:20px;gap:6px;} .s52-cfr .n,.s52-cfr .d{font-size:22px;} .s52-cfr.xs .n,.s52-cfr.xs .d{font-size:17px;} .s52-cres{font-size:24px;} .s52-eq-o{font-size:18px;}',
+    '  .s52-c2c-note{font-size:12px;} .s52-bubble{font-size:11.5px;padding:2px 8px;} .s52-take,.s52-warn{font-size:11.5px;padding:4px 8px;}',
+    '  .s52-tgrp i{width:8px;height:11px;} .s52-tregroup{font-size:12.5px;} .s52-big{font-size:19px;}',
+    '  .concept-card .s52-c2m-box .s52-svg{max-width:168px;} .s52-c2m-side{min-width:0;} .s52-c2m-box{gap:6px;}',
+    '  .s52-insight{font-size:11.5px;padding:4px 8px;} .s52-eq3{font-size:11.5px;gap:4px;} .s52-eq3-i{padding:2px 5px;gap:2px;}',
+    '  .s52-pred{min-width:84px !important;height:40px !important;font-size:14px !important;}',
+    '  .s52-bv{width:52px;font-size:12px;} .s52-sbig{font-size:26px;} .s52-sb{font-size:11.5px;padding:3px 7px;} .s52-c4-note{font-size:12px;}',
+    '  .s52-dtile{font-size:30px;height:42px;} .s52-dslide{height:48px;}',
+    '  .s52-rules span{font-size:11px;padding:2px 7px;}',
+    '  .concept-card .s52-fit{height:190px !important;max-height:190px;}',
+    '  .s52-meq{font-size:14px;gap:5px;} .s52-pask{font-size:11.5px;} .s52-pans{font-size:12px;} .s52-pans b{font-size:14px;}',
+    '  .s52-pruler{width:calc(100% - 56px);height:62px;} .s52-pstop{font-size:9.5px;} .s52-pstop i{width:13px;height:13px;}',
+    '  .s52-jar-b{max-width:96px;} .s52-jar-b i{width:10px;height:10px;} .s52-jar-c{font-size:10px;}',
     '}'
   ].join('\n');
   if (typeof document !== 'undefined' && !document.getElementById('s52-css')) {
@@ -2190,15 +4526,15 @@
   window.EAGLES_SEMESTERS = window.EAGLES_SEMESTERS || {};
   window.EAGLES_SEMESTERS['5-2'] = {
     id: '5-2', grade: 5, semester: 2, short: '5-2', label: '5학년 2학기', status: 'open', badge: 'OPEN',
-    badgeIcon: '📗', badgeLabel: '5학년 2학기 · 1~3단원 OPEN',
-    title: '초5 2학기 수학 · 1~3단원', logoSub: '초5 2학기 수학 · 1~3단원',
+    badgeIcon: '📗', badgeLabel: '5학년 2학기 · 1~6단원 OPEN',
+    title: '초5 2학기 수학 · 1~6단원', logoSub: '초5 2학기 수학 · 1~6단원',
     desc: '수의 범위와 어림하기 · 분수의 곱셈 · 합동과 대칭 · 소수의 곱셈 · 직육면체와 정육면체 · 평균과 가능성',
     longDesc: '수의 범위와 어림하기 · 분수의 곱셈 · 합동과 대칭 · 소수의 곱셈 · 직육면체와 정육면체 · 평균과 가능성',
-    soonNote: '4~6단원(소수의 곱셈 · 직육면체와 정육면체 · 평균과 가능성)은 다음 업데이트에서 열려요!',
-    unitCount: 3, units: UNITS_META, stages: {},
+    soonNote: '',
+    unitCount: 6, units: UNITS_META, stages: {},
     conceptLabels: CONCEPT_LABELS, derbyUnitTitles: UNIT_TITLES, glossaryUnitTitles: GLOSSARY_TITLES,
     terms: TERMS52, playerUnits: [],
-    generators: { units: [1, 2, 3], tiers: ['basic', 'appl', 'deep'] }
+    generators: { units: [1, 2, 3, 4, 5, 6], tiers: ['basic', 'appl', 'deep'] }
   };
 
   /* ============================================================
@@ -2207,9 +4543,12 @@
   var POOLS = {
     1: { easy: S1_EASY, hard: S1_HARD, deep: S1_DEEP },
     2: { easy: S2_EASY, hard: S2_HARD, deep: S2_DEEP },
-    3: { easy: S3_EASY, hard: S3_HARD, deep: S3_DEEP }
+    3: { easy: S3_EASY, hard: S3_HARD, deep: S3_DEEP },
+    4: { easy: S4_EASY, hard: S4_HARD, deep: S4_DEEP },
+    5: { easy: S5_EASY, hard: S5_HARD, deep: S5_DEEP },
+    6: { easy: S6_EASY, hard: S6_HARD, deep: S6_DEEP }
   };
-  var STORY_DEFS = { 1: S1_STORY, 2: S2_STORY, 3: S3_STORY };
+  var STORY_DEFS = { 1: S1_STORY, 2: S2_STORY, 3: S3_STORY, 4: S4_STORY, 5: S5_STORY, 6: S6_STORY };
   var BRIDGES = {};
   var TEMPLATES = [];
   Object.keys(STORY_DEFS).forEach(function (u) { STORY_DEFS[u].forEach(function (t) { TEMPLATES.push({ id: t[0], unit: Number(u), fn: t[1], tier: 'story' }); }); });
@@ -2257,7 +4596,7 @@
   }
 
   window.EAGLES_52 = {
-    id: '5-2', unitCount: 3, unitsMeta: UNITS_META, concepts: CONCEPTS52, terms: TERMS52,
+    id: '5-2', unitCount: 6, unitsMeta: UNITS_META, concepts: CONCEPTS52, terms: TERMS52,
     labels: CONCEPT_LABELS, unitTitles: UNIT_TITLES,
     gen: gen, deep: deep, story: story, genTemplate: genTemplate,
     templates: TEMPLATES.map(function (t) { return { id: t.id, unit: t.unit, tier: t.tier }; }),
