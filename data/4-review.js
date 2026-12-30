@@ -18,7 +18,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]); }); }
 
   /* Korean particle helper (josa) */
-  var _BATCHIM_DIGIT = { '0': false, '1': true, '2': false, '3': true, '4': false, '5': false, '6': true, '7': true, '8': true, '9': false };
+  var _BATCHIM_DIGIT = { '0': true, '1': true, '2': false, '3': true, '4': false, '5': false, '6': true, '7': true, '8': true, '9': false };
   function hasBatchim(val) {
     var s = String(val == null ? '' : val).trim(); if (!s) return false;
     var i = s.length - 1;
@@ -193,7 +193,7 @@
     var a = rnd(123, 489), b = rnd(13, 48), prod = a * b;
     var q = '곱셈식 <span class="r4-big-calc">□ × ' + b + ' = ' + comma(prod) + '</span>일 때,<br>□ 안에 알맞은 수는?';
     var sol = solPack([
-      ['① 곱 ÷ 나누는 수 = □', comma(prod) + ' ÷ ' + b + ' = <b>' + a + '</b>'],
+      ['① 곱 ÷ 곱한 수 = □', comma(prod) + ' ÷ ' + b + ' = <b>' + a + '</b>'],
       ['② 검산', a + ' × ' + b + ' = ' + comma(prod) + ' ✓'],
       ['③ 답', '□ = <b>' + a + '</b>']
     ], '💡 곱을 알 때 한쪽 수를 구하려면 <b>곱 ÷ 다른 쪽 수</b>로 나눠요.', '곱을 다시 ' + b + '로 곱하면 안 돼요. 거꾸로 <b>나눗셈</b>으로 풀어요!', comma(a));
@@ -314,7 +314,7 @@
     var b = rnd(4, 9), qq0 = rnd(14, 75), r = rnd(1, b - 1), a = b * qq0 + r;
     var things = [['사과', '개'], ['귤', '개'], ['연필', '자루'], ['사탕', '개'], ['구슬', '개']];
     var th = pick(things);
-    var q = th[0] + ' ' + a + th[1] + '를 한 봉지에 ' + b + th[1] + '씩 담으려고 합니다.<br>가득 담은 봉지는 몇 봉지이고, 남는 ' + th[0] + '은 몇 ' + th[1] + '일까요?';
+    var q = th[0] + ' ' + a + th[1] + josa(th[1], '을/를') + ' 한 봉지에 ' + b + th[1] + '씩 담으려고 합니다.<br>가득 담은 봉지는 몇 봉지이고, 남는 ' + th[0] + josa(th[0], '은/는') + ' 몇 ' + th[1] + '일까요?';
     var ok = tOpt(qq0 + '봉지, ' + r + th[1]);
     var wrongs = [tOpt((qq0 + 1) + '봉지, ' + r + th[1]), tOpt(qq0 + '봉지, ' + (r + 1) + th[1]), tOpt(qq0 + '봉지, ' + (b - r) + th[1]), tOpt((qq0 - 1) + '봉지, ' + (r + b) + th[1])];
     var sol = solPack([
@@ -327,7 +327,7 @@
   function u1_story_price() {
     var price = pick([1250, 1350, 1480, 1640, 1750, 2080, 2350, 2460]), n = rnd(13, 34), ans = price * n;
     var goods = pick([['공책', '권'], ['연필', '자루'], ['색종이', '장'], ['수수깡', '개']]);
-    var q = '한 ' + goods[1] + '에 ' + comma(price) + '원인 ' + goods[0] + ' ' + n + goods[1] + '를 샀습니다.<br>모두 얼마인가요?';
+    var q = '한 ' + goods[1] + '에 ' + comma(price) + '원인 ' + goods[0] + ' ' + n + goods[1] + josa(goods[1], '을/를') + ' 샀습니다.<br>모두 얼마인가요?';
     var sol = solPack([
       ['① 식 세우기', comma(price) + ' × ' + n],
       ['② 계산', comma(price) + ' × ' + n + ' = <b>' + comma(ans) + '원</b>'],
@@ -470,7 +470,7 @@
     var q = '수 배열의 숨은 규칙을 찾아 <b>□ 안에 알맞은 수</b>를 구하세요.' + seqHTML(arr, 4);
     var sol = solPack([
       ['① 곱해지는지 확인', arr[0] + ' × 2 = ' + (arr[0] * 2) + ' → ' + arr[1] + '이 되려면 +' + c],
-      ['② 규칙: ×2 + ' + c + ', ' + arr[1] + ' × 2 + ' + c + ' = ' + arr[2] + ' ✓'],
+      ['② 규칙: ×2 + ' + c, arr[1] + ' × 2 + ' + c + ' = ' + arr[2] + ' ✓'],
       ['③ □ 구하기', arr[3] + ' × 2 + ' + c + ' = ' + (arr[3] * 2) + ' + ' + c + ' = <b>' + ans + '</b>']
     ], '💡 두 번 바뀌는 규칙은 <b>×2 하고 +' + c + '</b>처럼 한꺼번에 묶어서 살펴봐요.', arr[3] + ' × 2만 계산하면 +' + c + '를 잊어버려요!', comma(ans));
     return mkQ(2, q, nOpt(ans), numWrongs(ans, [arr[3] * 2, ans + 1, ans - 1, arr[3] + c, ans + c, arr[3] * 3]), sol, '', { kind: 'u2two' });
@@ -480,7 +480,7 @@
     var add = kind === 'sq' ? 0 : kind === 'sq1' ? 1 : 2;
     var arr = []; for (var i = 1; i <= 5; i++) arr.push(i * i + add);
     var ans = 36 + add;
-    var q = '수 배열의 규칙을 찾아 <b>□ 안에 알맞은 수</b>를 구하세요.' + seqHTML(arr, 5);
+    var q = '수 배열의 규칙을 찾아 <b>□ 안에 알맞은 수</b>를 구하세요.' + seqHTML(arr.concat([ans]), 5);
     var sol = solPack([
       ['① 이웃한 두 수의 차', (arr[1] - arr[0]) + ', ' + (arr[2] - arr[1]) + ', ' + (arr[3] - arr[2]) + ', ' + (arr[4] - arr[3]) + ' → 차가 2씩 커져요!'],
       ['② 제곱수로 보기', '1×1' + (add ? '+' + add : '') + '=' + arr[0] + ' · 2×2' + (add ? '+' + add : '') + '=' + arr[1] + ' · 3×3' + (add ? '+' + add : '') + '=' + arr[2] + ' …'],
@@ -580,11 +580,11 @@
   function u2_deep_double_plus() {
     var s = rnd(1, 4), c = rnd(1, 4);
     var arr = [s]; for (var i = 1; i < 5; i++) arr.push(arr[i - 1] * 2 + c);
-    var ans = arr[4]; var shown = arr.concat([ans]);
-    var q = '수 배열의 숨은 규칙을 찾아 <b>□ 안에 알맞은 수</b>를 구하세요.' + seqHTML(shown, 5);
+    var ans = arr[4]; /* v5.7.13 — □는 다섯째 칸 (정답 바로 앞에 같은 수가 보이던 오류 수정) */
+    var q = '수 배열의 숨은 규칙을 찾아 <b>□ 안에 알맞은 수</b>를 구하세요.' + seqHTML(arr, 4);
     var sol = solPack([
       ['① 규칙 확인', arr[0] + ' × 2 + ' + c + ' = ' + arr[1] + ' · ' + arr[1] + ' × 2 + ' + c + ' = ' + arr[2] + ' ✓'],
-      ['② 규칙: ×2 + ' + c + ', ' + arr[2] + ' × 2 + ' + c + ' = ' + arr[3] + ' ✓'],
+      ['② 규칙: ×2 + ' + c, arr[2] + ' × 2 + ' + c + ' = ' + arr[3] + ' ✓'],
       ['③ □ 구하기', arr[3] + ' × 2 + ' + c + ' = ' + (arr[3] * 2) + ' + ' + c + ' = <b>' + ans + '</b>']
     ], '💡 차이가 점점 커지면 <b>×2 하고 더하기</b> 규칙을 의심해 봐요.', arr[3] + ' × 2만 하면 +' + c + '를 빠뜨려요!', comma(ans));
     return mkQ(2, q, nOpt(ans), numWrongs(ans, [arr[3] * 2, ans + c, ans - 1, ans + 1, arr[4] + arr[3]]), sol, '', { kind: 'u2dbl' });
@@ -1044,7 +1044,7 @@
     if (Math.random() < 0.5) {
       var q = '평행사변형에서 한 각의 크기가 <b>' + x + '°</b>입니다.<br>그 각에 <b>이웃한 각</b>의 크기는?';
       var sol = solPack([
-        ['① 평행사변형의 성질', '이웃한 두 각의 합은 <b>180°</b>예요. (한 변을 따라가면 평행한 두 변의 동쪽 내각!)'],
+        ['① 평행사변형의 성질', '이웃한 두 각의 합은 <b>180°</b>예요. (한 변의 양쪽 끝에 있는 두 각이 이웃한 각이에요!)'],
         ['② 계산', '180° − ' + x + '° = <b>' + other + '°</b>'],
         ['③ 확인', x + ' + ' + other + ' = 180 ✓ · 마주 보는 각은 서로 같아요 (' + x + '°, ' + x + '° / ' + other + '°, ' + other + '°)']
       ], '💡 평행사변형은 <b>이웃한 각의 합 = 180°</b>, <b>마주 보는 각은 서로 같아요</b>!', '이웃한 각은 90°에서 나누는 게 아니라 180°에서 빼요!', other + '°');

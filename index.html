@@ -1112,6 +1112,10 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .sol-step-v{font-size:19px;font-weight:900;color:#0b1930;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.7;}
 .sol-why{background:#eff6ff;border:2px solid #bfdbfe;border-radius:14px;padding:8px 12px;font-weight:900;color:#1e3a8a;font-size:16px;line-height:1.5;}
 .sol-trap{background:#fff1f2;border:2px solid #fda4af;border-radius:14px;padding:8px 12px;font-weight:800;color:#9f1239;font-size:15px;line-height:1.5;}
+.sol-mine{background:#fffbeb;border:3px solid #f59e0b;border-radius:14px;padding:10px 12px;color:#451a03;line-height:1.6;}
+.sol-mine-h{font-size:15px;font-weight:900;color:#b45309;margin-bottom:4px;}
+.sol-mine-s{font-size:17px;font-weight:800;}
+.sol-mine-t{font-size:17px;font-weight:900;color:#c2410c;margin-top:6px;}
 .sol-vis{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;}
 .sol-vis svg{max-width:100%;height:auto;max-height:240px;}
 .sol-vis .cap{font-size:14px;font-weight:900;color:#1e3a8a;text-align:center;}
@@ -1139,6 +1143,29 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .u1-trap-col .good{color:#15803d;font-weight:900;font-size:17px;}
 .u1-trap-col p{margin:4px 0 0;font-size:13.5px;font-weight:800;color:#475569;line-height:1.4;}
 .u1-trap-opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+.u1-paren-cmp{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:5px;}
+.u1-pc{display:flex;flex-direction:row;align-items:center;gap:6px;border-radius:10px;padding:4px 12px;background:#fff;border:2px solid #cbd5e1;white-space:nowrap;}
+.u1-pc-h{font-size:12.5px;font-weight:900;color:#475569;white-space:nowrap;}
+.u1-pc-e{font-size:17px;font-weight:900;color:#0b1930;white-space:nowrap;}
+.u1-pc-e b{font-size:21px;}
+.u1-pc.no{border-color:#fca5a5;background:#fff5f5;}
+.u1-pc.no .u1-pc-h{color:#b91c1c;}
+.u1-pc.yes{border-color:#86efac;background:#f0fdf4;box-shadow:0 3px 0 #86efac;}
+.u1-pc.yes .u1-pc-h{color:#15803d;}
+.u1-pc .u1-pc-paren{padding:0 3px;border-bottom:3px solid #16a34a;}
+@media (min-width: 641px){
+  .concept-card[data-card-id="u1-1"] .cc-try{padding:7px 16px 8px;}
+  .concept-card[data-card-id="u1-1"] .u1-trap{margin-top:6px;gap:8px;}
+  .concept-card[data-card-id="u1-1"] .u1-trap-col{padding:6px 10px;}
+  .concept-card[data-card-id="u1-1"] .u1-trap-opts{margin-top:4px;}
+}
+@media (max-width: 640px){
+  .u1-paren-cmp{gap:6px;margin-top:5px;}
+  .u1-pc{flex:1 1 0;min-width:0;flex-direction:column;align-items:stretch;gap:1px;padding:4px 6px;white-space:normal;}
+  .u1-pc-h{font-size:10.5px;}
+  .u1-pc-e{font-size:14px;white-space:normal;}
+  .u1-pc-e b{font-size:17px;}
+}
 
 
 /* ===================== v5b: avatar, player card, 홈런 더비 ===================== */
@@ -4032,7 +4059,11 @@ function renderU1Card1(root) {
       ${exprFunnelSVG()}
     </div>
     <div class="cc-try" style="border-style:solid;background:#eff6ff;border-color:#93c5fd;">
-      <div class="cc-try-q" style="color:#1d4ed8;">💡 꿀팁: 괄호 안에도 순서 신호등이 그대로 적용돼요! 괄호 안에서도 × ÷ 가 + − 보다 먼저예요.</div>
+      <div class="cc-try-q" style="color:#1d4ed8;">💡 괄호가 있으면 괄호 안을 <b>가장 먼저</b>! 괄호 하나로 답이 달라져요.</div>
+      <div class="u1-paren-cmp">
+        <div class="u1-pc no"><div class="u1-pc-h">괄호 없음 → × 먼저</div><div class="u1-pc-e">10 + 4 × 2 = <b>18</b></div></div>
+        <div class="u1-pc yes"><div class="u1-pc-h">괄호 있음 → ( ) 먼저</div><div class="u1-pc-e"><span class="u1-pc-paren">(10 + 4)</span> × 2 = <b>28</b></div></div>
+      </div>
     </div>
     <div class="u1-trap">
       <div class="u1-trap-col">
@@ -4073,32 +4104,46 @@ function renderU1Card1(root) {
 function genU1Mini(prev) {
   let cur = null, guard = 0;
   do {
-    const kind = pick(['addMul', 'subMul', 'addDiv', 'subDiv', 'mulAdd', 'divAdd']);
+    const kind = pick(['addMul', 'subMul', 'addDiv', 'subDiv', 'mulAdd', 'divAdd', 'bpAddMul', 'bpSubMul', 'bpAddDiv', 'divBpAdd', 'mulBpSub']);
     let toks, firstIdx;
-    if (kind === 'addMul') { const a = rand(2, 12), b = rand(2, 7), c = rand(2, 7); toks = [a, '+', b, '×', c]; firstIdx = 3; }
-    else if (kind === 'subMul') { const b = rand(2, 7), c = rand(2, 7), a = b * c + rand(2, 15); toks = [a, '−', b, '×', c]; firstIdx = 3; }
-    else if (kind === 'addDiv') { const d = rand(2, 6), q = rand(2, 7), b = q * d, a = rand(2, 12); toks = [a, '+', b, '÷', d]; firstIdx = 3; }
-    else if (kind === 'subDiv') { const d = rand(2, 6), q = rand(2, 7), b = q * d, a = q + rand(2, 15); toks = [a, '−', b, '÷', d]; firstIdx = 3; }
-    else if (kind === 'mulAdd') { const b = rand(2, 7), c = rand(2, 7), a = rand(2, 12); toks = [b, '×', c, '+', a]; firstIdx = 1; }
-    else { const d = rand(2, 6), q = rand(2, 7), b = q * d, a = rand(2, 12); toks = [b, '÷', d, '+', a]; firstIdx = 1; }
-    const mid = applyOp(Number(toks[firstIdx - 1]), toks[firstIdx], Number(toks[firstIdx + 1]));
-    const val = firstIdx === 3 ? applyOp(Number(toks[0]), toks[1], mid) : applyOp(mid, toks[3], Number(toks[4]));
-    cur = { kind, toks, firstIdx, mid, val };
+    if (kind === 'addMul') { const a = rand(2, 12), b = rand(2, 7), c = rand(2, 7); toks = [String(a), '+', String(b), '×', String(c)]; firstIdx = 3; }
+    else if (kind === 'subMul') { const b = rand(2, 7), c = rand(2, 7), a = b * c + rand(2, 15); toks = [String(a), '−', String(b), '×', String(c)]; firstIdx = 3; }
+    else if (kind === 'addDiv') { const d = rand(2, 6), q = rand(2, 7), b = q * d, a = rand(2, 12); toks = [String(a), '+', String(b), '÷', String(d)]; firstIdx = 3; }
+    else if (kind === 'subDiv') { const d = rand(2, 6), q = rand(2, 7), b = q * d, a = q + rand(2, 15); toks = [String(a), '−', String(b), '÷', String(d)]; firstIdx = 3; }
+    else if (kind === 'mulAdd') { const b = rand(2, 7), c = rand(2, 7), a = rand(2, 12); toks = [String(b), '×', String(c), '+', String(a)]; firstIdx = 1; }
+    else if (kind === 'divAdd') { const d = rand(2, 6), q = rand(2, 7), b = q * d, a = rand(2, 12); toks = [String(b), '÷', String(d), '+', String(a)]; firstIdx = 1; }
+    else if (kind === 'bpAddMul') { const a = rand(2, 9), b = rand(2, 9), c = rand(2, 7); toks = ['(', String(a), '+', String(b), ')', '×', String(c)]; firstIdx = 2; }
+    else if (kind === 'bpSubMul') { const b = rand(2, 8), a = b + rand(2, 9), c = rand(2, 7); toks = ['(', String(a), '−', String(b), ')', '×', String(c)]; firstIdx = 2; }
+    else if (kind === 'bpAddDiv') { const c = rand(2, 7), q = rand(2, 8), sum = c * q; const a = rand(2, sum - 2), b = sum - a; if (b < 1) continue; toks = ['(', String(a), '+', String(b), ')', '÷', String(c)]; firstIdx = 2; }
+    else if (kind === 'divBpAdd') { const sum = rand(3, 9), k = rand(2, 8), a = sum * k; const b = rand(1, sum - 2), c = sum - b; toks = [String(a), '÷', '(', String(b), '+', String(c), ')']; firstIdx = 4; }
+    else { const b = rand(2, 7), a = b + rand(2, 9), c = rand(2, 7); toks = [String(c), '×', '(', String(a), '−', String(b), ')']; firstIdx = 4; }
+    const l = firstIdx - 1, r = firstIdx + 1;
+    const mid = applyOp(Number(toks[l]), toks[firstIdx], Number(toks[r]));
+    if (!Number.isInteger(mid) || mid <= 0) continue;
+    const after = toks.slice(0, l).concat([String(mid)], toks.slice(r + 1)).filter(x => x !== '(' && x !== ')');
+    if (after.length !== 3) continue;
+    const val = applyOp(Number(after[0]), after[1], Number(after[2]));
+    if (!Number.isInteger(val) || val <= 0) continue;
+    cur = { kind: kind, toks: toks, firstIdx: firstIdx, mid: mid, val: val, after: after, midAt: l <= 1 ? 0 : 2 };
     guard++;
-  } while (prev && cur.kind === prev.kind && guard < 20);
+  } while (prev && cur && cur.kind === prev.kind && guard < 20);
   return cur;
 }
+function u1MiniFmt(arr) { return arr.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')'); }
 function renderU1Card2(root) {
-  let cur = Concept.sandbox.u1mini || genU1Mini(null);
+  let cur = Concept.sandbox.u1mini;
+  if (!cur || !Array.isArray(cur.toks) || !Array.isArray(cur.after)) cur = genU1Mini(null);
   Concept.sandbox.u1mini = cur;
-  let solved = !!(Concept.solved['u1-2'] && Concept.solved['u1-2'].sig === cur.toks.join(' '));
-  let locked = false;
   const t = cur.toks;
-  const fullExpr = () => `${t[0]} ${t[1]} ${t[2]} ${t[3]} ${t[4]}`;
+  const paren = t.indexOf('(') >= 0;
+  const fullExpr = () => u1MiniFmt(t);
+  let solved = !!(Concept.solved['u1-2'] && Concept.solved['u1-2'].sig === t.join(' '));
+  let locked = false;
+  const isOpTok = x => x === '+' || x === '−' || x === '×' || x === '÷';
   function paint() {
     root.innerHTML = `
       <div class="cc-title"><span class="badge">1단원 개념 ②</span> 직접 터치해 보기: ${fullExpr()}</div>
-      <p class="cc-sub">먼저 계산해야 할 <b>기호</b>를 직접 눌러 보세요!</p>
+      <p class="cc-sub">먼저 계산해야 할 <b>기호</b>를 직접 눌러 보세요!${paren ? ' <b>괄호 ( )</b>가 있으면 괄호 안부터!' : ''}</p>
       <div class="mini-expr" id="cc-mini-expr"></div>
       <div class="hint-line" id="cc-mini-hint">먼저 계산할 기호를 눌러 보세요!</div>
       <div class="mini-result" id="cc-mini-result" hidden></div>
@@ -4109,22 +4154,23 @@ function renderU1Card2(root) {
     const expr = $('#cc-mini-expr', root), hint = $('#cc-mini-hint', root), res = $('#cc-mini-result', root);
     function drawMini() {
       if (solved) {
-        if (cur.firstIdx === 3) {
-          expr.innerHTML = `<span class="tok num">${t[0]}</span><span class="tok op sub">${t[1]}</span><span class="tok num fresh">${cur.mid}</span><span class="tok paren">=</span><span class="tok num" style="background:linear-gradient(180deg,#fde047,#facc15);box-shadow:0 4px 0 #b45309;">${cur.val}</span>`;
-        } else {
-          expr.innerHTML = `<span class="tok num fresh">${cur.mid}</span><span class="tok op sub">${t[3]}</span><span class="tok num">${t[4]}</span><span class="tok paren">=</span><span class="tok num" style="background:linear-gradient(180deg,#fde047,#facc15);box-shadow:0 4px 0 #b45309;">${cur.val}</span>`;
-        }
+        let inner = '';
+        cur.after.forEach((x, i) => {
+          if (isOpTok(x)) inner += `<span class="tok op sub">${x}</span>`;
+          else if (i === cur.midAt) inner += `<span class="tok num fresh">${x}</span>`;
+          else inner += `<span class="tok num">${x}</span>`;
+        });
+        expr.innerHTML = inner + `<span class="tok paren">=</span><span class="tok num" style="background:linear-gradient(180deg,#fde047,#facc15);box-shadow:0 4px 0 #b45309;">${cur.val}</span>`;
         hint.className = 'hint-line good banner-pop';
-        hint.textContent = `정답! ${t[cur.firstIdx - 1]} ${t[cur.firstIdx]} ${t[cur.firstIdx + 1]} = ${cur.mid} 을 먼저! 그래서 ${fullExpr()} = ${cur.val}`;
-        res.hidden = false; res.innerHTML = `곱셈·나눗셈(× ÷)은 <b>덧셈·뺄셈보다 먼저</b>! 그래서 ${fullExpr()} = <b style="color:#15803d">${cur.val}</b>`;
+        hint.textContent = `정답! ${paren ? '괄호 안의 ' : ''}${t[cur.firstIdx - 1]} ${t[cur.firstIdx]} ${t[cur.firstIdx + 1]} = ${cur.mid} 을 먼저! 그래서 ${fullExpr()} = ${cur.val}`;
+        res.hidden = false; res.innerHTML = `${paren ? '괄호 ( ) 안을 <b>가장 먼저</b>!' : '곱셈·나눗셈(× ÷)은 <b>덧셈·뺄셈보다 먼저</b>!'} 그래서 ${fullExpr()} = <b style="color:#15803d">${cur.val}</b>`;
         return;
       }
-      expr.innerHTML = `
-        <span class="tok num">${t[0]}</span>
-        <button class="tok op" type="button" data-mini-op="1">${t[1]}</button>
-        <span class="tok num">${t[2]}</span>
-        <button class="tok op" type="button" data-mini-op="3">${t[3]}</button>
-        <span class="tok num">${t[4]}</span>`;
+      expr.innerHTML = t.map((x, i) => {
+        if (isOpTok(x)) return `<button class="tok op" type="button" data-mini-op="${i}">${x}</button>`;
+        if (x === '(' || x === ')') return `<span class="tok paren">${x}</span>`;
+        return `<span class="tok num">${x}</span>`;
+      }).join('');
       expr.querySelectorAll('[data-mini-op]').forEach(btn => btn.addEventListener('click', () => {
         if (solved || locked) return;
         const idx = Number(btn.dataset.miniOp);
@@ -4133,16 +4179,15 @@ function renderU1Card2(root) {
           SFX.correct(); SFX.batCrack(0.6);
           FX.correct(btn, { badge: '정답! 쾅!' });
           hint.className = 'hint-line good banner-pop';
-          hint.textContent = `정답! ${t[idx - 1]} ${t[idx]} ${t[idx + 1]} = ${cur.mid} 을 먼저 계산해요!`;
+          hint.textContent = `정답! ${paren ? '괄호 안의 ' : ''}${t[idx - 1]} ${t[idx]} ${t[idx + 1]} = ${cur.mid} 을 먼저 계산해요!`;
           solved = true; Concept.solved['u1-2'] = { sig: t.join(' ') };
-          expr.querySelectorAll('.tok').forEach(el => { if (el.textContent === String(t[idx - 1]) || el.textContent === t[idx] || el.textContent === String(t[idx + 1])) el.classList.add('sub'); });
+          [...expr.querySelectorAll('.tok')].forEach(el => { if (el.textContent === String(t[idx - 1]) || el.textContent === t[idx] || el.textContent === String(t[idx + 1])) el.classList.add('sub'); });
           setTimeout(() => { if (currentScreen === 'concept' && Concept.unit === 'u1' && Concept.idx === 1) { locked = false; drawMini(); } }, 560);
         } else {
           SFX.wrong();
           FX.wrong(btn, { badge: '아쉽!' });
-          const a = t[0], b = t[2], c = t[4];
           hint.className = 'hint-line warn banner-pop';
-          hint.textContent = `잠깐! ${t[idx]}보다 ${t[cur.firstIdx]}${josa(t[cur.firstIdx], '이/가')} 먼저예요. ${t[cur.firstIdx - 1]} ${t[cur.firstIdx]} ${t[cur.firstIdx + 1]}${josa(t[cur.firstIdx + 1], '을/를')} 먼저 계산해야 해요!`;
+          hint.textContent = `잠깐! ${t[idx]}보다 ${t[cur.firstIdx]}${josa(t[cur.firstIdx], '이/가')} 먼저예요. ${paren ? '괄호 안의 ' : ''}${t[cur.firstIdx - 1]} ${t[cur.firstIdx]} ${t[cur.firstIdx + 1]}${josa(t[cur.firstIdx + 1], '을/를')} 먼저 계산해야 해요!`;
         }
       }));
     }
@@ -4348,7 +4393,7 @@ function renderU2Card3(root) {
    Korean particle helper (josa) — makes every hint read like
    a real Korean teacher wrote it (natural Korean particles)
    ============================================================ */
-const _JOSA_DIGIT_BATCHIM = { '0': false, '1': true, '2': false, '3': true, '4': false, '5': false, '6': true, '7': true, '8': true, '9': false };
+const _JOSA_DIGIT_BATCHIM = { '0': true, '1': true, '2': false, '3': true, '4': false, '5': false, '6': true, '7': true, '8': true, '9': false };
 const _JOSA_DIGIT_RIEUL = { '1': true, '7': true, '8': true };
 function hasBatchim(val) {
   const s = String(val == null ? '' : val).trim();
@@ -7069,6 +7114,7 @@ function fracify(str) {
   }
   return parts.join('');
 }
+window.__fracify = function (s) { return fracify(s); };
 /* any number displayed as a proper fraction: 1 → "1", 3/2 → mixed 1 1/2, else frac */
 function displayMixedHTML(w, n, d, cls) {
   if (n <= 0) return `<span class="mfrac ${cls || 'md'}"><span class="w">${w}</span></span>`;
@@ -7157,7 +7203,7 @@ const SolutionPop = {
   open: false, unit: null, html: '',
   showHTML(html) {
     const body = $('#sol-body'); if (!body) return;
-    this.html = html || '<div class="sol-why">풀이를 준비하고 있어요.</div>';
+    this.html = window.EaglesDiag ? window.EaglesDiag.fixJosa(html || '<div class="sol-why">풀이를 준비하고 있어요.</div>') : (html || '<div class="sol-why">풀이를 준비하고 있어요.</div>');
     body.innerHTML = this.html;
     body.scrollTop = 0;
     $('#solution-pop').hidden = false;
@@ -7183,6 +7229,29 @@ function wireSolutionPop() {
 }
 function solStep(title, valueHtml) {
   return `<div class="sol-step"><div class="sol-step-h">${title}</div><div class="sol-step-v">${valueHtml}</div></div>`;
+}
+/* v5.7.13 — 폰 세로(<=640px)에서는 오답일 때만 풀이 팝업을 자동으로 열어 준다.
+   태블릿/PC(>=960px)는 오른쪽 상시 풀이 패널(SolDock)이 그대로 보여 주므로 팝업을 띄우지 않는다. */
+function phoneAutoSolution(show) {
+  try {
+    if (!(window.innerWidth <= 640)) return false;
+    if (typeof SolutionPop === 'undefined' || !SolutionPop || typeof show !== 'function') return false;
+    show();
+    return true;
+  } catch (e) { return false; }
+}
+function phoneAutoUnitSolution(unit, chosen) {
+  return phoneAutoSolution(function () {
+    let html = '';
+    try { const b = SOLUTION_BUILDERS[unit]; html = b ? b() : '<div class="sol-why">풀이를 준비하고 있어요.</div>'; }
+    catch (e) { html = '<div class="sol-why">풀이를 표시하지 못했어요. 다시 열어 주세요.</div>'; }
+    if (chosen != null && String(chosen) !== '') {
+      const t = String(chosen).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; });
+      html = `<div class="sol-mine"><div class="sol-mine-h">🔍 내가 고른 답: <b>${t}</b></div><div class="sol-mine-s">정답과 어디서 달라졌는지 찾아보자!</div><div class="sol-mine-t">👉 아래 풀이 ①번부터 내 풀이와 비교해 봐!</div></div>` + html;
+    }
+    SolutionPop.unit = unit;
+    SolutionPop.showHTML(html);
+  });
 }
 
 /* ============================================================
@@ -7656,7 +7725,7 @@ const SolDock = {
   buildHTML() {
     if (currentScreen === 'derby') {
       const q = Derby.cur; if (!q) return '';
-      return q.sol || '<div class="sol-why">풀이를 준비하고 있어요.</div>';
+      return window.EaglesDiag ? window.EaglesDiag.solution(q) : (q.sol || '<div class="sol-why">풀이를 준비하고 있어요.</div>');
     }
     const b = SOLUTION_BUILDERS[currentScreen];
     if (!b) return '';
@@ -7714,7 +7783,7 @@ const SolDock = {
     if (showSol) {
       const solSig = base + (ans ? 'A' : 'P');
       if (solSig !== this.solSig) {
-        const html = this.buildHTML();
+        const html = window.EaglesDiag ? window.EaglesDiag.fixJosa(this.buildHTML()) : this.buildHTML();
         if (html) {
           this.solSig = solSig;
           this.state.textContent = ans ? '✅ 답 공개' : '👀 미리 보기';
@@ -8308,6 +8377,7 @@ function onU3Launch() {
     setU3Hint(msg, 'warn');
     recordU3Wrong(p, rule, chk, bad);
     updateU3Hud();
+    phoneAutoUnitSolution('u3', u3RuleText(rule, dir));
     return;
   }
   U3.phase = 'testing'; U3.locked = true;
@@ -8479,7 +8549,7 @@ function onU4DivTap(k, btn) {
     if (hintEl) { hintEl.className = 'u4-hint warn banner-pop'; hintEl.textContent = why; }
     updateU4Hud();
     recordU4WrongOnce(`${c.n}/${c.d} 약분`, `내가 고른 것: ÷ ${k}`, why);
-    return;
+    phoneAutoUnitSolution('u4', '÷ ' + k);
   }
   U4.locked = true;
   SFX.batCrack(0.8); FX.correct(btn, { badge: '슬라이스!' });
@@ -8590,6 +8660,7 @@ function onU4CdTap(v, btn) {
     updateU4Hud();
     const L0 = lcmOf(c.d1, c.d2);
     recordU4WrongOnce(`통분: ${c.n1}/${c.d1} 과 ${c.n2}/${c.d2}`, `내가 고른 공통 분모: ${v}`, why + ` 최소공배수 ${L0} → ${c.n1}/${c.d1} = ${c.n1 * (L0 / c.d1)}/${L0}, ${c.n2}/${c.d2} = ${c.n2 * (L0 / c.d2)}/${L0}`);
+    phoneAutoUnitSolution('u4', String(v));
   }
 }
 function onU4CmpTap(who, btn) {
@@ -8615,6 +8686,7 @@ function onU4CmpTap(who, btn) {
     updateU4Hud();
     const your = who === 'eq' ? '=' : who === '1' ? `${c.n1}/${c.d1}` : `${c.n2}/${c.d2}`;
     recordU4WrongOnce(`${bigTxt}`, `내가 고른 것: ${your}`, `통분하면 ${c.n1}/${c.d1} = ${a1}/${L}, ${c.n2}/${c.d2} = ${a2}/${L}라서 ${bigTxt} 쪽이 더 커요`);
+    phoneAutoUnitSolution('u4', your);
   }
 }
 /* --- U4 stage 2 decimal compare --- */
@@ -8684,6 +8756,7 @@ function renderU4Dec(hintText, hintTone, promptShort) {
       if (msg) { msg.className = 'u4-hint warn banner-pop'; msg.textContent = '❌ ' + why; }
       updateU4Hud();
       recordU4WrongOnce(`${c.c}/100`, `내가 고른 ?/100의 분자: ${v}`, why + ` → ${c.n}/${c.d} = ${c.c}/100 = ${fracVal}`);
+      phoneAutoUnitSolution('u4', String(v));
     }
   }));
   $('#u4-dec-opts2').querySelectorAll('.try-opt').forEach(btn => btn.addEventListener('click', () => {
@@ -8703,6 +8776,7 @@ function renderU4Dec(hintText, hintTone, promptShort) {
       if (msg) { msg.className = 'u4-hint warn banner-pop'; msg.innerHTML = `❌ ${fracHTML(c.n, c.d, 'sm')} = ${fracHTML(c.c, 100, 'sm')} = ${fracVal}! 소수 ${c.dec} = ${fracHTML(c.decPct, 100, 'sm')}와 비교하면 ${bigTxt}${josa(bigTxt, ' 이/가')} 더 커요.`; }
       updateU4Hud();
       recordU4WrongOnce(bigTxt, `내가 고른 것: ${who === 'f' ? `${c.n}/${c.d}` : c.dec}`, `${c.n}/${c.d} = ${c.c}/100 = ${fracVal}, ${c.dec} = ${c.decPct}/100 → ${bigTxt}이 더 커요`);
+      phoneAutoUnitSolution('u4', who === 'f' ? `${c.n}/${c.d}` : String(c.dec));
     }
   }));
   $('#u4-next').addEventListener('click', onU4Next);
@@ -9089,6 +9163,7 @@ function renderU5G1(hintText, hintTone, promptText) {
         markSolAttention('#u5-sol-btn');
         updateU5Hud();
         recordU5WrongOnce(`${c.ansN}/${c.ansD}`, `내가 고른 답: ${txt}`, why);
+        phoneAutoUnitSolution('u5', txt);
       },
       onSolved(ctx) {
         U5.phase = 'outcome'; U5.locked = true;
@@ -9173,6 +9248,7 @@ function onU5MixTap(txt, btn) {
     markSolAttention('#u5-sol-btn');
     updateU5Hud();
     recordU5WrongOnce(c.correct, `내가 고른 답: ${txt}`, why);
+    phoneAutoUnitSolution('u5', txt);
   }
 }
 function u5G2SolveLine(c) {
@@ -9691,6 +9767,7 @@ function onU6Choice(raw, btn) {
     markSolAttention('#u6-sol-btn');
     updateU6Hud();
     recordU6WrongOnce(`${u6ChoiceText(p, p.ans)}`, `내가 고른 답: ${u6ChoiceText(p, raw)}`, why);
+    phoneAutoUnitSolution('u6', u6ChoiceText(p, raw));
   }
 }
 function completeU6() {
@@ -10039,8 +10116,8 @@ const U1_GEN = [
     const kind = pick(['addMul', 'subMul', 'addDiv', 'subDiv', 'mulAdd']);
     if (kind === 'addMul') { const b = rand(2, 9), c = rand(2, 9), a = rand(11, 45); return `${a} + ${b} × ${c}`; }
     if (kind === 'subMul') { const b = rand(2, 9), c = rand(2, 9), a = b * c + rand(4, 25); return `${a} − ${b} × ${c}`; }
-    if (kind === 'addDiv') { const c = rand(2, 8), k = rand(2, 9), b = c * k, a = rand(11, 45); return `${a} + ${b} ÷ ${c}`; }
-    if (kind === 'subDiv') { const c = rand(2, 8), k = rand(2, 9), b = c * k, a = k + rand(5, 30); return `${a} − ${b} ÷ ${c}`; }
+    if (kind === 'addDiv') { const c = rand(2, 8), k = rand(2, 9), m = rand(2, 9), b = c * k, a = c * m; return `${a} + ${b} ÷ ${c}`; }
+    if (kind === 'subDiv') { const c = rand(2, 8), k = rand(2, 8), m = rand(k + 1, k + 8), b = c * k, a = c * m; return `${a} − ${b} ÷ ${c}`; }
     const b = rand(3, 9), c = rand(3, 9), a = rand(11, 40); return `${b} × ${c} + ${a}`;
   },
   function () { // P2 — same precedence, left to right (forced trap: ÷ before × or − before +)
@@ -10252,6 +10329,7 @@ function onU1OpTap(id) {
     showU1Hint(u1WrongOpHint(i, nx), 'warn');
     popEl($('#u1-hint'));
     markSolAttention('#u1-sol-btn');
+    phoneAutoUnitSolution('u1', `${U1.tokens[i - 1].text} ${U1.tokens[i].text} ${U1.tokens[i + 1].text}`);
     updateU1Hud();
   }
 }
@@ -10298,6 +10376,7 @@ function onU1OptionTap(v, btn, a, op, b, val, nx) {
     showU1Hint(u1WrongNumMsg(a, op, b, v, val), 'warn');
     popEl($('#u1-hint'));
     markSolAttention('#u1-sol-btn');
+    phoneAutoUnitSolution('u1', String(v));
     return;
   }
   U1.locked = true; U1.phase = 'anim';
@@ -10809,6 +10888,7 @@ function onU2Take() {
     recordProblemStat(2, false, false);
     markSolAttention('#u2-sol-btn');
     U2.phase = 'feedback';
+    phoneAutoUnitSolution('u2', '보냄');
     u2ShowContinue();
     updateU2Hud();
   } else {
@@ -10891,6 +10971,7 @@ function onU2SwingTap(px, py) {
     popEl($('#u2-hint'));
     recordU2Wrong(p.mission, p.v, '잘못 쳤어요', 'wrong');
     U2.phase = 'feedback';
+    phoneAutoUnitSolution('u2', String(p.v));
     u2ShowContinue();
     updateU2Hud();
   }
@@ -11281,11 +11362,11 @@ const Derby = {
   streak: 0, homers: 0, hits: 0, pitches: 0, maxDist: 0, misses: 0, wrongs: [], lastSig: ''
 };
 function getDerbyView() { if (!Derby.view) Derby.view = new StadiumView($('#derby-canvas'), 'derby'); return Derby.view; }
-function dqMake(unit, q, opts, sol, vis) {
+function dqMake(unit, q, opts, sol, vis, meta) {
   const shuffled = shuffle(opts.slice());
   const ansIdx = shuffled.findIndex(o => o.ok);
   const ans = shuffled[ansIdx];
-  return { unit: unit, q: q, opts: shuffled, sol: sol, vis: vis || '', ansHtml: ans.h, ansText: ans.txt != null ? ans.txt : ans.h.replace(/<[^>]+>/g, '') };
+  return { unit: unit, meta: meta || null, q: q, opts: shuffled, sol: sol, vis: vis || '', ansHtml: ans.h, ansText: ans.txt != null ? ans.txt : ans.h.replace(/<[^>]+>/g, '') };
 }
 function dqSig(q) { return q.unit + ':' + q.q.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
@@ -11296,13 +11377,33 @@ function u1TrapValue(expr) {
   m = expr.match(/^(\d+)\s*\+\s*(\d+)\s*−\s*(\d+)$/); if (m) { return (+m[1]) + ((+m[2]) - (+m[3])); }
   return null;
 }
+/* v5.7.13 — 순서를 틀렸을 때 실제로 나오는 값 (오답 보기 + 진단용) */
+function u1OrderTraps(prob) {
+  const calc = (a, op, b) => op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : a / b;
+  const raw = prob.expr.replace(/[()]/g, '').match(/\d+|[+−×÷]/g) || [];
+  const good = v => Number.isInteger(v) && v > 0 && v !== prob.answer;
+  let v = Number(raw[0]), fine = true; const path = [];
+  for (let i = 1; i < raw.length; i += 2) {
+    const b = Number(raw[i + 1]), n = calc(v, raw[i], b);
+    if (!Number.isInteger(n) || n < 0) fine = false;
+    path.push(`${v} ${raw[i]} ${b} = ${n}`); v = n;
+  }
+  const paren = prob.expr.indexOf('(') >= 0; let noParen = null;
+  if (paren) {
+    const t = raw.slice(); let ok = true;
+    for (let i = 1; i < t.length;) { if (t[i] === '×' || t[i] === '÷') { const n = calc(Number(t[i - 1]), t[i], Number(t[i + 1])); if (!Number.isInteger(n)) ok = false; t.splice(i - 1, 3, String(n)); } else i += 2; }
+    while (t.length > 1) { const n = calc(Number(t[0]), t[1], Number(t[2])); if (n < 0) ok = false; t.splice(0, 3, String(n)); }
+    if (ok && good(Number(t[0]))) noParen = Number(t[0]);
+  }
+  return { l2r: fine && good(v) ? { v: v, path: path } : null, noParen: noParen, paren: paren };
+}
 function u1DerbySol(prob, hard) {
   const sim = simulate(prob.tokens);
   let sol = solStep('① 식', `<span style="font-size:26px;">${escapeHtml(prob.expr)}</span>`);
   sim.steps.forEach((st, i) => { sol += solStep(`${i + 1}번째 계산`, `${st.a} ${st.op} ${st.b} = <b>${st.v}</b>`); });
   sol += `<div class="sol-why">💡 계산 순서: ① 괄호 → ② × ÷ → ③ + −. 같은 순위는 <b>왼쪽부터 차례대로</b>!</div>`;
-  const tn = u1TrapNote(prob.expr);
-  sol += tn ? `<div class="sol-trap">🚨 같은 순위 함정! ${tn}</div>` : `<div class="sol-trap">🚨 실수 포인트: 곱셈·나눗셈을 먼저, 같은 순위는 왼쪽부터!</div>`;
+  const tn = u1TrapNote(prob.expr), ot = u1OrderTraps(prob);
+  sol += tn ? `<div class="sol-trap">🚨 같은 순위 함정! ${tn}</div>` : `<div class="sol-trap">🚨 실수 포인트: ${ot.l2r ? `앞에서부터 차례로 하면 ${ot.l2r.path.join(', ')}! 틀린 답이에요. ` : ''}${ot.paren ? '괄호 안을 가장 먼저, 그다음 ' : ''}곱셈·나눗셈을 먼저 해요.</div>`;
   sol += `<div class="sol-final">정답: ${escapeHtml(prob.expr)} = ${prob.answer}</div>`;
   return sol;
 }
@@ -11319,11 +11420,13 @@ function derbyU1Gen(hard) {
   }
   const ans = prob.answer;
   const cands = [];
-  if (hard) { const trap = u1TrapValue(prob.expr); if (trap != null && trap !== ans) cands.push(trap); }
-  [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10].forEach(v => { if (v > 0 && v !== ans && cands.indexOf(v) < 0) cands.push(v); });
-  const opts = [{ h: String(ans), ok: true, txt: String(ans) }].concat(shuffle(cands).slice(0, 2).map(v => ({ h: String(v), ok: false, txt: String(v) })));
+  const ot = u1OrderTraps(prob), tv = u1TrapValue(prob.expr), trap = tv != null && tv > 0 && tv !== ans ? tv : null;
+  [trap, ot.l2r && ot.l2r.v, ot.noParen].forEach(v => { if (v && cands.indexOf(v) < 0) cands.push(v); });
+  const near = [];
+  [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10].forEach(v => { if (v > 0 && v !== ans && cands.indexOf(v) < 0) near.push(v); });
+  const opts = [{ h: String(ans), ok: true, txt: String(ans) }].concat(cands.concat(shuffle(near)).slice(0, 2).map(v => ({ h: String(v), ok: false, txt: String(v) })));
   const sol = u1DerbySol(prob, hard);
-  return dqMake(1, `${hard ? '🔥 계산 순서 함정! ' : ''}다음 식을 계산하시오.<br><span style="font-size:30px;color:#0b1930;">${escapeHtml(prob.expr)}</span>`, opts, sol);
+  return dqMake(1, `${hard ? '🔥 계산 순서 함정! ' : ''}다음 식을 계산하시오.<br><span style="font-size:30px;color:#0b1930;">${escapeHtml(prob.expr)}</span>`, opts, sol, '', { kind: 'expr', steps: simulate(prob.tokens).steps, l2r: ot.l2r, noParen: ot.noParen, paren: ot.paren, trap: trap });
 }
 
 /* ---------- U2 ---------- */
@@ -11335,58 +11438,60 @@ function derbyU2Gen(hard) {
       const nd = pick([2, 3, 4, 5, 6, 7, 8, 9].filter(v => n % v !== 0 && v !== n));
       const ds = shuffle(divisors(n).filter(x => x > 1 && x < n)).slice(0, 2);
       const opts = [{ h: String(nd), ok: true, txt: String(nd) }, ...ds.map(v => ({ h: String(v), ok: false, txt: String(v) }))];
-      const sol = solStep('① 나눗셈으로 약수 확인', `${n} ÷ ${nd} = ${Math.floor(n / nd)} ··· ${n % nd} → ${nd}${josa(nd, '은/는')} ${n}의 약수가 아니에요!`) + solStep('② ' + n + '의 약수', divisors(n).join(', ')) + `<div class="sol-why">💡 약수는 어떤 수를 나머지 없이 나누어떨어지게 하는 수!</div>` + `<div class="sol-trap">🚨 실수 포인트: 나머지가 0이어야 약수예요. ${n} ÷ ${nd} = ${Math.floor(n / nd)} ··· ${n % nd}</div>` + `<div class="sol-final">정답: ${nd}</div>`;
-      return dqMake(2, `${n}의 약수가 <b>아닌</b> 것은?`, opts, sol);
+      const sol = solStep('① 보기를 하나씩 나눠 봐요', opts.slice(1).map(o => `${n} ÷ ${o.txt} = ${n / o.txt} ⭕ `).join(' · ') + ` · ${n} ÷ ${nd} = ${Math.floor(n / nd)} ··· ${n % nd} → ${nd}${josa(nd, '은/는')} ${n}의 약수가 아니에요!`) + solStep('② ' + n + '의 약수', divisors(n).join(', ')) + `<div class="sol-why">💡 약수는 어떤 수를 나머지 없이 나누어떨어지게 하는 수!</div>` + `<div class="sol-trap">🚨 실수 포인트: 약수가 <b>아닌</b> 것을 찾는 문제예요! 나머지가 생기는 수를 골라요.</div>` + `<div class="sol-final">정답: ${nd}</div>`;
+      return dqMake(2, `${n}의 약수가 <b>아닌</b> 것은?`, opts, sol, '', { kind: 'divisor', n: n });
     }
     if (kind === 'gcd') {
       const pr = pick(U2_GCD_POOL); const a = pr[0], b = pr[1], g = gcdOf(a, b);
-      const wrongs = shuffle(commonDivs(a, b).filter(v => v !== g).concat(divisors(a).filter(v => b % v !== 0)).concat(divisors(b).filter(v => a % v !== 0))).filter(v => v !== g).slice(0, 2);
+      const wrongs = shuffle(Array.from(new Set(commonDivs(a, b).filter(v => v !== g).concat(divisors(a).filter(v => b % v !== 0)).concat(divisors(b).filter(v => a % v !== 0))))).filter(v => v !== g).slice(0, 2);
       while (wrongs.length < 2) wrongs.push(g + wrongs.length + 2);
       const opts = [{ h: String(g), ok: true, txt: String(g) }].concat(wrongs.map(v => ({ h: String(v), ok: false, txt: String(v) })));
       const sol = solStep('① 두 수의 약수', `${a}의 약수: ${divisors(a).join(', ')} / ${b}의 약수: ${divisors(b).join(', ')}`) + solStep('② 가장 큰 공약수', `공약수 ${commonDivs(a, b).join(', ')} 중 가장 큰 수 = <b>${g}</b>`) + `<div class="sol-why">💡 최대공약수 = 공약수 중 가장 큰 수! 짧은 나눗셈에서 함께 나눈 수를 곱하면 ${gcdInfo(a, b).divs.join(' × ')} = ${g}</div>` + `<div class="sol-trap">🚨 실수 포인트: 약수는 "최대", 배수는 "최소"! 최대공약수는 공약수 중 <b>가장 큰</b> 수!</div>` + `<div class="sol-final">정답: ${g}</div>`;
-      return dqMake(2, `${a}와 ${b}의 최대공약수는?`, opts, sol);
+      return dqMake(2, `${a}와 ${b}의 최대공약수는?`, opts, sol, '', { kind: 'gcd', a: a, b: b });
     }
     const pr = pick(U2_LCM_POOL); const a = pr[0], b = pr[1], lc = lcmOf(a, b);
-    const wrongs = shuffle([lc * 2].concat(multiples(a, lc * 2).filter(v => v % b !== 0)).concat(multiples(b, lc * 2).filter(v => v % a !== 0))).filter(v => v !== lc && v > 0).slice(0, 2);
+    const wrongs = shuffle(Array.from(new Set([lc * 2].concat(multiples(a, lc * 2).filter(v => v % b !== 0)).concat(multiples(b, lc * 2).filter(v => v % a !== 0))))).filter(v => v !== lc && v > 0).slice(0, 2);
     while (wrongs.length < 2) wrongs.push(lc + wrongs.length + 2);
     const opts = [{ h: String(lc), ok: true, txt: String(lc) }].concat(wrongs.map(v => ({ h: String(v), ok: false, txt: String(v) })));
     const sol = solStep('① 두 수의 배수', `${a}의 배수: ${multiples(a, lc * 2).join(', ')} … / ${b}의 배수: ${multiples(b, lc * 2).join(', ')} …`) + solStep('② 가장 작은 공배수', `공배수 ${commonMults(a, b, lc * 2).join(', ')} … 중 가장 작은 수 = <b>${lc}</b>`) + `<div class="sol-why">💡 최소공배수 = 공배수 중 가장 작은 수! 짧은 나눗셈에서 나눈 수와 남은 수를 모두 곱하면 ${gcdInfo(a, b).divs.concat(gcdInfo(a, b).finalPair).join(' × ')} = ${lc}</div>` + `<div class="sol-trap">🚨 실수 포인트: 공배수는 "최소", 공약수는 "최대"! 최소공배수는 공배수 중 <b>가장 작은</b> 수!</div>` + `<div class="sol-final">정답: ${lc}</div>`;
-    return dqMake(2, `${a}와 ${b}의 최소공배수는?`, opts, sol);
+    return dqMake(2, `${a}와 ${b}의 최소공배수는?`, opts, sol, '', { kind: 'lcm', a: a, b: b });
   }
   /* hard: real-life word problems + golden shortcut rules */
   const kind = pick(['gcdWord', 'lcmWord', 'gcdRule', 'lcmRule']);
   if (kind === 'gcdWord') {
     const pr = pick(U2_GCD_POOL); const a = pr[0], b = pr[1], g = gcdOf(a, b);
     const q = `사탕 ${a}개와 초콜릿 ${b}개를 남김없이 똑같이 나누어 줄 수 있는 친구는 최대 몇 명일까요?`;
-    const wrongs = shuffle([lcmOf(a, b), Math.max(a, b), g + 1, g * 2]).filter(v => v !== g && v > 0).slice(0, 2);
+    const wrongs = shuffle(Array.from(new Set([lcmOf(a, b), Math.max(a, b), g + 1, g * 2]))).filter(v => v !== g && v > 0).slice(0, 2);
     const sol = solStep('① 구하는 것', `${a}와 ${b}를 <b>둘 다</b> 나누어떨어지게 하는 가장 큰 수 = 최대공약수`) + solStep('② 최대공약수', `${a}의 약수: ${divisors(a).join(', ')} / ${b}의 약수: ${divisors(b).join(', ')} → 공약수 ${commonDivs(a, b).join(', ')} → 가장 큰 수 <b>${g}</b>`) + `<div class="sol-why">💡 똑같이 최대한 많이 나누어 주기 = <b>최대공약수</b>! (${a} = ${gcdInfo(a, b).divs.join('×')}×${gcdInfo(a, b).finalPair[0]}, ${b} = ${gcdInfo(a, b).divs.join('×')}×${gcdInfo(a, b).finalPair[1]})</div>` + `<div class="sol-trap">🚨 실수 포인트: "최대"가 나오고 나누는 상황이면 최대공약수! 최소공배수(${lcmOf(a, b)})는 "함께 다시 만나는" 상황에서 써요.</div>` + `<div class="sol-final">정답: ${g}명</div>`;
-    return dqMake(2, '🔥 ' + q, [{ h: String(g) + '명', ok: true, txt: String(g) + '명' }].concat(wrongs.map(v => ({ h: String(v) + '명', ok: false, txt: String(v) + '명' }))), sol);
+    return dqMake(2, '🔥 ' + q, [{ h: String(g) + '명', ok: true, txt: String(g) + '명' }].concat(wrongs.map(v => ({ h: String(v) + '명', ok: false, txt: String(v) + '명' }))), sol, '', { kind: 'gcd', a: a, b: b, word: true });
   }
   if (kind === 'lcmWord') {
     const pr = pick(U2_LCM_POOL); const a = pr[0], b = pr[1], lc = lcmOf(a, b);
     const q = `버스 A는 ${a}분마다, 버스 B는 ${b}분마다 출발해요. 두 버스가 처음으로 다시 함께 출발하는 것은 몇 분 후일까요?`;
-    const wrongs = shuffle([a * b === lc ? lc * 2 : a * b, a + b, lc * 2, lc + a]).filter(v => v !== lc && v > 0).slice(0, 2);
+    const wrongs = shuffle(Array.from(new Set([a * b === lc ? lc * 2 : a * b, a + b, lc * 2, lc + a, lc + b]))).filter(v => v !== lc && v > 0).slice(0, 2);
     const sol = solStep('① 구하는 것', `${a}분마다, ${b}분마다 → <b>둘 다</b>의 배수가 되는 가장 작은 수 = 최소공배수`) + solStep('② 최소공배수', `${a}의 배수: ${multiples(a, lc * 2).join(', ')} … / ${b}의 배수: ${multiples(b, lc * 2).join(', ')} … → 공배수 ${commonMults(a, b, lc * 2).join(', ')} … → 가장 작은 수 <b>${lc}</b>`) + `<div class="sol-why">💡 처음으로 다시 함께 만나는 때 = <b>최소공배수</b>! ${a}와 ${b}의 최소공배수는 ${lc}!</div>` + `<div class="sol-trap">🚨 실수 포인트: "다시 함께 출발"은 최소공배수! 최대공약수(${gcdOf(a, b)})는 똑같이 나누는 상황에서 써요.</div>` + `<div class="sol-final">정답: ${lc}분 후</div>`;
-    return dqMake(2, '🔥 ' + q, [{ h: String(lc) + '분 후', ok: true, txt: String(lc) + '분 후' }].concat(wrongs.map(v => ({ h: String(v) + '분 후', ok: false, txt: String(v) + '분 후' }))), sol);
+    return dqMake(2, '🔥 ' + q, [{ h: String(lc) + '분 후', ok: true, txt: String(lc) + '분 후' }].concat(wrongs.map(v => ({ h: String(v) + '분 후', ok: false, txt: String(v) + '분 후' }))), sol, '', { kind: 'lcm', a: a, b: b, word: true });
   }
   if (kind === 'gcdRule') {
-    const pr = pick(U2_GCD_POOL); const a = pr[0], b = pr[1], g = gcdOf(a, b);
+    /* v5.7.13 — 약수의 개수가 4개 이상인 최대공약수만 골라, 보기 4개가 모두 유일한 정답 1개를 갖도록 보장 */
+    const rulePool = U2_GCD_POOL.filter(q => divisors(gcdOf(q[0], q[1])).length >= 4);
+    const pr = pick(rulePool.length ? rulePool : U2_GCD_POOL); const a = pr[0], b = pr[1], g = gcdOf(a, b);
     const gd = divisors(g);
     const candNo = Array.from(new Set(divisors(a).concat(divisors(b)))).filter(v => g % v !== 0);
     const nd = candNo.length ? pick(candNo) : g + 1;
-    const ds = shuffle(gd).slice(0, Math.min(3, gd.length));
-    while (ds.length < 3) ds.push(g + ds.length + 1);
+    const ds = shuffle(gd.filter(v => v !== nd)).slice(0, Math.min(3, gd.length));
+    /* v5.8 — 보기 채우기용 수가 또 다른 정답이 되던 문제 제거: 진짜 약수만 보기로 사용 */
     const opts = [{ h: String(nd), ok: true, txt: String(nd) }].concat(ds.map(v => ({ h: String(v), ok: false, txt: String(v) })));
     const sol = solStep('① 최대공약수 구하기', `${a}와 ${b}의 최대공약수 = <b>${g}</b>`) + solStep('② 황금 지름길!', `<b>공약수 = 최대공약수의 약수</b> → ${g}의 약수: ${gd.join(', ')}`) + solStep('③ 확인', `${nd}${josa(nd, '은/는')} ${g}${josa(g, '으로/로')} 나누어떨어지지 않아요 (${g} ÷ ${nd} = ${Math.floor(g / nd)} ··· ${g % nd}) → 최대공약수의 약수가 아니므로 공약수도 아니에요!`) + `<div class="sol-why">💡 황금 지름길: 공약수는 항상 <b>최대공약수의 약수</b>! ${g}의 약수 ${gd.join(', ')}만 공약수예요.</div>` + `<div class="sol-trap">🚨 실수 포인트: ${nd}${josa(nd, '은/는')} ${a % nd === 0 ? a : b}의 약수일 수 있지만, 최대공약수 ${g}의 약수가 아니면 공약수가 아니에요!</div>` + `<div class="sol-final">정답: ${nd}</div>`;
-    return dqMake(2, `🔥 ${a}와 ${b}의 최대공약수의 약수가 <b>아닌</b> 것은?`, opts, sol);
+    return dqMake(2, `🔥 ${a}와 ${b}의 최대공약수의 약수가 <b>아닌</b> 것은?`, opts, sol, '', { kind: 'gcdRule', g: g });
   }
   const pr = pick(U2_LCM_POOL); const a = pr[0], b = pr[1], lc = lcmOf(a, b);
   const candYes = multiples(lc, lc * 4).filter(v => v > 0);
   const yes = pick(candYes);
-  const candNo = shuffle(multiples(a, lc * 3).concat(multiples(b, lc * 3))).filter(v => v % lc !== 0).slice(0, 3);
+  const candNo = shuffle(Array.from(new Set(multiples(a, lc * 3).concat(multiples(b, lc * 3))))).filter(v => v % lc !== 0).slice(0, 3);
   const opts = [{ h: String(yes), ok: true, txt: String(yes) }].concat(candNo.map(v => ({ h: String(v), ok: false, txt: String(v) })));
   const sol = solStep('① 최소공배수 구하기', `${a}와 ${b}의 최소공배수 = <b>${lc}</b>`) + solStep('② 황금 지름길!', `<b>공배수 = 최소공배수의 배수</b> → ${lc}의 배수: ${multiples(lc, lc * 4).join(', ')} …`) + solStep('③ 확인', `${yes} = ${lc} × ${yes / lc} → ${lc}의 배수라서 공배수! 나머지 수들은 ${lc}${josa(lc, '으로/로')} 나누어떨어지지 않아요.`) + `<div class="sol-why">💡 황금 지름길: 공배수는 항상 <b>최소공배수의 배수</b>! ${lc}의 배수만 공배수예요.</div>` + `<div class="sol-trap">🚨 실수 포인트: ${a}의 배수거나 ${b}의 배수이기만 하면 공배수가 아니에요! 최소공배수 ${lc}의 배수여야 해요.</div>` + `<div class="sol-final">정답: ${yes}</div>`;
-  return dqMake(2, `🔥 ${a}와 ${b}의 최소공배수의 배수는?`, opts, sol);
+  return dqMake(2, `🔥 ${a}와 ${b}의 최소공배수의 배수는?`, opts, sol, '', { kind: 'lcmRule', L: lc });
 }
 
 /* ---------- U3 ---------- */
@@ -11402,7 +11507,7 @@ function derbyU3Gen(hard) {
     const q = `${p.ctx.story}<br>□(${p.ctx.x})가 ${p.xs[0]}, ${p.xs[1]}, ${p.xs[2]}일 때 △(${p.ctx.y})는 ${p.ys[0]}, ${p.ys[1]}, ${p.ys[2]}이에요.<br>□가 <b>${p.xs[3]}</b>이면 △는?`;
     const ruleTxt = u3RuleText({ type: 'one', op: p.rule.op, n: p.rule.n }, 'fwd');
     const sol = solStep('① 표에서 규칙 찾기', `□가 ${u3Jumps(p.xs)}, △가 ${u3Jumps(p.ys)} → ${ruleTxt}`) + solStep('② 계산', `□ = ${p.xs[3]} → ${p.xs[3]} ${p.rule.op} ${p.rule.n} = <b>${ans}</b>`) + `<div class="sol-why">💡 ${ruleTxt} — □ ${p.ctx.x}에 ${p.rule.n}${josa(p.rule.n, '을/를')} ${p.rule.op === '×' ? '곱하면' : p.rule.op === '÷' ? '나누면' : p.rule.op === '+' ? '더하면' : '빼면'} △ ${p.ctx.y}${josa(p.ctx.y, '이/가')} 돼요!</div>` + `<div class="sol-trap">🚨 실수 포인트: 가로 변화(△끼리의 차)와 세로 대응(□ → △ 규칙)은 달라요. □에 규칙을 적용해요!</div>` + `<div class="sol-final">정답: ${ans}</div>`;
-    return dqMake(3, q, u3DerbyValueOpts(ans, [ans + p.rule.n, ans - p.rule.n]), sol);
+    return dqMake(3, q, u3DerbyValueOpts(ans, [ans + p.rule.n, ans - p.rule.n]), sol, '', { kind: 'rule1', op: p.rule.op, n: p.rule.n, x: p.xs[3] });
   }
   const kind = pick(['two', 'rev']);
   if (kind === 'two') {
@@ -11411,8 +11516,8 @@ function derbyU3Gen(hard) {
     const ans = p.ys[3];
     const q = `🔥 도전! □가 ${p.xs[0]}, ${p.xs[1]}, ${p.xs[2]}일 때 △는 ${p.ys[0]}, ${p.ys[1]}, ${p.ys[2]}이에요.<br>□ × ${a} ${op2} ${b} = △ 라는 규칙을 찾았어요. □가 <b>${p.xs[3]}</b>일 때 △는?`;
     const ruleTxt = `□ × ${a} ${op2} ${b} = △`;
-    const sol = solStep('① 두 단계 규칙', `${ruleTxt} — □가 1 커질 때 △는 ${a}씩 커져요`) + solStep('② 계산', `${p.xs[3]} × ${a} = ${p.xs[3] * a} → ${p.xs[3] * a} ${op2} ${b} = <b>${ans}</b>`) + `<div class="sol-why">💡 먼저 □를 ${a}배 하고, 그다음 ${b}${josa(b, '을/를')} ${op2 === '+' ? '더해요' : '빼요'}!</div>` + `<div class="sol-trap">🚨 실수 포인트: △의 가로 변화(+${a})만 따라가 ${p.ys[2]} + ${a} = ${p.ys[2] + a}로 계산하면 함정! 꼭 ${ruleTxt}로 계산해요.</div>` + `<div class="sol-final">정답: ${ans}</div>`;
-    return dqMake(3, q, u3DerbyValueOpts(ans, [p.ys[2] + a, ans + b, ans - b]), sol);
+    const sol = solStep('① 두 단계 규칙', `${ruleTxt} — □가 1 커질 때 △는 ${a}씩 커져요`) + solStep('② 계산', `${p.xs[3]} × ${a} = ${p.xs[3] * a} → ${p.xs[3] * a} ${op2} ${b} = <b>${ans}</b>`) + `<div class="sol-why">💡 먼저 □를 ${a}배 하고, 그다음 ${b}${josa(b, '을/를')} ${op2 === '+' ? '더해요' : '빼요'}!</div>` + `<div class="sol-trap">🚨 실수 포인트: ${p.xs[3]} × ${a} = ${p.xs[3] * a}에서 멈추면 함정! 마지막에 ${b}${josa(b, '을/를')} 꼭 ${op2 === '+' ? '더해요' : '빼요'}.</div>` + `<div class="sol-final">정답: ${ans}</div>`;
+    return dqMake(3, q, u3DerbyValueOpts(ans, [ans + b, ans - b]), sol, '', { kind: 'rule2', a: a, op: op2, b: b, x: p.xs[3] });
   }
   const p = genU3Rev();
   const ans = p.xs[3];
@@ -11420,7 +11525,7 @@ function derbyU3Gen(hard) {
   const revTxt = `△ ${rOp} ${p.rule.n} = □`;
   const q = `🔥 거꾸로 식! ${p.ctx.story}<br>□(${p.ctx.x}) ${p.xs[0]}, ${p.xs[1]}, ${p.xs[2]} → △(${p.ctx.y}) ${p.ys[0]}, ${p.ys[1]}, ${p.ys[2]}<br>규칙은 <b>${revTxt}</b>! △가 <b>${p.ys[3]}</b>이면 □는?`;
   const sol = solStep('① 거꾸로 식 확인', `${revTxt} — △ ${p.ctx.y}에서 □ ${p.ctx.x}${josa(p.ctx.x, '을/를')} 구하는 식`) + solStep('② 계산', `△ = ${p.ys[3]} → ${p.ys[3]} ${rOp} ${p.rule.n} = <b>${ans}</b>`) + `<div class="sol-why">💡 거꾸로 생각해도 같은 약속! ${revTxt} ⇄ □ ${p.rule.op} ${p.rule.n} = △ (${p.xs[3]} ${p.rule.op} ${p.rule.n} = ${p.ys[3]})</div>` + `<div class="sol-trap">🚨 실수 포인트: ${p.ys[3]} ${p.rule.op} ${p.rule.n}처럼 거꾸로 식에 반대 기호를 쓰면 함정! ${revTxt}에 맞는 기호를 써요.</div>` + `<div class="sol-final">정답: ${ans}</div>`;
-  return dqMake(3, q, u3DerbyValueOpts(ans, [p.ys[3] + p.rule.n, p.ys[3] - p.rule.n]), sol);
+  return dqMake(3, q, u3DerbyValueOpts(ans, [p.ys[3] + p.rule.n, p.ys[3] - p.rule.n]), sol, '', { kind: 'ruleRev', op: p.rule.op, rop: rOp, n: p.rule.n, y: p.ys[3] });
 }
 
 /* ---------- U4 ---------- */
@@ -11447,7 +11552,7 @@ function derbyU4Gen(hard) {
       const pr = pick(U4_SLICE_POOL); const n = pr[0], d = pr[1]; const g = gcdOf(n, d); const rn = n / g, rd = d / g;
       const opts = derbyFracOpts({ n: rn, d: rd }, [{ n: n, d: d }, { n: rn + 1, d: rd }, { n: rn, d: rd + 1 }]);
       const sol = solStep('① 공약수 찾기', `${n}과 ${d}의 최대공약수 = <b>${g}</b>`) + solStep('② 약분', `${fracHTML(n, d, 'md')} = ${fracHTML(`${n}÷${g}`, `${d}÷${g}`, 'md')} = ${fracHTML(rn, rd, 'md')}`) + `<div class="sol-why">💡 약분: 분자와 분모를 공약수로 나눠 더 간단한 분수로! 더 이상 나눌 수 없으면 <b>기약분수</b>!</div>` + `<div class="sol-trap">🚨 실수 포인트: 분자·분모를 <b>둘 다</b> 같은 수로 나눠야 해요. ${n}/${d}처럼 나누지 않은 모습은 기약분수가 아니에요.</div>` + `<div class="sol-final">정답: ${fracHTML(rn, rd, 'md')}</div>`;
-      return dqMake(4, `${fracHTML(n, d, 'md')}를 기약분수로 나타내면?`, opts, sol);
+      return dqMake(4, `${fracHTML(n, d, 'md')}를 기약분수로 나타내면?`, opts, sol, '', { kind: 'reduce', n: n, d: d, rn: rn, rd: rd });
     }
     if (kind === 'compare') {
       const pr = pick(U4_CMP_POOL); const n1 = pr[0], d1 = pr[1], n2 = pr[2], d2 = pr[3];
@@ -11458,14 +11563,14 @@ function derbyU4Gen(hard) {
         { h: fracHTML(n2, d2, 'md'), ok: big === 2, txt: `${n2}/${d2}` }
       ];
       const sol = solStep('① 공통 분모 찾기', `${d1}과 ${d2}의 최소공배수 = <b>${L}</b>`) + solStep('② 통분', `${fracHTML(n1, d1, 'sm')} = ${fracHTML(a1, L, 'sm')} · ${fracHTML(n2, d2, 'sm')} = ${fracHTML(a2, L, 'sm')}`) + solStep('③ 분자 비교', `${a1} vs ${a2} → ${big === 1 ? fracHTML(n1, d1, 'sm') : fracHTML(n2, d2, 'sm')}${josa('', '')}가 더 커요!`) + `<div class="sol-why">💡 분모가 다르면 칸 크기가 달라 비교할 수 없어요. <b>통분</b>해서 같은 분모로 맞춘 뒤 분자만 비교!</div>` + `<div class="sol-trap">🚨 실수 포인트: 분모가 다를 때 분자만 보고 크다고 정하면 함정!</div>` + `<div class="sol-final">정답: ${big === 1 ? fracHTML(n1, d1, 'md') : fracHTML(n2, d2, 'md')}</div>`;
-      return dqMake(4, `어느 분수가 더 큰가요? ${fracHTML(n1, d1, 'md')} vs ${fracHTML(n2, d2, 'md')}`, opts, sol);
+      return dqMake(4, `어느 분수가 더 큰가요? ${fracHTML(n1, d1, 'md')} vs ${fracHTML(n2, d2, 'md')}`, opts, sol, '', { kind: 'cmp', L: L, list: [{ t: `${n1}/${d1}`, v: a1 }, { t: `${n2}/${d2}`, v: a2 }] });
     }
     const pr = pick([[2, 3], [3, 4], [4, 5], [2, 5], [3, 5], [4, 6], [6, 8], [2, 7], [3, 8], [4, 10]]);
     const d1 = pr[0], d2 = pr[1], L = lcmOf(d1, d2);
     const wrongs = cdWrongOptions(d1, d2, L); while (wrongs.length < 2) wrongs.push(L + wrongs.length + 1);
     const opts = [{ h: String(L), ok: true, txt: String(L) }, { h: String(wrongs[0]), ok: false, txt: String(wrongs[0]) }, { h: String(wrongs[1]), ok: false, txt: String(wrongs[1]) }];
     const sol = solStep('① 공통 분모란?', `${d1}과 ${d2}의 <b>공배수</b> — 두 분모를 모두 같은 수로 바꿀 수 있는 분모`) + solStep('② 공배수 찾기', `${d1}의 배수: ${multiples(d1, L * 2).join(', ')} … / ${d2}의 배수: ${multiples(d2, L * 2).join(', ')} … → 가장 작은 공배수 = <b>${L}</b>`) + `<div class="sol-why">💡 공통 분모로는 최소공배수 ${L}이 가장 깔끔해요! ${fracHTML(1, d1, 'sm')} = ${fracHTML(L / d1, L, 'sm')}, ${fracHTML(1, d2, 'sm')} = ${fracHTML(L / d2, L, 'sm')}</div>` + `<div class="sol-trap">🚨 실수 포인트: ${d1}과 ${d2}의 배수 중 <b>둘 다</b>에 들어가는 수여야 해요!</div>` + `<div class="sol-final">정답: ${L}</div>`;
-    return dqMake(4, `${fracHTML(1, d1, 'md')}과 ${fracHTML(1, d2, 'md')}의 공통 분모로 알맞은 것은?`, opts, sol);
+    return dqMake(4, `${fracHTML(1, d1, 'md')}과 ${fracHTML(1, d2, 'md')}의 공통 분모로 알맞은 것은?`, opts, sol, '', { kind: 'commonDen', a: d1, b: d2 });
   }
   /* hard: fraction vs decimal, multi-step reduce, largest fraction */
   const kind = pick(['decCompare', 'multiReduce', 'orderFrac']);
@@ -11474,14 +11579,14 @@ function derbyU4Gen(hard) {
     const fBigger = c > pct; const fVal = (c / 100).toFixed(2);
     const opts = [{ h: fracHTML(p.n, p.d, 'md'), ok: fBigger, txt: `${p.n}/${p.d}` }, { h: String(p.dec), ok: !fBigger, txt: String(p.dec) }, { h: '=', ok: false, txt: '=' }];
     const sol = solStep('① 분모를 100으로', `${fracHTML(p.n, p.d, 'md')} = ${fracHTML(`${p.n}×${100 / p.d}`, `${p.d}×${100 / p.d}`, 'md')} = ${fracHTML(c, 100, 'md')} = <b>${fVal}</b>`) + solStep('② 소수로 비교', `${fVal} vs ${p.dec} = ${fracHTML(pct, 100, 'sm')} → ${fBigger ? fracHTML(p.n, p.d, 'sm') + `(= ${fVal})` : p.dec}${josa('', '')}가 더 커요!`) + `<div class="sol-why">💡 분모가 10, 100, 20, 25, 4, 5…인 분수는 <b>분모 100인 분수</b>로 바꿔 소수로 나타내 비교해요!</div>` + `<div class="sol-trap">🚨 실수 포인트: 0.7과 0.75는 100칸으로 바꾸면 70칸 vs 75칸! 소수 자릿수를 맞춰 비교해요.</div>` + `<div class="sol-final">정답: ${fBigger ? fracHTML(p.n, p.d, 'md') : p.dec}</div>`;
-    return dqMake(4, `🔥 ${fracHTML(p.n, p.d, 'md')}와 ${p.dec} 중 더 큰 수는?`, opts, sol);
+    return dqMake(4, `🔥 ${fracHTML(p.n, p.d, 'md')}와 ${p.dec} 중 더 큰 수는?`, opts, sol, '', { kind: 'cmp', L: 100, list: [{ t: `${p.n}/${p.d}`, v: c }, { t: String(p.dec), v: pct }] });
   }
   if (kind === 'multiReduce') {
     const pr = pick([[36, 48], [24, 36], [30, 45], [18, 30], [42, 56], [28, 42], [40, 60], [45, 60]]);
     const n = pr[0], d = pr[1], g = gcdOf(n, d); const rn = n / g, rd = d / g;
     const opts = derbyFracOpts({ n: rn, d: rd }, [{ n: n, d: d }, { n: n / 2, d: d / 2 }, { n: n / 3, d: d / 3 }, { n: rn + 1, d: rd }]);
     const sol = solStep('① 최대공약수로 한 번에', `${n}과 ${d}의 최대공약수 = <b>${g}</b>`) + solStep('② 약분', `${fracHTML(n, d, 'md')} = ${fracHTML(`${n}÷${g}`, `${d}÷${g}`, 'md')} = ${fracHTML(rn, rd, 'md')}`) + `<div class="sol-why">💡 한 번에 최대공약수 ${g}${josa(g, '으로/로')} 나누면 기약분수를 바로 만들 수 있어요! (작은 공약수부터 나눠도 결과는 같아요)</div>` + `<div class="sol-trap">🚨 실수 포인트: 한 번 더 나눌 수 있으면 아직 기약분수가 아니에요! ${fracHTML(n / 2, d / 2, 'sm')}처럼 약분이 더 되는 답은 함정!</div>` + `<div class="sol-final">정답: ${fracHTML(rn, rd, 'md')}</div>`;
-    return dqMake(4, `🔥 ${fracHTML(n, d, 'md')}를 기약분수로 나타내면?`, opts, sol);
+    return dqMake(4, `🔥 ${fracHTML(n, d, 'md')}를 기약분수로 나타내면?`, opts, sol, '', { kind: 'reduce', n: n, d: d, rn: rn, rd: rd });
   }
   const tr = pick([[2, 3, 3, 4, 5, 6], [1, 2, 2, 3, 3, 5], [3, 5, 5, 8, 1, 2], [5, 6, 7, 8, 3, 4], [2, 5, 1, 3, 3, 8], [4, 7, 5, 8, 2, 3], [2, 3, 5, 8, 3, 4]]);
   const fr = [[tr[0], tr[1]], [tr[2], tr[3]], [tr[4], tr[5]]];
@@ -11490,7 +11595,7 @@ function derbyU4Gen(hard) {
   const L = fr.reduce((m, f) => lcmOf(m, f[1]), 1);
   const opts = fr.map((f, i) => ({ h: fracHTML(f[0], f[1], 'md'), ok: i === maxI, txt: `${f[0]}/${f[1]}` }));
   const sol = solStep('① 공통 분모로 통분', `공통 분모 = ${L} → ${fr.map(f => fracHTML(f[0] * (L / f[1]), L, 'sm')).join(' · ')}`) + solStep('② 분자 비교', `${fr.map((f, i) => `${fr[i][0]}×${L / f[1]} = ${f[0] * (L / f[1])}`).join(' / ')} → 가장 큰 분자 <b>${Math.max.apply(null, fr.map(f => f[0] * (L / f[1])))}</b>`) + `<div class="sol-why">💡 분모가 다르면 <b>통분</b>해서 분자를 비교해요! ${fracHTML(fr[maxI][0], fr[maxI][1], 'sm')}${josa('', '')}가 가장 커요.</div>` + `<div class="sol-trap">🚨 실수 포인트: 분모가 크다고 분수가 큰 게 아니에요! 꼭 통분해서 분자로 비교!</div>` + `<div class="sol-final">정답: ${fracHTML(fr[maxI][0], fr[maxI][1], 'md')}</div>`;
-  return dqMake(4, `🔥 다음 세 분수 중 크기가 가장 큰 것은? ${fr.map(f => fracHTML(f[0], f[1], 'md')).join(' , ')}`, opts, sol);
+  return dqMake(4, `🔥 다음 세 분수 중 크기가 가장 큰 것은? ${fr.map(f => fracHTML(f[0], f[1], 'md')).join(' , ')}`, opts, sol, '', { kind: 'cmp', L: L, list: fr.map(f => ({ t: `${f[0]}/${f[1]}`, v: f[0] * (L / f[1]) })) });
 }
 
 /* ---------- U5 ---------- */
@@ -11506,16 +11611,16 @@ function derbyU5Gen(hard) {
     if (c.op === '−') wrongs.push({ n: Math.abs(c.B - c.A), d: c.L });
     const opts = derbyFracOpts(ans, wrongs);
     const sol = solStep('① 통분', `${fracHTML(c.a, c.d1, 'sm')} = ${fracHTML(c.A, c.L, 'sm')} · ${fracHTML(c.b, c.d2, 'sm')} = ${fracHTML(c.B, c.L, 'sm')} (공통 분모 ${c.L})`) + solStep('② 분자 계산', `${fracHTML(c.A, c.L, 'md')} ${c.op} ${fracHTML(c.B, c.L, 'md')} = ${fracHTML(c.c, c.L, 'md')}${c.reducible ? ` = ${fracHTML(c.ansN, c.ansD, 'md')} (÷${c.g} 약분)` : ''}`) + `<div class="sol-vis"><div style="width:100%;display:flex;flex-direction:column;gap:5px;">${fracFrameHTML({ num: c.A, den: c.L, color: 'blue' })}${fracFrameHTML({ num: c.B, den: c.L, color: 'purple' })}</div><div class="cap">공통 분모 ${c.L}로 통분하면 분자끼리 계산할 수 있어요.</div></div>` + `<div class="sol-why">💡 이분모 분수는 <b>통분</b> 먼저! 분모는 그대로 두고 <b>분자끼리만</b> ${c.op === '+' ? '더해요' : '빼요'}.</div>` + `<div class="sol-trap">🚨 실수 포인트: 분모끼리 ${c.op === '+' ? '더하면' : '빼면'} 절대 안 돼요! 통분 후 기약분수로!</div>` + `<div class="sol-final">정답: ${fracHTML(c.ansN, c.ansD, 'md')}</div>`;
-    return dqMake(5, `${fracHTML(c.a, c.d1, 'md')} ${c.op} ${fracHTML(c.b, c.d2, 'md')} = ?`, opts, sol);
+    return dqMake(5, `${fracHTML(c.a, c.d1, 'md')} ${c.op} ${fracHTML(c.b, c.d2, 'md')} = ?<br><b>기약분수</b>로 나타내세요.`, opts, sol, '', { kind: 'fadd', op: c.op, L: c.L, parts: [c.A, c.B], sumN: c.a + c.b, sumD: c.d1 + c.d2, n: c.ansN, d: c.ansD });
   }
   if (Math.random() < 0.55) {
     const mk = pick([u5G2AddSame, u5G2SubSame, u5G2AddDiff, u5G2SubDiff, u5G2WholeSub]);
     const c = mk();
-    const opts = c.choices.map(o => ({ h: fracify(o.txt), ok: o.txt === c.correct, txt: o.txt }));
+    const opts = c.choices.map(o => ({ h: fracify(o.txt), ok: o.txt === c.correct, txt: o.txt, why: (c.wrongs.find(w => w.txt === o.txt) || {}).why || '' }));
     const w0 = c.wrongs && c.wrongs[0];
     const line = u5G2SolveLine(c);
     const sol = solStep('① 식', `${fracify(c.expr)} = ?`) + solStep('② 풀이 과정', fracify(line)) + `<div class="sol-vis"><div style="display:flex;gap:12px;align-items:center;justify-content:center;font-size:30px;font-weight:900;">${fracify(c.expr)} = <span style="color:#15803d;">${fracify(c.correct)}</span></div><div class="cap">1통이 가득 차면 받아올림, 모자라면 받아내림!</div></div>` + `<div class="sol-why">💡 대분수 합·차: 분수 부분끼리 계산 → 가득 차면 1통 포장(받아올림), 모자라면 1통 뜯어 빌리기(받아내림)!</div>` + `<div class="sol-trap">🚨 실수 포인트: ${fracify(w0 ? w0.why : '통분·받아올림·받아내림을 꼭 확인해요!')}</div>` + `<div class="sol-final">정답: ${fracify(c.correct)}</div>`;
-    return dqMake(5, `🔥 ${fracify(c.expr)} = ?`, opts, sol);
+    return dqMake(5, `🔥 ${fracify(c.expr)} = ?<br><b>가장 간단한 수</b>로 나타내세요.`, opts, sol);
   }
   const triples = [[1, 2, 1, 3, 1, 6], [1, 2, 1, 4, 1, 4], [1, 3, 1, 6, 1, 2], [1, 2, 1, 4, 1, 8], [1, 3, 1, 3, 1, 6], [2, 5, 1, 5, 1, 5], [1, 2, 1, 5, 1, 10], [1, 4, 1, 8, 1, 8], [1, 3, 1, 4, 1, 12]];
   const t = pick(triples);
@@ -11524,9 +11629,11 @@ function derbyU5Gen(hard) {
   const A = fr.map(f => f[0] * (L / f[1])); const C = A[0] + A[1] + A[2];
   const red = u5ReduceFrac(C, L);
   const opts = derbyFracOpts({ n: red.n, d: red.d }, [{ n: C, d: L }, { n: fr[0][0] + fr[1][0] + fr[2][0], d: fr[0][1] + fr[1][1] + fr[2][1] }, { n: red.n + 1, d: red.d }]);
+  opts.forEach(o => { const t = o.txt.split('/'); if (t[1] === '1') { o.h = t[0]; o.txt = t[0]; } }); /* 1/1 → 1 */
+  const redH = cls => red.d === 1 ? String(red.n) : fracHTML(red.n, red.d, cls);
   const exprHtml = fr.map(f => fracHTML(f[0], f[1], 'md')).join(' + ');
-  const sol = solStep('① 세 분수의 공통 분모', `공통 분모 = ${L} (세 분모의 최소공배수)`) + solStep('② 통분', fr.map((f, i) => `${fracHTML(f[0], f[1], 'sm')} = ${fracHTML(A[i], L, 'sm')}`).join(' · ')) + solStep('③ 계산', `${fracHTML(A[0], L, 'sm')} + ${fracHTML(A[1], L, 'sm')} + ${fracHTML(A[2], L, 'sm')} = ${fracHTML(C, L, 'sm')}${red.g > 1 ? ` = ${fracHTML(red.n, red.d, 'sm')} (÷${red.g} 약분)` : ''}`) + `<div class="sol-why">💡 세 분수도 <b>통분</b>만 하면 똑같이 분자끼리 더해요! 세 분모의 최소공배수를 공통 분모로!</div>` + `<div class="sol-trap">🚨 실수 포인트: 두 분수씩 순서대로 더해도 같은 답! 분모끼리 더하면 절대 안 돼요.</div>` + `<div class="sol-final">정답: ${fracHTML(red.n, red.d, 'md')}</div>`;
-  return dqMake(5, `🔥 세 분수의 덧셈 맛보기! ${exprHtml} = ?`, opts, sol);
+  const sol = solStep('① 세 분수의 공통 분모', `공통 분모 = ${L} (세 분모의 최소공배수)`) + solStep('② 통분', fr.map((f, i) => `${fracHTML(f[0], f[1], 'sm')} = ${fracHTML(A[i], L, 'sm')}`).join(' · ')) + solStep('③ 계산', `${fracHTML(A[0], L, 'sm')} + ${fracHTML(A[1], L, 'sm')} + ${fracHTML(A[2], L, 'sm')} = ${fracHTML(C, L, 'sm')}${red.g > 1 ? ` = ${redH('sm')} (÷${red.g} 약분)` : ''}`) + `<div class="sol-why">💡 세 분수도 <b>통분</b>만 하면 똑같이 분자끼리 더해요! 세 분모의 최소공배수를 공통 분모로!</div>` + `<div class="sol-trap">🚨 실수 포인트: 두 분수씩 순서대로 더해도 같은 답! 분모끼리 더하면 절대 안 돼요.</div>` + `<div class="sol-final">정답: ${redH('md')}</div>`;
+  return dqMake(5, `🔥 세 분수의 덧셈 맛보기! ${exprHtml} = ?<br><b>가장 간단한 수</b>로 나타내세요.`, opts, sol, '', { kind: 'fadd', op: '+', L: L, parts: A, sumN: fr[0][0] + fr[1][0] + fr[2][0], sumD: fr[0][1] + fr[1][1] + fr[2][1], n: red.n, d: red.d });
 }
 
 /* ---------- U6 ---------- */
@@ -11535,14 +11642,14 @@ function u6DerbyShapeSol(p) {
   if (p.shape === 'para') {
     h += solStep('① 공식', '평행사변형 = 밑변 × 높이');
     if (p.slant) h += solStep('② 진짜 높이', `${p.slant} cm는 기울어진 빗변(높이 아님!) → 수직 높이 ${p.h} cm${josa(p.h, '을/를')} 사용`);
-    h += solStep('③ 계산', `${p.b} × ${p.h} = <b>${p.ans} cm²</b>`);
+    h += solStep((p.slant || p.obtuse) ? '③ 계산' : '② 계산', `${p.b} × ${p.h} = <b>${p.ans} cm²</b>`);
     h += `<div class="sol-why">💡 왼쪽 삼각형을 잘라 오른쪽에 붙이면 직사각형 → 넓이 = 밑변 × 높이!</div>`;
     h += `<div class="sol-trap">🚨 실수 포인트: ${p.slant ? `기울어진 변 ${p.slant} cm는 높이가 아니에요! ` : ''}높이는 밑변과 수직(∟)인 거리!</div>`;
   } else if (p.shape === 'tri') {
     h += solStep('① 공식', '삼각형 = (밑변 × 높이) ÷ 2');
     if (p.obtuse) h += solStep('② 바깥 높이', '둔각삼각형은 높이가 삼각형 바깥! 밑변 연장선에 수직(∟)으로 내린 거리가 높이');
     else if (p.slant) h += solStep('② 진짜 높이', `${p.slant} cm는 기울어진 빗변(높이 아님!) → 수직 높이 ${p.h} cm${josa(p.h, '을/를')} 사용`);
-    h += solStep('③ 계산', `(${p.b} × ${p.h}) ÷ 2 = ${p.b * p.h} ÷ 2 = <b>${p.ans} cm²</b>`);
+    h += solStep((p.slant || p.obtuse) ? '③ 계산' : '② 계산', `(${p.b} × ${p.h}) ÷ 2 = ${p.b * p.h} ÷ 2 = <b>${p.ans} cm²</b>`);
     h += `<div class="sol-vis">${u6GhostSVG('tri', p)}<div class="cap">💡 왜 ÷ 2? 똑같은 삼각형 2개를 180° 돌려 붙이면 평행사변형(${p.b} × ${p.h} = ${p.b * p.h}) → 삼각형 1개는 그 절반!</div></div>`;
     h += `<div class="sol-why">💡 왜 ÷ 2? 삼각형 2개를 180° 돌려 붙이면 평행사변형이 돼요. 삼각형 1개는 정확히 그 절반!</div>`;
     h += `<div class="sol-trap">🚨 실수 포인트: (밑변 × 높이)만 계산하고 ÷ 2를 빼먹지 않게 조심!</div>`;
@@ -11555,7 +11662,7 @@ function u6DerbyShapeSol(p) {
   } else {
     h += solStep('① 공식', '사다리꼴 = (윗변 + 아랫변) × 높이 ÷ 2');
     if (p.slant) h += solStep('② 진짜 높이', `${p.slant} cm는 기울어진 옆변(높이 아님!) → 수직 높이 ${p.h} cm${josa(p.h, '을/를')} 사용`);
-    h += solStep('③ 계산', `(${p.a} + ${p.b}) × ${p.h} ÷ 2 = ${p.a + p.b} × ${p.h} ÷ 2 = <b>${p.ans} cm²</b>`);
+    h += solStep((p.slant || p.obtuse) ? '③ 계산' : '② 계산', `(${p.a} + ${p.b}) × ${p.h} ÷ 2 = ${p.a + p.b} × ${p.h} ÷ 2 = <b>${p.ans} cm²</b>`);
     h += `<div class="sol-vis">${u6GhostSVG('trap', p)}<div class="cap">💡 왜 ÷ 2? 180° 돌려 붙이면 밑변 = 윗변 + 아랫변(${p.a + p.b})인 평행사변형 → 사다리꼴 1개는 그 절반!</div></div>`;
     h += `<div class="sol-why">💡 왜 ÷ 2? 똑같은 사다리꼴 2개를 180° 돌려 붙이면 평행사변형 → 사다리꼴 1개는 정확히 그 절반!</div>`;
     h += `<div class="sol-trap">🚨 실수 포인트: 윗변과 아랫변을 더한 뒤 곱하고 ÷ 2까지!</div>`;
@@ -11575,25 +11682,25 @@ function derbyU6Gen(hard) {
     if (kind === 'rect') {
       const ask = pick(['per', 'area']); let w = rand(2, 9), h = rand(2, 9); if (w === h) h = (h % 9) + 1;
       const p = makeU6G1Problem(ask, w, h);
-      const opts = p.choices.map(v => ({ h: `${v} ${p.unit}`, ok: v === p.ans, txt: `${v} ${p.unit}` }));
+      const opts = p.choices.map(v => ({ h: `${v} ${p.unit}`, ok: v === p.ans, txt: `${v} ${p.unit}`, why: (v !== p.ans && (p.wrongs.find(w => w.v === v) || {}).why) || '' }));
       const sol = solStep('① 공식', ask === 'per' ? '직사각형 둘레 = (가로 + 세로) × 2' : '직사각형 넓이 = 가로 × 세로') + solStep('② 계산', p.solveText) + `<div class="sol-why">💡 ${ask === 'per' ? '둘레는 네 변을 다 더한 길이(cm)!' : '넓이는 가로 × 세로 = 1 cm² 칸의 수(cm²)!'}</div>` + `<div class="sol-trap">🚨 실수 포인트: ${ask === 'per' ? `${p.w * p.h}는 넓이! 둘레는 (가로 + 세로) × 2` : `${(p.w + p.h) * 2}는 둘레! 넓이는 가로 × 세로`}</div>` + `<div class="sol-final">정답: ${p.ans} ${p.unit}</div>`;
       return dqMake(6, `가로 ${w} cm, 세로 ${h} cm인 ${w === h ? '정사각형' : '직사각형'}의 ${p.label}는 몇 ${p.unit}?`, opts, sol, u6ShapeSVG(p, 'derby'));
     }
     if (kind === 'regpoly') {
       const p = makeU6G1RegPoly();
-      const opts = p.choices.map(v => ({ h: `${v} cm`, ok: v === p.ans, txt: `${v} cm` }));
+      const opts = p.choices.map(v => ({ h: `${v} cm`, ok: v === p.ans, txt: `${v} cm`, why: (v !== p.ans && (p.wrongs.find(w => w.v === v) || {}).why) || '' }));
       const nm = p.n === 3 ? '정삼각형' : p.n === 5 ? '정오각형' : '정육각형';
       const sol = solStep('① 정다각형의 성질', `${nm}은 모든 변이 같은 길이 → 한 변 ${p.side} cm, 변 ${p.n}개`) + solStep('② 계산', `한 변 × 변의 수 = ${p.side} × ${p.n} = <b>${p.ans} cm</b>`) + `<div class="sol-why">💡 정다각형의 둘레 = 한 변 × 변의 수!</div>` + `<div class="sol-trap">🚨 실수 포인트: 한 변 + 변의 수(${p.side + p.n})가 아니라 곱하기!</div>` + `<div class="sol-final">정답: ${p.ans} cm</div>`;
       return dqMake(6, `한 변이 ${p.side} cm인 ${nm}의 둘레는 몇 cm?`, opts, sol, u6ShapeSVG(p, 'derby'));
     }
     const p = kind === 'para' ? makeU6G2Para() : kind === 'tri' ? makeU6G2Tri(false) : kind === 'rhom' ? makeU6G2Rhom() : makeU6G2Trap();
-    const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²` }));
+    const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²`, why: (v !== p.ans && (p.wrongs.find(w => w.v === v) || {}).why) || '' }));
     return dqMake(6, u6DerbyShapeQ(p), opts, u6DerbyShapeSol(p), u6ShapeSVG(p, 'derby'));
   }
   const kind = pick(['unitconv', 'slantPara', 'obtuseTri', 'sameArea']);
   if (kind === 'unitconv') {
     const p = makeU6G1UnitConv();
-    const opts = p.choices.map(v => ({ h: `${Number(v).toLocaleString()} ${p.unit}`, ok: v === p.ans, txt: `${Number(v).toLocaleString()} ${p.unit}` }));
+    const opts = p.choices.map(v => ({ h: `${Number(v).toLocaleString()} ${p.unit}`, ok: v === p.ans, txt: `${Number(v).toLocaleString()} ${p.unit}`, why: (v !== p.ans && (p.wrongs.find(w => w.v === v) || {}).why) || '' }));
     const isM = p.mode === 'm2';
     const sol = solStep('① 길이 단위', isM ? '1 m = 100 cm' : '1 km = 1,000 m') + solStep('② 넓이 단위', isM ? '1 m² = 100 cm × 100 cm = 10,000 cm²' : '1 km² = 1,000 m × 1,000 m = 1,000,000 m²') + solStep('③ 계산', isM ? `${p.k} m² = ${p.k} × 10,000 = <b>${p.ans} cm²</b>` : `${p.k} km² = ${p.k} × 1,000,000 = <b>${p.ans} m²</b>`) + `<div class="sol-vis">${u6AreaConvSVG(p.mode)}</div>` + `<div class="sol-why">💡 가로 100칸 × 세로 100칸 = 10,000칸! 1 m² = 10,000 cm², 1 km² = 1,000,000 m²!</div>` + `<div class="sol-trap">🚨 실수 포인트: 길이 단위는 ×100이지만 넓이 단위는 ×100 ×100 = ×10,000이에요!</div>` + `<div class="sol-final">정답: ${p.ans} ${p.unit}</div>`;
     return dqMake(6, '🔥 ' + p.qText, opts, sol);
@@ -11601,16 +11708,16 @@ function derbyU6Gen(hard) {
   if (kind === 'slantPara') {
     let p = makeU6G2Para(); let tries = 0; while (!p.slant && tries++ < 40) p = makeU6G2Para();
     if (!p.slant) { p.o = 3; p.h = 4; p.slant = 5; p.ans = p.b * p.h; }
-    const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²` }));
+    const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²`, why: (v !== p.ans && (p.wrongs.find(w => w.v === v) || {}).why) || '' }));
     return dqMake(6, '🔥 ' + u6DerbyShapeQ(p), opts, u6DerbyShapeSol(p), u6ShapeSVG(p, 'derby'));
   }
   if (kind === 'obtuseTri') {
     const p = makeU6G2Tri(true);
-    const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²` }));
+    const opts = p.choices.map(v => ({ h: `${v} cm²`, ok: v === p.ans, txt: `${v} cm²`, why: (v !== p.ans && (p.wrongs.find(w => w.v === v) || {}).why) || '' }));
     return dqMake(6, '🔥 ' + u6DerbyShapeQ(p) + ' (높이는 삼각형 바깥!)', opts, u6DerbyShapeSol(p), u6ShapeSVG(p, 'derby'));
   }
   const p = makeU6G2Same();
-  const opts = p.choices.map(v => ({ h: String(v), ok: v === p.ans, txt: String(v) }));
+  const opts = p.choices.map(v => ({ h: String(v), ok: v === p.ans, txt: String(v), why: (v !== p.ans && (p.wrongs.find(w => w.v === v) || {}).why) || '' }));
   const ans = p.b * p.h / 2;
   const sol = solStep('① 밑변과 높이', `A: 밑변 ${p.b} cm, 높이 ${p.h} cm · B: 밑변 ${p.b} cm, 높이 ${p.h} cm`) + solStep('② 각각 계산', `A = (${p.b} × ${p.h}) ÷ 2 = ${ans} cm² · B = (${p.b} × ${p.h}) ÷ 2 = ${ans} cm²`) + `<div class="sol-vis">${u6SameAreaGameSVG(p.b, p.h)}</div>` + `<div class="sol-why">💡 밑변과 높이가 같으면 꼭짓점이 어디에 있든(모양이 달라도) 넓이는 항상 같아요!</div>` + `<div class="sol-trap">🚨 실수 포인트: 모양이 다르면 넓이도 다르다고 생각하기 쉬워요. 공식은 밑변과 높이만 봐요!</div>` + `<div class="sol-final">정답: 같다 (둘 다 ${ans} cm²)</div>`;
   return dqMake(6, '🔥 ' + p.qText, opts, sol, u6ShapeSVG(p, 'derby'));
@@ -11717,6 +11824,8 @@ function startDerbyRound() {
 }
 function loadDerbyPitch() {
   const q = Derby.problems[Derby.idx]; if (!q) return;
+  if (window.EaglesDiag) q.q = window.EaglesDiag.fixJosa(q.q);
+  q._pick = null;
   Derby.cur = q; Derby.locked = false;
   $('#derby-unit-tag').textContent = `${q.unit}단원 · ${derbyUnitTitle(q.unit)}`;
   $('#derby-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
@@ -11733,6 +11842,7 @@ function onDerbyPick(i, btn) {
   if (!Derby.active || currentScreen !== 'derby' || Derby.phase !== 'play' || Derby.locked) return;
   const q = Derby.cur; if (!q) return;
   const o = q.opts[i]; if (!o) return;
+  q._pick = i;
   Derby.locked = true;
   Derby.pitches++;
   const opts = Array.from(document.querySelectorAll('#derby-opts .derby-opt'));
@@ -11765,7 +11875,7 @@ function onDerbyPick(i, btn) {
     $('#derby-streak').classList.toggle('flame', Derby.streak >= 3);
     if (V54) V54.showDistance(dEl, dist, hit ? hit.bonus : 0, kind); else { dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false; }
     hint.className = 'derby-hint good';
-    hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Derby.streak >= 3 ? ' 🔥 불꽃 방망이!' : ''}`;
+    hint.innerHTML = `<span>정답! <b>${q.ansHtml}</b>${Derby.streak >= 3 ? ' 🔥 불꽃 방망이!' : ''}</span>`;
   } else {
     Derby.misses++; Derby.streak = 0;
     SFX.wrong(); FX.wrong(btn, { badge: '아웃!' });
@@ -11775,8 +11885,9 @@ function onDerbyPick(i, btn) {
     oc.textContent = '아웃!'; oc.hidden = false; oc.classList.remove('big', 'derby-flame-light');
     dEl.hidden = true;
     hint.className = 'derby-hint warn';
-    hint.innerHTML = `아쉽! 정답은 <b>${q.ansHtml}</b> — 💡 자세한 풀이 보기로 확인해 보자!`;
+    hint.innerHTML = `<span>아쉽! 정답은 <b>${q.ansHtml}</b> — 🔍 자세한 풀이에서 <b>내가 고른 답</b>을 확인해 보자!</span>`;
     markSolAttention('#derby-sol-btn');
+    phoneAutoSolution(function () { SolutionPop.showHTML(window.EaglesDiag.solution(q)); });
   }
   updateDerbyHud();
   const nb = $('#derby-next'); nb.hidden = false; nb.textContent = Derby.idx + 1 >= Derby.problems.length ? '결과 보기 ▶' : '다음 공 ▶';
@@ -11825,7 +11936,7 @@ function initDerby() {
   $('#derby-start-btn').addEventListener('click', () => { SFX.swoosh(); startDerbyRound(); });
   $('#derby-units-btn').addEventListener('click', () => { SFX.swoosh(); showDerbySetup(); });
   $('#derby-next').addEventListener('click', nextDerbyPitch);
-  $('#derby-sol-btn').addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Derby.cur ? Derby.cur.sol : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
+  $('#derby-sol-btn').addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Derby.cur ? window.EaglesDiag.solution(Derby.cur) : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
 }
 
 /* ---------- debug hooks for v5 features ---------- */
@@ -14332,7 +14443,7 @@ return QRCode;
       sol += solStep('② 구하는 수 + ' + c, `어떤 수에 ${c}를 더하면 ${a}와 ${b} <b>둘 다</b>로 나누어떨어져요 → ${a}와 ${b}의 공배수!`);
       sol += solStep('③ 최소공배수', `${a}와 ${b}의 최소공배수 = <b>${L}</b> → ${L} − ${c} = <b>${N}</b>`);
       sol += solStep('④ 확인', `${N} ÷ ${a} = ${Math.floor(N / a)} ··· ${N % a} ✓ · ${N} ÷ ${b} = ${Math.floor(N / b)} ··· ${N % b} ✓`);
-      sol += `<div class="sol-why">💡 나머지가 서로 다르면 \"몇 개가 부족한지\"로 바꿔 생각해요! += 최소공배수의 배수 − 부족한 수.</div>`;
+      sol += `<div class="sol-why">💡 나머지가 서로 다르면 \"몇 개가 부족한지\"로 바꿔 생각해요! 구하는 수 = 최소공배수 − 부족한 수.</div>`;
       sol += `<div class="sol-trap">🚨 실수 포인트: ${a}×${b} = ${a * b}는 최소공배수가 아닐 수 있어요! 꼭 <b>최소공배수 ${L}</b>를 찾아요.</div>`;
       sol += `<div class="sol-final">정답: ${N}</div>`;
       return dqNum(2, qq, N, wrong, sol, '', { kind: 'u2lcmRem', a, b, rA, rB, c, L, N });
@@ -14357,8 +14468,8 @@ return QRCode;
       const qq = `2단계 숨은 규칙! 🔥<br>표에서 규칙을 찾아 <b>□가 ${x4}일 때 △</b>는 얼마일까요?${deepTableHTML(xs, ys)}`;
       const wrong = [x4 * a, ans + a, ans - a, ans + (sign === '+' ? b : -b), ys[ys.length - 1] + a, x4 + a];
       let sol = solStep('① □가 1 커질 때 △는?', `□가 ${xs[0]}→${xs[1]}로 ${xs[1] - xs[0]} 커지면 △는 ${ys[0]}→${ys[1]}로 ${ys[1] - ys[0]} 커져요 → □의 ${xs[1] - xs[0]}배만큼 △가 커지니 <b>×${a}</b> 규칙!`);
-      sol += solStep('② 숨은 더하기·빼기 찾기', `□ = ${xs[0]}일 때 ${xs[0]} × ${a} = ${xs[0] * a}, 실제 △ = ${ys[0]} → ${sign === '+' ? `${ys[0] - xs[0] * a}를 더해요` : `${xs[0] * a - ys[0]}를 빼요`} → 규칙: <b>□ × ${a} ${sign} ${b} = △</b>`);
-      sol += solStep('③ 계산', `${x4} × ${a} ${sign} ${b} = ${x4 * a} ${sign} ${b} = <b>${ans}</b>`);
+      sol += solStep('② 숨은 더하기·빼기 찾기', `□ = ${xs[0]}일 때 ${xs[0]} × ${a} = ${xs[0] * a}, 실제 △ = ${ys[0]} → ${sign === '+' ? `${ys[0] - xs[0] * a}를 더해요` : `${xs[0] * a - ys[0]}를 빼요`} → 규칙: <b>□ × ${a} ${sign === '-' ? '−' : sign} ${b} = △</b>`);
+      sol += solStep('③ 계산', `${x4} × ${a} ${sign === '-' ? '−' : sign} ${b} = ${x4 * a} ${sign === '-' ? '−' : sign} ${b} = <b>${ans}</b>`);
       sol += `<div class="sol-why">💡 대응표에서 □가 1 커질 때 △가 ${a}씩 커지면 곱하기 ${a}, 그다음 더하거나 빼는 수를 찾아요!</div>`;
       sol += `<div class="sol-trap">🚨 실수 포인트: △의 가로 차이(+${a})만 따라가면 함정! 꼭 ${sign === '+' ? `더하기 ${b}` : `빼기 ${b}`}까지 두 단계를 적용해요.</div>`;
       sol += `<div class="sol-final">정답: ${ans}</div>`;
@@ -14370,9 +14481,9 @@ return QRCode;
     const qq = `2단계 숨은 규칙 (거꾸로)! 🔥<br>표의 규칙을 찾아 <b>△가 ${y4}일 때 □</b>는 얼마일까요?${deepTableHTML(xs, ys)}`;
     const wrong = [y4 * a, y4 - a, y4 + a, xr + 1, xr - 1];
     let sol = solStep('① □가 1 커질 때 △는?', `□가 ${xs[0]}→${xs[1]}로 커질 때 △는 ${ys[0]}→${ys[1]} → <b>×${a}</b> 규칙!`);
-    sol += solStep('② 숨은 더하기·빼기 찾기', `규칙: <b>□ × ${a} ${sign} ${b} = △</b>`);
+    sol += solStep('② 숨은 더하기·빼기 찾기', `규칙: <b>□ × ${a} ${sign === '-' ? '−' : sign} ${b} = △</b>`);
     sol += solStep('③ 거꾸로 계산', sign === '+' ? `□ × ${a} = ${y4} − ${b} = ${y4 - b} → □ = ${y4 - b} ÷ ${a} = <b>${xr}</b>` : `□ × ${a} = ${y4} + ${b} = ${y4 + b} → □ = ${y4 + b} ÷ ${a} = <b>${xr}</b>`);
-    sol += solStep('④ 확인', `${xr} × ${a} ${sign} ${b} = ${y4} ✓`);
+    sol += solStep('④ 확인', `${xr} × ${a} ${sign === '-' ? '−' : sign} ${b} = ${y4} ✓`);
     sol += `<div class="sol-why">💡 양쪽에 같은 일을 해서 △에서 □로 거꾸로 돌아가요!</div>`;
     sol += `<div class="sol-trap">🚨 실수 포인트: 거꾸로 계산할 때 기호를 반대로! 더했으면 빼고, 곱했으면 나눠요.</div>`;
     sol += `<div class="sol-final">정답: ${xr}</div>`;
@@ -14416,7 +14527,7 @@ return QRCode;
       sol += solStep('③ 원래 분수', `${fracHTML(`${n}×${k}`, `${d}×${k}`, 'md')} = ${fracHTML(N, D, 'md')}`);
       sol += solStep('④ 확인', `${fracHTML(N, D, 'md')}를 공약수 ${k}${josa(k, '으로/로')} 약분하면 ${fracHTML(n, d, 'md')} ✓`);
       sol += `<div class="sol-why">💡 약분 전 분수는 기약분수의 분자·분모에 <b>같은 수(□)</b>를 곱한 모양! 합(또는 차) 조건으로 □를 구해요.</div>`;
-      sol += `<div class="sol-trap">🚨 실수 포인트: 합 ${total}을 그냥 ${n}:${d}로 나누지 말고, <b>(${n}+${d})</b> 또는 <b>(${d}−${n})</b>으로 나눠야 □가 나와요!</div>`;
+      sol += `<div class="sol-trap">🚨 실수 포인트: ${isSum ? '합' : '차'} ${total}을 ${n}이나 ${d}로 나누지 말고, <b>${isSum ? `(${n}+${d})` : `(${d}−${n})`}</b>로 나눠야 □가 나와요!</div>`;
       sol += `<div class="sol-final">정답: ${fracHTML(N, D, 'md')}</div>`;
       const obj = dqMake(4, qq, opts, sol);
       obj.meta = { kind: isSum ? 'u4sum' : 'u4diff', n, d, k, N, D, total, answer: ansTxt };
@@ -14916,6 +15027,8 @@ return QRCode;
         Tournament.problems[Tournament.idx] = eq; q = eq;
       }
     }
+    if (window.EaglesDiag) q.q = window.EaglesDiag.fixJosa(q.q);
+    q._pick = null;
     Tournament.cur = q; Tournament.locked = false;
     const qt = q._tier || tourneyTier();
     const lbq = $('#tourney-league-badge'); if (lbq) { lbq.textContent = (q._boss ? '👹 ' : '') + tierBadgeText(qt); lbq.classList.toggle('mlb', qt !== 'easy'); lbq.classList.toggle('story', qt === 'story'); }
@@ -14938,6 +15051,7 @@ return QRCode;
     if (!Tournament.active || currentScreen !== 'tournament' || Tournament.phase !== 'play' || Tournament.locked) return;
     const q = Tournament.cur; if (!q) return;
     const o = q.opts[i]; if (!o) return;
+    q._pick = i;
     Tournament.locked = true; Tournament.pitches++;
     const tier = q._tier || tourneyTier(); const statTier = tierKeyForStat(tier);
     const v54Tier = tier === 'story' ? 'easy' : tier;
@@ -14962,7 +15076,7 @@ return QRCode;
       oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer');
       if (V54) V54.showDistance(dEl, dist, hit.bonus, kind); else { dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false; }
       hint.className = 'derby-hint good';
-      hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Tournament.streak >= 3 ? ' 🔥 콤보 보너스!' : ''}${q._boss ? ' 👹 보스 구종 격파!' : ''}`;
+      hint.innerHTML = `<span>정답! <b>${q.ansHtml}</b>${Tournament.streak >= 3 ? ' 🔥 콤보 보너스!' : ''}${q._boss ? ' 👹 보스 구종 격파!' : ''}</span>`;
     } else {
       Tournament.opp++; Tournament.streak = 0;
       SFX.wrong(); FX.wrong(btn, { badge: '아웃!' });
@@ -14972,8 +15086,9 @@ return QRCode;
       oc.textContent = '아웃!'; oc.hidden = false; oc.classList.remove('big');
       dEl.hidden = true;
       hint.className = 'derby-hint warn';
-      hint.innerHTML = `아쉽! 정답은 <b>${q.ansHtml}</b> — 💡 자세한 풀이 보기로 확인해 보자!`;
+      hint.innerHTML = `<span>아쉽! 정답은 <b>${q.ansHtml}</b> — 🔍 자세한 풀이에서 <b>내가 고른 답</b>을 확인해 보자!</span>`;
       markSolAttention('#tourney-sol-btn');
+      phoneAutoSolution(function () { SolutionPop.showHTML(window.EaglesDiag.solution(q)); });
     }
     updateTourneyHud();
     const nb = $('#tourney-next'); nb.hidden = false; nb.textContent = Tournament.idx + 1 >= Tournament.problems.length ? '결과 보기 ▶' : '다음 문제 ▶';
@@ -15216,6 +15331,8 @@ return QRCode;
       if (!q) q = genQ(Weak.unit, Weak.diff);
     }
     if (!q) return;
+    if (window.EaglesDiag) q.q = window.EaglesDiag.fixJosa(q.q);
+    q._pick = null;
     Weak.cur = q; Weak.locked = false;
     $('#weak-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#weak-opts');
@@ -15237,6 +15354,7 @@ return QRCode;
     if (!Weak.active || currentScreen !== 'weak' || Weak.phase !== 'play' || Weak.locked) return;
     const q = Weak.cur; if (!q) return;
     const o = q.opts[i]; if (!o) return;
+    q._pick = i;
     Weak.locked = true; Weak.pitches++;
     const statTier = weakTierForStat();
     const v54Tier = weakV54Tier();
@@ -15264,9 +15382,9 @@ return QRCode;
       oc.textContent = label; oc.hidden = false; oc.classList.toggle('big', kind === 'homer');
       if (V54) V54.showDistance(dEl, dist, hit.bonus, kind); else { dEl.textContent = `비거리 ${dist}m`; dEl.hidden = false; }
       hint.className = 'derby-hint good';
-      if (isRevFinal) hint.innerHTML = `🔁 복수 성공! 설욕 홈런! <b>${q.ansHtml}</b> — 완벽한 복수다! 🎉`;
-      else if (revStage === 'warmup') { if (Weak.revenge) Weak.revenge.stage = 'final'; hint.innerHTML = `정답! 몸풀기 성공 <b>${q.ansHtml}</b> — 이제 원래 난이도로 설욕 홈런 가자! 🔥`; }
-      else hint.innerHTML = `정답! <b>${q.ansHtml}</b>${Weak.streak >= 3 ? ' 🔥 콤보 보너스!' : ' — 계속 가자!'}`;
+      if (isRevFinal) hint.innerHTML = `<span>🔁 복수 성공! 설욕 홈런! <b>${q.ansHtml}</b> — 완벽한 복수다! 🎉</span>`;
+      else if (revStage === 'warmup') { if (Weak.revenge) Weak.revenge.stage = 'final'; hint.innerHTML = `<span>정답! 몸풀기 성공 <b>${q.ansHtml}</b> — 이제 원래 난이도로 설욕 홈런 가자! 🔥</span>`; }
+      else hint.innerHTML = `<span>정답! <b>${q.ansHtml}</b>${Weak.streak >= 3 ? ' 🔥 콤보 보너스!' : ' — 계속 가자!'}</span>`;
       if (isRevFinal) Weak.revenge = null;
     } else {
       Weak.streak = 0;
@@ -15278,8 +15396,9 @@ return QRCode;
       oc.textContent = '아쉽! 다음엔 쾅!'; oc.hidden = false; oc.classList.remove('big');
       dEl.hidden = true;
       hint.className = 'derby-hint warn';
-      hint.innerHTML = `아쉽! 정답은 <b>${q.ansHtml}</b> — 💡 자세한 풀이 보기로 이해하고 바로 다음 공!`;
+      hint.innerHTML = `<span>아쉽! 정답은 <b>${q.ansHtml}</b> — 🔍 자세한 풀이에서 <b>내가 고른 답</b>을 보고 다음 공!</span>`;
       markSolAttention('#weak-sol-btn');
+      phoneAutoSolution(function () { SolutionPop.showHTML(window.EaglesDiag.solution(q)); });
     }
     updateWeakHud();
     const nb = $('#weak-next'); nb.hidden = false; nb.textContent = '다음 공 ▶';
@@ -15334,8 +15453,8 @@ return QRCode;
       return _solAns.call(this);
     };
     SolDock.buildHTML = function () {
-      if (currentScreen === 'tournament') { const q = Tournament.cur; return q ? q.sol : ''; }
-      if (currentScreen === 'weak') { const q = Weak.cur; return q ? q.sol : ''; }
+      if (currentScreen === 'tournament') { const q = Tournament.cur; return q ? window.EaglesDiag.solution(q) : ''; }
+      if (currentScreen === 'weak') { const q = Weak.cur; return q ? window.EaglesDiag.solution(q) : ''; }
       return _solBuild.call(this);
     };
     /* v5.3.3 — scratchpad live-question detection + per-question key for new screens */
@@ -15644,7 +15763,7 @@ return QRCode;
     const schk = document.getElementById('tourney-story-check');
     if (schk) schk.addEventListener('change', () => { Tournament.story = !!schk.checked; SFX.swoosh(); renderTourneySetup(''); });
     const tnext = document.getElementById('tourney-next'); if (tnext) tnext.addEventListener('click', nextTourneyQuestion);
-    const tsol = document.getElementById('tourney-sol-btn'); if (tsol) tsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Tournament.cur ? Tournament.cur.sol : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
+    const tsol = document.getElementById('tourney-sol-btn'); if (tsol) tsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Tournament.cur ? window.EaglesDiag.solution(Tournament.cur) : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
     /* weak */
     const wback = document.getElementById('weak-back'); if (wback) wback.addEventListener('click', () => { SFX.swoosh(); exitWeak(); });
     const wmute = document.getElementById('weak-mute'); if (wmute) wmute.addEventListener('click', toggleMute);
@@ -15653,7 +15772,7 @@ return QRCode;
     const wcgo = document.getElementById('weak-concept-go'); if (wcgo) wcgo.addEventListener('click', () => { SFX.swoosh(); startWeakPractice(); });
     const wnext = document.getElementById('weak-next'); if (wnext) wnext.addEventListener('click', nextWeakPitch);
     const wstop = document.getElementById('weak-stop-btn'); if (wstop) wstop.addEventListener('click', () => { SFX.swoosh(); stopWeakPractice(); });
-    const wsol = document.getElementById('weak-sol-btn'); if (wsol) wsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Weak.cur ? Weak.cur.sol : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
+    const wsol = document.getElementById('weak-sol-btn'); if (wsol) wsol.addEventListener('click', () => { SFX.swoosh(); SolutionPop.showHTML(Weak.cur ? window.EaglesDiag.solution(Weak.cur) : '<div class="sol-why">문제를 불러오는 중이에요.</div>'); });
   }
 
   /* ============================================================
@@ -15804,6 +15923,7 @@ return QRCode;
         copy: function () { return copySaveCode(); }
       },
       openWeak: openWeak, openTournament: openTournament, show: showScreen,
+      openDerby: function () { if (typeof openDerby === 'function') openDerby(); },
       refreshHero: refreshCareerHero,
       /* v5.4 hooks */
       genQ: genQ, genEasedQ: genEasedQ, quickWeak: quickWeak, startRevengeFlow: startRevengeFlow, switchToMlb: switchToMlb,
@@ -18548,6 +18668,385 @@ return QRCode;
   if (window.__eagles) {
     window.__eagles.story = { gen: gen, genTemplate: genTemplate, templates: STORY_TEMPLATE_IDS.slice(), count: STORY_TEMPLATE_IDS.length };
   }
+})();
+
+/* ============================================================
+   v5.8 — 🔍 "내가 고른 답" 오답 진단 (더비 · 토너먼트 · 약점 보완 공용)
+   EaglesDiag.card(q, pickIdx) → 풀이 맨 위에 붙는 카드 HTML
+   EaglesDiag.fixJosa(html)    → 숫자 뒤 조사(은/는, 이/가, 을/를, 와/과, 으로/로) 교정
+   원칙: 계산으로 확인되는 사실만 말하고, 원인을 모르면 추측하지 않아요.
+   ============================================================ */
+(function () {
+  'use strict';
+  const BAT = '013678', RIEUL = '178';
+  const PAIR = { '은': '은는', '는': '은는', '이': '이가', '가': '이가', '을': '을를', '를': '을를', '과': '과와', '와': '과와' };
+  function part(d, j) {
+    const b = BAT.indexOf(d) >= 0;
+    if (PAIR[j]) return PAIR[j][b ? 0 : 1];
+    if (j === '으로' || j === '로') return (b && RIEUL.indexOf(d) < 0) ? '으로' : '로';
+    if (j === '이에요' || j === '예요') return b ? '이에요' : '예요';
+    if (j === '이야' || j === '야') return b ? '이야' : '야';
+    if (j === '이어야' || j === '여야') return b ? '이어야' : '여야';
+    return b ? '이었어요' : '였어요';
+  }
+  function fixJosa(html) {
+    return String(html == null ? '' : html)
+    /* 세로 분수 뒤 조사: "4분의 3" → 분자를 마지막에 읽음 */
+    .replace(/(<span class="num">)(\d+)(<\/span><span class="mid"><\/span><span class="den">[^<]*<\/span><\/span>(?:<\/span>)?(?:<\/b>)?)(은|는|이|가|을|를|과|와|으로|로)(?=[\s,.!?<)·—]|$)/g, function (m, a, n, z, j) { return a + n + z + part(n.slice(-1), j); })
+    .replace(/(cm|km|m)²(은|이|을|과|으로)(?=[\s,.!?<)·—]|$)/g, function (m, u, j) { return u + '²' + ({ '은': '는', '이': '가', '을': '를', '과': '와', '으로': '로' })[j]; })
+    .replace(/(\d)(<\/b>)?(은|는|이|가|을|를|과|와|으로|로|이에요|예요|이었어요|였어요|이야|야|이어야|여야)(?=[\s,.!?<)·—]|$)/g, function (m, d, tag, j, off, str) {
+      let k = off; while (k > 0 && /[\d,.]/.test(str[k - 1])) k--;
+      let last = d;
+      if (str[k - 1] === '/') { last = str[k - 2]; if (!/\d/.test(last || '')) return m; } /* "3/4"도 분자를 마지막에 읽음 */
+      return d + (tag || '') + part(last, j);
+    });
+  }
+  /* 분수는 "2/3", 대분수는 "1 2/3" 형태의 글자로 바꿔 읽기 */
+  function plain(html) {
+    const el = document.createElement('div'); el.innerHTML = String(html == null ? '' : html);
+    el.querySelectorAll('svg').forEach(x => x.remove());
+    el.querySelectorAll('.frac').forEach(f => {
+      const n = f.querySelector('.num'), d = f.querySelector('.den');
+      if (n && d) f.replaceWith(document.createTextNode(' ' + n.textContent.trim() + '/' + d.textContent.trim() + ' '));
+    });
+    el.querySelectorAll('br,td,th,div,tr,.r4-seq>*').forEach(x => x.after(document.createTextNode(' ')));
+    return el.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function nums(t) { return (String(t).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []).map(Number); }
+  function toFrac(t) {
+    const s = String(t).trim(); let m = s.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)/);
+    if (m) return { w: Number(m[1] || 0), n: Number(m[2]), d: Number(m[3]), N: Number(m[1] || 0) * Number(m[3]) + Number(m[2]) };
+    m = s.match(/^(\d+)(?![\d.\/])/); return m ? { w: Number(m[1]), n: 0, d: 1, N: Number(m[1]) } : null;
+  }
+  function gcd(a, b) { while (b) { const t = a % b; a = b; b = t; } return a; }
+  const r2 = x => Math.round(x * 100) / 100;
+  const C = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const POLY = { '삼각형': 3, '사각형': 4, '오각형': 5, '육각형': 6, '칠각형': 7, '팔각형': 8, '구각형': 9, '십각형': 10 };
+  const polyN = t => { const m = String(t).match(/(\d+)각형/); if (m) return Number(m[1]); for (const k in POLY) if (t.indexOf(k) >= 0) return POLY[k]; return 0; };
+  /* 표에서 v와 일치하는 첫 설명 */
+  function hit(v, list) { for (const x of list) if (x[0] === v) return x[1]; return ''; }
+  function out(s, t) { return s ? { s: s, t: t || '' } : null; }
+
+  /* ---------- 공통 규칙 ---------- */
+  function qr(x, y, a, b, uX, uY) {
+    if (y >= b) return out(`남은 ${y}${uY}로 ${b}${uY}짜리 묶음을 하나 더 만들 수 있어. 나머지는 ${b}보다 작아야 해.`, `한 묶음 더 만들면 몇 ${uY || '개'}가 남을까?`);
+    const S = x * b + y;
+    return out(`거꾸로 확인해 보자. ${x} × ${b} + ${y} = ${C(S)}! 원래 수 ${C(a)}보다 ${C(Math.abs(a - S))}만큼 ${S > a ? '커' : '작아'}.`, `${b} × □가 ${C(a)}를 넘지 않는 가장 큰 □부터 찾아봐!`);
+  }
+  function linear(v, a, d, n, u, ans) {
+    const s = hit(v, [
+      [a + n * d, `${d}씩 ${n}번 늘렸구나! 첫째에서 ${n}째까지는 ${n - 1}번만 늘어나.`],
+      [ans - d, `${d}씩 늘리는 걸 한 번 빼먹었어.`],
+      [a * n, `${a}에 ${n}을 곱했구나! ${a}씩 늘어나는 게 아니라 ${d}씩 늘어나.`]
+    ]) || `${C(v)}이 되려면 처음 ${C(a)}에서 ${C(Math.abs(v - a))}만큼 변해야 해. 그런데 ${d}씩 ${n - 1}번이면 ${C(d * (n - 1))}만큼이야.`;
+    return out(s, `${a} + ${d} × ${n - 1}을 계산해 봐!`);
+  }
+  function angle(v, given, total, name) {
+    const s = given.reduce((p, c) => p + c, 0);
+    let msg = '';
+    if (v === s) msg = `주어진 각을 더하기만 했어. 이제 ${total}°에서 빼야 해!`;
+    else if (given.length === 2 && (v === total - given[0] || v === total - given[1])) msg = `${total}°에서 각을 하나만 뺐구나! 두 각을 모두 빼야 해.`;
+    else msg = `${name}의 각을 다 더해 보자. ${given.join(' + ')} + ${v} = ${s + v}°! ${total}°가 아니야.`;
+    return out(msg, `${total} − ${s}를 계산해 봐!`);
+  }
+  /* 분수: 답과 비교해 확실히 보이는 차이만 */
+  let curD = 0; /* 문제에 나온 분모 */
+  function fracDiff(o, ans, minus) {
+    const a = toFrac(o.txt), b = toFrac(ans); if (!a || !b) return null;
+    const d = b.d > 1 ? b.d : (curD || a.d);
+    if (a.d === 2 * d && d > 1) return out(`분모가 ${a.d}이 됐어! 조각의 크기는 그대로니까 분모는 ${d} 그대로야.`, `분자끼리만 ${minus ? '빼' : '더해'} 봐!`);
+    if (a.d !== d && a.d > 1 && d > 1) return null;
+    const D = Math.max(a.d, d), df = a.N * (D / a.d) - b.N * (D / b.d);
+    if (df !== 0 && df % D === 0) return out(`분수 부분은 맞았어! 자연수 부분이 ${Math.abs(df / D)}만큼 ${df > 0 ? '커' : '작아'}.`, minus ? '자연수 부분만 다시 확인해 봐! 받아내림을 했다면 1을 더 빼야 해.' : '자연수 부분만 다시 확인해 봐! 받아올림을 했다면 1을 더해야 해.');
+    if (Math.abs(df) === 1) return out(`아주 가까워! ${D}조각 중 딱 1조각만큼 ${df > 0 ? '커' : '작아'}.`, '분자끼리 계산한 부분만 다시 해 봐!');
+    return out(`정답보다 ${D}조각 중 ${Math.abs(df)}조각만큼 ${df > 0 ? '커' : '작아'}.`, '분모는 그대로 두고, 분자끼리 다시 계산해 봐!');
+  }
+  function decDiff(v, ans, minus) {
+    const df = r2(v - ans), ad = Math.abs(df);
+    const pl = ad === 1 ? '일의 자리' : ad === 0.1 ? '소수 첫째 자리' : ad === 0.01 ? '소수 둘째 자리' : '';
+    if (pl) return out(`거의 다 왔어! ${pl}에서 1만큼 ${df > 0 ? '커' : '작아'}.`, `${pl}만 다시 계산해 봐! ${minus ? '받아내림' : '받아올림'}이 있었는지도 확인해!`);
+    return out(`정답보다 ${ad}만큼 ${df > 0 ? '커' : '작아'}.`, '소수점을 세로로 줄 맞춰 쓰고 다시 계산해 봐!');
+  }
+
+  /* ---------- 문제 종류별 진단: (고른 수 v, 문제의 수 N, 보기 o, 문제 q, 글 T, 정답 A) ---------- */
+  const R = {
+    /* === 5-1 루키·프로 === */
+    expr(v, N, o, q, T, A) {
+      const m = q.meta, st = m.steps[0], f = `${st.a} ${st.op} ${st.b}`;
+      if (m.l2r && v === m.l2r.v) return out(`앞에서부터 차례로 계산했구나! ${m.l2r.path.join(', ')}가 돼.`, `${m.paren ? '괄호와 ' : ''}× ÷를 먼저! 가장 먼저 계산할 곳은 ${f}야.`);
+      if (m.noParen != null && v === m.noParen) return out('괄호가 없는 것처럼 계산했구나! 괄호 안을 가장 먼저 해야 해.', `먼저 ${f}부터 계산해 봐!`);
+      if (m.trap != null && v === m.trap) return out('뒤쪽을 먼저 계산했구나! × ÷끼리, + −끼리는 순위가 같아서 왼쪽부터 해야 해.', `먼저 ${f}부터 계산해 봐!`);
+      return out(`정답과 ${Math.abs(v - A)}만큼 차이 나.`, `순서대로 다시 해 보자. 먼저 ${f}는 얼마일까?`);
+    },
+    divisor(v, N, o, q) { const n = q.meta.n; return out(`${n} ÷ ${v} = ${n / v}, 남는 게 없으니 ${v}는 ${n}의 약수야.`, '이 문제는 약수가 <b>아닌</b> 수를 찾아야 해! 나누었을 때 나머지가 생기는 수는?'); },
+    gcd(v, N, o, q) {
+      const { a, b } = q.meta, x = a % v, y = b % v, w = q.meta.word;
+      if (!x && !y) return out(`${v}도 두 수를 모두 나누는 공약수가 맞아! 그런데 더 큰 공약수가 있어.`, '공약수 중에서 가장 큰 수를 찾아봐!');
+      const bad = x ? a : b;
+      return out(w ? `${v}명에게 나눠 보자. ${bad} ÷ ${v} = ${Math.floor(bad / v)} ··· ${bad % v}! 남거나 모자라서 똑같이 나눌 수 없어.`
+        : `${bad} ÷ ${v} = ${Math.floor(bad / v)} ··· ${bad % v}! 나머지가 생겨서 ${v}는 ${bad}의 약수가 아니야.`, `${a}와 ${b}를 <b>둘 다</b> 나누어떨어지게 하는 가장 큰 수를 찾아봐!`);
+    },
+    lcm(v, N, o, q) {
+      const { a, b } = q.meta, x = v % a, y = v % b, w = q.meta.word;
+      if (!x && !y) return out(w ? `${v}분 후에도 함께 출발해. 그런데 그 전에 먼저 만나는 때가 있어!` : `${v}도 공배수가 맞아! 그런데 더 작은 공배수가 있어.`, '공배수 중에서 가장 작은 수를 찾아봐!');
+      const bad = x ? a : b;
+      return out(`${v} ÷ ${bad} = ${Math.floor(v / bad)} ··· ${v % bad}! ${v}는 ${bad}의 배수가 아니야.`, `${a}의 배수이면서 ${b}의 배수도 되는 가장 작은 수를 찾아봐!`);
+    },
+    gcdRule(v, N, o, q) { const g = q.meta.g; return out(`최대공약수는 ${g}! ${g} ÷ ${v} = ${g / v}, 남는 게 없으니 ${v}는 ${g}의 약수야.`, '이 문제는 약수가 <b>아닌</b> 수를 찾아야 해!'); },
+    lcmRule(v, N, o, q) { const L = q.meta.L; return out(`최소공배수는 ${L}! ${v} ÷ ${L} = ${Math.floor(v / L)} ··· ${v % L}, 나머지가 생겨서 ${L}의 배수가 아니야.`, `${L}, ${L * 2}, ${L * 3}, … 중에 있는 수를 찾아봐!`); },
+    rule1(v, N, o, q, T, A) {
+      const { op, n, x } = q.meta;
+      return out(`규칙은 □ ${op} ${n} = △야. □에 ${x}을 넣으면 ${v}는 나오지 않아. ${Math.abs(v - A)}만큼 ${v > A ? '커' : '작아'}.`, `${x} ${op} ${n}은 얼마일까?`);
+    },
+    rule2(v, N, o, q) {
+      const { a, op, b, x } = q.meta;
+      if (v === x * a) return out(`${x} × ${a} = ${x * a}까지 잘했어! 마지막에 ${b}를 ${op === '+' ? '더하는' : '빼는'} 걸 빼먹었어.`, `${x * a} ${op} ${b}는?`);
+      if (v === (op === '+' ? x * a + 2 * b : x * a - 2 * b)) return out(`${b}를 한 번 더 ${op === '+' ? '더했' : '뺐'}어. 딱 한 번만 하면 돼!`, `${x} × ${a} ${op} ${b}를 차례로 계산해 봐!`);
+      return out(`□에 ${x}을 넣으면 ${v}는 나오지 않아.`, `먼저 ${x} × ${a}는? 그다음 ${b}를 ${op === '+' ? '더해' : '빼'} 봐!`);
+    },
+    ruleRev(v, N, o, q) {
+      const { op, rop, n, y } = q.meta, z = { '+': y + n, '−': y - n, '×': y * n, '÷': y / n }[op], w = { '+': v + n, '−': v - n, '×': v * n, '÷': r2(v / n) }[op];
+      if (v === z) return out(`${y} ${op} ${n}을 했구나! □를 찾을 때는 거꾸로 ${rop}를 써야 해.`, `${y} ${rop} ${n}은?`);
+      return out(`□에 ${v}를 넣어 보자. ${v} ${op} ${n} = ${w}! △는 ${y}여야 해.`, `${y} ${rop} ${n}은?`);
+    },
+    reduce(v, N, o, q) {
+      const m = q.meta, f = toFrac(o.txt); if (!f) return null;
+      const g = gcd(f.n, f.d);
+      if (f.n * m.rd === m.rn * f.d) return out(`${m.n}/${m.d}와 크기는 같아! 그런데 분자와 분모를 ${g}로 더 나눌 수 있어.`, `${f.n} ÷ ${g}와 ${f.d} ÷ ${g}를 해 봐!`);
+      return out(`${m.n}/${m.d}와 크기가 달라졌어! 분자와 분모를 <b>같은 수</b>로 나눠야 크기가 그대로야.`, `${m.n}과 ${m.d}를 둘 다 ${gcd(m.n, m.d)}로 나눠 봐!`);
+    },
+    cmp(v, N, o, q) {
+      const l = q.meta.list, L = q.meta.L, s = l.map(x => `${x.t} → ${L}칸 중 ${x.v}칸`).join(', ');
+      if (o.txt === '=') return out(`같은 크기의 칸으로 바꿔 보면 ${s}! 칸 수가 달라서 같지 않아.`, '색칠한 칸이 더 많은 쪽은?');
+      return out(`같은 크기의 칸으로 바꿔 보면 ${s}!`, `네가 고른 ${o.txt}보다 칸이 더 많은 수가 있어. 어느 것일까?`);
+    },
+    commonDen(v, N, o, q) { const { a, b } = q.meta, bad = v % a ? a : b; return out(`${v} ÷ ${bad} = ${Math.floor(v / bad)} ··· ${v % bad}! ${v}는 ${bad}의 배수가 아니라서 공통 분모가 될 수 없어.`, `${a}의 배수이면서 ${b}의 배수인 수를 찾아봐!`); },
+    fadd(v, N, o, q) {
+      const c = q.meta, f = toFrac(o.txt), plus = c.op !== '−'; if (!f) return null;
+      const pieces = c.parts.join(plus ? '칸 + ' : '칸 − ') + '칸';
+      if (plus && !f.w && f.n === c.sumN && f.d === c.sumD) return out('분자끼리, 분모끼리 더했구나! 조각의 크기가 다르면 그냥 더할 수 없어.', `${c.L}칸으로 똑같이 나누면 ${pieces}은?`);
+      if (f.N * c.d === c.n * f.d) return out('계산은 맞았어! 그런데 더 간단히 나타낼 수 있어.', c.d === 1 ? `${f.n}/${f.d}은 분자와 분모가 같아. 얼마와 같을까?` : `분자와 분모를 ${gcd(f.n, f.d)}로 나눠 봐!`);
+      return out(`통분하면 모두 ${c.L}칸짜리 분수가 돼. ${o.txt}는 정답과 크기가 달라.`, `${c.L}칸 중에서 ${pieces}은?`);
+    },
+
+    /* === 5-1 레전드 심화 === */
+    u1parens(v, N, o, q) {
+      const m = q.meta, w = m.want === 'max' ? '큰' : '작은';
+      if (m.values.indexOf(v) >= 0) return out(`${v}도 괄호를 넣어 만들 수 있는 값이야! 그런데 더 ${w} 값이 있어.`, '괄호를 다른 자리에 넣어 봐!');
+      return out(`괄호를 어디에 넣어도 ${v}는 나오지 않아.`, '괄호 자리 5가지를 하나씩 계산해 봐!');
+    },
+    u1reverse(v, N, o, q) {
+      const { form, a, b, c } = q.meta;
+      const w = form === 'mulAdd' ? v * a + b : form === 'subMul' ? (v - b) * a : (v + b) * a;
+      const half = form === 'mulAdd' ? c - b : c / a;
+      if (v === half) return out(`한 단계만 되돌렸어. ${v}는 ${form === 'mulAdd' ? `□ × ${a}` : form === 'subMul' ? `□ − ${b}` : `□ + ${b}`}의 값이야!`, `□만 남도록 한 번 더 되돌려 봐!`);
+      if (w < 0) return out(`□에 ${v}를 넣으면 ${v}에서 ${b}를 뺄 수 없어.`, '계산한 순서를 거꾸로 되돌려 봐!');
+      return out(`□에 ${v}를 넣으면 결과가 ${w}! ${c}가 되어야 해.`, '계산한 순서를 거꾸로 되돌려 봐!');
+    },
+    u2gcdRem(v, N, o, q) {
+      const { A, r, B, short } = q.meta, A1 = A - r, B1 = B + short;
+      if (A1 % v === 0 && B1 % v === 0) return out(`${v}개씩이면 ${v <= r || v <= short ? '남거나 부족한 수가 조건과 맞지 않아' : '더 많이 담을 수 있어'}.`, `${A1}과 ${B1}의 최대공약수를 찾아봐!`);
+      const s = A % v !== r ? `사탕 ${A}개를 ${v}개씩 담으면 ${A % v}개가 남아. ${r}개가 남아야 해!` : `초콜릿 ${B}개를 ${v}개씩 담으면 ${(v - B % v) % v}개가 부족해. ${short}개가 부족해야 해!`;
+      return out(s, `남은 건 빼고, 부족한 건 더해 봐. ${A1}과 ${B1}의 최대공약수는?`);
+    },
+    u2lcmRem(v, N, o, q) {
+      const { a, b, rA, rB, c, L } = q.meta;
+      if (v === L) return out(`최소공배수 ${L}까지 잘 찾았어! 그런데 ${L}은 ${a}로 나누면 나머지가 0이야.`, `${L}에서 부족한 수 ${c}를 빼 봐!`);
+      const s = v % a !== rA ? `${v} ÷ ${a}의 나머지는 ${v % a}! ${rA}가 남아야 해.` : v % b !== rB ? `${v} ÷ ${b}의 나머지는 ${v % b}! ${rB}가 남아야 해.` : `${v}도 조건에 맞아! 그런데 더 작은 수가 있어.`;
+      return out(s, `둘 다 ${c}가 부족해. 공배수에서 ${c}를 빼면 어떨까?`);
+    },
+    u3two(v, N, o, q) { const m = q.meta; return R.rule2(v, N, o, { meta: { a: m.a, op: m.sign === '+' ? '+' : '−', b: m.b, x: m.x4 } }); },
+    u3twoRev(v, N, o, q) { const m = q.meta, s = m.sign === '+' ? '+' : '−', w = m.sign === '+' ? v * m.a + m.b : v * m.a - m.b; return out(`□에 ${v}를 넣어 보자. ${v} × ${m.a} ${s} ${m.b} = ${w}! △는 ${m.y4}여야 해.`, `먼저 ${m.y4}${m.sign === '+' ? '에서 ' + m.b + '를 빼' : '에 ' + m.b + '를 더하'}고, ${m.a}로 나눠 봐!`.replace('더하고', '더하고')); },
+    u4sum(v, N, o, q) { return R._orig(o, q.meta, true); },
+    u4diff(v, N, o, q) { return R._orig(o, q.meta, false); },
+    _orig(o, m, sum) {
+      const f = toFrac(o.txt), t = sum ? f.n + f.d : f.d - f.n, same = f.n * m.d === m.n * f.d;
+      const s = same ? `약분하면 ${m.n}/${m.d}이 되는 건 맞아! 그런데 ${sum ? `분자와 분모의 합이 ${t}` : `분모에서 분자를 빼면 ${t}`}이야. ${m.total}이어야 해!` : `${f.n}/${f.d}은 약분해도 ${m.n}/${m.d}이 되지 않아.`;
+      return out(s, `분자와 분모에 같은 수를 곱해 보자. ${sum ? `(${m.n} + ${m.d})` : `(${m.d} − ${m.n})`} × □ = ${m.total}!`);
+    },
+    u5card(v, N, o, q) {
+      const m = q.meta, t = o.txt;
+      if (t === `${m.mx.n}/${m.mx.d}`) return out('가장 큰 분수까지 잘 만들었어! 이제 가장 작은 분수를 빼야 해.', `${m.mx.n}/${m.mx.d} − ${m.mn.n}/${m.mn.d}은?`);
+      if (t === `${m.mn.n}/${m.mn.d}`) return out('가장 작은 분수까지 잘 만들었어! 이제 가장 큰 분수에서 빼야 해.', `${m.mx.n}/${m.mx.d} − ${m.mn.n}/${m.mn.d}은?`);
+      return out(`가장 큰 분수는 ${m.mx.n}/${m.mx.d}, 가장 작은 분수는 ${m.mn.n}/${m.mn.d}이야. 둘의 차는 ${t}이 아니야.`, '두 분수를 통분해서 분자끼리 빼 봐!');
+    },
+    u5blank(v, N, o, q) {
+      const m = q.meta, n = m.a + v, d = m.a * v, g = gcd(n, d);
+      return out(`□에 ${v}를 넣어 보자. 1/${m.a} + 1/${v} = ${n / g}/${d / g}! ${m.N}/${m.D}이 되어야 해.`, `${m.N}/${m.D} − 1/${m.a}을 먼저 계산해 봐!`);
+    },
+    u6cut(v, N, o, q) {
+      const { W, H, w, h } = q.meta;
+      return out(hit(v, [[W * H, '그건 큰 직사각형 전체의 넓이야! 하얀 부분은 색칠하지 않았어.'], [w * h, '그건 하얀 직사각형의 넓이야! 색칠한 부분은 그 바깥이야.'],
+        [(W - w) * (H - h), `가로끼리, 세로끼리 빼서 곱했구나! 그러면 ${W - w} × ${H - h}짜리 작은 직사각형 넓이가 돼.`], [W * H + w * h, '두 넓이를 더했구나! 하얀 부분은 빼야 해.']]) || `큰 직사각형은 ${W * H} cm², 하얀 부분은 ${w * h} cm²야. 둘의 차는 ${v}가 아니야.`, `${W * H} − ${w * h}는?`);
+    },
+    u6cross(v, N, o, q) {
+      const { n, g } = q.meta;
+      return out(hit(v, [[n * n, '그건 잔디밭 전체의 넓이야! 길만 구해야 해.'], [n * g * 2, `가운데 ${g * g} cm²를 두 번 세었구나! 두 길이 겹치는 곳이야.`], [n * g, '그건 길 하나만의 넓이야! 길이 가로와 세로로 2개 있어.']])
+        || `길 하나는 ${n} × ${g} = ${n * g} cm²야. 두 길이 겹치는 곳도 있어.`, `${n * g} + ${n * g}에서 겹치는 ${g * g}를 한 번 빼 봐!`);
+    },
+    u6same(v, N, o, q, T, A) { const { b, h } = q.meta; return out(v === b * h ? '÷ 2를 빼먹었어! 그건 삼각형 2개를 붙인 넓이야.' : `두 삼각형은 밑변도 ${b} cm, 높이도 ${h} cm로 똑같아. 그러면 넓이도 똑같아야 해.`, `(${b} × ${h}) ÷ 2는?`); },
+
+    /* === 4학년 복습 1단원 === */
+    u1mul(v, N) {
+      const a = N[0], b = N[1], t = Math.floor(b / 10), u = b % 10, A = a * b;
+      return out(hit(v, [[a * (t + u), `${b}의 ${t}은 ${t}이 아니라 ${t * 10}이야! 십의 자리라서 ${a} × ${t * 10}을 해야 해.`], [a * t * 10 + u, `${a} × ${t * 10}까지는 맞았어! 그런데 ${u}만 더했네. ${a} × ${u}를 더해야 해.`], [A + a, `${a}를 한 번 더 더했어.`], [A - a, `${a}를 한 번 덜 더했어.`],
+        [A + 100, '백의 자리 숫자가 1만큼 커. 받아올림을 확인해 봐.'], [A - 100, '백의 자리 숫자가 1만큼 작아. 받아올림한 1을 빼먹지 않았을까?']]) || `정답과 ${C(Math.abs(v - A))}만큼 차이 나.`, `${a} × ${t * 10}과 ${a} × ${u}를 따로 구해서 더해 봐!`);
+    },
+    u1divqr(v, N, o) { const p = nums(o.txt); return qr(p[0], p[1], N[0], N[1], '', ''); },
+    u1real(v, N, o) { const p = nums(o.txt); return qr(p[0], p[1], N[0], N[1], '봉지', '개'); },
+    u1deeWrongDiv(v, N, o) { const p = nums(o.txt), n = N[1] * N[2] + N[3]; const r = qr(p[0], p[1], n, N[0], '', ''); return out(p[0] === N[2] && p[1] === N[3] ? `그건 ${N[1]}로 잘못 나눈 결과야! 먼저 어떤 수를 찾아야 해.` : `어떤 수는 ${N[1]} × ${N[2]} + ${N[3]} = ${n}이야. ` + r.s, `${n} ÷ ${N[0]}을 해 봐!`); },
+    u1check(v, N) {
+      const b = N[0], k = N[1], r = N[2];
+      return out(hit(v, [[k * b, `${k} × ${b}까지 잘했어! 나머지 ${r}을 더하는 걸 빼먹었어.`], [k + b + r, '모두 더했구나! 몫과 나누는 수는 곱해야 해.'], [k * b - r, `나머지 ${r}을 뺐구나! 나머지는 더해야 해.`], [k * b + b, `나머지 대신 ${b}를 더했어.`]])
+        || `${C(v)}을 ${b}로 나누면 몫 ${Math.floor(v / b)}, 나머지 ${v % b}야. 문제와 달라!`, `${k * b} + ${r}은?`);
+    },
+    u1pack(v, N) {
+      const c = N[0], n = N[1];
+      return out(hit(v, [[c + n, '두 수를 더했구나! 똑같은 상자가 여러 개니까 곱해야 해.'], [c * n + c, `상자를 하나 더 셌어. 상자는 ${n}개야.`], [c * n - c, `상자를 하나 덜 셌어. 상자는 ${n}개야.`], [c * n * 10, '자리가 하나 밀렸어. 10배로 커졌어!'], [c * n / 10, '자리가 하나 밀렸어. 10분의 1로 작아졌어!']])
+        || `정답과 ${C(Math.abs(v - c * n))}만큼 차이 나.`, `${c} × ${n}을 다시 계산해 봐!`);
+    },
+    u1blank(v, N) { return out(`□에 ${C(v)}을 넣어 보자. ${C(v)} × ${N[0]} = ${C(v * N[0])}! ${C(N[1])}이 되어야 해.`, `거꾸로 ${C(N[1])} ÷ ${N[0]}을 해 봐!`); },
+    u1maxdiv(v, N) { const b = N[0], k = N[1], x = Math.floor(v / b); return out(x !== k ? `${v} ÷ ${b}의 몫은 ${x}야. 몫이 ${k}이어야 해!` : `${v} ÷ ${b}의 몫은 ${k}이 맞아! 그런데 더 큰 수도 있어.`, `나머지가 가장 클 때는 ${b - 1}! ${b} × ${k} + ${b - 1}은?`); },
+    u1scale(v, N) {
+      const b = N[1], P = N[2], k = N[4] / b;
+      return out(hit(v, [[P, `앞의 식과 답이 똑같아. ${b}가 ${N[4]}으로 ${k}배가 됐으니 답도 달라져야 해!`], [P + k, `${k}를 더했구나! ${k}배는 곱하는 거야.`]]) || `${C(v)}은 ${C(P)}의 ${k}배가 아니야.`, `${C(P)} × ${k}는?`);
+    },
+    u1maxrem(v, N) { const b = N[0]; return out(v >= b ? `${v}개가 남으면 ${b}개짜리 묶음을 하나 더 만들 수 있어! 나머지는 ${b}보다 작아야 해.` : `${v}도 나머지가 될 수 있어! 그런데 더 큰 나머지가 있어.`, `${b}보다 작은 수 중에서 가장 큰 수는?`); },
+    u1deepRemSum(v, N) { const b = N[0]; return out(v === b * (b + 1) / 2 ? `${b}까지 더했구나! ${b}는 나머지가 될 수 없어.` : `될 수 있는 나머지는 0부터 ${b - 1}까지야. 모두 더하면 ${v}가 아니야.`, `1부터 ${b - 1}까지 차례로 더해 봐!`); },
+    u1deepBothScale(v, N) {
+      const P = N[2], k1 = N[4], k2 = N[6];
+      return out(hit(v, [[P * k1 * k2 + P, `${C(P)}을 한 번 더 더했어.`], [P * (k1 + k2), `${k1}배와 ${k2}배를 더해서 ${k1 + k2}배를 했구나! 두 번 곱해야 해.`], [P * k1, `${k1}배만 했어. ${k2}배도 해야 해!`], [P * k2, `${k2}배만 했어. ${k1}배도 해야 해!`], [P + k1 + k2, '더했구나! 배는 곱하는 거야.']]) || `${C(v)}은 ${C(P)}의 ${k1 * k2}배가 아니야.`, `${C(P)} × ${k1} × ${k2}는?`);
+    },
+    u1deepRange(v, N) { const b = N[1]; return out(v === b - 1 ? '거의 맞았어! 나머지가 0일 때를 빼먹었어.' : `나머지는 0부터 ${b - 1}까지 될 수 있어. 모두 ${v}개가 아니야.`, `0, 1, … , ${b - 1}은 모두 몇 개일까?`); },
+
+    /* === 4학년 복습 2단원 === */
+    _seq(v, N, o, q, T) {
+      const s = T.slice(T.indexOf('구하세요') + 4).match(/\d+|□/g) || [], i = s.indexOf('□'); if (i < 1) return null;
+      const df = []; for (let k = 1; k < s.length; k++) if (s[k] !== '□' && s[k - 1] !== '□') df.push(Number(s[k]) - Number(s[k - 1]));
+      const p = Number(s[i - 1]), x = v - p, up = df.every(d => d > 0) ? '커졌' : '작아졌';
+      return { p: p, x: x, df: df, s: x === 0 ? `바로 앞의 수 ${p}와 똑같아. 규칙대로라면 달라져야 해!` : `${p} 다음에 ${v}이 오면 ${Math.abs(x)}만큼 ${x > 0 ? '커져' : '작아져'}. 앞에서는 ${df.map(Math.abs).join(', ')}만큼 ${up}어. 규칙이 이어지지 않아!` };
+    },
+    u2add(v, N, o, q, T) { const r = R._seq(v, N, o, q, T); if (!r) return null; const d = r.df[0]; return out(r.s, `${r.p} ${d > 0 ? '+' : '−'} ${Math.abs(d)}은?`); },
+    u2mul(v, N, o, q, T) { const r = R._seq(v, N, o, q, T); if (!r) return null; const k = N[1] / N[0]; return out(v === r.p + k ? `${k}를 더했구나! 이 규칙은 ${k}씩 곱하는 거야.` : `${r.p}에 ${k}를 곱해도 ${v}은 나오지 않아.`, `${C(r.p)} × ${k}는?`); },
+    u2two(v, N, o, q, T) { const r = R._seq(v, N, o, q, T); if (!r) return null; const c = N[1] - 2 * N[0]; return out(hit(v, [[r.p * 2, `× 2까지 잘했어! + ${c}를 빼먹었어.`], [r.p + c, `+ ${c}만 했어. 그 전에 × 2도 해야 해!`]]) || `${r.p}에 2를 곱하고 ${c}를 더해도 ${v}은 나오지 않아.`, `${r.p} × 2 + ${c}는?`); },
+    u2dbl(v, N, o, q, T) { const r = R._seq(v, N, o, q, T); return r ? out(r.s, '앞의 수에 2를 곱해 보고, 다음 수와 얼마나 차이 나는지 봐!') : null; },
+    u2sq(v, N, o, q, T) { const r = R._seq(v, N, o, q, T); return r ? out(r.s, '얼마씩 커지는지 차이를 적어 보면 다음 차이가 보여!') : null; },
+    u2diff(v, N, o, q, T) { return R.u2sq(v, N, o, q, T); },
+    u2inter(v, N, o, q, T) {
+      const s = (T.slice(T.indexOf('구하세요') + 4).match(/\d+|□/g) || []), i = s.indexOf('□'); if (i < 4) return null;
+      const a = Number(s[i - 4]), b = Number(s[i - 2]);
+      return out(`두 가지 규칙이 한 칸씩 번갈아 나와! □와 짝이 되는 수는 ${s.filter((x, k) => k < i && k % 2 === i % 2).join(', ')}이야. 그다음에 ${v}은 맞지 않아.`, `${b} + ${b - a}는?`);
+    },
+    u2shape(v, N, o, q, T, A) { return linear(v, N[0], N[1] - N[0], N[3], '개', A); },
+    u2shapeTbl(v, N, o, q, T, A) { const a = N[1], d = N[3] - N[1], n = N[6]; if (v === a * n) return out(`${a}개씩 ${n}번 곱했구나! 이어 붙이면 겹치는 성냥개비가 있어서 ${d}개씩만 늘어나.`, `${a} + ${d} × ${n - 1}을 계산해 봐!`); return linear(v, a, d, n, '개', A); },
+    u2firstOver(v, N) { const a = N[0], d = N[1] - N[0], t = N[4]; return out(v <= t ? `${v}은 ${t}보다 크지 않아.` : (v - a) % d ? `${v}은 이 수 배열에 나오지 않아. ${a}부터 ${d}씩 커져야 해!` : `${v}도 ${t}보다 커! 그런데 그보다 먼저 나오는 수가 있어.`, `${d}씩 더하면서 ${t}을 처음 넘는 수를 찾아봐!`); },
+    u2sum(v, N, o, q, T, A) { return out(v === A * 2 ? '두 배가 됐어! 앞뒤로 짝지어 더했다면 마지막에 ÷ 2를 해야 해.' : `모두 더한 값과 ${Math.abs(v - A)}만큼 차이 나.`, '맨 앞과 맨 뒤, 그다음 앞과 뒤를 짝지어 더해 봐!'); },
+    u2revTbl(v, N) { const k = N[5] - N[4], c = N[4] - k, y = N[8], w = v * k + c; return out(`□에 ${v}를 넣어 보자. ${v} × ${k} + ${c} = ${w}! △는 ${y}여야 해.`, `먼저 ${y}에서 ${c}를 빼고, ${k}로 나눠 봐!`); },
+
+    /* === 4학년 복습 3단원 === */
+    u3add(v, N, o, q, T, A, At) { const f = toFrac(o.txt), a = N[0], b = N[2]; if (f && f.d === N[1] && f.N === Math.abs(a - b)) return out('빼기를 했구나! 이 문제는 더하기야.', `${N[1]}조각 중 ${a}조각 + ${b}조각은?`); return fracDiff(o, At, false); },
+    u3sub(v, N, o, q, T, A, At) { const f = toFrac(o.txt); if (f && f.d === N[1] && f.N === N[0] + N[2]) return out('더하기를 했구나! 이 문제는 빼기야.', `${N[1]}조각 중 ${N[0]}조각 − ${N[2]}조각은?`); return fracDiff(o, At, true); },
+    u3oneminus(v, N, o, q, T, A, At) { const f = toFrac(o.txt); if (f && f.N === N[1] && f.d === N[2]) return out(`그건 빼는 수 ${N[1]}/${N[2]}이야! 1에서 빼고 남은 만큼을 찾아야 해.`, `1은 ${N[2]}/${N[2]}! ${N[2]} − ${N[1]}은?`); return fracDiff(o, At, true); },
+    u3addmixed(v, N, o, q, T, A, At) { return fracDiff(o, At, false); },
+    u3mixadd(v, N, o, q, T, A, At) { return fracDiff(o, At, false); },
+    u3mixsubborrow(v, N, o, q, T, A, At) { return fracDiff(o, At, true); },
+    u3mixsub(v, N, o, q, T, A, At) { return fracDiff(o, At, true); },
+    u3three(v, N, o, q, T, A, At) { const f = toFrac(o.txt); if (f && f.d === N[1] && f.N === N[0] + N[2] + N[4]) return out('모두 더했구나! 마지막은 빼기야.', '앞의 두 분수를 더하고, 마지막 분수를 빼 봐!'); return fracDiff(o, At, true); },
+    u3blank(v, N, o, q, T, A, At) { return fracDiff(o, At, true); },
+    u3blankMixed(v, N, o, q, T, A, At) { return fracDiff(o, At, true); },
+    u3borrowBlank(v, N) { const n = N[1], d = N[2]; return out(hit(v, [[n, `자연수에서 1을 빌려왔으니 분자가 커져야 해!`], [d, `빌려온 ${d}/${d}만 썼어. 원래 있던 ${n}도 더해야 해!`], [d - n, `뺐구나! 빌려온 ${d}에 원래 있던 ${n}을 더해야 해.`]]) || `빌려온 1은 ${d}/${d}! 여기에 ${n}/${d}을 더하면 분자가 ${v}이 되지 않아.`, `${d} + ${n}은?`); },
+
+    /* === 4학년 복습 4단원 === */
+    u4triMissing(v, N) { return angle(v, N.slice(1, 3), 180, '삼각형'); },
+    u4quadMissing(v, N) { return angle(v, N.slice(1, 4), 360, '사각형'); },
+    u4polyName(v, N, o, q, T) { const n = polyN(o.txt); return n ? out(`${o.txt}은 변이 ${n}개야. 문제의 도형은 변이 ${N[0]}개!`, `변이 ${N[0]}개인 도형의 이름은?`) : null; },
+    u4polySides(v, N, o, q, T, A) { return out(`변이 ${v}개인 도형은 다른 이름이야.`, `이름의 첫 글자를 봐! 삼은 3, 사는 4, 오는 5…`); },
+    u4isosVertex(v, N) { const x = N[0]; return out(v === 180 - x ? '그건 밑각 2개를 합친 크기야! 반으로 나눠야 해.' : v === x ? '그건 꼭지각이야! 크기가 같은 건 두 밑각이야.' : `세 각을 더해 보자. ${x} + ${v} + ${v} = ${r2(x + 2 * v)}°! 180°가 아니야.`, `(180 − ${x}) ÷ 2는?`); },
+    u4isosBase(v, N) { const y = N[0]; return out(hit(v, [[180 - y, '밑각을 하나만 뺐구나! 밑각은 2개야.'], [2 * y, '그건 밑각 2개를 더한 크기야! 180°에서 빼야 해.'], [y, '그건 밑각이야! 꼭지각을 구해야 해.']]) || `세 각을 더해 보자. ${y} + ${y} + ${v} = ${2 * y + v}°! 180°가 아니야.`, `180 − ${y} − ${y}는?`); },
+    u4isosSum(v, N) { return out(v === N[0] ? '그건 두 밑각의 합이야! 꼭지각을 구해야 해.' : `두 밑각의 합 ${N[0]}°에 ${v}°를 더하면 ${N[0] + v}°! 180°가 아니야.`, `180 − ${N[0]}은?`); },
+    u4paraNbr(v, N) { const x = N[0]; return out(v === x ? '그건 마주 보는 각의 크기야! 이웃한 각은 바로 옆에 있는 각이야.' : `이웃한 두 각을 더하면 180°여야 해. ${x} + ${v} = ${x + v}°야!`, `180 − ${x}는?`); },
+    u4paraOpp(v, N) { const x = N[0]; return out(v === 180 - x ? '그건 이웃한 각의 크기야! 마주 보는 각은 건너편에 있어.' : `평행사변형에서 마주 보는 각은 크기가 똑같아. ${v}°는 ${x}°와 달라!`, '건너편 각의 크기를 그대로 써 봐!'); },
+    u4polySum(v, N, o, q, T) { const n = polyN(T); if (!n) return null; return out(v === n * 180 ? `삼각형이 ${n}개라고 생각했구나! 한 꼭짓점에서 나누면 ${n - 2}개야.` : v % 180 === 0 ? `${v}°는 삼각형 ${v / 180}개의 각을 모은 크기야. 이 도형은 삼각형 ${n - 2}개로 나뉘어!` : `이 도형은 삼각형 ${n - 2}개로 나뉘어. 삼각형 하나는 180°야!`, `180 × ${n - 2}는?`); },
+    u4polyFromSum(v, N, o) { const n = polyN(o.txt); return n ? out(`${o.txt}은 삼각형 ${n - 2}개로 나뉘어서 각의 합이 ${C((n - 2) * 180)}°야. ${C(N[0])}°가 아니야!`, `${C(N[0])} ÷ 180을 하면 삼각형이 몇 개인지 알 수 있어!`) : null; },
+    u4diagVertex(v, N, o, q, T) { const n = polyN(T); return n ? out(hit(v, [[n, '자기 자신과 양옆 꼭짓점까지 모두 셌어!'], [n - 1, '양옆 꼭짓점으로 이으면 대각선이 아니라 변이야!'], [n - 2, `그건 나누어진 삼각형의 수야! 대각선은 하나 더 적어.`]]) || `꼭짓점 ${n}개 중에서 자기 자신과 양옆 2개로는 대각선을 그을 수 없어.`, `${n} − 3은?`) : null; },
+    u4totalDiag(v, N, o, q, T) { const n = polyN(T); return n ? out(hit(v, [[n - 3, '그건 한 꼭짓점에서 그은 대각선만 센 거야!'], [n * (n - 3), '대각선마다 두 번씩 셌어! 양쪽 끝에서 한 번씩 셌거든.'], [n * (n - 1) / 2, '변까지 함께 셌구나! 변은 대각선이 아니야.']]) || `한 꼭짓점에서 ${n - 3}개씩, 꼭짓점은 ${n}개야. 두 번씩 세는 것도 생각해야 해!`, `${n} × ${n - 3} ÷ 2는?`) : null; },
+    u4quadEqual(v) { return out(`네 각이 모두 ${v}°라면 ${v} × 4 = ${v * 4}°! 사각형은 360°여야 해.`, '360 ÷ 4는?'); },
+
+    /* === 4학년 복습 5단원 === */
+    u5addT(v, N, o, q, T, A) { const a = Math.round(N[0] * 10), b = Math.round(N[1] * 10); if (v === r2((a * 10 + b) / 100)) return out(`${a}와 ${b}를 소수점 뒤에 이어 붙였구나! 둘 다 0.1이 몇 개인지를 나타내는 수야.`, `0.1이 ${a}개, ${b}개면 모두 몇 개?`); return decDiff(v, A, false); },
+    u5subT(v, N, o, q, T, A) { return decDiff(v, A, true); },
+    u5hardAlign(v, N, o, q, T, A) { const b = N[1]; if (v === r2(N[0] + b / 10)) return out(`${b}를 ${r2(b / 10)}처럼 더했구나! ${b}의 ${Math.round(b * 10)}은 소수 첫째 자리 숫자야.`, `${b}을 ${b}0으로 바꿔 쓰고 줄을 맞춰 봐!`); return decDiff(v, A, false); },
+    u5hardCarry(v, N, o, q, T, A) { return decDiff(v, A, false); },
+    u5hardBorrow(v, N, o, q, T, A) { return decDiff(v, A, true); },
+    u5blank(v, N, o, q) { if (q.meta && q.meta.D) return R._u5frac(v, N, o, q); return out(`□에 ${v}를 넣어 보자. ${v} + ${N[0]} = ${r2(v + N[0])}! ${N[1]}이 되어야 해.`, `거꾸로 ${N[1]} − ${N[0]}을 해 봐!`); },
+    u5cmp(v, N, o, q, T, A) {
+      const big = T.indexOf('가장 큰') >= 0;
+      return out(`${v}보다 더 ${big ? '큰' : '작은'} 수가 있어! 자릿수를 맞춰 쓰면 ${v.toFixed(2)}와 ${A.toFixed(2)}이야.`, '소수 첫째 자리부터 차례로 비교해 봐!');
+    }
+  };
+  R.r_change = function (v, N) {
+    const m = N[0], p = N[1], n = N[2];
+    return out(hit(v, [[p * n, `그건 ${n}권의 물건값이야! 낸 돈에서 빼야 거스름돈이 나와.`], [m - p, `한 권 값만 뺐구나! 모두 ${n}권을 샀어.`], [p * n - p, `${n - 1}권의 값만 구했어. 거스름돈은 낸 돈에서 빼야 해.`]]) || `낸 돈 ${C(m)}원에서 물건값 ${C(p * n)}원을 빼면 ${C(v)}원이 아니야.`, `${C(m)} − ${C(p * n)}은?`);
+  };
+  R.r_price = function (v, N) {
+    const p = N[0], n = N[1];
+    return out(hit(v, [[p + n, '더했구나! 똑같은 값이 여러 번이니까 곱해야 해.'], [p * n - p, '하나를 덜 셌어!'], [p * n + p, '하나를 더 셌어!'], [p * n * 10, '자리가 하나 밀려서 10배로 커졌어!']]) || `정답과 ${C(Math.abs(v - p * n))}원 차이 나.`, `${C(p)} × ${n}을 다시 계산해 봐!`);
+  };
+  R.u1deepBigQ = function (v, N, o, q, T, A, At) {
+    const m = String(o.txt).replace(/,/g, '').match(/(\d+) ÷ (\d+)/), a = At.replace(/,/g, '').match(/(\d+) ÷ (\d+)/); if (!a) return null;
+    return out(m ? `${m[1]} ÷ ${m[2]}의 몫은 ${Math.floor(m[1] / m[2])}이야. 몫이 더 큰 식이 있어!` : '몫을 하나씩 구해 보면 서로 달라!', '식마다 몫을 적어 놓고 비교해 봐!');
+  };
+  R.u4quadRest = function (v, N) { const x = N[0]; return out(v === 360 ? '360°는 네 각을 모두 더한 크기야! 한 각을 빼야 해.' : `한 각 ${x}°와 ${v}°를 더하면 ${x + v}°! 네 각의 합은 360°여야 해.`, `360 − ${x}는?`); };
+  R.u5orderDiff = function (v, N, o, q, T, A) { return decDiff(v, A, true); };
+  R.u5deep3add = function (v, N, o, q, T, A) { return decDiff(v, A, false); };
+  R._u5frac = function (v, N, o, q) {
+    const m = q.meta, n = m.a + v, d = m.a * v, g = gcd(n, d);
+    return out(`□에 ${v}를 넣어 보자. 1/${m.a} + 1/${v} = ${n / g}/${d / g}! ${m.N}/${m.D}이 되어야 해.`, `${m.N}/${m.D} − 1/${m.a}을 먼저 계산해 봐!`);
+  };
+  /* 4학년 문장제: 문장 모양으로 같은 유형 찾기 */
+  function storyKind(T, N) {
+    if (/봉지에 .*씩 담으려고/.test(T)) return ['u1real', N];
+    if (/거스름돈은/.test(T) && N.length === 3) return ['r_change', N];
+    if (/를 샀습니다.*모두 얼마/.test(T) && N.length === 2) return ['r_price', N];
+    if (/깃발/.test(T)) return ['u4isosVertex', N];
+    if (/화단 모서리/.test(T)) return ['u4quadMissing', [360].concat(N)];
+    if (/빨대/.test(T)) return ['u4triMissing', [180].concat(N)];
+    if (/공연장의 1번째 줄/.test(T) || /타일을 1번째 모양/.test(T)) return ['u2shape', [N[1], N[3], N[5], N[6]]];
+    if (/첫날 .*저금했/.test(T)) return ['u2shape', [N[0], N[0] + N[1], 0, N[2]]];
+    if (/케이크|물통에 물이/.test(T)) return ['u3mixadd', N];
+    if (/리본이|주스 1병/.test(T)) return ['u3mixsub', N];
+    return null;
+  }
+  function diag(q, o) {
+    if (o.why) return { s: o.why, t: '' };
+    const T = plain(q.q), N = nums(T), At = String(q.ansText), A = nums(At)[0], v = nums(o.txt)[0];
+    let k = q.meta && q.meta.kind, use = N;
+    const cd = T.match(/\/(\d+)/); curD = cd ? Number(cd[1]) : 0;
+    if (k === 'story' && (!q.meta.tmpl || q.meta.tmpl[0] === 'r')) { const s = storyKind(T, N); if (s) { k = s[0]; use = s[1]; } }
+    if (!k || k[0] === '_' || !Object.prototype.hasOwnProperty.call(R, k)) return null;
+    let r = null; try { r = R[k](v, use, o, q, T, A, At); } catch (e) { r = null; }
+    return r && !/NaN|undefined|Infinity/.test(r.s + r.t) ? r : null;
+  }
+  function card(q, i) {
+    const o = q && q.opts && q.opts[i]; if (!o || o.ok) return '';
+    const d = diag(q, o);
+    const head = `<div class="sol-mine-h">🔍 내가 고른 답: <b>${o.h}</b></div>`;
+    if (d) return `<div class="sol-mine">${head}<div class="sol-mine-s">${frac(fixJosa(d.s))}</div>${d.t ? `<div class="sol-mine-t">👉 ${frac(fixJosa(d.t))}</div>` : ''}</div>`;
+    return `<div class="sol-mine">${head}<div class="sol-mine-s">정답과 어디서 달라졌는지 찾아보자!</div><div class="sol-mine-t">👉 아래 🚨 실수 포인트부터 읽고, 풀이 ①번부터 내 풀이와 비교해 봐!</div></div>`;
+  }
+  /* 글자 분수 → 세로 분수 */
+  function frac(s) { return typeof window.__fracify === 'function' ? window.__fracify(s) : s; }
+  function solution(q) {
+    if (!q) return '';
+    const c = q._pick != null ? card(q, q._pick) : '';
+    let body = String(q.sol || '<div class="sol-why">풀이를 준비하고 있어요.</div>');
+    if (c && !diag(q, q.opts[q._pick])) { /* 진단이 없으면 실수 포인트를 맨 위로 */
+      const el = document.createElement('div'); el.innerHTML = body; const t = el.querySelector('.sol-trap');
+      if (t) { el.insertBefore(t, el.firstChild); body = el.innerHTML; }
+    }
+    return c + fixJosa(body);
+  }
+  window.EaglesDiag = { card: card, diag: diag, solution: solution, fixJosa: fixJosa, plain: plain, nums: nums };
 })();
 
 })();
