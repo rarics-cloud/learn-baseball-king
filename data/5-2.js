@@ -4573,7 +4573,7 @@
       var rr = reduceFrac(e.rn, e.tot);
       var chain = fracHTML(e.rn, e.tot, 'sm');
       if (rr.d !== 1 && rr.d !== e.tot) chain += ' <span class="s52-eq-op">=</span> ' + fracHTML(rr.n, rr.d, 'sm');
-      chain += ' <span class="s52-eq-op">=</span> ' + decDnum(e.dm, e.dd);
+      chain += ' <span class="s52-eq-op">=</span> <span class="s52-pdec">' + dTxt(e.dm, e.dd) + '</span>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">6단원 개념 ②</span> 가능성 — 불가능부터 확실까지</div>' +
         '<div class="s52-tabs s52-tabs-sm">' + chips + '</div>' +
@@ -4586,15 +4586,17 @@
           '<div class="s52-split-r s52-p-side">' +
             '<div class="s52-pask">공을 한 개 꺼낼 때, <b>빨간 공이 나올 가능성은?</b></div>' +
             '<div class="s52-pans"><span class="s52-pterm">📘 교과서 표현</span> <b>' + U6_LEVELS[e.lv] + '</b> — ' + e.why + '</div>' +
-            '<div class="s52-pfrac">' +
-              '<div class="s52-pfrac-h">📊 수로 보면? (분수 · 소수)</div>' +
-              '<div class="s52-pfrac-chain">' + chain + '</div>' +
-              '<div class="s52-pfrac-cmp">' + e.cmp + '</div>' +
-            '</div>' +
-            '<div class="s52-pavg">' +
-              '<div class="s52-pavg-h">⚾ 야구 타율로 보면?</div>' +
-              '<div class="s52-pavg-chain">' + fracHTML(e.hit, e.ab, 'sm') + ' <span class="s52-eq-op">=</span> <b>' + e.avg + '</b></div>' +
-              '<div class="s52-pavg-sub">' + e.avgline + '</div>' +
+            '<div class="s52-p2col">' +
+              '<div class="s52-pfrac">' +
+                '<div class="s52-pfrac-h">📊 수로 보면? (분수 · 소수)</div>' +
+                '<div class="s52-pfrac-chain">' + chain + '</div>' +
+                '<div class="s52-pfrac-cmp">' + e.cmp + '</div>' +
+              '</div>' +
+              '<div class="s52-pavg">' +
+                '<div class="s52-pavg-h">⚾ 야구 타율로 보면?</div>' +
+                '<div class="s52-pavg-chain">' + fracHTML(e.hit, e.ab, 'sm') + ' <span class="s52-eq-op">=</span> <b>' + e.avg + '</b></div>' +
+                '<div class="s52-pavg-sub">' + e.avgline + '</div>' +
+              '</div>' +
             '</div>' +
             '<div class="s52-tip">💡 가능성은 0(불가능)부터 1(확실)까지의 눈금! 눈금자 위 ‘말’을 수로 바꾸면 바로 <b>(원하는 공 ÷ 전체 공)</b> 분수 확률이에요.<br>⚾ 로비에 뜨는 타율도 똑같은 확률이에요! (안타 수 ÷ 타수)</div>' +
           '</div>' +
@@ -5321,6 +5323,32 @@
     '.s52-pfrac-cmp{font-size:12px;font-weight:900;color:#c2410c;}',
     '.s52-pavg-chain b{font-size:22px;color:#15803d;}',
     '.s52-pavg-sub{font-size:12.5px;font-weight:900;color:#166534;}',
+    '.s52-p2col{display:grid;grid-template-columns:1fr;gap:6px;min-width:0;}',
+    '.s52-p2col>.s52-pfrac,.s52-p2col>.s52-pavg{min-width:0;}',
+    '.s52-pdec{font-size:23px;font-weight:900;color:#0b1930;line-height:1;}',
+    '@media (min-width: 641px){',
+    '  .s52-p2col{grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;}',
+    '  .s52-p2col>.s52-pfrac,.s52-p2col>.s52-pavg{justify-content:center;}',
+    '}',
+    '@media (min-width: 641px) and (max-width: 899px){',
+    '  .s52-p2col .s52-pfrac-chain,.s52-p2col .s52-pavg-chain{gap:2px;font-size:16px;}',
+    '  .s52-p2col .s52-pfrac-chain .frac.sm,.s52-p2col .s52-pavg-chain .frac.sm{font-size:19px;}',
+    '  .s52-p2col .s52-pdec{font-size:19px;}',
+    '  .s52-p2col .s52-pavg-chain b{font-size:19px;}',
+    '  .s52-p2col .s52-eq-op{padding:0 1px;}',
+    '  .s52-p2col .s52-pfrac-h,.s52-p2col .s52-pavg-h{font-size:11px;}',
+    '  .s52-p2col .s52-pfrac-cmp,.s52-p2col .s52-pavg-sub{font-size:11px;}',
+    '}',
+    '@media (min-width: 641px) and (max-width: 739px){',
+    '  .s52-p2col>.s52-pfrac,.s52-p2col>.s52-pavg{padding:4px 4px;}',
+    '  .s52-p2col .s52-pfrac-chain,.s52-p2col .s52-pavg-chain{gap:1px;font-size:14px;}',
+    '  .s52-p2col .s52-pfrac-chain .frac.sm,.s52-p2col .s52-pavg-chain .frac.sm{font-size:16px;}',
+    '  .s52-p2col .s52-pdec{font-size:16px;}',
+    '  .s52-p2col .s52-pavg-chain b{font-size:16px;}',
+    '}',
+    '@media (max-width: 640px){',
+    '  .s52-p2col{grid-template-columns:1fr;}',
+    '}',
     '@media (min-width: 900px){',
     '  .s52-p-split{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:26px;}',
     '  .s52-p-split .s52-pjar{flex-direction:column;}',
@@ -5329,6 +5357,7 @@
     '  .s52-p-side .s52-pans{font-size:14.5px;}',
     '  .s52-p-side .s52-pans b{font-size:17px;}',
     '  .s52-pfrac-chain,.s52-pavg-chain{font-size:20px;}',
+    '  .s52-pdec{font-size:24px;}',
     '  .s52-pavg-chain b{font-size:24px;}',
     '  .s52-pruler{width:calc(100% - 44px);max-width:460px;height:78px;margin:18px 0 6px;}',
     '  .s52-pstop{font-size:12px;}',
@@ -5466,6 +5495,7 @@
     '  .s52-p-side .s52-pans{font-size:12px;} .s52-p-side .s52-pans b{font-size:14px;}',
     '  .s52-pfrac-h,.s52-pavg-h{font-size:11px;}',
     '  .s52-pfrac-chain,.s52-pavg-chain{font-size:15px;} .s52-pfrac-chain .frac.sm,.s52-pavg-chain .frac.sm{font-size:19px;}',
+    '  .s52-pdec{font-size:19px;}',
     '  .s52-pfrac-cmp,.s52-pavg-sub{font-size:11px;}',
     '  .s52-pavg-chain b{font-size:18px;}',
     '  .s52-p-split .s52-pruler{margin:12px 0 2px;}',
