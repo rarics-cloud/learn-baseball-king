@@ -81,6 +81,30 @@
     return out;
   }
 
+  /* v5.7.14 — 곱셈 오답: 오답 3개 모두 정답과 '같은 일의 자리(% 10)'를 갖게 한다.
+     (예전처럼 끝자리만 보고 찍어 맞히기 방지 — 8×9=72의 2는 맞고, 받아올림·자리(십·백·천)에서만 틀린 현실적인 값)
+     - ±10·±20·±30·±40 : 십의 자리 받아올림을 한두 번 더/덜 셈
+     - ±90·±110·±100 : 한 칸 밀림·백의 자리 받아올림 실수
+     - ±200·±300·±1000 : 윗자리 받아올림·자리 실수 */
+  function mulWrongs(ans, unit, n) {
+    unit = unit || ''; n = n || 3;
+    /* 오답은 모두 정답의 0.55~1.55배 안 — 크기로 바로 걸러지지 않게 */
+    var lo = Math.ceil(ans * 0.55), hi = Math.floor(ans * 1.55);
+    var groups = [[10, -10, 20, -20, 30, -30, 40, -40], [90, -90, 110, -110, 100, -100], [1000, -1000, 500, -500, 300, -300, 200, -200], [50, -50, 60, -60, 70, -70, 80, -80]];
+    var out = [], seen = {}; seen[ans] = 1;
+    for (var g = 0; g < groups.length && out.length < n; g++) {
+      var list = shuf(groups[g]);
+      for (var i = 0; i < list.length; i++) {
+        var v = ans + list[i];
+        if (v < lo || v > hi || seen[v]) continue;
+        seen[v] = 1; out.push(nOpt(v, unit)); break;
+      }
+    }
+    var k = 1;
+    while (out.length < n && k < 40) { var w = ans + 50 * k; if (!seen[w]) { seen[w] = 1; out.push(nOpt(w, unit)); } k++; }
+    return out;
+  }
+
   /* ============================================================
      META — 학기 정보 · 단원 · 용어
      ============================================================ */
@@ -142,7 +166,8 @@
     var tens = Math.floor(b / 10) * 10, ones = b % 10, ans = a * b;
     var p1 = a * tens, p2 = a * ones;
     var q = '다음 곱셈을 계산해 보세요.<br><span class="r4-big-calc">' + comma(a) + ' × ' + b + ' = ?</span>';
-    var wrongs = numWrongs(ans, [a * (Math.floor(b / 10) + ones), p1 + ones, ans + a, ans - a, ans + 100, ans - 100]);
+    /* v5.7.14 — 오답 3개 모두 정답과 같은 일의 자리: 받아올림·자리 실수만 (끝자리로 찍기 방지) */
+    var wrongs = mulWrongs(ans, '', 3);
     var sol = solPack([
       ['① 십의 자리 수와 곱하기', comma(a) + ' × ' + tens + ' = <b>' + comma(p1) + '</b>'],
       ['② 일의 자리 수와 곱하기', comma(a) + ' × ' + ones + ' = <b>' + comma(p2) + '</b>'],
@@ -185,7 +210,7 @@
       ['② 상자 수만큼 곱하기', c + ' × ' + n + ' = <b>' + comma(ans) + '</b>'],
       ['③ 답 확인', '한 상자에 ' + c + it.cu + '씩 ' + n + '상자 → ' + comma(ans) + it.cu]
     ], '💡 "한 상자에 ' + c + it.cu + '씩, ' + n + '상자"는 <b>' + c + ' × ' + n + '</b>으로 계산해요.', '상자 수와 한 상자의 수를 더하지 말고 곱해야 해요!', comma(ans) + it.cu);
-    return mkQ(1, q, nOpt(ans, it.cu), numWrongs(ans, [c + n, c * n + c, c * n - c, c * n * 10, c * n / 10], it.cu), sol, '', { kind: 'u1pack' });
+    return mkQ(1, q, nOpt(ans, it.cu), mulWrongs(ans, it.cu, 3), sol, '', { kind: 'u1pack' });
   }
 
   /* ---------- Unit 1 · 프로 응용 ---------- */
@@ -217,7 +242,7 @@
       ['② 곱의 변화', '한쪽 수가 ' + k + '배가 되면 곱도 ' + k + '배! ' + comma(base) + ' × ' + k],
       ['③ 계산', comma(base) + ' × ' + k + ' = <b>' + comma(ans) + '</b>']
     ], '💡 한쪽 수만 ' + k + '배가 되면 곱도 ' + k + '배가 돼요.', '다른 쪽 수를 바꾸지 않았으니 곱을 더하는 게 아니에요. <b>' + k + '배</b>로 곱해요!', comma(ans));
-    return mkQ(1, q, nOpt(ans), numWrongs(ans, [base + k, base + b * k, base * (k * 2), base, base * k - base]), sol, '', { kind: 'u1scale' });
+    return mkQ(1, q, nOpt(ans), mulWrongs(ans, '', 3), sol, '', { kind: 'u1scale' });
   }
   function u1_hard_maxRemainder() {
     var b = rnd(5, 9), ans = b - 1;
@@ -295,7 +320,7 @@
       ['② 곱의 변화', '양쪽이 바뀌면 곱은 ' + k1 + ' × ' + k2 + ' = ' + (k1 * k2) + '배!'],
       ['③ 계산', comma(P) + ' × ' + (k1 * k2) + ' = <b>' + comma(ans) + '</b>']
     ], '💡 한쪽이 ' + k1 + '배, 다른 쪽이 ' + k2 + '배이면 곱은 두 배율을 <b>곱한</b> ' + (k1 * k2) + '배가 돼요.', '두 배율을 더하지 말고 <b>곱해야</b> 해요!', comma(ans));
-    return mkQ(1, q, nOpt(ans), numWrongs(ans, [P * (k1 + k2), P + k1 + k2, P * k1, P * k2, P * k1 * k2 + P]), sol, '', { kind: 'u1deepBothScale' });
+    return mkQ(1, q, nOpt(ans), mulWrongs(ans, '', 3), sol, '', { kind: 'u1deepBothScale' });
   }
   function u1_deep_remainderInRange() {
     var b = rnd(4, 9), qq0 = rnd(11, 30);

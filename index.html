@@ -3351,6 +3351,80 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   .pc-head{padding-top:max(38px, env(safe-area-inset-top)) !important;}
 }
 </style>
+<style id="v5714-css">
+/* =====================================================================
+   v5.7.14 — ① 쉬운 풀이(EaglesEasy) 그림·글자 스타일 + 풀이 팝업 열림(body.sol-open)
+             ② 폰 [✏️ 연습장] 바로 열기 버튼 (≥960px 숨김)
+             ③ 폰 세로 연습장(⤢ 크게) 오버레이 툴바 줄바꿈 보정
+   ===================================================================== */
+
+/* ---------- ① EaglesEasy (ref2 CSS 1115–1145 그대로 추출) ---------- */
+body.sol-open .v54-soft-banner,body.sol-open .v54-nudge-toast{visibility:hidden;}
+.sol-easy{font-size:17px;font-weight:800;color:#0b1930;line-height:1.75;word-break:keep-all;}
+.sol-easy .frac{margin:5px 2px;}
+.sol-pic{margin-top:6px;display:flex;flex-direction:column;gap:6px;}
+.sol-pic .cap{font-size:14px;font-weight:900;color:#1e3a8a;}
+.ez-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.ez-g{display:inline-flex;flex-wrap:wrap;gap:3px;padding:4px 6px;border:2px solid #fdba74;border-radius:10px;background:#fff7ed;max-width:100%;}
+.ez-g.left{border:2px dashed #ef4444;background:#fee2e2;}
+.ez-b{width:12px;height:12px;border-radius:50%;background:#fb923c;border:1px solid #9a3412;box-sizing:border-box;}
+.ez-g.left .ez-b{background:#ef4444;border-color:#991b1b;}
+.ez-box{min-width:34px;padding:4px 8px;text-align:center;border-radius:8px;background:#ffedd5;border:2px solid #fb923c;font-weight:900;color:#7c2d12;box-sizing:border-box;}
+.ez-box.loose{background:#dbeafe;border-color:#60a5fa;color:#1e3a8a;border-radius:999px;}
+.ez-op{font-weight:900;color:#475569;}
+.ez-line{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-weight:900;color:#0b1930;}
+.ez-line.bar{flex-wrap:nowrap;gap:8px;}
+.ez-name{min-width:34px;text-align:center;font-weight:900;color:#475569;flex:none;}
+.ez-chip{padding:2px 9px;border-radius:999px;background:#f1f5f9;border:2px solid #cbd5e1;font-weight:900;color:#334155;}
+.ez-chip.on{background:#dcfce7;border-color:#22c55e;color:#14532d;}
+.ez-chip.best{background:#fde047;border-color:#ca8a04;color:#422006;}
+.ez-pair{display:inline-flex;flex-direction:column;align-items:center;padding:4px 14px;border:2px solid #cbd5e1;border-radius:10px;background:#f8fafc;line-height:1.3;}
+.ez-pair em{font-style:normal;color:#ea580c;}
+.ez-bars{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.ez-bar{display:flex;height:22px;border:2px solid #475569;border-radius:6px;overflow:hidden;background:#fff;}
+.ez-bar i{flex:1;border-right:1px solid #94a3b8;}
+.ez-bar i:last-child{border-right:0;}
+.ez-bar i.on{background:#60a5fa;}.ez-bar i.on2{background:#c084fc;}.ez-bar i.on3{background:#fb923c;}
+.ez-grid{display:grid;gap:2px;width:100%;}
+.ez-grid i{aspect-ratio:1;background:#bfdbfe;border:1px solid #2563eb;border-radius:3px;}
+.ez-ex{font-size:20px;font-weight:900;}
+.ez-hl{background:#fde047;border-radius:6px;padding:1px 6px;}
+.ez-next{color:#475569;}
+.sol-mine + .sol-step{margin-top:0;}
+
+/* ---------- ② 폰(‑960px) [✏️ 연습장] 바로 열기 버튼 ---------- */
+.btn-pad-phone{display:none;}
+@media (max-width: 959px){
+  .btn-pad-phone{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #fdba74;background:#fff7ed;color:#9a3412;font-weight:900;font-size:14px;font-family:inherit;line-height:1.1;white-space:nowrap;flex:none;box-shadow:0 3px 0 #fdba74;touch-action:manipulation;cursor:pointer;}
+  .btn-pad-phone:active{transform:translateY(2px);box-shadow:0 1px 0 #fdba74;}
+}
+@media (max-width: 640px){
+  .btn-pad-phone{min-height:38px;padding:0 9px;border-radius:11px;font-size:12.5px;box-shadow:0 2px 0 #fdba74;}
+  /* 폰 팝업(.sol-body 13px)에서 쉬운 풀이 글자가 너무 크지 않게 */
+  .sol-easy{font-size:15px;line-height:1.7;}
+  .sol-easy .frac{margin:4px 1px;}
+  .sol-easy .frac.sm{font-size:19px;}
+  .sol-pic .cap{font-size:12.5px;}
+  .ez-ex{font-size:18px;}
+  .sol-body .sol-final{font-size:18px;padding:7px 10px;}
+}
+@media (min-width: 960px){
+  .btn-pad-phone{display:none !important;}
+}
+
+/* ---------- ③ 폰 세로 연습장(⤢ 크게) 오버레이 툴바 ---------- */
+@media (max-width: 640px){
+  .pad-overlay{padding:4px;}
+  .pad.expanded .pad-bar{flex-wrap:wrap;white-space:normal;row-gap:4px;padding:5px 6px;gap:4px;}
+  .pad.expanded .pad-title{font-size:13px;}
+  .pad.expanded .pad-tool{min-height:36px;font-size:12px;padding:0 8px;border-radius:9px;}
+  .pad.expanded .pad-tool.color{width:32px;}
+  .pad.expanded .pad-tool.gridbtn{min-width:0;}
+  .pad.expanded .pad-alpha{margin-left:0;gap:4px;font-size:11.5px;}
+  .pad.expanded .pad-alpha input{width:82px;}
+  .pad.expanded .pad-tool.expand{margin-left:auto;}
+}
+</style>
 <script src="data/5-1.js"></script>
 <script src="data/4-review.js"></script>
 <script src="data/5-2.js"></script>
@@ -7207,6 +7281,8 @@ const SolutionPop = {
     body.innerHTML = this.html;
     body.scrollTop = 0;
     $('#solution-pop').hidden = false;
+    /* v5.7.14 — 풀이 팝업이 열린 동안 v54 소프트 배너·넛지 토스트가 위로 떠오르지 않게 */
+    document.body.classList.add('sol-open');
     this.open = true;
     try { termizeRoot(body); } catch (e) {}
   },
@@ -7218,7 +7294,7 @@ const SolutionPop = {
     this.unit = unit;
     this.showHTML(html);
   },
-  close() { const p = $('#solution-pop'); if (p) p.hidden = true; this.open = false; this.unit = null; },
+  close() { const p = $('#solution-pop'); if (p) p.hidden = true; document.body.classList.remove('sol-open'); this.open = false; this.unit = null; },
   toggle(unit) { if (this.open) this.close(); else this.show(unit); }
 };
 function wireSolutionPop() {
@@ -11099,6 +11175,8 @@ SOLUTION_BUILDERS.u1 = function () {
   const sim = simulate(p.tokens);
   const steps = sim.steps || p.steps;
   const ord = ['②', '③', '④', '⑤', '⑥'];
+  /* v5.7.14 — 1단원도 쉬운 풀이(EaglesEasy.expr): 이야기 → 계산 순서 밑줄 → 한 단계씩 → 왜? → 실수 포인트 */
+  try { const ez = window.EaglesEasy.expr(p.expr, steps, p.answer, Object.assign({ trap: null }, u1OrderTraps(p))); if (ez) return ez; } catch (e) {}
   let h = solStep('① 문제의 식', `<span style="font-size:26px;">${escapeHtml(p.expr)}</span>`);
   steps.forEach((st, i) => {
     h += solStep(`${ord[i] || (i + 2) + '번째'} 계산 ${i + 1}`, `${st.a} ${st.op} ${st.b} = <b>${st.v}</b>`);
@@ -11426,7 +11504,7 @@ function derbyU1Gen(hard) {
   [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10].forEach(v => { if (v > 0 && v !== ans && cands.indexOf(v) < 0) near.push(v); });
   const opts = [{ h: String(ans), ok: true, txt: String(ans) }].concat(cands.concat(shuffle(near)).slice(0, 2).map(v => ({ h: String(v), ok: false, txt: String(v) })));
   const sol = u1DerbySol(prob, hard);
-  return dqMake(1, `${hard ? '🔥 계산 순서 함정! ' : ''}다음 식을 계산하시오.<br><span style="font-size:30px;color:#0b1930;">${escapeHtml(prob.expr)}</span>`, opts, sol, '', { kind: 'expr', steps: simulate(prob.tokens).steps, l2r: ot.l2r, noParen: ot.noParen, paren: ot.paren, trap: trap });
+  return dqMake(1, `${hard ? '🔥 계산 순서 함정! ' : ''}다음 식을 계산하시오.<br><span style="font-size:30px;color:#0b1930;">${escapeHtml(prob.expr)}</span>`, opts, sol, '', { kind: 'expr', expr: prob.expr, steps: simulate(prob.tokens).steps, l2r: ot.l2r, noParen: ot.noParen, paren: ot.paren, trap: trap });
 }
 
 /* ---------- U2 ---------- */
@@ -18749,6 +18827,14 @@ return QRCode;
     else msg = `${name}의 각을 다 더해 보자. ${given.join(' + ')} + ${v} = ${s + v}°! ${total}°가 아니야.`;
     return out(msg, `${total} − ${s}를 계산해 봐!`);
   }
+  /* v5.7.14 — 곱셈 오답(같은 일의 자리): 일의 자리는 맞고 윗자리(받아올림·자리)만 틀린 값 */
+  function mulSlip(v, A, tip) {
+    const d = v - A; if (!d || d % 10 !== 0) return null;
+    const k = Math.abs(d);
+    const col = k % 1000 === 0 ? '천의 자리' : k % 100 === 0 ? '백의 자리' : '십의 자리';
+    const unit = col === '천의 자리' ? 1000 : col === '백의 자리' ? 100 : 10;
+    return out(`일의 자리 숫자 ${A % 10}는 맞았어! ${col}에서 ${k / unit}만큼 ${d > 0 ? '커' : '작아'}.`, tip);
+  }
   /* 분수: 답과 비교해 확실히 보이는 차이만 */
   let curD = 0; /* 문제에 나온 분모 */
   function fracDiff(o, ans, minus) {
@@ -18889,8 +18975,12 @@ return QRCode;
     /* === 4학년 복습 1단원 === */
     u1mul(v, N) {
       const a = N[0], b = N[1], t = Math.floor(b / 10), u = b % 10, A = a * b;
-      return out(hit(v, [[a * (t + u), `${b}의 ${t}은 ${t}이 아니라 ${t * 10}이야! 십의 자리라서 ${a} × ${t * 10}을 해야 해.`], [a * t * 10 + u, `${a} × ${t * 10}까지는 맞았어! 그런데 ${u}만 더했네. ${a} × ${u}를 더해야 해.`], [A + a, `${a}를 한 번 더 더했어.`], [A - a, `${a}를 한 번 덜 더했어.`],
-        [A + 100, '백의 자리 숫자가 1만큼 커. 받아올림을 확인해 봐.'], [A - 100, '백의 자리 숫자가 1만큼 작아. 받아올림한 1을 빼먹지 않았을까?']]) || `정답과 ${C(Math.abs(v - A))}만큼 차이 나.`, `${a} × ${t * 10}과 ${a} × ${u}를 따로 구해서 더해 봐!`);
+      const sp = hit(v, [[a * (t + u), `${b}의 ${t}은 ${t}이 아니라 ${t * 10}이야! 십의 자리라서 ${a} × ${t * 10}을 해야 해.`], [a * t * 10 + u, `${a} × ${t * 10}까지는 맞았어! 그런데 ${u}만 더했네. ${a} × ${u}를 더해야 해.`], [A + a, `${a}를 한 번 더 더했어.`], [A - a, `${a}를 한 번 덜 더했어.`]]);
+      if (sp) return out(sp, `${a} × ${t * 10}과 ${a} × ${u}를 따로 구해서 더해 봐!`);
+      /* v5.7.14 — 오답이 모두 정답과 같은 일의 자리: 받아올림·자리 실수만 짚어 준다 */
+      const slip = mulSlip(v, A, `${a} × ${t * 10}과 ${a} × ${u}를 따로 구해서 더해 봐! 일의 자리 (${a % 10} × ${u} = ${(a % 10) * u})의 끝자리는 ${A % 10}야!`);
+      if (slip) return slip;
+      return out(`정답과 ${C(Math.abs(v - A))}만큼 차이 나.`, `${a} × ${t * 10}과 ${a} × ${u}를 따로 구해서 더해 봐!`);
     },
     u1divqr(v, N, o) { const p = nums(o.txt); return qr(p[0], p[1], N[0], N[1], '', ''); },
     u1real(v, N, o) { const p = nums(o.txt); return qr(p[0], p[1], N[0], N[1], '봉지', '개'); },
@@ -18902,20 +18992,31 @@ return QRCode;
     },
     u1pack(v, N) {
       const c = N[0], n = N[1];
-      return out(hit(v, [[c + n, '두 수를 더했구나! 똑같은 상자가 여러 개니까 곱해야 해.'], [c * n + c, `상자를 하나 더 셌어. 상자는 ${n}개야.`], [c * n - c, `상자를 하나 덜 셌어. 상자는 ${n}개야.`], [c * n * 10, '자리가 하나 밀렸어. 10배로 커졌어!'], [c * n / 10, '자리가 하나 밀렸어. 10분의 1로 작아졌어!']])
-        || `정답과 ${C(Math.abs(v - c * n))}만큼 차이 나.`, `${c} × ${n}을 다시 계산해 봐!`);
+      const sp = hit(v, [[c + n, '두 수를 더했구나! 똑같은 상자가 여러 개니까 곱해야 해.'], [c * n + c, `상자를 하나 더 셌어. 상자는 ${n}개야.`], [c * n - c, `상자를 하나 덜 셌어. 상자는 ${n}개야.`], [c * n * 10, '자리가 하나 밀렸어. 10배로 커졌어!'], [c * n / 10, '자리가 하나 밀렸어. 10분의 1로 작아졌어!']]);
+      if (sp) return out(sp, `${c} × ${n}을 다시 계산해 봐!`);
+      const slip = mulSlip(v, c * n, `${c} × ${n}을 다시 계산해 봐!`);
+      if (slip) return slip;
+      return out(`정답과 ${C(Math.abs(v - c * n))}만큼 차이 나.`, `${c} × ${n}을 다시 계산해 봐!`);
     },
     u1blank(v, N) { return out(`□에 ${C(v)}을 넣어 보자. ${C(v)} × ${N[0]} = ${C(v * N[0])}! ${C(N[1])}이 되어야 해.`, `거꾸로 ${C(N[1])} ÷ ${N[0]}을 해 봐!`); },
     u1maxdiv(v, N) { const b = N[0], k = N[1], x = Math.floor(v / b); return out(x !== k ? `${v} ÷ ${b}의 몫은 ${x}야. 몫이 ${k}이어야 해!` : `${v} ÷ ${b}의 몫은 ${k}이 맞아! 그런데 더 큰 수도 있어.`, `나머지가 가장 클 때는 ${b - 1}! ${b} × ${k} + ${b - 1}은?`); },
     u1scale(v, N) {
       const b = N[1], P = N[2], k = N[4] / b;
-      return out(hit(v, [[P, `앞의 식과 답이 똑같아. ${b}가 ${N[4]}으로 ${k}배가 됐으니 답도 달라져야 해!`], [P + k, `${k}를 더했구나! ${k}배는 곱하는 거야.`]]) || `${C(v)}은 ${C(P)}의 ${k}배가 아니야.`, `${C(P)} × ${k}는?`);
+      const sp = hit(v, [[P, `앞의 식과 답이 똑같아. ${b}가 ${N[4]}으로 ${k}배가 됐으니 답도 달라져야 해!`], [P + k, `${k}를 더했구나! ${k}배는 곱하는 거야.`]]);
+      if (sp) return out(sp, `${C(P)} × ${k}는?`);
+      const slip = mulSlip(v, P * k, `${C(P)} × ${k}는?`);
+      if (slip) return slip;
+      return out(`${C(v)}은 ${C(P)}의 ${k}배가 아니야.`, `${C(P)} × ${k}는?`);
     },
     u1maxrem(v, N) { const b = N[0]; return out(v >= b ? `${v}개가 남으면 ${b}개짜리 묶음을 하나 더 만들 수 있어! 나머지는 ${b}보다 작아야 해.` : `${v}도 나머지가 될 수 있어! 그런데 더 큰 나머지가 있어.`, `${b}보다 작은 수 중에서 가장 큰 수는?`); },
     u1deepRemSum(v, N) { const b = N[0]; return out(v === b * (b + 1) / 2 ? `${b}까지 더했구나! ${b}는 나머지가 될 수 없어.` : `될 수 있는 나머지는 0부터 ${b - 1}까지야. 모두 더하면 ${v}가 아니야.`, `1부터 ${b - 1}까지 차례로 더해 봐!`); },
     u1deepBothScale(v, N) {
       const P = N[2], k1 = N[4], k2 = N[6];
-      return out(hit(v, [[P * k1 * k2 + P, `${C(P)}을 한 번 더 더했어.`], [P * (k1 + k2), `${k1}배와 ${k2}배를 더해서 ${k1 + k2}배를 했구나! 두 번 곱해야 해.`], [P * k1, `${k1}배만 했어. ${k2}배도 해야 해!`], [P * k2, `${k2}배만 했어. ${k1}배도 해야 해!`], [P + k1 + k2, '더했구나! 배는 곱하는 거야.']]) || `${C(v)}은 ${C(P)}의 ${k1 * k2}배가 아니야.`, `${C(P)} × ${k1} × ${k2}는?`);
+      const sp = hit(v, [[P * k1 * k2 + P, `${C(P)}을 한 번 더 더했어.`], [P * (k1 + k2), `${k1}배와 ${k2}배를 더해서 ${k1 + k2}배를 했구나! 두 번 곱해야 해.`], [P * k1, `${k1}배만 했어. ${k2}배도 해야 해!`], [P * k2, `${k2}배만 했어. ${k1}배도 해야 해!`], [P + k1 + k2, '더했구나! 배는 곱하는 거야.']]);
+      if (sp) return out(sp, `${C(P)} × ${k1} × ${k2}는?`);
+      const slip = mulSlip(v, P * k1 * k2, `${C(P)} × ${k1} × ${k2}는?`);
+      if (slip) return slip;
+      return out(`${C(v)}은 ${C(P)}의 ${k1 * k2}배가 아니야.`, `${C(P)} × ${k1} × ${k2}는?`);
     },
     u1deepRange(v, N) { const b = N[1]; return out(v === b - 1 ? '거의 맞았어! 나머지가 0일 때를 빼먹었어.' : `나머지는 0부터 ${b - 1}까지 될 수 있어. 모두 ${v}개가 아니야.`, `0, 1, … , ${b - 1}은 모두 몇 개일까?`); },
 
@@ -19039,7 +19140,8 @@ return QRCode;
   function solution(q) {
     if (!q) return '';
     const c = q._pick != null ? card(q, q._pick) : '';
-    let body = String(q.sol || '<div class="sol-why">풀이를 준비하고 있어요.</div>');
+    /* v5.7.14 — 쉬운 풀이(EaglesEasy: 이야기→그림→한 단계씩→왜?→실수 포인트→정답) 우선, 모르는 유형은 원래 풀이로 폴백 */
+    let body = String((window.EaglesEasy && window.EaglesEasy.build(q)) || q.sol || '<div class="sol-why">풀이를 준비하고 있어요.</div>');
     if (c && !diag(q, q.opts[q._pick])) { /* 진단이 없으면 실수 포인트를 맨 위로 */
       const el = document.createElement('div'); el.innerHTML = body; const t = el.querySelector('.sol-trap');
       if (t) { el.insertBefore(t, el.firstChild); body = el.innerHTML; }
@@ -19047,6 +19149,287 @@ return QRCode;
     return c + fixJosa(body);
   }
   window.EaglesDiag = { card: card, diag: diag, solution: solution, fixJosa: fixJosa, plain: plain, nums: nums };
+})();
+
+/* ============================================================
+   v5.8 — 📖 쉬운 풀이 (이야기 → 그림 → 한 단계씩 → 왜?)  초등 4학년 눈높이
+   EaglesEasy.build(q) → 풀이 HTML (모르는 유형이면 null → 원래 풀이 사용)
+   ============================================================ */
+(function () {
+  'use strict';
+  const NO = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+  const gcd = (a, b) => { while (b) { const t = a % b; a = b; b = t; } return a; };
+  const divs = n => { const r = []; for (let i = 1; i <= n; i++) if (n % i === 0) r.push(i); return r; };
+  const mults = (n, max) => { const r = []; for (let i = n; i <= max; i += n) r.push(i); return r; };
+  const C = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const F = (n, d) => `<span class="frac sm"><span class="num">${n}</span><span class="mid"></span><span class="den">${d}</span></span>`;
+  const FF = (n, d) => d === 1 ? String(n) : F(n, d);
+  const M = (w, n, d) => (w ? w + ' ' : '') + (n ? F(n, d) : (w ? '' : '0'));
+  const b = x => `<b>${x}</b>`;
+  /* 조립 */
+  function pack(steps, pic, why, trap, fin) {
+    let h = steps.filter(Boolean).map((s, i) => `<div class="sol-step"><div class="sol-step-h">${NO[i]} ${s[0]}</div><div class="sol-easy">${s[1]}</div>${s[2] ? `<div class="sol-pic">${s[2]}</div>` : ''}</div>`).join('');
+    if (pic) h += pic;
+    return h + `<div class="sol-why">💡 왜 그럴까요? ${why}</div><div class="sol-trap">🚨 실수 포인트: ${trap}</div><div class="sol-final">정답: ${fin}</div>`;
+  }
+  /* 그림 */
+  function balls(n, g, unit) { /* n개를 g개씩 묶기 */
+    let h = ''; const q = Math.floor(n / g), r = n % g, dot = '<i class="ez-b"></i>';
+    for (let i = 0; i < q; i++) h += `<span class="ez-g">${dot.repeat(g)}</span>`;
+    if (r) h += `<span class="ez-g left">${dot.repeat(r)}</span>`;
+    return `<div class="ez-row">${h}</div><div class="cap">${g}${unit || '개'}씩 ${q}묶음${r ? `, ${r}${unit || '개'}가 남아요` : ', 남는 것 없이 딱!'}</div>`.replace('개가', '개가');
+  }
+  function boxes(n, each, extra) {
+    let h = ''; for (let i = 0; i < n; i++) h += `<span class="ez-box">${each}</span>`;
+    return `<div class="ez-row">${extra != null ? `<span class="ez-box loose">${extra}</span><span class="ez-op">＋</span>` : ''}${h}</div>`;
+  }
+  function chips(name, list, on, best, more) {
+    return `<div class="ez-line"><span class="ez-name">${name}</span>${list.map(v => `<span class="ez-chip${v === best ? ' best' : on(v) ? ' on' : ''}">${v}</span>`).join('')}${more ? '<span>…</span>' : ''}</div>`;
+  }
+  function bar(n, d, cls, label) {
+    const full = Math.max(1, Math.ceil(n / d)); let h = '';
+    for (let k = 0; k < full; k++) {
+      const c = Math.min(d, n - k * d);
+      h += d <= 30 ? `<span class="ez-bar">${Array.from({ length: d }, (_, i) => `<i class="${i < c ? cls || 'on' : ''}"></i>`).join('')}</span>`
+        : `<span class="ez-bar"><i class="${cls || 'on'}" style="flex:${c}"></i><i style="flex:${d - c}"></i></span>`;
+    }
+    return `<div class="ez-line bar">${label ? `<span class="ez-name">${label}</span>` : ''}<span class="ez-bars">${h}</span></div>`;
+  }
+  function grid(w, h) { return `<div class="ez-grid" style="grid-template-columns:repeat(${w},1fr);max-width:${w * 24}px">${'<i></i>'.repeat(w * h)}</div>`; }
+  function oldVis(q) { const el = document.createElement('div'); el.innerHTML = q.sol || ''; const v = el.querySelector('.sol-vis'); if (v) v.querySelectorAll('svg text').forEach(t => { if (t.textContent.trim().length > 12) t.remove(); }); /* 폰에서 잘리던 긴 글자는 아래 설명과 겹쳐서 뺌 */ return v ? v.outerHTML : ''; }
+
+  /* ---------- 1단원: 이야기 만들기 ---------- */
+  function story(e) {
+    let m; const N = '(\\d+)', t = s => new RegExp('^' + s.replace(/N/g, N).replace(/ /g, '\\s*') + '$');
+    const T = [
+      ['N \\+ N × N', (a, x, y) => [`공이 ${a}개 있어요. 그런데 ${x}개씩 든 상자 ${y}개가 더 왔어요. 공은 모두 몇 개일까요?`, boxes(y, x, a)]],
+      ['N − N × N', (a, x, y) => [`공 ${a}개가 있어요. ${x}개씩 ${y}상자에 담아 친구에게 줬어요. 남은 공은 몇 개일까요?`, boxes(y, x)]],
+      ['N × N \\+ N', (x, y, a) => [`${x}개씩 든 공 상자가 ${y}개 있고, 낱개 공이 ${a}개 있어요. 공은 모두 몇 개일까요?`, boxes(y, x, a)]],
+      ['N \\+ N ÷ N', (a, x, y) => [`나는 공이 ${a}개 있어요. 새 공 ${x}개를 ${y}명이 똑같이 나눠 가져요. 내 공은 모두 몇 개가 될까요?`, boxes(y, x / y)]],
+      ['N − N ÷ N', (a, x, y) => [`나는 공이 ${a}개 있어요. 친구 ${y}명이 똑같이 공을 내서 ${x}개를 모으기로 했어요. 내 몫을 내면 몇 개가 남을까요?`, boxes(y, x / y)]],
+      ['N ÷ N × N', (x, y, z) => [`공 ${x}개를 ${y}상자에 똑같이 나눠 담았어요. 이런 상자 ${z}개에는 공이 모두 몇 개 들어갈까요?`, boxes(y, x / y)]],
+      ['N − N \\+ N', (x, y, z) => [`버스에 ${x}명이 타고 있었어요. ${y}명이 내리고, ${z}명이 탔어요. 지금은 몇 명일까요?`]],
+      ['\\(N \\+ N\\) × N', (x, y, z) => [`한 봉지에 사탕 ${x}개와 초콜릿 ${y}개를 함께 담았어요. ${z}봉지에는 모두 몇 개가 들어 있을까요?`, boxes(z, `${x}+${y}`)]],
+      ['\\(N − N\\) × N', (x, y, z) => [`${x}개씩 든 봉지마다 ${y}개를 꺼냈어요. ${z}봉지에 남은 것은 모두 몇 개일까요?`, boxes(z, `${x}−${y}`)]],
+      ['N × \\(N − N\\)', (z, x, y) => [`${x}개씩 든 봉지마다 ${y}개를 꺼냈어요. ${z}봉지에 남은 것은 모두 몇 개일까요?`, boxes(z, `${x}−${y}`)]],
+      ['N ÷ \\(N \\+ N\\)', (x, y, z) => [`공 ${x}개를 여학생 ${y}명과 남학생 ${z}명에게 똑같이 나눠 줘요. 한 명이 몇 개씩 받을까요?`]],
+      ['\\(N \\+ N\\) ÷ N', (x, y, z) => [`빨간 공 ${x}개와 파란 공 ${y}개를 합쳐서 ${z}명이 똑같이 나눠 가져요. 한 명이 몇 개씩 가질까요?`]]
+    ];
+    for (const r of T) if ((m = e.match(t(r[0])))) return r[1].apply(null, m.slice(1).map(Number));
+    return null;
+  }
+  function exprSteps(e, sts) {
+    const out = []; let cur = e;
+    sts.forEach((s, i) => {
+      const p = `${s.a} ${s.op} ${s.b}`, k = cur.search(new RegExp('(^|[^\\d])' + p.replace(/[+]/g, '\\+') + '(?!\\d)'));
+      if (k < 0) throw new Error('step');
+      const at = cur.indexOf(p, k), inP = cur.lastIndexOf('(', at) > cur.lastIndexOf(')', at);
+      const mark = cur.slice(0, at) + `<span class="ez-hl">${p}</span>` + cur.slice(at + p.length);
+      const why = inP && /[(]/.test(cur) ? (/[×÷]/.test(s.op) && /[+−]/.test(cur.slice(cur.lastIndexOf('(', at), cur.indexOf(')', at))) ? '괄호 안에서도 × ÷부터!' : '괄호 안을 가장 먼저!') : i === sts.length - 1 ? '이제 마지막 계산!' : /[×÷]/.test(s.op) ? (/[+−]/.test(cur.replace(/^\d+/, '')) ? '+ −보다 × ÷를 먼저!' : '같은 순위니까 왼쪽부터!') : '같은 순위니까 왼쪽부터!';
+      const nx = (cur.slice(0, at) + s.v + cur.slice(at + p.length)).replace(/\((\d+)\)/g, '$1');
+      out.push([why, `${i < sts.length - 1 ? `<span class="ez-ex">${mark}</span><br>` : ''}${p} = ${b(s.v)}${i < sts.length - 1 ? `<br><span class="ez-next">→ ${nx}</span>` : ''}`]);
+      cur = nx;
+    });
+    if (!/^\d+$/.test(cur)) throw new Error('left ' + cur);
+    return out;
+  }
+  function expr(e, sts, ans, m) {
+    const s = story(e), st = exprSteps(e, sts), first = `${sts[0].a} ${sts[0].op} ${sts[0].b}`;
+    const same = !/\(/.test(e) && !(/[×÷]/.test(e) && /[+−]/.test(e));
+    const why = /\(/.test(e) ? '괄호는 "여기부터 해 주세요!"라는 약속이에요. 괄호 안을 하나로 묶어야 뜻이 바뀌지 않아요.'
+      : same ? '일이 일어난 차례대로 계산하는 거예요. 그래서 왼쪽부터 해요.'
+      : /×/.test(e) ? `${first}은 '${sts[0].a}개씩 ${sts[0].b}묶음'이라는 한 덩어리예요. 덩어리부터 세어야 더하거나 뺄 수 있어요.`
+      : `${first}은 똑같이 나눈 '한 사람 몫'이에요. 한 몫이 몇 개인지 알아야 더하거나 뺄 수 있어요.`;
+    const trap = m && m.trap ? `뒤쪽을 먼저 계산하면 ${m.trap}이 나와서 틀려요!` : m && m.l2r ? `앞에서부터 차례로 하면 ${m.l2r.path.join(', ')}! 틀린 답이에요.` : m && m.noParen ? `괄호를 빼먹으면 ${m.noParen}이 나와서 틀려요!` : `${first}을 가장 먼저 해야 해요!`;
+    return pack([s ? ['이야기로 바꿔요', s[0], s[1]] : ['가장 먼저 할 곳을 찾아요', `<span class="ez-ex">${e}</span><br>순서는 괄호 → × ÷ → + −예요.`]].concat(st), '', why, trap, `${e} = ${ans}`);
+  }
+
+  const B = {
+    expr(q, m, a) { return expr(m.expr, m.steps, a, m); },
+    divisor(q, m, a) {
+      const n = m.n, w = q.opts.filter(o => !o.ok).map(o => Number(o.txt)), nd = Number(a);
+      return pack([['약수가 뭐예요?', `공 ${n}개를 똑같이 묶을 때 ${b('하나도 안 남게')} 하는 수예요.`],
+        ...w.map(v => [`${v}개씩 묶어 봐요`, `${n} ÷ ${v} = ${n / v} → 남는 공이 없어요 ⭕ 약수예요!`, balls(n, v)]),
+        [`${nd}개씩 묶어 봐요`, `${n} ÷ ${nd} = ${Math.floor(n / nd)} ··· ${n % nd} → 공 ${n % nd}개가 남아요 ❌`, balls(n, nd)]],
+        '', `약수는 짝꿍이 있어요. ${divs(n).filter(d => d * d <= n).map(d => `${d}×${n / d}`).join(', ')} → ${n}의 약수는 ${divs(n).join(', ')}예요.`, `약수가 ${b('아닌')} 수를 찾는 문제예요!`, nd);
+    },
+    gcd(q, m, a) {
+      const x = m.a, y = m.b, g = gcd(x, y), on = v => x % v === 0 && y % v === 0, cd = divs(g), w = m.word;
+      return pack([w ? ['무엇을 찾나요?', `사탕 ${x}개도, 초콜릿 ${y}개도 ${b('안 남게')} 나눌 수 있는 친구 수예요. 그중 가장 많은 수!`] : ['최대공약수가 뭐예요?', `두 수에 ${b('똑같이 들어 있는 약수')} 중에서 ${b('가장 큰')} 수예요.`],
+        ['두 수의 약수를 늘어놓아요', '똑같이 들어 있는 수에 색을 칠해요.', chips(x, divs(x), on, g) + chips(y, divs(y), on, g)],
+        ['가장 큰 수를 골라요', `똑같이 있는 수는 ${cd.join(', ')}! 그중 가장 큰 수는 ${b(g)}이에요.`],
+        w && ['확인해요', `${g}명에게 주면 한 명이 사탕 ${x / g}개, 초콜릿 ${y / g}개씩! 하나도 안 남아요 ✓`]],
+        '', w ? '똑같이 나누어 떨어져야 하니까 약수, 두 가지 모두니까 공약수, 가장 많은 친구니까 최대공약수예요.' : '색칠한 수로는 두 수를 모두 남김없이 나눌 수 있어요. 가장 크게 나누는 수가 최대공약수예요.', w ? `${Math.max(x, y)}명처럼 한쪽만 나누어떨어지는 수는 안 돼요. 둘 다 확인해요!` : `공약수를 찾았다고 끝이 아니에요. 그중 ${b('가장 큰')} 수까지 골라요!`, w ? g + '명' : g);
+    },
+    lcm(q, m, a) {
+      const x = m.a, y = m.b, L = x * y / gcd(x, y), on = v => v % x === 0 && v % y === 0, w = m.word;
+      return pack([w ? ['버스가 오는 때를 떠올려요', `A는 ${x}분, ${2 * x}분, ${3 * x}분… 뒤에, B는 ${y}분, ${2 * y}분, ${3 * y}분… 뒤에 출발해요.`] : ['최소공배수가 뭐예요?', `두 수를 뛰어 세다가 ${b('처음으로 만나는')} 수예요.`],
+        ['뛰어 세면서 늘어놓아요', '똑같이 나오는 수에 색을 칠해요.', chips(x, mults(x, L * 2 > 60 ? L + x : L * 2), on, L, 1) + chips(y, mults(y, L * 2 > 60 ? L + y : L * 2), on, L, 1)],
+        ['처음 만나는 수를 골라요', `가장 먼저 똑같이 나온 수는 ${b(L)}이에요.`],
+        ['확인해요', `${x} × ${L / x} = ${L}, ${y} × ${L / y} = ${L} ✓`]],
+        '', w ? `${L}분에 두 버스가 함께 출발해요. 출발하는 때가 배수라서 최소공배수를 찾는 거예요.` : `${x}씩 뛰어도, ${y}씩 뛰어도 밟는 수가 공배수예요. 그중 가장 작은 수가 최소공배수예요.`, x * y === L ? `더 뒤에 만나는 ${L * 2}도 공배수지만, ${b('가장 작은')} 수를 골라야 해요!` : `두 수를 그냥 곱한 ${x * y}보다 먼저 만나요!`, w ? L + '분 후' : L);
+    },
+    gcdRule(q, m, a) {
+      const g = m.g, n = Number(a), w = q.opts.filter(o => !o.ok).map(o => Number(o.txt));
+      return pack([['최대공약수부터 찾아요', `두 수의 최대공약수는 ${b(g)}예요.`],
+        [`${g}의 약수를 늘어놓아요`, '이 수들만 답이 아닌 수예요.', chips(g, divs(g), () => true)],
+        ['보기를 하나씩 확인해요', w.map(v => `${g} ÷ ${v} = ${g / v} ⭕`).concat(n > g ? `${n}은 ${g}보다 커서 약수가 될 수 없어요 ❌` : `${g} ÷ ${n} = ${Math.floor(g / n)} ··· ${g % n} ❌`).join('<br>')]],
+        '', `공약수는 모두 최대공약수의 약수예요. 그래서 최대공약수 ${g}만 알면 공약수를 다 찾을 수 있어요!`, `약수가 ${b('아닌')} 수를 찾는 문제예요!`, n);
+    },
+    lcmRule(q, m, a) {
+      const L = m.L, n = Number(a), w = q.opts.filter(o => !o.ok).map(o => Number(o.txt));
+      return pack([['최소공배수부터 찾아요', `두 수의 최소공배수는 ${b(L)}예요.`],
+        [`${L}씩 뛰어 세요`, '여기에 나오는 수가 답이에요.', chips(L, mults(L, L * 4), () => true, n, 1)],
+        ['보기를 하나씩 확인해요', [`${n} ÷ ${L} = ${n / L} ⭕`].concat(w.map(v => `${v} ÷ ${L} = ${Math.floor(v / L)} ··· ${v % L} ❌`)).join('<br>')]],
+        '', `두 수가 처음 만나는 곳이 ${L}이면, 그다음에도 ${L}칸마다 다시 만나요.`, `한쪽 수의 배수이기만 하면 안 돼요. ${L}의 배수여야 해요!`, n);
+    },
+    rule1(q, m, a) {
+      const { op, n, x } = m, W = { '+': '더하면', '−': '빼면', '×': '곱하면', '÷': '나누면' }[op], P = { '+': `□에 ${n}을`, '−': `□에서 ${n}을`, '×': `□에 ${n}을`, '÷': `□를 ${n}으로` }[op];
+      const c = (p, s) => ({ '+': p + n, '−': p - n, '×': p * n, '÷': p / n }[op]);
+      const d = op === '÷' ? n : 1, xs = [x - 3 * d, x - 2 * d, x - d];
+      return pack([['위아래로 짝을 지어 봐요', '□와 △가 어떤 사이인지 찾아요.', `<div class="ez-line">${xs.map(p => `<span class="ez-pair">${p}<em>↓</em>${c(p)}</span>`).join('')}</div>`],
+        ['규칙을 찾아요', xs.map(p => `${p} ${op} ${n} = ${c(p)}`).join('<br>') + `<br>→ □ ${op} ${n} = △`],
+        [`□에 ${x}을 넣어요`, `${x} ${op} ${n} = ${b(a)}`]],
+        '', `${P} ${W} 언제나 △가 돼요. 그래서 □가 아무리 커져도 답을 알 수 있어요!`, '옆으로 얼마나 커졌는지만 보지 말고, 꼭 □에서 △로 내려가는 규칙을 찾아요!', a);
+    },
+    rule2(q, m, a) {
+      const { a: k, op, b: c, x } = m;
+      return pack([['규칙을 말로 바꿔요', `□를 ${b(k + '배')} 한 다음, ${b(c)}을 ${op === '+' ? '더해요' : '빼요'}.`],
+        [`먼저 ${k}배를 해요`, `${x} × ${k} = ${b(x * k)}`, boxes(x, k)],
+        [`${c}을 ${op === '+' ? '더해요' : '빼요'}`, `${x * k} ${op} ${c} = ${b(a)}`]],
+        '', '곱셈은 묶음을 세는 일이에요. 묶음부터 센 다음 낱개를 더하거나 빼요.', `${x * k}에서 멈추면 안 돼요. 마지막에 ${c}을 꼭 ${op === '+' ? '더해요' : '빼요'}!`, a);
+    },
+    ruleRev(q, m, a) {
+      const { op, rop, n, y } = m, NM = { '+': '더하기', '−': '빼기', '×': '곱하기', '÷': '나누기' };
+      return pack([['가는 길을 봐요', `□에서 △로 갈 때는 ${b(`${op} ${n}`)}이에요.`, `<div class="ez-line"><span class="ez-chip on">□</span> ─ ${op} ${n} → <span class="ez-chip on">△ ${y}</span></div>`],
+        ['돌아올 때는 거꾸로!', `${NM[op]}의 반대는 ${NM[rop]}예요. 그래서 ${b(`${rop} ${n}`)}을 해요.`, `<div class="ez-line"><span class="ez-chip best">□ ?</span> ← ${rop} ${n} ─ <span class="ez-chip on">△ ${y}</span></div>`],
+        ['계산해요', `${y} ${rop} ${n} = ${b(a)}`],
+        ['확인해요', `${a} ${op} ${n} = ${y} ✓`]],
+        '', '신발을 신었다가 다시 벗는 것처럼, 한 일을 거꾸로 하면 처음으로 돌아가요.', `${y} ${op} ${n}을 하면 더 멀리 가 버려요!`, a);
+    },
+    reduce(q, m) {
+      let n = m.n, d = m.d; const st = [];
+      while (gcd(n, d) > 1) { let p = 2; while (n % p || d % p) p++; st.push(`${F(n, d)} → 둘 다 ${p}로 나눠요 → ${b(F(n / p, d / p))}`); n /= p; d /= p; }
+      const g = gcd(m.n, m.d);
+      return pack([['약분이 뭐예요?', `크기는 그대로 두고, ${b('더 간단한 수')}로 바꾸는 거예요. 분자와 분모를 같은 수로 나눠요.`],
+        ['작은 수부터 차례로 나눠요', st.join('<br>')],
+        ['더 나눌 수 있나요?', `${m.rn}과 ${m.rd}를 함께 나누는 수는 1뿐이에요. 끝!`],
+        ['크기가 같은지 봐요', '색칠한 길이가 똑같아요!', bar(m.n, m.d, 'on', F(m.n, m.d)) + bar(m.rn, m.rd, 'on2', F(m.rn, m.rd))]],
+        '', `칸을 ${g}개씩 묶어서 세는 거예요. 칸은 커졌지만 색칠한 길이는 그대로예요. 최대공약수 ${g}로 한 번에 나눠도 돼요!`, '한 번 나누고 멈추지 말고, 더 나눌 수 있는지 꼭 확인해요!', F(m.rn, m.rd));
+    },
+    cmp(q, m) {
+      const l = m.list, L = m.L, best = l.reduce((p, c) => c.v > p.v ? c : p), T = t => { const s = t.split('/'); return s[1] ? F(s[0], s[1]) : t; }, dec = l.some(x => x.t.indexOf('.') >= 0), CL = ['on', 'on2', 'on3'];
+      return pack([['왜 바로 비교할 수 없을까요?', dec ? '하나는 분수, 하나는 소수예요. 모양을 똑같이 맞춰야 비교할 수 있어요.' : '칸의 크기가 서로 달라요. 큰 조각과 작은 조각을 개수로만 비교할 수 없어요.'],
+        [`똑같이 ${L}칸으로 나눠요`, l.map(x => { const s = x.t.split('/'); return s[1] ? `${T(x.t)} = ${F(`${s[0]}×${L / s[1]}`, `${s[1]}×${L / s[1]}`)} = ${F(x.v, L)}` : `${x.t} = ${F(x.v, L)}`; }).join('<br>')],
+        ['칸 수를 비교해요', `${l.map(x => x.v + '칸').join(', ')} 중에서 ${b(best.v + '칸')}이 가장 많아요!`, l.map((x, i) => bar(x.v, L, CL[i], T(x.t))).join('')]],
+        '', '칸의 크기가 같아지면 칸 수만 세어도 누가 더 큰지 알 수 있어요.', dec ? '소수 둘째 자리까지 맞춰서 비교해요. 0.7은 0.70과 같아요!' : '분자나 분모만 보고 고르면 안 돼요. 칸의 크기부터 맞춰요!', T(best.t));
+    },
+    commonDen(q, m, a) {
+      const x = m.a, y = m.b, L = Number(a), on = v => v % x === 0 && v % y === 0;
+      return pack([['공통 분모가 뭐예요?', '두 분수를 똑같은 크기의 칸으로 나눌 수 있는 수예요.'],
+        ['두 분모를 뛰어 세요', '똑같이 나오는 수를 찾아요.', chips(x, mults(x, L + x), on, L, 1) + chips(y, mults(y, L + y), on, L, 1)],
+        [`${L}칸으로 나눠 봐요`, `${F(1, x)} = ${F(L / x, L)}, ${F(1, y)} = ${F(L / y, L)}`, bar(L / x, L, 'on', F(1, x)) + bar(L / y, L, 'on2', F(1, y))]],
+        '', `${L}칸은 ${x}묶음으로도, ${y}묶음으로도 딱 나누어떨어져요.`, `${x}과 ${y} 중 한쪽의 배수이기만 하면 안 돼요. 둘 다의 배수여야 해요!`, L);
+    },
+    fadd(q, m) {
+      const P = m.parts, L = m.L, plus = m.op !== '−', s = plus ? P.reduce((x, y) => x + y, 0) : P[0] - P[1], g = gcd(s, L), o = plus ? ' + ' : ' − ', CL = ['on', 'on2', 'on3'];
+      const org = P.map(v => { const k = gcd(v, L); return [v / k, L / k]; });
+      return pack([['왜 바로 계산할 수 없을까요?', '피자 조각의 크기가 서로 달라요. 먼저 조각의 크기를 똑같이 맞춰야 해요.'],
+        [`똑같이 ${L}칸으로 나눠요`, org.map((f, i) => f[1] === L ? `${F(f[0], f[1])}은 그대로 두면 돼요` : `${F(f[0], f[1])} = ${F(P[i], L)}`).join('<br>'), P.map((v, i) => bar(v, L, CL[i], F(org[i][0], org[i][1]))).join('')],
+        [plus ? '색칠한 칸을 모아요' : '색칠한 칸을 빼요', `${P.map(v => v + '칸').join(o)} = ${b(s + '칸')} → ${F(s, L)}`, bar(s, L, 'on3')],
+        g > 1 && ['간단하게 바꿔요', `${F(s, L)} → 둘 다 ${g}로 나누면 ${b(FF(s / g, L / g))}${L === g ? '! 전부 색칠했으니 1이에요.' : ''}`]],
+        '', `조각의 크기가 같아지면 개수만 ${plus ? '더하면' : '빼면'} 돼요. 조각의 크기는 그대로라서 분모는 ${L} 그대로예요.`, plus ? `분모끼리 더해서 ${F(m.sumN, m.sumD)}라고 하면 안 돼요!` : '분모끼리 빼면 안 돼요. 칸 수만 빼요!', FF(m.n, m.d));
+    },
+    mixed(q, m) {
+      const c = m.c, L = c.d1 * c.d2 / gcd(c.d1, c.d2), A = c.a * L / c.d1, D = c.b * L / c.d2, plus = c.op === '+', S = [], dif = c.d1 !== c.d2;
+      if (c.type !== 'wholesub' && dif) S.push(['조각의 크기를 맞춰요', `${F(c.a, c.d1)} = ${F(A, L)}, ${F(c.b, c.d2)} = ${F(D, L)}`]);
+      let W, R, pic;
+      if (plus) {
+        W = c.w1 + c.w2; const s = A + D; R = s;
+        S.push([c.w2 ? '자연수끼리, 분수끼리 더해요' : '분수끼리 더해요', `${c.w2 ? `자연수: ${c.w1} + ${c.w2} = ${W}<br>` : ''}분수: ${F(A, L)} + ${F(D, L)} = ${F(s, L)}`, bar(s, L, 'on')]);
+        if (s >= L) { R = s - L; S.push(['가득 찬 1판을 올려 보내요', `${L}조각이 모이면 1판이에요! ${F(s, L)} = 1${R ? ' ' + F(R, L) : ''}<br>자연수에 1을 더해요: ${W} + 1 = ${b(W + 1)}`]); W++; }
+      } else {
+        let w = c.w1, t = A;
+        if (A < D) { S.push(['그냥은 뺄 수 없어요', c.a ? `${F(A, L)}에서 ${F(D, L)}를 뺄 수 없어요. 조각이 모자라요!` : `자연수만 있어서 뺄 조각이 없어요!`]); w--; t = A + L; S.push([`1판을 ${L}조각으로 잘라요`, `${M(c.w1, A, L)} = ${b(M(w, t, L))}<br>자연수는 1 줄고, 조각은 ${L}개 늘어요.`, bar(t, L, 'on')]); }
+        W = w - c.w2; R = t - D;
+        S.push(['이제 빼요', `${c.w2 ? `자연수: ${w} − ${c.w2} = ${W}<br>` : ''}분수: ${F(t, L)} − ${F(D, L)} = ${F(R, L)}`]);
+      }
+      const g = R ? gcd(R, L) : 1;
+      S.push(['합쳐요', `${M(W, R, L)}${g > 1 ? ` = ${b(M(W, R / g, L / g))} (${g}로 약분했어요)` : ''}`]);
+      return pack(S, '', plus ? `피자 ${L}조각이 모이면 1판이 되는 것과 같아요.` : `1판을 잘라도 피자의 양은 그대로예요. 조각으로 바꾸면 뺄 수 있어요!`, plus ? '1판을 올려 보냈으면 자연수에 1을 꼭 더해요!' : '1판을 잘랐으면 자연수에서 1을 꼭 빼요!', q.ansHtml);
+    },
+    shape6(q, m) {
+      const p = m.p, u = p.unit, fin = `${C(p.ans)} ${u}`, V = oldVis(q);
+      if (p.shape === 'unitconv') {
+        const M2 = p.mode === 'm2', k = M2 ? 100 : 1000, U = M2 ? ['m', 'cm'] : ['km', 'm'];
+        return pack([['한 변이 1인 네모를 떠올려요', `한 변이 1 ${U[0]}인 정사각형이 1 ${U[0]}²예요.`], ['한 변을 작은 자로 재요', `1 ${U[0]} = ${C(k)} ${U[1]}이니까 가로도 ${C(k)}칸, 세로도 ${C(k)}칸!`], ['칸을 모두 세요', `${C(k)} × ${C(k)} = ${b(C(k * k))}칸 → 1 ${U[0]}² = ${C(k * k)} ${U[1]}²`], p.k > 1 && [`${p.k}배를 해요`, `${p.k} × ${C(k * k)} = ${b(C(p.ans))}`]], V, '넓이는 가로로도, 세로로도 칸이 늘어나요. 그래서 두 번 곱해요.', `${C(k)}을 한 번만 곱하면 길이예요. 넓이는 가로와 세로, 두 번 곱해요!`, fin);
+      }
+      if (p.shape === 'same') { const A = p.b * p.h / 2; return pack([['필요한 길이만 찾아요', `A도 B도 밑변 ${p.b} cm, 높이 ${p.h} cm예요.`], ['A의 넓이', `(${p.b} × ${p.h}) ÷ 2 = ${b(A)} cm²`], ['B의 넓이', `(${p.b} × ${p.h}) ÷ 2 = ${b(A)} cm²`]], V, '꼭짓점을 옆으로 밀어도 밑변과 높이는 그대로예요. 그래서 넓이도 그대로예요!', '모양이 뾰족해 보여도 속지 마세요. 밑변과 높이만 봐요!', `같다 (둘 다 ${A} cm²)`); }
+      if (p.shape === 'regpoly') return pack([['도형을 살펴봐요', `변이 ${p.n}개이고, 길이가 모두 ${p.side} cm로 똑같아요.`], ['한 바퀴 돌아요', `${Array(p.n).fill(p.side).join(' + ')} = ${b(p.ans)}`], ['곱셈으로 쉽게!', `${p.side} × ${p.n} = ${b(p.ans)} cm`]], '', '둘레는 도형을 한 바퀴 돈 길이예요. 똑같은 길이를 여러 번 더하니까 곱셈을 써요.', `${p.side} + ${p.n}처럼 더하면 안 돼요!`, fin);
+      if (p.ask === 'per') return pack([['둘레가 뭐예요?', '도형의 가장자리를 한 바퀴 돈 길이예요.'], ['반 바퀴를 돌아요', `가로 ${p.w} + 세로 ${p.h} = ${b(p.w + p.h)} cm`], ['반 바퀴를 두 번!', `${p.w + p.h} × 2 = ${b(p.ans)} cm`]], '', '마주 보는 변의 길이가 같아서, 반 바퀴의 2배가 한 바퀴예요.', `${p.w} × ${p.h} = ${p.w * p.h}는 넓이예요. 둘레는 길이를 더해요!`, fin);
+      if (p.ask === 'area') return pack([['넓이가 뭐예요?', '한 변이 1 cm인 네모 칸이 몇 개 들어가는지 세는 거예요.', grid(p.w, p.h)], ['한 줄을 세요', `한 줄에 ${p.w}칸이 있어요.`], ['줄 수만큼 곱해요', `${p.w}칸씩 ${p.h}줄 → ${p.w} × ${p.h} = ${b(p.ans)}칸`]], '', '칸을 하나씩 세는 대신, 한 줄의 칸 수에 줄 수를 곱하면 빨라요.', `(${p.w} + ${p.h}) × 2 = ${(p.w + p.h) * 2}는 둘레예요. 넓이는 칸 수예요!`, fin);
+      const sl = p.slant ? `기울어진 ${p.slant} cm는 높이가 아니에요!` : '높이는 밑변과 직각(∟)으로 만나는 길이예요.';
+      const HT = ['진짜 높이를 찾아요', `높이는 ${b(p.h + ' cm')}예요. ${p.obtuse ? '삼각형 바깥에 있어도 직각(∟)으로 잰 길이가 높이예요.' : sl}`];
+      if (p.shape === 'para') return pack([['직사각형으로 바꿔요', '한쪽 끝 삼각형을 잘라 반대쪽에 붙이면 직사각형이 돼요!'], HT, ['곱해요', `밑변 ${p.b} × 높이 ${p.h} = ${b(p.ans)} cm²`]], V, '잘라서 옮겨 붙여도 넓이는 그대로예요. 그래서 직사각형처럼 곱하면 돼요.', p.slant ? `${p.b} × ${p.slant}로 계산하면 안 돼요. ${sl}` : '평행사변형은 ÷ 2를 하지 않아요!', fin);
+      if (p.shape === 'tri') return pack([['똑같은 삼각형을 하나 더!', '2개를 돌려 붙이면 평행사변형이 돼요.'], HT, ['2개짜리 넓이를 구해요', `${p.b} × ${p.h} = ${b(p.b * p.h)} cm²`], ['1개는 그 절반!', `${p.b * p.h} ÷ 2 = ${b(p.ans)} cm²`]], V, '삼각형 2개로 만든 넓이니까, 1개는 반으로 나눠야 해요.', `${p.b * p.h}에서 멈추면 삼각형 2개의 넓이예요!`, fin);
+      if (p.shape === 'rhom') return pack([['마름모를 상자에 넣어요', `가로 ${p.d1} cm, 세로 ${p.d2} cm인 직사각형에 딱 들어가요.`], ['직사각형 넓이를 구해요', `${p.d1} × ${p.d2} = ${b(p.d1 * p.d2)} cm²`], ['마름모는 그 절반!', `${p.d1 * p.d2} ÷ 2 = ${b(p.ans)} cm²`]], V, '바깥에 남은 조각을 모으면 마름모와 크기가 똑같아요. 그래서 절반이에요.', `${p.d1 * p.d2}에서 멈추면 직사각형의 넓이예요!`, fin);
+      if (p.shape === 'trap') return pack([['똑같은 사다리꼴을 하나 더!', '2개를 돌려 붙이면 평행사변형이 돼요.'], ['긴 밑변을 구해요', `윗변 ${p.a} + 아랫변 ${p.b} = ${b(p.a + p.b)} cm`], HT, ['2개짜리 넓이를 구해요', `${p.a + p.b} × ${p.h} = ${b((p.a + p.b) * p.h)} cm²`], ['1개는 그 절반!', `${(p.a + p.b) * p.h} ÷ 2 = ${b(p.ans)} cm²`]], V, '사다리꼴 2개로 만든 넓이니까, 1개는 반으로 나눠야 해요.', `${(p.a + p.b) * p.h}에서 멈추면 사다리꼴 2개의 넓이예요!`, fin);
+      return null;
+    }
+  };
+  function build(q) {
+    const k = q && q.meta && q.meta.kind; if (!k || !Object.prototype.hasOwnProperty.call(B, k)) return null;
+    if (q._easy === undefined) { let r = null; try { r = B[k](q, q.meta, q.ansText); } catch (e) { r = null; } q._easy = r && !/undefined|NaN|Infinity/.test(r) ? r : null; }
+    return q._easy;
+  }
+  window.EaglesEasy = { build: build, expr: expr };
+})();
+
+/* ============================================================
+   v5.7.14 — 📱 퀴즈 버튼 줄에 [✏️ 연습장] 바로 열기 버튼 (폰 세로)
+   - 실제 테스터 피드백: "앗쉬.암산으로 어케해" (178 × 89 같은 세로셈을 손으로 못 해 봄)
+   - [📘 개념/힌트] · [💡 자세한 풀이 보기] 옆에 compact [✏️ 연습장] 버튼을 넣어
+     기존 반투명 연습장 오버레이(PadUI.expanded)를 한 번에 연다.
+   - >= 960px(태블릿 가로·PC)에서는 오른쪽 연습장 패널이 항상 보이므로 CSS로 숨긴다.
+   - u4·u5·u6는 문제마다 버튼 줄을 다시 그리므로 MutationObserver로 자동 재삽입.
+   ============================================================ */
+(function () {
+  'use strict';
+  const SOL_BTNS = ['u1-sol-btn', 'u2-sol-btn', 'u3-sol-btn', 'u4-sol-btn', 'u5-sol-btn', 'u6-sol-btn', 'derby-sol-btn', 'tourney-sol-btn', 'weak-sol-btn'];
+  function openPad(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    try { if (typeof SFX !== 'undefined' && SFX && SFX.swoosh) SFX.swoosh(); } catch (err) {}
+    try { if (typeof PadUI !== 'undefined' && PadUI && typeof PadUI.setExpanded === 'function') PadUI.setExpanded(true); } catch (err) {}
+  }
+  function makePadBtn(solId) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-pad-phone';
+    b.id = 'pad-open-' + solId.replace(/-sol-btn$/, '');
+    b.textContent = '✏️ 연습장';
+    b.setAttribute('aria-label', '연습장 크게 열기 — 손으로 계산');
+    b.title = '연습장 크게 열기';
+    b.addEventListener('click', openPad);
+    return b;
+  }
+  function ensure() {
+    for (let i = 0; i < SOL_BTNS.length; i++) {
+      const id = SOL_BTNS[i], sol = document.getElementById(id);
+      if (!sol || !sol.parentNode) continue;
+      const row = sol.parentNode;
+      if (row.querySelector('.btn-pad-phone')) continue;
+      /* 개념/힌트 바로 옆 → [📘 개념/힌트][✏️ 연습장][💡 자세한 풀이 보기] (더비처럼 개념 버튼이 없으면 맨 앞) */
+      row.insertBefore(makePadBtn(id), sol);
+    }
+  }
+  let queued = false;
+  function kick() {
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () { queued = false; try { ensure(); } catch (err) {} });
+  }
+  try { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); } catch (err) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensure); else ensure();
+  window.EaglesPadPhone = { ensure: ensure, open: function () { openPad(null); }, ids: SOL_BTNS.slice() };
 })();
 
 })();
