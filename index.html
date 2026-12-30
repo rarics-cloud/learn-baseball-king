@@ -2254,7 +2254,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.8.1</span></div>
+    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.8.2</span></div>
     <div class="title-credit" id="title-credit">© 103universe</div>
   </div>
 </section>
@@ -4697,13 +4697,26 @@ function termTag(termKey, label) {
 }
 const TERM_SKIP_SEL = '.math-term,.termz,button,svg,script,style,textarea,select,input,.glossary-drawer,.glossary-backdrop,#term-pop,#fx-layer,#screen-lobby,#screen-result,#hit-overlay,#player-card-modal';
 
+function isTermBoundaryOk(str, idx, matchText) {
+  const clean = String(matchText).replace(/\s+/g, '');
+  if (clean.length > 1) return true;
+  const prev = idx > 0 ? str[idx - 1] : '';
+  const next = idx + matchText.length < str.length ? str[idx + matchText.length] : '';
+  // 1-char Hangul terms (예: 면, 각, 변, 몫, 합) must NOT match inside verbs/words like 합치면·하면·되면
+  if (prev && /[가-힣]/.test(prev)) return false;
+  if (next && /[가-힣]/.test(next)) {
+    const rest = str.slice(idx + matchText.length);
+    if (!/^(?:이|가|은|는|을|를|의|에|로|으로|와|과|도|만|끼리|씩|부터|까지)(?![가-힣])/.test(rest)) return false;
+  }
+  return true;
+}
 function _termizeInto(text) {
   TERM_REGEX.lastIndex = 0;
   const out = document.createDocumentFragment();
   let last = 0, m, any = false;
   while ((m = TERM_REGEX.exec(text)) !== null) {
     const key = termKeyFromMatch(m[0]);
-    if (!key) continue;
+    if (!key || !isTermBoundaryOk(text, m.index, m[0])) continue;
     any = true;
     if (m.index > last) out.appendChild(document.createTextNode(text.slice(last, m.index)));
     const btn = document.createElement('button');
@@ -4745,7 +4758,7 @@ function termize(textOrHtml) {
     let last = 0, m, out = '';
     while ((m = TERM_REGEX.exec(str)) !== null) {
       const key = termKeyFromMatch(m[0]);
-      if (!key) continue;
+      if (!key || !isTermBoundaryOk(str, m.index, m[0])) continue;
       out += escapeHtml(str.slice(last, m.index)) + termTag(key, m[0]);
       last = m.index + m[0].length;
     }
