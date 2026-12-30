@@ -3472,13 +3472,15 @@
           '<button type="button" class="s52-tab' + (mode === 0 ? ' on' : '') + '" data-s1a-mode="0">4 이상 8 이하 ●</button>' +
           '<button type="button" class="s52-tab' + (mode === 1 ? ' on' : '') + '" data-s1a-mode="1">4 초과 8 미만 ○</button>' +
         '</div>' +
-        '<div class="viz-box">' + rangeCardSVG(mode) +
-          '<div class="s52-legend"><span><i style="background:#ff6a00"></i>● 끝 수를 <b>포함</b> (이상·이하)</span><span><i style="background:#fff;border:2px solid #ff6a00"></i>○ 끝 수를 <b>포함 안 함</b> (초과·미만)</span></div>' +
-        '</div>' +
-        '<div class="cc-try">' +
-          '<div class="cc-try-q">👉 이 수가 범위 안에 들어갈까요? 눌러서 확인!</div>' +
-          '<div class="try-grid">' + chips + '</div>' +
-          '<div class="try-msg ' + (st.last != null && member(st.last, mode) ? 'good' : 'warn') + '">' + msg + '</div>' +
+        '<div class="s52-split s52-s1-split">' +
+          '<div class="s52-split-l"><div class="viz-box s52-s1-viz">' + rangeCardSVG(mode) +
+            '<div class="s52-legend"><span><i style="background:#ff6a00"></i>● 끝 수를 <b>포함</b> (이상·이하)</span><span><i style="background:#fff;border:2px solid #ff6a00"></i>○ 끝 수를 <b>포함 안 함</b> (초과·미만)</span></div>' +
+          '</div></div>' +
+          '<div class="s52-split-r"><div class="cc-try">' +
+            '<div class="cc-try-q">👉 이 수가 범위 안에 들어갈까요? 눌러서 확인!</div>' +
+            '<div class="try-grid">' + chips + '</div>' +
+            '<div class="try-msg ' + (st.last != null && member(st.last, mode) ? 'good' : 'warn') + '">' + msg + '</div>' +
+          '</div></div>' +
         '</div>';
       root.querySelectorAll('[data-s1a-mode]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s1a.mode = Number(b.getAttribute('data-s1a-mode')); S52.sandbox.s1a.last = null; try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s1a]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s1a.last = Number(b.getAttribute('data-s1a')); try { if (member(S52.sandbox.s1a.last, mode)) SFX.correct(); else SFX.wrong(); } catch (e) {} paint(); }); });
@@ -3522,12 +3524,18 @@
           '<button type="button" class="s52-tab' + (place === 100 ? ' on' : '') + '" data-s1b-place="100">백의 자리</button>' +
           '<button type="button" class="s52-tab s52-tab-refresh" data-s1b-new="1">새 숫자 ↻</button>' +
         '</div>' +
-        '<div class="s52-round-top">' + digitsHTML(n, place) +
-          '<div class="s52-round-legend"><span class="lg place">밑줄 = 구하려는 자리 (' + PLACE[place] + ')</span><span class="lg round">동그라미 = 보고 판단하는 수 (' + dn + ')</span></div>' +
-        '</div>' +
-        '<div class="s52-rcards">' + cards + '</div>' +
-        '<div class="viz-box">' + line + '</div>' +
-        '<div class="s52-tip">💡 세 방법 모두 <b>' + PLACE[place] + '</b>까지 나타내요. <b>' + dn + ' 수</b>를 0~9 중 무엇으로 보느냐만 달라요!</div>';
+        '<div class="s52-split s52-s1b-split">' +
+          '<div class="s52-split-l">' +
+            '<div class="s52-round-top">' + digitsHTML(n, place) +
+              '<div class="s52-round-legend"><span class="lg place">밑줄 = 구하려는 자리 (' + PLACE[place] + ')</span><span class="lg round">동그라미 = 보고 판단하는 수 (' + dn + ')</span></div>' +
+            '</div>' +
+            '<div class="viz-box">' + line + '</div>' +
+          '</div>' +
+          '<div class="s52-split-r">' +
+            '<div class="s52-rcards">' + cards + '</div>' +
+            '<div class="s52-tip">💡 세 방법 모두 <b>' + PLACE[place] + '</b>까지 나타내요. <b>' + dn + ' 수</b>를 0~9 중 무엇으로 보느냐만 달라요!</div>' +
+          '</div>' +
+        '</div>';
       root.querySelectorAll('[data-s1b-place]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s1b.place = Number(b.getAttribute('data-s1b-place')); S52.sandbox.s1b.n = newNum(S52.sandbox.s1b.place); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s1b-new]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s1b.n = newNum(S52.sandbox.s1b.place); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
@@ -3553,78 +3561,125 @@
         '<div class="s52-tabs s52-tabs-sm">' +
           [2, 3, 4, 5].map(function (kk) { return '<button type="button" class="s52-tab s52-tab-k' + (k === kk ? ' on' : '') + '" data-s2a-k="' + kk + '">× ' + kk + '</button>'; }).join('') +
         '</div>' +
-        '<div class="viz-box s52-rep-box">' + bars +
-          '<div class="s52-rep-sum"><span class="s52-eq-big">' + fracHTML(a, b, 'md') + ' × ' + k + ' = ' + reducedTxt + '</span></div>' +
-          '<div class="s52-rep-note">분자 ' + a + ' × ' + k + ' = <b>' + n + '</b>, 분모는 그대로 <b>' + b + '</b>' + (g > 1 ? ' → 공약수 ' + g + '으로 약분!' : ' (더 약분할 수 없어요)') + '</div>' +
-        '</div>' +
-        '<div class="s52-tip">💡 분수 ' + fracHTML(a, b, 'sm') + '이 <b>' + k + '묶음</b> → 칠한 칸이 ' + a + '칸 × ' + k + ' = <b>' + n + '칸</b>! 분모(한 묶음의 칸 수)는 그대로예요.</div>';
+        '<div class="s52-split s52-s2a-split">' +
+          '<div class="s52-split-l"><div class="s52-rep-rows">' + bars + '</div></div>' +
+          '<div class="s52-split-r s52-rep-side">' +
+            '<div class="s52-rep-sum"><span class="s52-eq-big">' + fracHTML(a, b, 'md') + ' × ' + k + ' = ' + reducedTxt + '</span></div>' +
+            '<div class="s52-rep-note">분자 ' + a + ' × ' + k + ' = <b>' + n + '</b>, 분모는 그대로 <b>' + b + '</b>' + (g > 1 ? ' → 공약수 ' + g + '으로 약분!' : ' (더 약분할 수 없어요)') + '</div>' +
+            '<div class="s52-tip">💡 분수 ' + fracHTML(a, b, 'sm') + '이 <b>' + k + '묶음</b> → 칠한 칸이 ' + a + '칸 × ' + k + ' = <b>' + n + '칸</b>! 분모(한 묶음의 칸 수)는 그대로예요.</div>' +
+          '</div>' +
+        '</div>';
       root.querySelectorAll('[data-s2a-p]').forEach(function (b2) { b2.addEventListener('click', function () { var p = b2.getAttribute('data-s2a-p').split(','); S52.sandbox.s2a.a = Number(p[0]); S52.sandbox.s2a.b = Number(p[1]); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s2a-k]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2a.k = Number(b2.getAttribute('data-s2a-k')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
   }
 
-  /* ---------- 2단원 개념 ② : 분수 × 분수 (격자 넓이 겹침) ---------- */
-  function fracGridSVG(a, b, c, d) {
-    var cell = 52, ox = 58, oy = 42, W = ox + b * cell + 92, H = oy + d * cell + 16;
-    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="분수 곱셈 격자">';
-    for (var r = 0; r < d; r++) for (var col = 0; col < b; col++) {
-      var inX = col < a, inY = r < c, fill = inX && inY ? '#fb923c' : inX ? '#bfdbfe' : inY ? '#ddd6fe' : '#fff';
-      s += '<rect x="' + (ox + col * cell) + '" y="' + (oy + r * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + fill + '" stroke="#475569" stroke-width="1.8"/>';
+  /* ---------- 2단원 개념 ② : 분수 × 분수 (격자 넓이 겹침) — v5.8.3 3단계 이야기 + 가로 2열 ---------- */
+  function fracGridStepSVG(a, b, c, d, step) {
+    var S = 52, ox = 58, oy = 42, W = ox + b * S + 96, H = oy + d * S + 16;
+    var s = '<svg class="r4-svg s52-svg s52-s2b-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="분수 곱셈 격자 ' + (step + 1) + '단계">';
+    var r, col;
+    if (step === 0) {
+      for (col = 0; col < b; col++) {
+        s += '<rect x="' + (ox + col * S) + '" y="' + oy + '" width="' + S + '" height="' + (d * S) + '" fill="' + (col < a ? '#bfdbfe' : '#ffffff') + '" stroke="#475569" stroke-width="2.4"/>';
+      }
+    } else if (step === 1) {
+      for (col = 0; col < b; col++) {
+        if (col < a) {
+          for (r = 0; r < d; r++) {
+            s += '<rect x="' + (ox + col * S) + '" y="' + (oy + r * S) + '" width="' + S + '" height="' + S + '" fill="' + (r < c ? '#fb923c' : '#bfdbfe') + '" stroke="#475569" stroke-width="2.2"/>';
+          }
+        } else {
+          s += '<rect x="' + (ox + col * S) + '" y="' + oy + '" width="' + S + '" height="' + (d * S) + '" fill="#ffffff" stroke="#475569" stroke-width="2.4"/>';
+          for (r = 1; r < d; r++) s += '<line x1="' + (ox + col * S) + '" y1="' + (oy + r * S) + '" x2="' + (ox + (col + 1) * S) + '" y2="' + (oy + r * S) + '" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="5 4"/>';
+        }
+      }
+    } else {
+      for (r = 0; r < d; r++) for (col = 0; col < b; col++) {
+        var fill = (col < a && r < c) ? '#fb923c' : '#ffffff';
+        s += '<rect x="' + (ox + col * S) + '" y="' + (oy + r * S) + '" width="' + S + '" height="' + S + '" fill="' + fill + '" stroke="#475569" stroke-width="2"/>';
+      }
     }
-    var xw = a * cell;
+    var xw = a * S;
     s += '<path d="M ' + ox + ' ' + (oy - 9) + ' H ' + (ox + xw) + '" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>';
     s += '<text x="' + (ox + xw / 2) + '" y="' + (oy - 18) + '" text-anchor="middle" font-size="19" font-weight="900" fill="#1d4ed8">' + a + '/' + b + '</text>';
-    var yh = c * cell;
-    s += '<path d="M ' + (ox - 11) + ' ' + oy + ' V ' + (oy + yh) + '" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>';
-    s += '<text x="' + (ox - 19) + '" y="' + (oy + yh / 2 + 7) + '" text-anchor="end" font-size="19" font-weight="900" fill="#6d28d9">' + c + '/' + d + '</text>';
-    s += '<text x="' + (ox + b * cell + 8) + '" y="' + (oy + d * cell / 2 - 2) + '" font-size="15" font-weight="900" fill="#c2410c">' + (a * c) + '/' + (b * d) + '</text>';
-    s += '<text x="' + (ox + b * cell + 8) + '" y="' + (oy + d * cell / 2 + 17) + '" font-size="14" font-weight="900" fill="#c2410c">겹친 칸</text>';
-    s += '</svg>';
-    return s;
+    if (step >= 1) {
+      var yh = c * S;
+      s += '<path d="M ' + (ox - 11) + ' ' + oy + ' V ' + (oy + yh) + '" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>';
+      s += '<text x="' + (ox - 19) + '" y="' + (oy + yh / 2 + 7) + '" text-anchor="end" font-size="19" font-weight="900" fill="#6d28d9">' + c + '/' + d + '</text>';
+    }
+    if (step === 1) {
+      s += '<text x="' + (ox + b * S + 8) + '" y="' + (oy + d * S / 2 - 2) + '" font-size="15" font-weight="900" fill="#c2410c">' + (a * c) + '칸</text>';
+      s += '<text x="' + (ox + b * S + 8) + '" y="' + (oy + d * S / 2 + 17) + '" font-size="14" font-weight="900" fill="#c2410c">주황 칸</text>';
+    } else if (step === 2) {
+      s += '<text x="' + (ox + b * S + 8) + '" y="' + (oy + d * S / 2 - 2) + '" font-size="15" font-weight="900" fill="#c2410c">' + (a * c) + '/' + (b * d) + '</text>';
+      s += '<text x="' + (ox + b * S + 8) + '" y="' + (oy + d * S / 2 + 17) + '" font-size="14" font-weight="900" fill="#c2410c">겹친 칸</text>';
+    }
+    return s + '</svg>';
   }
   function cardS2b(root) {
     var presets = [[2, 3, 3, 4], [1, 2, 2, 3], [3, 5, 2, 3]];
-    if (!S52.sandbox.s2b) S52.sandbox.s2b = { idx: 0, cancel: false };
+    if (!S52.sandbox.s2b) S52.sandbox.s2b = { idx: 0, cancel: false, step: 0 };
     function paint() {
       var st = S52.sandbox.s2b, p = presets[st.idx]; var a = p[0], b = p[1], c = p[2], d = p[3];
+      var step = st.step || 0;
       var n = a * c, dd = b * d, r = reduceFrac(n, dd);
-      var cancelHTML = '';
-      if (st.cancel) {
-        var g1 = gcdN(a, d), g2 = gcdN(c, b);
-        var ca = a / g1, cd = d / g1, cc = c / g2, cb = b / g2;
-        var any = (g1 > 1 || g2 > 1);
-        function cel(o, nn, cut) { return cut ? '<span class="s52-cx"><s>' + o + '</s><i>' + nn + '</i></span>' : String(o); }
-        var f1 = '<span class="frac md s52-cfrac"><span class="num">' + cel(a, ca, g1 > 1) + '</span><span class="mid"></span><span class="den">' + cel(b, cb, g2 > 1) + '</span></span>';
-        var f2 = '<span class="frac md s52-cfrac"><span class="num">' + cel(c, cc, g2 > 1) + '</span><span class="mid"></span><span class="den">' + cel(d, cd, g1 > 1) + '</span></span>';
-        cancelHTML = '<div class="s52-cancel cc">' +
-          '<span class="s52-cc-hint">' + (any ? (g1 > 1 ? a + '와 ' + d + '를 ' + g1 + josa(g1, '으로/로') + ' ' : '') + (g2 > 1 ? (g1 > 1 ? ', ' : '') + c + '와 ' + b + '를 ' + g2 + josa(g2, '으로/로') + ' ' : '') + '약분!' : '대각선으로 약분할 수 없어요') + '</span>' +
-          '<span class="s52-cc-row">' + f1 + ' <span class="s52-eq-op">×</span> ' + f2 + ' <span class="s52-eq-op">=</span> <b>' + fracHTML(ca * cc, cb * cd, 'md') + '</b>' +
-          (ca * cc === r.n && cb * cd === r.d ? '' : ' <span class="s52-eq-op">=</span> ' + fracHTML(r.n, r.d, 'md')) + '</span></div>';
-      } else {
-        cancelHTML = '<div class="s52-cancel">' + fracHTML(a, b, 'md') + ' <span class="s52-eq-op">×</span> ' + fracHTML(c, d, 'md') + ' <span class="s52-eq-op">=</span> ' + fracHTML(n, dd, 'md') +
-          (r.g > 1 ? ' <span class="s52-eq-op">=</span> ' + fracHTML(r.n, r.d, 'md') + '<span class="s52-gcd">÷' + r.g + ' 약분</span>' : '') + '</div>';
+      var g1 = gcdN(a, d), g2 = gcdN(c, b);
+      var tabs = presets.map(function (pp, i) { return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s2b-p="' + i + '">' + fracHTML(pp[0], pp[1], 'sm') + ' × ' + fracHTML(pp[2], pp[3], 'sm') + '</button>'; }).join('');
+      var stepDefs = [
+        { t: '① ' + a + '/' + b + ' 먼저 칠하기', cap: '먼저 전체 1판을 <b>' + b + '조각</b>으로 나눠서 <b>' + a + '조각</b>만 챙겨요 (<b>' + a + '/' + b + '</b>).' },
+        { t: '② 그중 ' + c + '/' + d + ' 칠하기', cap: '이제 챙긴 <b>' + a + '/' + b + '의 ' + c + '/' + d + '</b>만큼(' + d + '줄 중 ' + c + '줄) 주황으로 칠해요!' },
+        { t: '③ 전체 몇 칸?', cap: '빈칸까지 똑같이 나눠야 전체 크기를 알 수 있어요 → 전체 <b>' + dd + '칸</b> 중 주황 <b>' + n + '칸</b> = <b>' + n + '/' + dd + (r.g > 1 ? ' = ' + r.n + '/' + r.d : '') + '</b>!' }
+      ];
+      var stepBar = '<div class="s52-tabs s52-tabs-sm s52-s2b-steps">' +
+        stepDefs.map(function (sd, i) { return '<button type="button" class="s52-tab s52-tab-k' + (step === i ? ' on' : '') + '" data-s2b-step="' + i + '">' + sd.t + '</button>'; }).join('') +
+        (step < 2 ? '<button type="button" class="s52-tab s52-tab-k s52-s2b-next" data-s2b-next="1">다음 단계 ▶</button>' : '') +
+        '</div>';
+      var legRows =
+        '<div class="s52-gs-row"><span class="dot blue"></span>가로 ' + fracHTML(a, b, 'sm') + ' → ' + b + '칸 중 ' + a + '칸</div>' +
+        (step >= 1 ? '<div class="s52-gs-row"><span class="dot purple"></span>세로 ' + fracHTML(c, d, 'sm') + ' → ' + d + '줄 중 ' + c + '줄</div>' : '') +
+        (step >= 1 ? '<div class="s52-gs-row"><span class="dot orange"></span>' + (step === 2 ? '겹친' : '주황') + ' 칸 = ' + a + ' × ' + c + ' = <b>' + n + '칸</b></div>' : '') +
+        (step === 2 ? '<div class="s52-gs-row"><span class="dot white"></span>전체 칸 = ' + b + ' × ' + d + ' = <b>' + dd + '칸</b></div>' : '');
+      var eqArea = '';
+      if (step === 2) {
+        var cancelHTML = '';
+        if (st.cancel) {
+          var ca = a / g1, cd = d / g1, cc = c / g2, cb = b / g2;
+          var any = (g1 > 1 || g2 > 1);
+          function cel(o, nn, cut) { return cut ? '<span class="s52-cx"><s>' + o + '</s><i>' + nn + '</i></span>' : String(o); }
+          var f1 = '<span class="frac md s52-cfrac"><span class="num">' + cel(a, ca, g1 > 1) + '</span><span class="mid"></span><span class="den">' + cel(b, cb, g2 > 1) + '</span></span>';
+          var f2 = '<span class="frac md s52-cfrac"><span class="num">' + cel(c, cc, g2 > 1) + '</span><span class="mid"></span><span class="den">' + cel(d, cd, g1 > 1) + '</span></span>';
+          cancelHTML = '<div class="s52-cancel cc">' +
+            '<span class="s52-cc-hint">' + (any ? (g1 > 1 ? a + '와 ' + d + '를 ' + g1 + josa(g1, '으로/로') + ' ' : '') + (g2 > 1 ? (g1 > 1 ? ', ' : '') + c + '와 ' + b + '를 ' + g2 + josa(g2, '으로/로') + ' ' : '') + '약분!' : '대각선으로 약분할 수 없어요') + '</span>' +
+            '<span class="s52-cc-row">' + f1 + ' <span class="s52-eq-op">×</span> ' + f2 + ' <span class="s52-eq-op">=</span> <b>' + fracHTML(ca * cc, cb * cd, 'md') + '</b>' +
+            (ca * cc === r.n && cb * cd === r.d ? '' : ' <span class="s52-eq-op">=</span> ' + fracHTML(r.n, r.d, 'md')) + '</span></div>';
+        } else {
+          cancelHTML = '<div class="s52-cancel">' + fracHTML(a, b, 'md') + ' <span class="s52-eq-op">×</span> ' + fracHTML(c, d, 'md') + ' <span class="s52-eq-op">=</span> ' + fracHTML(n, dd, 'md') +
+            (r.g > 1 ? ' <span class="s52-eq-op">=</span> ' + fracHTML(r.n, r.d, 'md') + '<span class="s52-gcd">÷' + r.g + ' 약분</span>' : '') + '</div>';
+        }
+        eqArea =
+          '<div class="s52-cancel-wrap">' + cancelHTML + '</div>' +
+          '<div class="s52-s2b-ctrl"><button type="button" class="s52-toggle' + (st.cancel ? ' on' : '') + '" data-s2b-cancel="1">' + (st.cancel ? '✓ 대각선 약분 먼저! (켜짐)' : '✂️ 대각선 약분 먼저!') + '</button>' +
+          '<button type="button" class="s52-tab s52-tab-k s52-c2c-link" data-s2b-why="1">왜 대각선으로 약분돼요? →</button></div>';
       }
       root.innerHTML =
         '<div class="cc-title"><span class="badge">2단원 개념 ②</span> 분수 × 분수 (격자 넓이 겹침)</div>' +
-        '<div class="s52-tabs">' +
-          presets.map(function (pp, i) { return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s2b-p="' + i + '">' + fracHTML(pp[0], pp[1], 'sm') + ' × ' + fracHTML(pp[2], pp[3], 'sm') + '</button>'; }).join('') +
-        '</div>' +
-        '<div class="s52-grid-wrap">' + fracGridSVG(a, b, c, d) +
-          '<div class="s52-grid-side">' +
-            '<div class="s52-gs-row"><span class="dot blue"></span>가로 ' + fracHTML(a, b, 'sm') + ' → ' + a + '줄</div>' +
-            '<div class="s52-gs-row"><span class="dot purple"></span>세로 ' + fracHTML(c, d, 'sm') + ' → ' + c + '줄</div>' +
-            '<div class="s52-gs-row"><span class="dot orange"></span>겹친 칸 = ' + a + '×' + c + ' = <b>' + n + '칸</b></div>' +
-            '<div class="s52-gs-row"><span class="dot white"></span>전체 칸 = ' + b + '×' + d + ' = <b>' + dd + '칸</b></div>' +
-            '<button type="button" class="s52-toggle' + (st.cancel ? ' on' : '') + '" data-s2b-cancel="1">' + (st.cancel ? '✓ 대각선 약분 먼저! (켜짐)' : '✂️ 대각선 약분 먼저!') + '</button>' +
+        '<div class="s52-tabs">' + tabs + '</div>' +
+        stepBar +
+        '<div class="s52-split s52-s2b-split">' +
+          '<div class="s52-split-l s52-s2b-grid">' + fracGridStepSVG(a, b, c, d, step) + '</div>' +
+          '<div class="s52-split-r s52-s2b-side">' +
+            legRows +
+            '<div class="s52-s2b-cap">' + stepDefs[step].cap + '</div>' +
+            eqArea +
           '</div>' +
-        '</div>' +
-        '<div class="s52-cancel-wrap">' + cancelHTML + '</div>' +
-        '<div class="s52-tip">💡 (분자 × 분자) / (분모 × 분모) → <b>' + n + '/' + dd + '</b>' + (r.g > 1 ? ' → 약분하면 <b>' + fracTxtOf(r.n, r.d) + '</b>!' : ' (기약분수!)') +
-          ' <button type="button" class="s52-tab s52-tab-k s52-c2c-link" data-s2b-why="1">왜 대각선으로 약분돼요? →</button></div>';
-      root.querySelectorAll('[data-s2b-p]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.idx = Number(b2.getAttribute('data-s2b-p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+        '</div>';
+      root.querySelectorAll('[data-s2b-p]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.idx = Number(b2.getAttribute('data-s2b-p')); S52.sandbox.s2b.step = 0; S52.sandbox.s2b.cancel = false; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s2b-step]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.step = Number(b2.getAttribute('data-s2b-step')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      var nx = root.querySelector('[data-s2b-next]'); if (nx) nx.addEventListener('click', function () { if (S52.sandbox.s2b.step < 2) { S52.sandbox.s2b.step++; try { SFX.correct(); } catch (e) {} paint(); } });
       root.querySelectorAll('[data-s2b-cancel]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.cancel = !S52.sandbox.s2b.cancel; try { SFX.swoosh(); } catch (e) {} paint(); }); });
-      root.querySelectorAll('[data-s2b-why]').forEach(function (b2) { b2.addEventListener('click', function () { try { SFX.swoosh(); } catch (e) {} var nx = document.getElementById('concept-next'); if (nx && !nx.hidden) nx.click(); }); });
+      root.querySelectorAll('[data-s2b-why]').forEach(function (b2) { b2.addEventListener('click', function () { try { SFX.swoosh(); } catch (e) {} var nx2 = document.getElementById('concept-next'); if (nx2 && !nx2.hidden) nx2.click(); }); });
     }
     paint();
   }
@@ -3682,11 +3737,15 @@
         '<div class="s52-tabs">' + tabs +
           '<button type="button" class="s52-toggle' + (st.overlap ? ' on' : '') + '" data-s3a-overlap="1">' + (st.overlap ? '✓ 겹쳐 보기 (포개짐)' : '🔁 겹쳐 보기') + '</button>' +
         '</div>' +
-        '<div class="viz-box s52-cong-box">' +
-          '<div class="s52-cong-stage' + (from ? ' overlap' : '') + '">' + congruenceSVG(st.tab, st.overlap) + '</div>' +
-          '<div class="s52-cong-note">' + explain + '</div>' +
-        '</div>' +
-        '<div class="s52-tip">💡 <b>합동</b>: 모양과 크기가 완전히 같아서 <b>포개어지는</b> 두 도형! 대응변의 길이, 대응각의 크기가 모두 같아요.</div>';
+        '<div class="s52-split s52-s3a-split">' +
+          '<div class="s52-split-l"><div class="viz-box s52-cong-box">' +
+            '<div class="s52-cong-stage' + (from ? ' overlap' : '') + '">' + congruenceSVG(st.tab, st.overlap) + '</div>' +
+          '</div></div>' +
+          '<div class="s52-split-r">' +
+            '<div class="s52-cong-note">' + explain + '</div>' +
+            '<div class="s52-tip">💡 <b>합동</b>: 모양과 크기가 완전히 같아서 <b>포개어지는</b> 두 도형! 대응변의 길이, 대응각의 크기가 모두 같아요.</div>' +
+          '</div>' +
+        '</div>';
       root.querySelectorAll('[data-s3a-tab]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3a.tab = b.getAttribute('data-s3a-tab'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s3a-overlap]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3a.overlap = !S52.sandbox.s3a.overlap; try { (S52.sandbox.s3a.overlap ? SFX.correct : SFX.swoosh)(); } catch (e) {} paint(); }); });
       st._shown = st.overlap;
@@ -3736,14 +3795,16 @@
             '<button type="button" class="s52-tab on" data-s3b-tab="line">🪞 선대칭 (접기)</button>' +
             '<button type="button" class="s52-tab" data-s3b-tab="point">🔄 점대칭 (180° 돌리기)</button>' +
           '</div>' +
-          '<div class="viz-box s52-sym-box">' +
-            '<div class="s52-sym-stage">' + lineSymSVG(foldFrom) + '</div>' +
-            '<div class="s52-sym-side">' +
-              '<div class="s52-sym-note">' + (st.folded ? '✂️ 오른쪽을 접었더니 왼쪽과 <b>정확히 포개졌어요</b> → 선대칭도형! 대칭축은 대응점을 이은 선분을 수직으로 이등분해요.' : '대칭축(점선)을 따라 오른쪽을 접으면 왼쪽과 포개질까요?') + '</div>' +
-              '<button type="button" class="s52-toggle' + (st.folded ? ' on' : '') + '" data-s3b-fold="1">' + (st.folded ? '↩️ 펼치기' : '🪞 접어 보기') + '</button>' +
+          '<div class="s52-split s52-s3b-split">' +
+            '<div class="s52-split-l"><div class="s52-sym-stage">' + lineSymSVG(foldFrom) + '</div></div>' +
+            '<div class="s52-split-r">' +
+              '<div class="s52-sym-side">' +
+                '<div class="s52-sym-note">' + (st.folded ? '✂️ 오른쪽을 접었더니 왼쪽과 <b>정확히 포개졌어요</b> → 선대칭도형! 대칭축은 대응점을 이은 선분을 수직으로 이등분해요.' : '대칭축(점선)을 따라 오른쪽을 접으면 왼쪽과 포개질까요?') + '</div>' +
+                '<button type="button" class="s52-toggle' + (st.folded ? ' on' : '') + '" data-s3b-fold="1">' + (st.folded ? '↩️ 펼치기' : '🪞 접어 보기') + '</button>' +
+              '</div>' +
+              '<div class="s52-tip">💡 <b>선대칭도형</b>: 어떤 직선(대칭축)을 따라 접었을 때 양쪽이 완전히 포개지는 도형!</div>' +
             '</div>' +
-          '</div>' +
-          '<div class="s52-tip">💡 <b>선대칭도형</b>: 어떤 직선(대칭축)을 따라 접었을 때 양쪽이 완전히 포개지는 도형!</div>';
+          '</div>';
       } else {
         root.innerHTML =
           '<div class="cc-title"><span class="badge">3단원 개념 ②</span> 선대칭도형 vs 점대칭도형</div>' +
@@ -3751,15 +3812,17 @@
             '<button type="button" class="s52-tab" data-s3b-tab="line">🪞 선대칭 (접기)</button>' +
             '<button type="button" class="s52-tab on" data-s3b-tab="point">🔄 점대칭 (180° 돌리기)</button>' +
           '</div>' +
-          '<div class="viz-box s52-sym-box">' +
-            '<div class="s52-sym-stage" id="s52-pt-stage">' + pointSymSVG(st.angle) + '</div>' +
-            '<div class="s52-sym-side">' +
-              '<div class="s52-sym-note">' + (Math.round(st.angle) >= 179 ? '🎯 180° 돌렸더니 처음 모양과 <b>똑같이 겹쳤어요</b> → 점대칭도형! 대응점을 이은 선분은 중심 ㅇ에 의해 반으로 나뉘어요.' : '중심 ㅇ을 잡고 ' + Math.round(st.angle) + '° 돌렸어요. 180°까지 돌려 보세요!') + '</div>' +
-              '<input type="range" min="0" max="180" step="1" value="' + Math.round(st.angle) + '" class="s52-slider" id="s52-pt-range" aria-label="회전 각도">' +
-              '<button type="button" class="s52-toggle" data-s3b-spin="1">🔄 180° 회전!</button>' +
+          '<div class="s52-split s52-s3b-split">' +
+            '<div class="s52-split-l"><div class="s52-sym-stage" id="s52-pt-stage">' + pointSymSVG(st.angle) + '</div></div>' +
+            '<div class="s52-split-r">' +
+              '<div class="s52-sym-side">' +
+                '<div class="s52-sym-note">' + (Math.round(st.angle) >= 179 ? '🎯 180° 돌렸더니 처음 모양과 <b>똑같이 겹쳤어요</b> → 점대칭도형! 대응점을 이은 선분은 중심 ㅇ에 의해 반으로 나뉘어요.' : '중심 ㅇ을 잡고 ' + Math.round(st.angle) + '° 돌렸어요. 180°까지 돌려 보세요!') + '</div>' +
+                '<input type="range" min="0" max="180" step="1" value="' + Math.round(st.angle) + '" class="s52-slider" id="s52-pt-range" aria-label="회전 각도">' +
+                '<button type="button" class="s52-toggle" data-s3b-spin="1">🔄 180° 회전!</button>' +
+              '</div>' +
+              '<div class="s52-tip">💡 <b>점대칭도형</b>: 한 점(대칭의 중심)을 중심으로 180° 돌렸을 때 처음과 똑같이 포개지는 도형!</div>' +
             '</div>' +
-          '</div>' +
-          '<div class="s52-tip">💡 <b>점대칭도형</b>: 한 점(대칭의 중심)을 중심으로 180° 돌렸을 때 처음과 똑같이 포개지는 도형!</div>';
+          '</div>';
       }
       root.querySelectorAll('[data-s3b-tab]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3b.tab = b.getAttribute('data-s3b-tab'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s3b-fold]').forEach(function (b) { b.addEventListener('click', function () { S52.sandbox.s3b.folded = !S52.sandbox.s3b.folded; try { (S52.sandbox.s3b.folded ? SFX.correct : SFX.swoosh)(); } catch (e) {} paint(); }); });
@@ -3799,96 +3862,234 @@
      · 6단원 개념 ①~② (평균 고르게 나누기 / 가능성 0~1 눈금)
      ============================================================ */
 
-  /* ---------- 2단원 개념 ③ : 왜 대각선으로 약분돼요? ---------- */
+  /* ---------- 2단원 개념 ③ : 왜 대각선으로 약분돼요? (v5.8.3 B안 2탭) ---------- */
   function s52Cfr(nH, dH, cls) { return '<span class="s52-cfr ' + (cls || '') + '"><span class="n">' + nH + '</span><span class="bar"></span><span class="d">' + dH + '</span></span>'; }
+  function s52RotCall(rot) {
+    return rot
+      ? '<b>2×3을 90° 돌리면 3×2!</b> 가로 3칸이 한 줄 꽉 차서 결국 <b>4줄 중 2줄 = 2/4 = 1/2!</b>'
+      : '👇 겹친 <b>2×3</b> 직사각형(가로 2칸 × 세로 3줄)을 <b>↻ 90°</b> 돌려 보세요!';
+  }
+  function s52RotGridSVG(rot) {
+    var S = 54, C = 3, R = 4, ox = 76, oy = 52;
+    var gw = C * S, gh = R * S, W = ox + gw + 98, H = oy + gh + 30;
+    var s = '<svg class="r4-svg s52-svg s52-rot-svg' + (rot ? ' rot' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="2/3 곱하기 3/4 격자 90도 회전">';
+    s += '<g class="s52-rot-base">';
+    for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+      var cls = 's52-rot-cell';
+      if (c < 2 && r < 3) cls += ' ov';
+      else if (c < 2) cls += ' blue';
+      else if (r < 3) cls += ' purple';
+      else cls += ' white';
+      s += '<rect class="' + cls + '" x="' + (ox + c * S) + '" y="' + (oy + r * S) + '" width="' + S + '" height="' + S + '" fill="#fff" stroke="#94a3b8" stroke-width="2.2"/>';
+    }
+    s += '</g>';
+    s += '<g class="s52-rot-b23">';
+    s += '<path d="M ' + ox + ' ' + (oy - 12) + ' v -6 H ' + (ox + 2 * S) + ' v 6" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<text x="' + (ox + S) + '" y="' + (oy - 24) + '" font-size="22" font-weight="900" fill="#1d4ed8" text-anchor="middle">2/3</text>';
+    s += '</g>';
+    s += '<g class="s52-rot-b34">';
+    s += '<path d="M ' + (ox - 12) + ' ' + oy + ' h -6 V ' + (oy + 3 * S) + ' h 6" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<text x="' + (ox - 22) + '" y="' + (oy + 1.5 * S + 8) + '" font-size="22" font-weight="900" fill="#6d28d9" text-anchor="end">3/4</text>';
+    s += '</g>';
+    s += '<g class="s52-rot-block">';
+    for (var rr = 0; rr < 3; rr++) for (var cc = 0; cc < 2; cc++) {
+      s += '<rect x="' + (ox + cc * S) + '" y="' + (oy + rr * S) + '" width="' + S + '" height="' + S + '" fill="#fb923c" stroke="#c2410c" stroke-width="2.4"/>';
+    }
+    s += '</g>';
+    s += '<g class="s52-rot-res">';
+    s += '<path d="M ' + ox + ' ' + (oy - 12) + ' v -6 H ' + (ox + gw) + ' v 6" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<text x="' + (ox + 1.5 * S) + '" y="' + (oy - 24) + '" font-size="17" font-weight="900" fill="#15803d" text-anchor="middle">가로 3칸 꽉!</text>';
+    var bx = ox + gw + 10;
+    s += '<path d="M ' + bx + ' ' + (oy + 4) + ' h 6 v ' + (2 * S - 8) + ' h -6" fill="none" stroke="#c2410c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<text x="' + (bx + 14) + '" y="' + (oy + S + 6) + '" font-size="17" font-weight="900" fill="#c2410c">2줄</text>';
+    s += '<path d="M ' + bx + ' ' + (oy + 2 * S + 4) + ' h 6 v ' + (2 * S - 8) + ' h -6" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<text x="' + (bx + 14) + '" y="' + (oy + 3 * S + 6) + '" font-size="17" font-weight="900" fill="#64748b">2줄</text>';
+    s += '<text x="' + (ox + gw / 2) + '" y="' + (oy + gh + 23) + '" font-size="18" font-weight="900" fill="#c2410c" text-anchor="middle">4줄 중 2줄 = 2/4 = 1/2</text>';
+    s += '</g>';
+    s += '</svg>';
+    return s;
+  }
   function cardS2c(root) {
-    var presets = [[2, 3, 3, 4], [1, 2, 2, 3], [3, 5, 2, 3]];
-    if (!S52.sandbox.s2c) S52.sandbox.s2c = { idx: 0, step: 0 };
-    var CA = '#2563eb', CB = '#c2410c', CC = '#7c3aed', CD = '#15803d';
-    function cn(t, col) { return '<b class="s52-cn" style="color:' + col + '">' + t + '</b>'; }
-    function cut(t, to) { return '<span class="s52-cx"><s>' + t + '</s><i>' + to + '</i></span>'; }
+    var presets = [[2, 3, 3, 4], [3, 4, 8, 9], [3, 5, 5, 6]];
+    if (!S52.sandbox.s2c) S52.sandbox.s2c = { idx: 0, tab: 0, rot: false };
     function paint() {
       var st = S52.sandbox.s2c, p = presets[st.idx], a = p[0], b = p[1], c = p[2], d = p[3];
-      var n = a * c, dd = b * d, r = reduceFrac(n, dd);
-      var g1 = gcdN(a, d), g2 = gcdN(c, b);
-      var finalT = fracTxtOf(r.n, r.d);
-      var presetsHTML = presets.map(function (pp, i) {
-        return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s2c-p="' + i + '">' + fracHTML(pp[0], pp[1], 'sm') + ' × ' + fracHTML(pp[2], pp[3], 'sm') + '</button>';
-      }).join('');
-      var stepTabs = ['① 합치기', '② 자리 바꾸기', '③ 미리 약분!'].map(function (t, i) {
-        return '<button type="button" class="s52-tab s52-tab-k' + (st.step === i ? ' on' : '') + '" data-s2c-step="' + i + '">' + t + '</button>';
-      }).join('');
-      var body = '', note = '';
-      if (st.step === 0) {
-        body = '<div class="s52-eqrow">' + s52Cfr(cn(a, CA), cn(b, CB)) + '<i class="s52-eq-o">×</i>' + s52Cfr(cn(c, CC), cn(d, CD)) + '<i class="s52-eq-o">=</i>' +
-          s52Cfr(cn(a, CA) + '<em>×</em>' + cn(c, CC), cn(b, CB) + '<em>×</em>' + cn(d, CD)) + '<i class="s52-eq-o">=</i>' + s52Cfr(n, dd) + '</div>';
-        note = '한 분수로 합쳐요! 분자는 <b style="color:#2563eb">분자끼리</b>, 분모는 <b style="color:#c2410c">분모끼리</b> 곱해요. (' + a + '×' + c + ' = ' + n + ', ' + b + '×' + d + ' = ' + dd + ')';
-      } else if (st.step === 1) {
-        body = '<div class="s52-eqrow">' + s52Cfr(n, cn(d, CD) + '<em>×</em>' + cn(b, CB)) + '<i class="s52-eq-o">=</i>' +
-          s52Cfr(cn(a, CA), cn(d, CD)) + '<i class="s52-eq-o">×</i>' + s52Cfr(cn(c, CC), cn(b, CB)) + '</div>' +
-          '<div class="s52-bubble">곱셈은 순서를 바꿔도 값이 똑같아요! (' + b + '×' + d + ' = ' + d + '×' + b + ' = ' + dd + ')</div>';
-        note = '분모끼리 곱한 ' + b + '×' + d + '를 <b>' + d + '×' + b + '</b>로 자리를 바꿔요! 그러면 ' + s52Cfr(cn(a, CA), cn(d, CD), 'xs') + ' × ' + s52Cfr(cn(c, CC), cn(b, CB), 'xs') + ' 두 분수로 나뉘어요!';
+      var tab = st.tab || 0;
+      var tabHTML =
+        '<div class="s52-tabs s52-c2x-tabs">' +
+          '<button type="button" class="s52-tab s52-tab-k s52-c2x-tab' + (tab === 0 ? ' on' : '') + '" data-s2c-tab="0">÷3 · ×3 상쇄!</button>' +
+          '<button type="button" class="s52-tab s52-tab-k s52-c2x-tab' + (tab === 1 ? ' on' : '') + '" data-s2c-tab="1">↻ 90° 회전으로 보기</button>' +
+        '</div>';
+      var body = '';
+      if (tab === 0) {
+        var g1 = gcdN(a, d), g2 = gcdN(c, b);
+        var complete2 = (g2 > 1 && c === b), complete1 = (g1 > 1 && a === d);
+        var tk = [];
+        tk.push('<span class="s52-c2x-tk' + (g1 > 1 ? (a === d ? ' hit' : ' soft') : '') + '">' + a + '</span>');
+        tk.push('<span class="s52-c2x-op div">÷</span>');
+        tk.push('<span class="s52-c2x-tk' + (g2 > 1 ? (c === b ? ' hit' : ' soft') : '') + '">' + b + '</span>');
+        tk.push('<span class="s52-c2x-op mul">×</span>');
+        tk.push('<span class="s52-c2x-tk' + (g2 > 1 ? (c === b ? ' hit' : ' soft') : '') + '">' + c + '</span>');
+        tk.push('<span class="s52-c2x-op div">÷</span>');
+        tk.push('<span class="s52-c2x-tk' + (g1 > 1 ? (a === d ? ' hit' : ' soft') : '') + '">' + d + '</span>');
+        var chain = tk.join('');
+        var notes = [];
+        function pairNote(num, den, g) {
+          if (g <= 1) return;
+          if (num === den) {
+            notes.push('<span class="s52-c2x-pill mul">× ' + num + '</span> ↔ <span class="s52-c2x-pill div">÷ ' + num + '</span> <b>' + num + '으로 나눴다가 다시 ' + num + '을 곱하면 제자리!</b>');
+          } else {
+            var rn2 = num / g, rd2 = den / g, txt = '';
+            if (rn2 > 1) txt += '× ' + rn2 + ' ';
+            if (rd2 > 1) txt += '÷ ' + rd2;
+            notes.push('<span class="s52-c2x-pill mul">× ' + num + '</span> ↔ <span class="s52-c2x-pill div">÷ ' + den + '</span> <b>' + g + josa(g, '으로/로') + ' 약분 → ' + txt + '</b>');
+          }
+        }
+        pairNote(c, b, g2);
+        pairNote(a, d, g1);
+        var leftNum, leftDen;
+        if (complete2) { leftNum = a; leftDen = d; }
+        else if (complete1) { leftNum = c; leftDen = b; }
+        else { leftNum = (a / g1) * (c / g2); leftDen = (b / g2) * (d / g1); }
+        var eq3;
+        if (leftNum === leftDen) eq3 = '<b>' + leftNum + ' ÷ ' + leftDen + ' = 1</b>';
+        else {
+          var lr = reduceFrac(leftNum, leftDen);
+          eq3 = '<b>' + leftNum + ' ÷ ' + leftDen + '</b> <span class="s52-eq-op">=</span> ' + s52Cfr(leftNum, leftDen) +
+            (lr.g > 1 ? ' <span class="s52-gcd">÷' + lr.g + '</span> <span class="s52-eq-op">=</span> ' + s52Cfr(lr.n, lr.d, 'xs') : '');
+        }
+        var presetBtns = presets.map(function (pp, i) {
+          return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s2c-p="' + i + '">' + fracHTML(pp[0], pp[1], 'sm') + '<span class="s52-c2x-x">×</span>' + fracHTML(pp[2], pp[3], 'sm') + '</button>';
+        }).join('');
+        var yuna = '<div class="s52-c2x-cc yuna">' +
+            '<div class="s52-c2x-cc-h">🙋‍♀️ 유나 · 끝에서 약분</div>' +
+            '<div class="s52-c2x-cc-eq">' + fracHTML(3, 4, 'sm') + ' <span class="s52-c2x-smop">×</span> ' + fracHTML(8, 9, 'sm') + ' <span class="s52-c2x-smop">=</span> ' + fracHTML(24, 36, 'sm') + '</div>' +
+            '<div class="s52-c2x-cc-eq">' + fracHTML(24, 36, 'sm') + ' <span class="s52-gcd">÷12</span> <span class="s52-c2x-smop">→</span> ' + fracHTML(2, 3, 'sm') + '</div>' +
+            '<div class="s52-c2x-cc-n bad">숫자가 커져서 번거로움!</div>' +
+          '</div>';
+        var junu = '<div class="s52-c2x-cc junu">' +
+            '<div class="s52-c2x-cc-h">🙋‍♂️ 준우 · 미리(대각선) 약분</div>' +
+            '<div class="s52-c2x-cc-eq">' + fracHTML(1, 1, 'sm') + ' <span class="s52-c2x-smop">×</span> ' + fracHTML(2, 3, 'sm') + ' <span class="s52-c2x-smop">=</span> ' + fracHTML(2, 3, 'sm') + '</div>' +
+            '<div class="s52-c2x-cc-n good">마법 공식이 아니라, 큰 수 약분하기 귀찮아서 <b>앞으로 당겨 온 지름길!</b></div>' +
+          '</div>';
+        body =
+          '<div class="s52-tabs s52-tabs-sm s52-c2x-pre">' + presetBtns + '</div>' +
+          '<div class="s52-split s52-c2x-split">' +
+            '<div class="s52-split-l s52-c2x-stage">' +
+              '<div class="s52-c2x-step"><div class="s52-c2x-k">① 분수를 나눗셈으로!</div>' +
+                '<div class="s52-c2x-eq">' + fracHTML(a, b, 'md') + '<span class="s52-c2x-op">×</span>' + fracHTML(c, d, 'md') + '<span class="s52-eq-op">=</span><span class="s52-c2x-paren">(' + a + ' ÷ ' + b + ')</span><span class="s52-c2x-op">×</span><span class="s52-c2x-paren">(' + c + ' ÷ ' + d + ')</span></div>' +
+                '<div class="s52-c2x-sub">' + a + '/' + b + ' = ' + a + '÷' + b + ', &nbsp;' + c + '/' + d + ' = ' + c + '÷' + d + '</div>' +
+              '</div>' +
+              '<div class="s52-c2x-step hot"><div class="s52-c2x-k">② ÷ 와 × 짝 맞추기 — 상쇄!</div>' +
+                '<div class="s52-c2x-chain">' + chain + '</div>' +
+                '<div class="s52-c2x-cn">' + notes.join('<br>') + '</div>' +
+              '</div>' +
+              '<div class="s52-c2x-step res"><div class="s52-c2x-k">③ 남은 것만 계산!</div>' +
+                '<div class="s52-c2x-eq big">' + eq3 + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="s52-split-r s52-c2x-side">' +
+              '<div class="s52-c2x-cmphead">📖 교과서 비교 — ' + fracHTML(3, 4, 'sm') + '<span class="s52-c2x-x">×</span>' + fracHTML(8, 9, 'sm') + '</div>' +
+              '<div class="s52-c2x-cmp">' + yuna + junu + '</div>' +
+              '<div class="s52-warn">⚠️ <b>주의!</b> 덧셈(' + a + '/' + b + ' + ' + c + '/' + d + ')에선 절대 안 돼요! <b>곱셈(×)</b>일 때만 가능!</div>' +
+              '<div class="s52-take"><b>💡 핵심!</b> 한 분수로 합치면 어차피 위·아래 짝! 대각선 약분은 그걸 미리 지워 두는 지름길이에요!</div>' +
+            '</div>' +
+          '</div>';
       } else {
-        var n1 = g1 > 1 ? cut(a, a / g1) : cn(a, CA), d1 = g1 > 1 ? cut(d, d / g1) : cn(d, CD);
-        var n2 = g2 > 1 ? cut(c, c / g2) : cn(c, CC), d2 = g2 > 1 ? cut(b, b / g2) : cn(b, CB);
-        var f1Txt = (a / g1 === d / g1) ? '<b class="s52-cn" style="color:#15803d">1</b>' : s52Cfr(g1 > 1 ? cut(a, a / g1) : cn(a, CA), g1 > 1 ? cut(d, d / g1) : cn(d, CD));
-        var f2Txt = (c / g2 === b / g2) ? '<b class="s52-cn" style="color:#15803d">1</b>' : s52Cfr(g2 > 1 ? cut(c, c / g2) : cn(c, CC), g2 > 1 ? cut(b, b / g2) : cn(b, CB));
-        body = '<div class="s52-eqrow">' + s52Cfr(n1, d1) + '<i class="s52-eq-o">×</i>' + s52Cfr(n2, d2) + '<i class="s52-eq-o">=</i>' + f1Txt + '<i class="s52-eq-o">×</i>' + f2Txt + '<i class="s52-eq-o">=</i><span class="s52-cres">' + s52Cfr(r.n, r.d, 'xs') + '</span></div>';
-        note = (g1 > 1 ? '위 ' + cn(a, CA) + '와 아래 ' + cn(d, CD) + josa(d, '은/는') + ' ' + g1 + josa(g1, '으로/로') + ' 약분! ' : '') +
-          (g2 > 1 ? '위 ' + cn(c, CC) + '와 아래 ' + cn(b, CB) + josa(b, '은/는') + ' ' + g2 + josa(g2, '으로/로') + ' 약분! ' : '') +
-          '→ 세로로 마주 본 위·아래 숫자끼리 약분하면 ' + s52Cfr(r.n, r.d, 'xs') + ' !';
+        body =
+          '<div class="s52-split s52-c2x-rotsplit">' +
+            '<div class="s52-split-l s52-c2x-rotsvg">' + s52RotGridSVG(st.rot) + '</div>' +
+            '<div class="s52-split-r s52-c2x-rotside">' +
+              '<div class="s52-c2x-roteq">' + fracHTML(2, 3, 'md') + ' <span class="s52-eq-op">×</span> ' + fracHTML(3, 4, 'md') + ' <span class="s52-eq-op">=</span> ' + fracHTML(6, 12, 'md') + ' <span class="s52-eq-op">=</span> ' + fracHTML(1, 2, 'md') + '</div>' +
+              '<div class="s52-c2x-legs">' +
+                '<div class="s52-gs-row"><span class="dot blue"></span>가로 <b style="color:#1d4ed8">2/3</b> → 3칸 중 2칸</div>' +
+                '<div class="s52-gs-row"><span class="dot purple"></span>세로 <b style="color:#6d28d9">3/4</b> → 4줄 중 3줄</div>' +
+                '<div class="s52-gs-row"><span class="dot orange"></span>겹친 칸 = 2 × 3 = <b>6칸</b></div>' +
+                '<div class="s52-gs-row"><span class="dot white"></span>전체 칸 = 3 × 4 = <b>12칸</b></div>' +
+              '</div>' +
+              '<div class="s52-c2x-rotrow"><button type="button" class="s52-toggle s52-c2x-rotbtn' + (st.rot ? ' on' : '') + '" data-s2c-rot="1">' + (st.rot ? '↩ 원래대로' : '↻ 90° 돌리기!') + '</button></div>' +
+              '<div class="s52-insight s52-c2x-call">' + s52RotCall(st.rot) + '</div>' +
+              '<div class="s52-tip">💡 2×3 격자를 90° 돌려도 넓이는 그대로 <b>6칸</b>! 모양만 <b>3×2</b>로 바뀌어요.</div>' +
+            '</div>' +
+          '</div>';
       }
       root.innerHTML =
         '<div class="cc-title"><span class="badge">2단원 개념 ③</span> 왜 대각선으로 약분돼요?</div>' +
-        '<div class="s52-tabs">' + presetsHTML + '</div>' +
-        '<div class="s52-tabs s52-tabs-sm">' + stepTabs + '</div>' +
-        '<div class="viz-box s52-c2c-box">' + body +
-          '<div class="s52-c2c-note">' + note + '</div>' +
-          '<div class="s52-stepbtns"><button type="button" class="s52-toggle" data-s2c-prev="1"' + (st.step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
-          '<button type="button" class="s52-toggle on" data-s2c-next="1"' + (st.step === 2 ? ' disabled' : '') + '>' + (st.step < 2 ? '다음 단계 ▶' : '완료!') + '</button></div>' +
-        '</div>' +
-        '<div class="s52-take"><b>💡 핵심!</b> 대각선이라서 약분되는 게 아니에요! 한 분수로 합치면 어차피 <b>위·아래 짝</b>이라, 쓰기 편하게 미리 대각선으로 짝지어 약분하는 거예요!</div>' +
-        '<div class="s52-warn">⚠️ <b>주의!</b> 덧셈(' + a + '/' + b + ' + ' + c + '/' + d + ')에서는 절대 안 돼요! <b>곱셈(×)</b>일 때만 자리를 바꿀 수 있어요.</div>';
-      root.querySelectorAll('[data-s2c-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s2c.idx = Number(bt.getAttribute('data-s2c-p')); S52.sandbox.s2c.step = 0; try { SFX.swoosh(); } catch (e) {} paint(); }); });
-      root.querySelectorAll('[data-s2c-step]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s2c.step = Number(bt.getAttribute('data-s2c-step')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
-      var pv = root.querySelector('[data-s2c-prev]'); if (pv) pv.addEventListener('click', function () { if (S52.sandbox.s2c.step > 0) { S52.sandbox.s2c.step--; try { SFX.swoosh(); } catch (e) {} paint(); } });
-      var nx = root.querySelector('[data-s2c-next]'); if (nx) nx.addEventListener('click', function () { if (S52.sandbox.s2c.step < 2) { S52.sandbox.s2c.step++; try { SFX.correct(); } catch (e) {} paint(); } });
+        tabHTML + body;
+      root.querySelectorAll('[data-s2c-tab]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s2c.tab = Number(bt.getAttribute('data-s2c-tab')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s2c-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s2c.idx = Number(bt.getAttribute('data-s2c-p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      var rb = root.querySelector('[data-s2c-rot]');
+      if (rb) rb.addEventListener('click', function () {
+        var s2 = S52.sandbox.s2c; s2.rot = !s2.rot;
+        var svg = root.querySelector('.s52-rot-svg'); if (svg) svg.classList.toggle('rot', s2.rot);
+        rb.classList.toggle('on', s2.rot); rb.textContent = s2.rot ? '↩ 원래대로' : '↻ 90° 돌리기!';
+        var cl = root.querySelector('.s52-c2x-call'); if (cl) cl.innerHTML = s52RotCall(s2.rot);
+        try { (s2.rot ? SFX.correct : SFX.swoosh)(); } catch (e2) {}
+      });
     }
     paint();
   }
 
-  /* ---------- 4단원 개념 ① : 소수 × 자연수 (묶음 & 분수 연결) ---------- */
-  function tenthsGroupsHTML(a, n) {
-    var q = Math.floor(a / 10), r = a % 10, h = '';
-    for (var g = 0; g < n; g++) {
-      h += '<div class="s52-tgrp"><span class="s52-tgn">' + (g + 1) + '</span>';
-      for (var w = 0; w < q; w++) { h += '<span class="s52-twhole">'; for (var i = 0; i < 10; i++) h += '<i class="on"></i>'; h += '</span>'; }
-      if (r > 0) { h += '<span class="s52-tpart">'; for (var j = 0; j < 10; j++) h += '<i class="' + (j < r ? 'on' : '') + '"></i>'; h += '</span>'; }
-      h += '</div>';
-    }
+  /* ---------- 4단원 개념 ① : 소수 × 자연수 — 0.1 조각이 10개 모여 1로 합체! (v5.8.3) ---------- */
+  function s52U01Tiles(cnt, cls) {
+    var h = '';
+    for (var i = 0; i < cnt; i++) h += '<i class="s52-u01-t' + (cls ? ' ' + cls : '') + '"></i>';
     return h;
   }
+  function s52U01Stage(a, n, P, merged) {
+    if (!merged) {
+      var rows = '';
+      for (var g = 0; g < n; g++) {
+        rows += '<div class="s52-u01-row"><span class="s52-u01-rn">' + (g + 1) + '묶음</span><span class="s52-u01-rw">' + s52U01Tiles(a) + '</span></div>';
+      }
+      return '<div class="s52-u01-rows">' + rows + '</div>' +
+        '<div class="s52-u01-cap">0.1 조각 <b>' + a + '개</b>씩 <b>' + n + '묶음</b> → 모두 <b>' + P + '개</b></div>';
+    }
+    var wholes = Math.floor(P / 10), rem = P % 10;
+    var bars = '';
+    for (var w = 0; w < wholes; w++) {
+      bars += '<div class="s52-u01-bar"><span class="s52-u01-bar1">1</span><span class="s52-u01-barcells">' + s52U01Tiles(10, 'cell') + '</span></div>';
+    }
+    var left = rem > 0
+      ? '<div class="s52-u01-left"><span class="s52-u01-leftl">남은 0.1 <b>' + rem + '개</b></span><span class="s52-u01-rw">' + s52U01Tiles(rem) + '</span></div>'
+      : '<div class="s52-u01-norem">남는 조각 <b>0개</b> — 딱 맞았어요!</div>';
+    return '<div class="s52-u01-merged">' + bars + left + '</div>' +
+      '<div class="s52-u01-cap">0.1이 <b>' + P + '개</b> → ' + (wholes > 0 ? '1이 <b>' + wholes + '개</b>' : '') + (rem > 0 ? (wholes > 0 ? ', ' : '') + '0.1이 <b>' + rem + '개</b>' : '') + ' = <b class="s52-u01-ans">' + decDnum(P, 1) + '</b></div>';
+  }
   function cardS4a(root) {
-    var presets = [[4, 1, 3], [6, 1, 3], [12, 1, 4]];
-    if (!S52.sandbox.s4a) S52.sandbox.s4a = { idx: 1 };
+    var presets = [{ a: 5, n: 2 }, { a: 2, n: 5 }, { a: 6, n: 3 }, { a: 12, n: 4 }];
+    if (!S52.sandbox.s4a) S52.sandbox.s4a = { idx: 2, merged: false };
     function paint() {
-      var st = S52.sandbox.s4a, p = presets[st.idx], a = p[0], n = p[2];
-      var P = a * n, aT = dTxt(a, 1), ansT = dTxt(P, 1);
-      var wholes = Math.floor(P / 10), rem = P % 10;
-      var tabs = presets.map(function (pp, i) { return '<button type="button" class="s52-tab' + (st.idx === i ? ' on' : '') + '" data-s4a-p="' + i + '">' + dTxt(pp[0], 1) + ' × ' + pp[2] + '</button>'; }).join('');
+      var st = S52.sandbox.s4a, p = presets[st.idx], a = p.a, n = p.n;
+      var P = a * n, wholes = Math.floor(P / 10), rem = P % 10;
+      var exact = (P === 10);
+      var aT = dTxt(a, 1), ansT = dTxt(P, 1);
+      var tabs = presets.map(function (pp, i) {
+        return '<button type="button" class="s52-tab s52-tab-k s52-u01-tab' + (st.idx === i ? ' on' : '') + '" data-s4a-p="' + i + '">' + dTxt(pp.a, 1) + ' × ' + pp.n + '</button>';
+      }).join('');
+      var eqBig = fracHTML(a, 10, 'md') + ' <span class="s52-eq-op">×</span> ' + n + ' <span class="s52-eq-op">=</span> ' + fracHTML(P, 10, 'md') + ' <span class="s52-eq-op">=</span> ' + (exact ? decDnum(10, 1) + ' <span class="s52-eq-op">→</span> ' + decDnum(1, 0) : decDnum(P, 1));
+      var regTxt = exact ? decDnum(10, 1) + ' <b>=</b> ' + decDnum(1, 0) : decDnum(P, 1);
+      var ins;
+      if (!st.merged) ins = '🤔 0.1 조각이 <b>' + P + '개</b> 있어요. <b>10개를 모아 1로 합체</b>해 볼까요?';
+      else if (rem === 0) ins = '<b>0.1이 10개 모이면 소수점 자리 올림 → 딱 1!</b><br><span class="s52-u01-tz">' + decDnum(10, 1) + ' <b>=</b> ' + decDnum(1, 0) + ' <em>(뒤의 0은 떼어요!)</em></span>';
+      else ins = '0.1이 <b>10개</b> 모이면 <b>소수점 자리 올림</b> → 1이 <b>' + wholes + '개</b>, 남은 0.1이 <b>' + rem + '개</b> → <b>' + ansT + '</b>';
+      var tip = '💡 ' + aT + josa(aT, '은/는') + ' 0.1이 <b>' + a + '개</b>! ' + n + '묶음이면 0.1이 ' + a + ' × ' + n + ' = <b>' + P + '개</b> → ' + (P >= 10 ? '10개가 모이면 1이 되어 <b>' + ansT + '</b>!' : '<b>' + ansT + '</b>!');
       root.innerHTML =
-        '<div class="cc-title"><span class="badge">4단원 개념 ①</span> 소수 × 자연수 — 묶음 & 분수 연결</div>' +
+        '<div class="cc-title"><span class="badge">4단원 개념 ①</span> 소수 × 자연수 — 0.1이 모여 1이 돼요!</div>' +
         '<div class="s52-tabs">' + tabs + '</div>' +
-        '<div class="viz-box s52-c1-box">' +
-          '<div class="s52-tgroups">' + tenthsGroupsHTML(a, n) + '</div>' +
-          '<div class="s52-tregroup"><span>0.1이 <b>' + P + '개</b> → 1이 <b>' + wholes + '개</b>' + (rem > 0 ? ', 0.1이 <b>' + rem + '개</b>' : '') + ' = <b class="s52-big">' + ansT + '</b></span></div>' +
-        '</div>' +
-        '<div class="cc-try" style="border-style:solid;background:#eff6ff;border-color:#93c5fd;text-align:center;">' +
-          '<div class="cc-try-q" style="color:#1d4ed8;">분수로 바꿔도 똑같아요!</div>' +
-          '<div class="s52-eq-big">' + fracHTML(a, 10, 'md') + ' <span class="s52-eq-op">×</span> ' + n + ' <span class="s52-eq-op">=</span> ' + fracHTML(P, 10, 'md') + ' <span class="s52-eq-op">=</span> <b class="s52-big">' + ansT + '</b></div>' +
-        '</div>' +
-        '<div class="s52-tip">💡 ' + aT + josa(aT, '은/는') + ' 0.1이 <b>' + a + '개</b>! ' + n + '묶음이면 0.1이 ' + a + ' × ' + n + ' = <b>' + P + '개</b> → 10개가 모이면 1이 돼서 <b>' + ansT + '</b>!</div>';
-      root.querySelectorAll('[data-s4a-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s4a.idx = Number(bt.getAttribute('data-s4a-p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+        '<div class="s52-split s52-u01-split">' +
+          '<div class="s52-split-l s52-u01-stage' + (st.merged ? ' merged' : '') + '">' + s52U01Stage(a, n, P, st.merged) + '</div>' +
+          '<div class="s52-split-r s52-u01-side">' +
+            '<div class="s52-u01-eqbox"><span class="s52-u01-eqt">분수로 바꾸면 똑같아요!</span>' +
+              '<div class="s52-eq-big s52-u01-geq">' + eqBig + '</div></div>' +
+            '<div class="s52-u01-regroup">0.1이 <b>' + P + '개</b> → 1이 <b>' + wholes + '개</b>' + (rem > 0 ? ', 0.1이 <b>' + rem + '개</b>' : '') + ' = ' + regTxt + '</div>' +
+            '<div class="s52-u01-btnrow"><button type="button" class="s52-toggle s52-u01-mbtn' + (st.merged ? ' on' : '') + '" data-s4a-merge="1">' + (st.merged ? '↩ 조각으로 펼치기' : '⚡ 합체해서 1 만들기!') + '</button></div>' +
+            '<div class="s52-insight s52-u01-ins">' + ins + '</div>' +
+            '<div class="s52-tip s52-u01-tip">' + tip + '</div>' +
+          '</div>' +
+        '</div>';
+      root.querySelectorAll('[data-s4a-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s4a.idx = Number(bt.getAttribute('data-s4a-p')); S52.sandbox.s4a.merged = false; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      var mb = root.querySelector('[data-s4a-merge]'); if (mb) mb.addEventListener('click', function () { S52.sandbox.s4a.merged = !S52.sandbox.s4a.merged; try { (S52.sandbox.s4a.merged ? SFX.correct : SFX.swoosh)(); } catch (e) {} paint(); });
     }
     paint();
   }
@@ -3904,33 +4105,34 @@
       root.innerHTML =
         '<div class="cc-title"><span class="badge">4단원 개념 ②</span> 100칸 모눈 겹침 — 왜 0.1 × 0.1 = 0.01?</div>' +
         '<div class="s52-tabs">' + tabs + '</div>' +
-        '<div class="viz-box s52-c2m-box">' + grid100SVG(a, b, { cell: 13 }) +
-          '<div class="s52-c2m-side">' +
+        '<div class="s52-split s52-c2m-split">' +
+          '<div class="s52-split-l s52-c2m-left">' + grid100SVG(a, b, { cell: 13 }) + '</div>' +
+          '<div class="s52-split-r s52-c2m-side">' +
             '<div class="s52-gs-row"><span class="dot blue"></span>가로 0.' + a + ' = 10칸 중 ' + a + '칸</div>' +
             '<div class="s52-gs-row"><span class="dot purple"></span>세로 0.' + b + ' = 10칸 중 ' + b + '칸</div>' +
             '<div class="s52-gs-row"><span class="dot orange"></span>겹친 작은 칸 = ' + a + ' × ' + b + ' = <b>' + P + '칸</b></div>' +
-            '<div class="s52-onecell">한 칸 = 0.01</div>' +
+            '<div class="s52-gs-row"><span class="s52-onecell">한 칸 = 0.01</span></div>' +
+            '<div class="s52-insight">🤔 ' + a + ' × ' + b + ' = ' + P + josa(P, '은/는') + ' 맞아요! 그런데 ' + P + josa(P, '은/는') + ' <b>뭐의 ' + P + '개</b>? → 작은 칸 <b>0.01이 ' + P + '개</b> = <b>' + ansT + '</b>!</div>' +
+            '<div class="s52-eq3"><span class="s52-eq3-i">모눈 <b>' + P + '칸</b></span><span class="s52-eq-op">↔</span><span class="s52-eq3-i">' + fracHTML(a, 10, 'sm') + ' × ' + fracHTML(b, 10, 'sm') + ' = ' + fracHTML(P, 100, 'sm') + '</span><span class="s52-eq-op">↔</span><span class="s52-eq3-i">소수 <b>' + ansT + '</b></span></div>' +
+            '<div class="s52-tip">💡 한 변이 0.1인 작은 정사각형은 1을 100칸으로 나눈 <b>한 칸(0.01)</b>! 그래서 0.1 × 0.1 = 0.01이에요.</div>' +
           '</div>' +
-        '</div>' +
-        '<div class="s52-insight">🤔 ' + a + ' × ' + b + ' = ' + P + josa(P, '은/는') + ' 맞아요! 그런데 ' + P + josa(P, '은/는') + ' <b>뭐의 ' + P + '개</b>? → 작은 칸 <b>0.01이 ' + P + '개</b> = <b>' + ansT + '</b>!</div>' +
-        '<div class="s52-eq3"><span class="s52-eq3-i">모눈 <b>' + P + '칸</b></span><span class="s52-eq-op">↔</span><span class="s52-eq3-i">' + fracHTML(a, 10, 'sm') + ' × ' + fracHTML(b, 10, 'sm') + ' = ' + fracHTML(P, 100, 'sm') + '</span><span class="s52-eq-op">↔</span><span class="s52-eq3-i">소수 <b>' + ansT + '</b></span></div>' +
-        '<div class="s52-tip">💡 한 변이 0.1인 작은 정사각형은 1을 100칸으로 나눈 <b>한 칸(0.01)</b>! 그래서 0.1 × 0.1 = 0.01이에요.</div>';
+        '</div>';
       root.querySelectorAll('[data-s4b-p]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s4b.idx = Number(bt.getAttribute('data-s4b-p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
   }
-
-  /* ---------- 4단원 개념 ③ : 곱했는데 왜 더 작아질까? ---------- */
+  /* ---------- 4단원 개념 ③ : 곱했는데 왜 더 작아질까? (v5.8.3 고정 눈금 MAX=4.8 m + 기준선 2.4 m) ---------- */
   function cardS4c(root) {
-    var base = 24, bd = 1; /* 2.4 m */
+    var base10 = 240;   /* 2.4 m (0.01 m 단위 정수) */
+    var MAX10 = 480;    /* 모든 막대 공통 최대 눈금 = 4.8 m */
     var mults = [{ m: 2, d: 0, t: '× 2' }, { m: 12, d: 1, t: '× 1.2' }, { m: 1, d: 0, t: '× 1' }, { m: 5, d: 1, t: '× 0.5' }, { m: 2, d: 1, t: '× 0.2' }];
     if (!S52.sandbox.s4c) S52.sandbox.s4c = { mi: 3, picked: null };
     function paint() {
-      var st = S52.sandbox.s4c, mu = mults[st.mi], P = base * mu.m, D = bd + mu.d;
-      var resT = dTxt(P, D), baseT = dTxt(base, bd), muT = dTxt(mu.m, mu.d);
-      var dir = dCmpP({ m: mu.m, d: mu.d }, { m: 1, d: 0 }) > 0 ? 'up' : dCmpP({ m: mu.m, d: mu.d }, { m: 1, d: 0 }) === 0 ? 'same' : 'down';
-      var maxV = Math.max(base, P / Math.pow(10, D));
-      var wBase = base / maxV * 100, wRes = (P / Math.pow(10, D)) / maxV * 100;
+      var st = S52.sandbox.s4c, mu = mults[st.mi];
+      var res10 = Math.round(base10 * mu.m / Math.pow(10, mu.d));
+      var baseT = dTxt(base10, 2), muT = dTxt(mu.m, mu.d), resT = dTxt(res10, 2);
+      var dir = res10 > base10 ? 'up' : res10 === base10 ? 'same' : 'down';
+      var wBase = (base10 / MAX10 * 100).toFixed(1), wRes = (res10 / MAX10 * 100).toFixed(1);
       var chips = mults.map(function (x, i) { return '<button type="button" class="s52-tab s52-tab-k' + (st.mi === i ? ' on' : '') + '" data-s4c-m="' + i + '">' + x.t + '</button>'; }).join('');
       var preds = [['up', '커져요 ↗', '#16a34a'], ['same', '그대로 =', '#2563eb'], ['down', '작아져요 ↘', '#c2410c']].map(function (pr) {
         var cls = 'try-opt s52-pred' + (st.picked === pr[0] ? (pr[0] === dir ? ' right' : ' nope') : '');
@@ -3941,20 +4143,35 @@
       var msg = !revealed ? '먼저 결과가 ' + baseT + '보다 커질지, 그대로일지, 작아질지 <b>맞혀 보세요!</b>'
         : (ok ? '✅ 정답! ' : '❌ 아쉬워요! ') + baseT + ' × ' + muT + ' = ' + resT + ' → 처음 ' + baseT + '보다 <b>' + (dir === 'up' ? '커졌어요' : dir === 'same' ? '그대로예요' : '작아졌어요') + '</b>!' +
           (dir === 'down' ? ' (1보다 작은 수를 곱했으니 ' + baseT + '보다 작아져요)' : dir === 'up' ? ' (1보다 큰 수를 곱했으니 ' + baseT + '보다 커져요)' : ' (1을 곱했으니 그대로예요)');
+      var ticks = [['0', '0%'], ['1.2', '25%'], ['2.4', '50%'], ['3.6', '75%'], ['4.8 m', '100%']].map(function (tk) {
+        return '<span style="left:' + tk[1] + '">' + tk[0] + '</span>';
+      }).join('');
       root.innerHTML =
         '<div class="cc-title"><span class="badge">4단원 개념 ③</span> 곱했는데 왜 더 작아질까?</div>' +
         '<div class="s52-tabs">' + chips + '</div>' +
-        '<div class="viz-box s52-c3-box">' +
-          '<div class="cc-try-q" style="text-align:center;color:#1d4ed8;">결과가 처음 막대 <b>' + baseT + ' m</b>보다 어떻게 될까요?</div>' +
-          '<div class="try-options s52-preds">' + preds + '</div>' +
-          '<div class="s52-bars">' +
-            '<div class="s52-brow"><span class="s52-bl">처음</span><span class="s52-btrack"><i class="s52-bfill base" style="width:' + wBase.toFixed(1) + '%"></i></span><b class="s52-bv">' + baseT + ' m</b></div>' +
-            '<div class="s52-brow"><span class="s52-bl">결과</span><span class="s52-btrack"><i class="s52-bfill res ' + dir + '" style="width:' + (revealed ? wRes.toFixed(1) : 0) + '%"></i></span><b class="s52-bv">' + (revealed ? resT + ' m' : '? m') + '</b></div>' +
+        '<div class="s52-split s52-u43-split">' +
+          '<div class="s52-split-l s52-u43-viz">' +
+            '<div class="s52-u43-q">결과가 처음 막대 <b>' + baseT + ' m</b>보다 어떻게 될까요?</div>' +
+            '<div class="try-options s52-preds">' + preds + '</div>' +
+            '<div class="s52-u43-chart">' +
+              '<div class="s52-u43-col lab"><span>처음</span><span>결과</span></div>' +
+              '<div class="s52-u43-plot">' +
+                '<div class="s52-u43-reftag" style="left:50%">기준 2.4 m</div>' +
+                '<div class="s52-btrack"><i class="s52-u43-bar base" style="width:' + wBase + '%"></i></div>' +
+                '<div class="s52-btrack"><i class="s52-u43-bar res ' + dir + (revealed ? ' grow' : '') + '" style="width:' + (revealed ? wRes : '0') + '%"></i></div>' +
+                '<div class="s52-u43-refline" style="left:50%"></div>' +
+                '<div class="s52-u43-ticks">' + ticks + '</div>' +
+              '</div>' +
+              '<div class="s52-u43-col val"><b>' + baseT + ' m</b><b>' + (revealed ? resT + ' m' : '? m') + '</b></div>' +
+            '</div>' +
+            '<div class="try-msg ' + (revealed ? (ok ? 'good' : 'warn') : 'warn') + '">' + msg + '</div>' +
           '</div>' +
-          '<div class="try-msg ' + (revealed ? (ok ? 'good' : 'warn') : 'warn') + '">' + msg + '</div>' +
-        '</div>' +
-        '<div class="s52-rules"><span class="' + (dir === 'up' ? 'on' : '') + '">1보다 큰 수 → 커짐 ↗</span><span class="' + (dir === 'same' ? 'on' : '') + '">1 → 그대로 =</span><span class="' + (dir === 'down' ? 'on' : '') + '">1보다 작은 수 → 작아짐 ↘</span></div>' +
-        '<div class="s52-tip">💡 곱셈이 항상 커지는 건 아니에요! <b>1보다 작은 수</b>를 곱하면 처음 수보다 <b>작아져요</b>.</div>';
+          '<div class="s52-split-r s52-u43-side">' +
+            '<div class="s52-u43-eq">' + baseT + ' m × ' + muT + ' = ' + (revealed ? '<b>' + resT + ' m</b>' : '<b>? m</b>') + '</div>' +
+            '<div class="s52-rules"><span class="' + (dir === 'up' ? 'on' : '') + '">1보다 큰 수 → 커짐 ↗</span><span class="' + (dir === 'same' ? 'on' : '') + '">1 → 그대로 =</span><span class="' + (dir === 'down' ? 'on' : '') + '">1보다 작은 수 → 작아짐 ↘</span></div>' +
+            '<div class="s52-tip">💡 곱셈이 항상 커지는 건 아니에요! <b>1보다 작은 수</b>를 곱하면 처음 수보다 <b>작아져요</b>. 막대 길이는 <b>같은 눈금(0~4.8 m)</b>이라 두 막대를 바로 비교할 수 있어요!</div>' +
+          '</div>' +
+        '</div>';
       root.querySelectorAll('[data-s4c-m]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s4c.mi = Number(bt.getAttribute('data-s4c-m')); S52.sandbox.s4c.picked = null; try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s4c-pick]').forEach(function (bt) { bt.addEventListener('click', function () {
         st.picked = bt.getAttribute('data-s4c-pick'); try { (st.picked === dir ? SFX.correct : SFX.wrong)(); } catch (e) {} paint();
@@ -3962,8 +4179,7 @@
     }
     paint();
   }
-
-  /* ---------- 4단원 개념 ④ : 자연수 곱셈 + 소수점 이동 & 앞자리 0 채우기 ---------- */
+  /* ---------- 4단원 개념 ④ : 자연수 곱셈 + 소수점 이동 & 앞자리 0 채우기 (v5.8.3 Step② '왜 더해요?' 분수 설명) ---------- */
   function slideRow(digits, toPos, zeroCount) {
     var h = '<div class="s52-dslide">';
     for (var i = 0; i < digits.length; i++) h += '<span class="s52-dtile' + (i < (zeroCount || 0) ? ' fill0' : '') + '">' + digits.charAt(i) + '</span>';
@@ -3981,13 +4197,33 @@
       var c = cases[st.tab], P = c.a * c.b, D = c.ad + c.bd, step = st.step;
       var tabs = cases.map(function (x, i) { return '<button type="button" class="s52-tab s52-tab-k' + (st.tab === i ? ' on' : '') + '" data-s4d-tab="' + i + '">' + x.label + '</button>'; }).join('');
       var stepTabs = ['① 자연수처럼 곱', '② 자리 수 세기', '③ 소수점 옮기기'].map(function (t, i) { return '<button type="button" class="s52-tab s52-tab-k' + (step === i ? ' on' : '') + '" data-s4d-step="' + i + '">' + t + '</button>'; }).join('');
-      var stage = '', cap = '';
+      var stage = '', cap = '', capCls = 's52-c4-note';
       if (step === 0) {
         stage = '<div class="s52-sbig">' + c.a + ' × ' + c.b + ' = <b>' + P + '</b></div>';
         cap = '소수점을 빼고 자연수처럼 곱해요: ' + c.a + ' × ' + c.b + ' = <b>' + P + '</b>';
       } else if (step === 1) {
-        stage = '<div class="s52-sbadges"><span class="s52-sb">' + c.aTxt + ' → 소수 ' + c.ad + '자리</span><span class="s52-sb">' + c.bTxt + ' → 소수 ' + c.bd + '자리</span><span class="s52-sb tot">' + c.ad + ' + ' + c.bd + ' = <b>' + D + '자리</b></span></div>';
-        cap = '두 소수의 소수 자리 수를 더하면 소수점을 옮길 칸 수가 나와요! <b>' + D + '자리</b>';
+        var d1 = Math.pow(10, c.ad), d2 = Math.pow(10, c.bd), dT = Math.pow(10, D);
+        stage = '<div class="s52-c4w">' +
+          '<div class="s52-c4w-row">' +
+            '<span class="s52-c4w-tag">' + c.aTxt + '</span><span class="s52-eq-op">=</span>' +
+            s52Cfr(c.a, d1) +
+            '<span class="s52-c4w-note">10으로 ' + c.ad + '번 나눔 · <b>0 ' + c.ad + '개</b></span>' +
+          '</div>' +
+          '<div class="s52-c4w-row">' +
+            '<span class="s52-c4w-tag">' + c.bTxt + '</span><span class="s52-eq-op">=</span>' +
+            s52Cfr(c.b, d2) +
+            '<span class="s52-c4w-note">10으로 ' + c.bd + '번 나눔 · <b>0 ' + c.bd + '개</b></span>' +
+          '</div>' +
+          '<div class="s52-c4w-row big">' +
+            '<span class="s52-eq-op">→</span>' +
+            s52Cfr('(' + c.a + ' × ' + c.b + ')', '(' + d1 + ' × ' + d2 + ')', 'xs') +
+            '<span class="s52-eq-op">=</span>' +
+            s52Cfr(P, dT) +
+            '<span class="s52-c4w-z">0이 <b>' + c.ad + ' + ' + c.bd + ' = ' + D + '개</b> → ' + D + '자리' + (st.tab === 1 ? ' = ' + c.ans + '!' : '!') + '</span>' +
+          '</div>' +
+        '</div>';
+        cap = '💡 <b>왜 더해요?</b> 분모끼리 곱하면 <b>' + d1 + ' × ' + d2 + ' = ' + dT + '</b>! 뒤에 붙는 <b>0의 개수</b>가 ' + c.ad + '개 + ' + c.bd + '개 = <b>' + D + '개</b>라서, 소수 자리 수도 ' + c.ad + ' + ' + c.bd + ' = <b>' + D + '자리</b>를 더하는 거예요!';
+        capCls = 's52-insight s52-c4w-cap';
       } else {
         stage = slideRow(c.digits, c.toPos, c.zero) + '<div class="s52-sbig res">= <b>' + c.ans + '</b></div>';
         cap = c.note;
@@ -3996,12 +4232,16 @@
         '<div class="cc-title"><span class="badge">4단원 개념 ④</span> 자연수 곱셈 + 소수점 이동</div>' +
         '<div class="s52-tabs">' + tabs + '</div>' +
         '<div class="s52-tabs s52-tabs-sm">' + stepTabs + '</div>' +
-        '<div class="viz-box s52-c4-box">' + stage + '<div class="s52-c4-note">' + cap + '</div>' +
-          '<div class="s52-stepbtns"><button type="button" class="s52-toggle" data-s4d-prev="1"' + (step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
-          '<button type="button" class="s52-toggle on" data-s4d-next="1"' + (step === 2 ? ' disabled' : '') + '>' + (step < 2 ? '다음 단계 ▶' : '완료!') + '</button></div>' +
-        '</div>' +
-        (st.tab === 1 ? '<div class="s52-warn">⚠️ <b>자주 하는 실수!</b> 0.5 × 0.5 = 2.5 ❌ → 소수 1 + 1 = 2자리 → <b>0.25</b> ⭕</div>'
-          : '<div class="s52-take"><b>💡 핵심!</b> 자연수처럼 곱한 뒤, 소수 자리 수를 <b>더한 만큼</b> 소수점을 왼쪽으로 옮겨요. 자리가 모자라면 <b>0을 채워요</b>!</div>');
+        '<div class="s52-split s52-c4-split">' +
+          '<div class="s52-split-l s52-c4-left">' + stage + '</div>' +
+          '<div class="s52-split-r s52-c4-right">' +
+            '<div class="' + capCls + '">' + cap + '</div>' +
+            '<div class="s52-stepbtns"><button type="button" class="s52-toggle" data-s4d-prev="1"' + (step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+            '<button type="button" class="s52-toggle on" data-s4d-next="1"' + (step === 2 ? ' disabled' : '') + '>' + (step < 2 ? '다음 단계 ▶' : '완료!') + '</button></div>' +
+            (st.tab === 1 ? '<div class="s52-warn">⚠️ <b>자주 하는 실수!</b> 0.5 × 0.5 = 2.5 ❌ → 소수 1 + 1 = 2자리 → <b>0.25</b> ⭕</div>'
+              : '<div class="s52-take"><b>💡 핵심!</b> 자연수처럼 곱한 뒤, 소수 자리 수를 <b>더한 만큼</b> 소수점을 왼쪽으로 옮겨요. 자리가 모자라면 <b>0을 채워요</b>!</div>') +
+          '</div>' +
+        '</div>';
       root.querySelectorAll('[data-s4d-tab]').forEach(function (bt) { bt.addEventListener('click', function () { st.tab = Number(bt.getAttribute('data-s4d-tab')); st.step = 0; try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s4d-step]').forEach(function (bt) { bt.addEventListener('click', function () { st.step = Number(bt.getAttribute('data-s4d-step')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
       var pv = root.querySelector('[data-s4d-prev]'); if (pv) pv.addEventListener('click', function () { if (st.step > 0) { st.step--; try { SFX.swoosh(); } catch (e) {} paint(); } });
@@ -4015,17 +4255,25 @@
     }
     paint();
   }
-
-  /* ---------- 5단원 개념 ① : 면·모서리·꼭짓점 & 평행/수직 ---------- */
-  function cubePartsSVG(mode) {
+  /* ---------- 5단원 개념 ① : 면·모서리·꼭짓점 & 평행/수직 (v5.8.3 면 6개: 겨냥도+전개도 동시 하이라이트 · 수직: 3D 직각 표시) ---------- */
+  var S52_FACE = {
+    top:    { name: '윗면',   col: '#0369a1', bg: '#bae6fd', bright: '#7dd3fc', vis: true },
+    front:  { name: '앞면',   col: '#c2410c', bg: '#fed7aa', bright: '#fdba74', vis: true },
+    right:  { name: '오른쪽', col: '#6d28d9', bg: '#ddd6fe', bright: '#c4b5fd', vis: true },
+    bottom: { name: '아랫면', col: '#b45309', bg: '#fde68a', bright: '#fcd34d', vis: false },
+    back:   { name: '뒷면',   col: '#be123c', bg: '#fecdd3', bright: '#fda4af', vis: false },
+    left:   { name: '왼쪽',   col: '#15803d', bg: '#bbf7d0', bright: '#86efac', vis: false }
+  };
+  function cubePartsSVG(mode, sel) {
     var s = 19, w = 6, d = 4, h = 5;
     var W = w * s, H = h * s, dd = d * s * 0.5, x0 = 42, y0 = 24 + dd;
     var A = [x0, y0], B = [x0 + W, y0], C = [x0 + W, y0 + H], D = [x0, y0 + H];
     var A2 = [x0 + dd, y0 - dd], B2 = [x0 + W + dd, y0 - dd], C2 = [x0 + W + dd, y0 + H - dd], D2 = [x0 + dd, y0 + H - dd];
     var VW = Math.round(x0 + W + dd + 26), VH = Math.round(y0 + H + 18);
     function P(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }
+    function ptsOf(arr) { return arr.map(P).join(' '); }
     function poly(pts, fill, stroke, sw, dash, op) {
-      return '<polygon points="' + pts.map(P).join(' ') + '" fill="' + fill + '" stroke="' + (stroke || 'none') + '" stroke-width="' + (sw || 0) + '" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="6 4"' : '') + (op ? ' fill-opacity="' + op + '"' : '') + '/>';
+      return '<polygon points="' + ptsOf(pts) + '" fill="' + fill + '" stroke="' + (stroke || 'none') + '" stroke-width="' + (sw || 0) + '" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="6 4"' : '') + (op ? ' fill-opacity="' + op + '"' : '') + '/>';
     }
     function line(a, b, col, sw, dash) { return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="6 4"' : '') + '/>'; }
     function vtx(p, r, fill, stroke, sw) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="' + (stroke || '#fff') + '" stroke-width="' + (sw || 2) + '"/>'; }
@@ -4033,16 +4281,24 @@
     var visE = [[A, B], [B, C], [C, D], [D, A], [A, A2], [B, B2], [C, C2], [A2, B2], [B2, C2]];
     var hidE = [[D, D2], [D2, A2], [D2, C2]];
     if (mode === 'faces') {
-      sv += poly([A, B, C, D], '#e0f2fe', '#2563eb', 2.4);
-      sv += poly([A2, B2, B, A], '#bae6fd', '#2563eb', 2.4);
-      sv += poly([B2, C2, C, B], '#93c5fd', '#2563eb', 2.4);
-      sv += poly([D, C, C2, D2], '#fdba74', '#c2410c', 2.4, true, 0.55);
-      sv += poly([A2, B2, C2, D2], '#c4b5fd', '#6d28d9', 2.4, true, 0.45);
-      sv += poly([A, D, D2, A2], '#86efac', '#15803d', 2.4, true, 0.5);
-      sv += '<text x="' + ((A2[0] + B2[0] + B[0] + A[0]) / 4).toFixed(1) + '" y="' + ((A2[1] + B2[1] + B[1] + A[1]) / 4 + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="#075985" text-anchor="middle">윗면</text>';
-      sv += '<text x="' + ((A[0] + B[0] + C[0] + D[0]) / 4).toFixed(1) + '" y="' + ((A[1] + B[1] + C[1] + D[1]) / 4 + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="#1e3a8a" text-anchor="middle">앞면</text>';
-      sv += '<text x="' + ((B[0] + C[0] + C2[0] + B2[0]) / 4).toFixed(1) + '" y="' + ((B[1] + C[1] + C2[1] + B2[1]) / 4 + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="#1e40af" text-anchor="middle">오른쪽</text>';
-      sv += '<text x="' + ((D[0] + C[0] + C2[0] + D2[0]) / 4 + 8).toFixed(1) + '" y="' + ((D[1] + C[1] + C2[1] + D2[1]) / 4 + 15).toFixed(1) + '" font-size="10.5" font-weight="900" fill="#9a3412" text-anchor="middle">아랫면(가려짐)</text>';
+      var FQ = { top: [A2, B2, B, A], front: [A, B, C, D], right: [B2, C2, C, B], bottom: [D, C, C2, D2], back: [A2, B2, C2, D2], left: [A, D, D2, A2] };
+      var FL = { top: [118, 47], front: [99, 114], right: [175, 95], bottom: [118, 142], back: [137, 76], left: [61, 95] };
+      var ORDER = ['top', 'front', 'right', 'bottom', 'back', 'left'];
+      function facePoly(k) {
+        var c = S52_FACE[k], isSel = (sel === k), fill, stroke, sw, op = 1, dash = '';
+        if (!sel) { if (!c.vis) return ''; fill = c.bg; stroke = c.col; sw = 2.4; }
+        else if (isSel) { fill = c.bright; stroke = c.col; sw = 3.2; op = c.vis ? 0.96 : 0.86; dash = c.vis ? '' : '7 4'; }
+        else { if (!c.vis) return ''; fill = '#f8fafc'; stroke = '#cbd5e1'; sw = 1.8; }
+        return '<polygon data-s5a-facepick="' + k + '" points="' + ptsOf(FQ[k]) + '" fill="' + fill + '" fill-opacity="' + op + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' style="cursor:pointer"/>';
+      }
+      function faceLbl(k, halo) {
+        var c = S52_FACE[k], l = FL[k];
+        return '<text x="' + l[0] + '" y="' + l[1] + '" font-size="' + (halo ? 13 : 12) + '" font-weight="900" fill="' + (halo ? '#0b1930' : c.col) + '" text-anchor="middle"' + (halo ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + ' style="pointer-events:none">' + c.name + '</text>';
+      }
+      ORDER.forEach(function (k) { if (k !== sel) sv += facePoly(k); });
+      hidE.forEach(function (e) { sv += line(e[0], e[1], '#94a3b8', 1.8, true); });
+      if (!sel) { ['top', 'front', 'right'].forEach(function (k) { sv += faceLbl(k, false); }); }
+      else { sv += facePoly(sel); sv += faceLbl(sel, true); }
     } else if (mode === 'edges') {
       sv += poly([A, B, C, D], '#f8fafc', 'none'); sv += poly([A2, B2, B, A], '#f1f5f9', 'none'); sv += poly([B2, C2, C, B], '#e2e8f0', 'none');
       hidE.forEach(function (e) { sv += line(e[0], e[1], '#94a3b8', 3, true); });
@@ -4068,70 +4324,128 @@
       sv += poly([A, B, C, D], '#fdba74', '#c2410c', 3);
       sv += poly([B2, C2, C, B], '#f1f5f9', '#cbd5e1', 1.6);
       hidE.forEach(function (e) { sv += line(e[0], e[1], '#94a3b8', 2, true); });
-      var mx = (A[0] + B[0]) / 2, my = A[1];
-      sv += '<path d="M ' + (mx - 11).toFixed(1) + ' ' + my.toFixed(1) + ' V ' + (my + 11).toFixed(1) + ' H ' + mx.toFixed(1) + '" fill="none" stroke="#15803d" stroke-width="3.4" stroke-linecap="round"/>';
-      sv += '<text x="' + (mx + 30).toFixed(1) + '" y="' + (my + 16).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#15803d" text-anchor="middle">직각!</text>';
+      /* v5.8.3: 윗면↔앞면이 만나는 앞-위 모서리(AB) 위, 앞-오른쪽 위 꼭짓점 B 바로 옆에
+         앞면 세로 방향(0,+1)과 윗면 깊이 방향(+1,-1)으로 진짜 3D 직각 기호(∟)를 그린다 */
+      var kp = 16, px = B[0] - kp, py = B[1];
+      var rq = [[px, py], [px, py + kp], [B[0], B[1]], [B[0], B[1] - kp]];
+      sv += '<polygon points="' + ptsOf(rq) + '" fill="rgba(34,197,94,.24)" stroke="#15803d" stroke-width="3.2" stroke-linejoin="round"/>';
+      sv += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.2" fill="#15803d"/>';
+      sv += '<text x="175" y="110" font-size="12.5" font-weight="900" fill="#15803d" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5" stroke-linejoin="round">직각!</text>';
       sv += '<text x="' + ((A2[0] + B2[0] + B[0] + A[0]) / 4).toFixed(1) + '" y="' + ((A2[1] + B2[1] + B[1] + A[1]) / 4 + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#075985" text-anchor="middle">윗면</text>';
-      sv += '<text x="' + ((A[0] + B[0] + C[0] + D[0]) / 4).toFixed(1) + '" y="' + ((A[1] + B[1] + C[1] + D[1]) / 4 - 2).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#7c2d12" text-anchor="middle">앞면</text>';
+      sv += '<text x="' + ((A[0] + B[0] + C[0] + D[0]) / 4 - 1).toFixed(1) + '" y="' + ((A[1] + B[1] + C[1] + D[1]) / 4 - 1).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#7c2d12" text-anchor="middle">앞면</text>';
     }
     return sv + '</svg>';
   }
+  function s52NetSVG(sel) {
+    var CS = 50, W = 4 * CS + 8, H = 3 * CS + 8, off = 4;
+    var cells = [
+      { k: 'top', c: 1, r: 0 }, { k: 'left', c: 0, r: 1 }, { k: 'front', c: 1, r: 1 }, { k: 'right', c: 2, r: 1 }, { k: 'back', c: 3, r: 1 }, { k: 'bottom', c: 1, r: 2 }
+    ];
+    var s = '<svg class="r4-svg s52-svg s52-net-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="직육면체 전개도 면 6개">';
+    cells.forEach(function (ce) {
+      var f = S52_FACE[ce.k], isSel = (sel === ce.k);
+      var fill, stroke, sw = 2.2, txtCol = f.col;
+      if (!sel) { fill = f.bg; stroke = f.col; sw = 2.4; }
+      else if (isSel) { fill = f.bright; stroke = f.col; sw = 3.8; txtCol = '#0b1930'; }
+      else { fill = '#ffffff'; stroke = '#cbd5e1'; sw = 1.6; txtCol = '#94a3b8'; }
+      var x = off + ce.c * CS, y = off + ce.r * CS;
+      s += '<rect data-s5a-facepick="' + ce.k + '" x="' + x + '" y="' + y + '" width="' + CS + '" height="' + CS + '" rx="4" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" style="cursor:pointer"/>';
+      s += '<text x="' + (x + CS / 2) + '" y="' + (y + CS / 2 + 5) + '" font-size="14" font-weight="900" fill="' + txtCol + '" text-anchor="middle" style="pointer-events:none">' + f.name + '</text>';
+    });
+    return s + '</svg>';
+  }
   function cardS5a(root) {
-    if (!S52.sandbox.s5a) S52.sandbox.s5a = { mode: 'faces' };
+    if (!S52.sandbox.s5a) S52.sandbox.s5a = { mode: 'faces', sel: null };
     var modes = [['faces', '면 6개'], ['edges', '모서리 12개'], ['vertices', '꼭짓점 8개'], ['parallel', '평행한 면'], ['perp', '수직인 면']];
+    var ST = S52.sandbox.s5a;
+    function chip(k) {
+      var f = S52_FACE[k], on = (ST.sel === k);
+      return '<button type="button" class="s52-fchip' + (on ? ' on' : '') + '" data-s5a-face="' + k + '" style="--fc:' + f.col + ';--fb:' + f.bg + ';--fbr:' + f.bright + '">' + f.name + '</button>';
+    }
     function paint() {
-      var mode = S52.sandbox.s5a.mode;
+      var mode = ST.mode, sel = ST.sel;
       var tabs = modes.map(function (m) { return '<button type="button" class="s52-tab s52-tab-k' + (mode === m[0] ? ' on' : '') + '" data-s5a-m="' + m[0] + '">' + m[1] + '</button>'; }).join('');
-      var cap = mode === 'faces' ? '면은 입체도형을 둘러싼 <b>평평한 부분</b>이에요. 보이는 면 3개 + 가려진 면 3개(점선) = <b>6개</b>!'
-        : mode === 'edges' ? '모서리는 <b>두 면이 만나는 선</b>이에요. 가로 4 + 세로 4 + 높이 4 = <b>12개</b>!'
-        : mode === 'vertices' ? '꼭짓점은 <b>세 모서리가 만나는 점</b>이에요. 위 4개 + 아래 4개 = <b>8개</b>!'
-        : mode === 'parallel' ? '윗면과 아랫면은 아무리 늘여도 만나지 않아요 → <b>평행</b>! (앞↔뒤, 왼쪽↔오른쪽도 평행)'
-        : '윗면과 앞면은 <b>직각</b>으로 만나요 → <b>수직</b>! 한 면과 수직인 면은 네 옆면 <b>4개</b>예요.';
+      var body = '';
+      if (mode === 'faces') {
+        var sname = sel ? S52_FACE[sel].name : '';
+        var cap = !sel
+          ? '면은 입체도형을 둘러싼 <b>평평한 부분</b>! 보이는 면 3개 + 가려진 면 3개(점선) = <b>6개</b>. 면 이름을 눌러 하나씩 확인해 보세요!'
+          : '✅ <b>' + sname + '</b>' + josa(sname, '은/는') + (S52_FACE[sel].vis ? ' 앞에서 보여요.' : ' 가려진 면이라 점선으로 보여요.') + ' 3D 상자와 전개도에서 <b>같은 색</b>인 곳이 바로 그 면!';
+        var chips = '<div class="s52-fc-groups">' +
+          '<div class="s52-fc-row"><span class="s52-fc-lab vis">보이는 면 3개</span>' + chip('top') + chip('front') + chip('right') + '</div>' +
+          '<div class="s52-fc-row"><span class="s52-fc-lab hid">가려진 면 3개</span>' + chip('bottom') + chip('back') + chip('left') + '</div>' +
+          '<div class="s52-fc-row"><button type="button" class="s52-fchip all' + (!sel ? ' on' : '') + '" data-s5a-face="all">🔄 전체 보기</button></div>' +
+        '</div>';
+        body = '<div class="s52-split s52-faces-split">' +
+          '<div class="s52-split-l s52-faces-figs">' +
+            '<div class="s52-facebox"><div class="s52-face3d">' + cubePartsSVG('faces', sel) + '</div><span class="s52-figcap">🧊 겨냥도 (3D)</span></div>' +
+            '<div class="s52-facebox"><div class="s52-facenet">' + s52NetSVG(sel) + '</div><span class="s52-figcap">📐 전개도 (펼친 모습)</span></div>' +
+          '</div>' +
+          '<div class="s52-split-r s52-faces-side">' + chips +
+            '<div class="s52-cong-note">' + cap + '</div>' +
+            '<div class="s52-tip">💡 직육면체와 정육면체 모두 <b>면 6개 · 모서리 12개 · 꼭짓점 8개</b>!</div>' +
+          '</div>' +
+        '</div>';
+      } else {
+        var cap2 = mode === 'edges' ? '모서리는 <b>두 면이 만나는 선</b>이에요. 가로 4 + 세로 4 + 높이 4 = <b>12개</b>!'
+          : mode === 'vertices' ? '꼭짓점은 <b>세 모서리가 만나는 점</b>이에요. 위 4개 + 아래 4개 = <b>8개</b>!'
+          : mode === 'parallel' ? '윗면과 아랫면은 아무리 늘여도 만나지 않아요 → <b>평행</b>! (앞↔뒤, 왼쪽↔오른쪽도 평행)'
+          : '윗면과 앞면은 <b>직각</b>으로 만나요 → <b>수직</b>! 한 면과 수직인 면은 네 옆면 <b>4개</b>예요.';
+        body = '<div class="s52-split s52-u5-split">' +
+          '<div class="s52-split-l s52-u5stage">' + cubePartsSVG(mode, null) + '</div>' +
+          '<div class="s52-split-r s52-u5side">' +
+            '<div class="s52-cong-note">' + cap2 + '</div>' +
+            '<div class="s52-tip">💡 직육면체와 정육면체 모두 <b>면 6개 · 모서리 12개 · 꼭짓점 8개</b>! 탭을 눌러 직접 확인해 보세요.</div>' +
+          '</div>' +
+        '</div>';
+      }
       root.innerHTML =
         '<div class="cc-title"><span class="badge">5단원 개념 ①</span> 면 · 모서리 · 꼭짓점 & 평행/수직</div>' +
-        '<div class="s52-tabs">' + tabs + '</div>' +
-        '<div class="viz-box s52-u5stage">' + cubePartsSVG(mode) + '<div class="s52-cong-note">' + cap + '</div></div>' +
-        '<div class="s52-tip">💡 직육면체와 정육면체 모두 <b>면 6개 · 모서리 12개 · 꼭짓점 8개</b>! 탭을 눌러 직접 확인해 보세요.</div>';
-      root.querySelectorAll('[data-s5a-m]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s5a.mode = bt.getAttribute('data-s5a-m'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+        '<div class="s52-tabs">' + tabs + '</div>' + body;
+      root.querySelectorAll('[data-s5a-m]').forEach(function (bt) { bt.addEventListener('click', function () { ST.mode = bt.getAttribute('data-s5a-m'); ST.sel = null; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s5a-face]').forEach(function (bt) { bt.addEventListener('click', function () { var k = bt.getAttribute('data-s5a-face'); ST.mode = 'faces'; ST.sel = (k === 'all') ? null : (ST.sel === k ? null : k); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-s5a-facepick]').forEach(function (bt) { bt.addEventListener('click', function () { var k = bt.getAttribute('data-s5a-facepick'); ST.mode = 'faces'; ST.sel = (ST.sel === k ? null : k); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
   }
 
-  /* ---------- 5단원 개념 ② : 겨냥도 vs 전개도 ---------- */
+  /* ---------- 5단원 개념 ② : 겨냥도 vs 전개도 (v5.8.3 PC/태블릿 ≥900px: 겨냥도+전개도 나란히 · 폰: 2탭) ---------- */
   function cardS5b(root) {
     if (!S52.sandbox.s5b) S52.sandbox.s5b = { tab: 'iso' };
     function paint() {
       var tab = S52.sandbox.s5b.tab;
       var tabs = '<button type="button" class="s52-tab' + (tab === 'iso' ? ' on' : '') + '" data-s5b-t="iso">📦 겨냥도</button><button type="button" class="s52-tab' + (tab === 'net' ? ' on' : '') + '" data-s5b-t="net">📐 전개도</button>';
-      var body = '';
-      if (tab === 'iso') {
-        var sv = cuboidSVG(6, 4, 4, { scale: 21 });
-        body = '<div class="viz-box s52-u5stage">' + sv +
+      var isoBlock = '<div class="s52-s5b-panel iso">' +
+        '<div class="s52-s5b-ptitle">📦 겨냥도 <span>(한쪽에서 본 모습)</span></div>' +
+        '<div class="viz-box s52-u5stage">' + cuboidSVG(6, 4, 4, { scale: 21 }) +
           '<div class="s52-legend s52-iso-leg"><span><i style="background:#1e3a8a"></i>실선 = 보이는 모서리 <b>9개</b></span><span><i style="background:#94a3b8"></i>점선 = 가려진 모서리 <b>3개</b></span></div>' +
-          '<div class="s52-cong-note">겨냥도는 한쪽에서 본 모습 그대로, <b>보이는 모서리 9개</b>만 그리고 가려진 3개는 그리지 않아요. (점선은 ‘숨은 모서리’를 보여 주는 표시!)</div></div>';
-      } else {
-        var cells = [
-          { c: 1, r: 0, label: '가', fill: '#fecaca', stroke: '#b91c1c' },
-          { c: 0, r: 1, label: '나', fill: '#bfdbfe', stroke: '#1d4ed8' },
-          { c: 1, r: 1, label: '다', fill: '#bbf7d0', stroke: '#15803d' },
-          { c: 2, r: 1, label: '라', fill: '#bfdbfe', stroke: '#1d4ed8' },
-          { c: 3, r: 1, label: '마', fill: '#bbf7d0', stroke: '#15803d' },
-          { c: 1, r: 2, label: '바', fill: '#fecaca', stroke: '#b91c1c' }
-        ];
-        body = '<div class="viz-box s52-u5stage">' + netSVG(cells, { cs: 36, sw: 2.4 }) +
+          '<div class="s52-cong-note">겨냥도는 한쪽에서 본 모습 그대로, <b>보이는 모서리 9개</b>만 그리고 가려진 3개는 그리지 않아요. (점선은 ‘숨은 모서리’를 보여 주는 표시!)</div></div>' +
+        '</div>';
+      var cells = [
+        { c: 1, r: 0, label: '가', fill: '#fecaca', stroke: '#b91c1c' },
+        { c: 0, r: 1, label: '나', fill: '#bfdbfe', stroke: '#1d4ed8' },
+        { c: 1, r: 1, label: '다', fill: '#bbf7d0', stroke: '#15803d' },
+        { c: 2, r: 1, label: '라', fill: '#bfdbfe', stroke: '#1d4ed8' },
+        { c: 3, r: 1, label: '마', fill: '#bbf7d0', stroke: '#15803d' },
+        { c: 1, r: 2, label: '바', fill: '#fecaca', stroke: '#b91c1c' }
+      ];
+      var netBlock = '<div class="s52-s5b-panel net">' +
+        '<div class="s52-s5b-ptitle">📐 전개도 <span>(펼친 모습)</span></div>' +
+        '<div class="viz-box s52-u5stage">' + netSVG(cells, { cs: 36, sw: 2.4 }) +
           '<div class="s52-legend s52-net-leg"><span><i style="background:#fecaca;border:2px solid #b91c1c"></i>가 ↔ 바</span><span><i style="background:#bfdbfe;border:2px solid #1d4ed8"></i>나 ↔ 라</span><span><i style="background:#bbf7d0;border:2px solid #15803d"></i>다 ↔ 마</span></div>' +
-          '<div class="s52-cong-note">전개도를 접으면 <b>같은 색 면끼리 마주 보는 면(평행)</b>이 돼요! 네 칸 줄에서는 <b>한 칸 건너뛴</b> 면끼리 마주 봐요.</div></div>';
-      }
+          '<div class="s52-cong-note">전개도를 접으면 <b>같은 색 면끼리 마주 보는 면(평행)</b>이 돼요! 네 칸 줄에서는 <b>한 칸 건너뛴</b> 면끼리 마주 봐요.</div></div>' +
+        '</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">5단원 개념 ②</span> 겨냥도 vs 전개도</div>' +
-        '<div class="s52-tabs">' + tabs + '</div>' + body +
-        '<div class="s52-tip">💡 <b>겨냥도</b>는 입체도형을 본 모습 그대로 그린 그림, <b>전개도</b>는 접었을 때 입체도형이 되는 펼친 그림이에요.</div>';
+        '<div class="s52-tabs s52-s5b-tabs">' + tabs + '</div>' +
+        '<div class="s52-s5b-grid ' + (tab === 'iso' ? 'show-iso' : 'show-net') + '">' + isoBlock + netBlock + '</div>' +
+        '<div class="s52-tip">💡 <b>겨냥도</b>는 입체도형을 본 모습 그대로 그린 그림, <b>전개도</b>는 접었을 때 입체도형이 되는 펼친 그림이에요. 지금은 <b>직육면체(가로 6 · 세로 4 · 높이 4)</b>를 비교 중!</div>';
       root.querySelectorAll('[data-s5b-t]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s5b.tab = bt.getAttribute('data-s5b-t'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
   }
 
-  /* ---------- 6단원 개념 ① : 평균 — 고르게 나누기 ---------- */
+  /* ---------- 6단원 개념 ① : 평균 — 고르게 나누기 (v5.8.3 옮긴 돌 색 구분 + 같음 표시 + 가로 2열) ---------- */
   function cardS6a(root) {
     function makeNums() {
       for (var t = 0; t < 60; t++) {
@@ -4152,38 +4466,63 @@
       var st = S52.sandbox.s6a, n = st.nums.length, sum = u6_sum(st.nums), mean = st.mean;
       var cols = '';
       for (var i = 0; i < n; i++) {
-        var v = st.leveled ? mean : st.nums[i], blocks = '';
-        for (var k = 0; k < v; k++) blocks += '<i class="s52-mblk' + (st.leveled && k >= st.nums[i] ? ' add' : '') + '"></i>';
-        cols += '<div class="s52-mcol"><div class="s52-mstack">' + blocks + '</div><span class="s52-mnum">' + (st.leveled ? mean : st.nums[i]) + '</span></div>';
+        var orig = st.nums[i], h = st.leveled ? mean : orig, blocks = '';
+        for (var k = 0; k < h; k++) {
+          var mv = st.leveled && k >= orig;
+          blocks += '<i class="s52-mblk' + (mv ? ' moved' : '') + '" data-k="' + k + '"' + (mv ? ' style="animation-delay:' + ((k - orig) * 90) + 'ms"' : '') + '></i>';
+        }
+        var tag = '';
+        if (st.leveled) {
+          if (orig > mean) tag = '<span class="s52-mtag out">↗ ' + (orig - mean) + '개 보냄</span>';
+          else if (orig < mean) tag = '<span class="s52-mtag in">↘ ' + (mean - orig) + '개 받음</span>';
+          else tag = '<span class="s52-mtag same">그대로</span>';
+        }
+        cols += '<div class="s52-mcol">' + tag + '<div class="s52-mstack">' + blocks + '</div><b class="s52-mnum">' + h + '</b></div>';
       }
-      var eq1 = st.nums.join(' + ') + ' = <b>' + sum + '</b>';
-      var eq2 = sum + ' ÷ ' + n + ' = <b>' + mean + '</b>';
+      var eq1 = st.nums.join(' + ') + ' = <b>' + sum + '</b>개';
+      var eq2 = sum + ' ÷ ' + n + ' = <b>' + mean + '</b>개!';
+      var same = []; for (var j = 0; j < n; j++) same.push(mean);
+      var eqAll = st.leveled ? '<div class="s52-meqall">' + same.join(' = ') + ' <span>· 모두 똑같이 ' + mean + '!</span></div>' : '<div class="s52-meqall off">평균은 몇 개일까요? 🤔</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">6단원 개념 ①</span> 평균의 뜻 — 고르게 나누기</div>' +
-        '<div class="viz-box s52-m-box">' +
-          '<div class="s52-mcols">' + cols + '</div>' +
-          '<div class="s52-mmeanline">평균 높이 ' + mean + '</div>' +
-          '<div class="s52-meq"><span class="s52-meq1">' + eq1 + '</span><span class="s52-eq-op">→</span><span class="s52-meq1">' + eq2 + '</span><span class="s52-meq2">' + (st.leveled ? '평균 = ' + mean + '!' : '평균 = ?') + '</span></div>' +
-          '<div class="s52-stepbtns">' +
-            '<button type="button" class="s52-toggle' + (st.leveled ? ' on' : '') + '" data-s6a-lv="1">' + (st.leveled ? '↩ 되돌리기' : '✨ 고르게 만들기!') + '</button>' +
-            '<button type="button" class="s52-toggle" data-s6a-new="1">새 숫자 ↻</button>' +
+        '<div class="s52-split s52-m-split">' +
+          '<div class="s52-split-l s52-m-chartwrap">' +
+            '<div class="s52-mchart' + (st.leveled ? ' leveled' : '') + '">' +
+              '<div class="s52-mcols">' + cols + '</div>' +
+              (st.leveled ? '<div class="s52-mline"><span>평균 = ' + mean + '</span></div>' : '') +
+            '</div>' +
+            eqAll +
           '</div>' +
-        '</div>' +
-        '<div class="s52-tip">💡 ' + (st.leveled ? '높이가 모두 ' + mean + '으로 같아졌어요! 이렇게 <b>고르게 나눈 값</b>이 평균이에요. (합계) ÷ (개수) = ' + sum + ' ÷ ' + n + ' = ' + mean : '블록 높이가 제각각이에요. <b>고르게 만들기!</b>를 눌러 모두 같은 높이로 맞춰 보세요.') + '</div>';
+          '<div class="s52-split-r s52-m-side">' +
+            '<div class="s52-meq"><span class="s52-meq1">① 다 모으면: ' + eq1 + '</span></div>' +
+            '<div class="s52-meq"><span class="s52-meq1">② ' + n + '줄에 똑같이 나누면: ' + eq2 + '</span></div>' +
+            '<div class="s52-stepbtns">' +
+              '<button type="button" class="s52-toggle' + (st.leveled ? ' on' : '') + '" data-s6a-lv="1">' + (st.leveled ? '↩ 되돌리기' : '✨ 고르게 만들기!') + '</button>' +
+              '<button type="button" class="s52-toggle" data-s6a-new="1">새 숫자 ↻</button>' +
+            '</div>' +
+            '<div class="s52-tip">💡 ' + (st.leveled ? '주황색으로 표시된 돌이 <b>높은 곳에서 옮겨 온 돌</b>이에요! 이제 모든 줄이 <b>' + mean + '개</b>로 똑같아졌어요 — 이 값이 <b>평균</b>이에요. (합계) ÷ (개수) = ' + sum + ' ÷ ' + n + ' = ' + mean : '블록 높이가 제각각이에요. <b>고르게 만들기!</b>를 눌러 높은 곳의 돌을 낮은 곳으로 옮겨 모두 같은 높이로 맞춰 보세요.') + '</div>' +
+          '</div>' +
+        '</div>';
+      if (st.leveled) {
+        var ch = root.querySelector('.s52-mchart');
+        var ref = root.querySelector('.s52-mblk[data-k="' + (mean - 1) + '"]');
+        var ln = root.querySelector('.s52-mline');
+        if (ch && ref && ln) { var bb = ch.getBoundingClientRect(), rb = ref.getBoundingClientRect(); ln.style.top = (rb.top - bb.top - 2) + 'px'; }
+      }
       root.querySelectorAll('[data-s6a-lv]').forEach(function (bt) { bt.addEventListener('click', function () { st.leveled = !st.leveled; try { (st.leveled ? SFX.correct : SFX.swoosh)(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s6a-new]').forEach(function (bt) { bt.addEventListener('click', function () { var g = makeNums(); st.nums = g.nums; st.mean = g.mean; st.leveled = false; try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
   }
 
-  /* ---------- 6단원 개념 ② : 가능성 (불가능~확실) ---------- */
+  /* ---------- 6단원 개념 ② : 가능성 (불가능~확실) — v5.8.3 분수·소수·야구 타율 확률 브리지 + 가로 2열 ---------- */
   function cardS6b(root) {
     var ex = [
-      { chip: '빨간 공만 5개', red: 5, blue: 0, lv: 4, why: '빨간 공만 있으니 반드시 빨간 공이 나와요 → 확실!' },
-      { chip: '빨간 4 · 파란 1', red: 4, blue: 1, lv: 3, why: '빨간 공이 파란 공보다 많아요 → 반보다 커요 → 일 것 같다!' },
-      { chip: '빨간 2 · 파란 2', red: 2, blue: 2, lv: 2, why: '빨간 공과 파란 공의 수가 같아요 → 반반이다!' },
-      { chip: '빨간 1 · 파란 4', red: 1, blue: 4, lv: 1, why: '빨간 공이 파란 공보다 적어요 → 반보다 작아요 → 아닐 것 같다!' },
-      { chip: '빨간 0 · 파란 4', red: 0, blue: 4, lv: 0, why: '빨간 공이 하나도 없어요 → 절대로 안 나와요 → 불가능!' }
+      { chip: '빨간 공만 5개', red: 5, blue: 0, lv: 4, rn: 5, tot: 5, dm: 1, dd: 0, cmp: '확실 = 1!', why: '빨간 공만 있으니 반드시 빨간 공이 나와요 → 확실!', hit: 5, ab: 5, avg: '1.000', avgline: '5타수 5안타! · 매 타석 안타!' },
+      { chip: '빨간 4 · 파란 1', red: 4, blue: 1, lv: 3, rn: 4, tot: 5, dm: 8, dd: 1, cmp: '절반 0.5보다 커요!', why: '빨간 공이 파란 공보다 많아요 → 반보다 커요 → 일 것 같다!', hit: 4, ab: 5, avg: '0.800', avgline: '5타수 4안타! · 8할 타자!' },
+      { chip: '빨간 2 · 파란 2', red: 2, blue: 2, lv: 2, rn: 2, tot: 4, dm: 5, dd: 1, cmp: '딱 절반!', why: '빨간 공과 파란 공의 수가 같아요 → 반반이다!', hit: 2, ab: 4, avg: '0.500', avgline: '4타수 2안타! · 딱 절반 5할!' },
+      { chip: '빨간 1 · 파란 4', red: 1, blue: 4, lv: 1, rn: 1, tot: 5, dm: 2, dd: 1, cmp: '절반 0.5보다 작아요!', why: '빨간 공이 파란 공보다 적어요 → 반보다 작아요 → 아닐 것 같다!', hit: 1, ab: 5, avg: '0.200', avgline: '5타수 1안타! · 2할 타자!' },
+      { chip: '빨간 0 · 파란 4', red: 0, blue: 4, lv: 0, rn: 0, tot: 4, dm: 0, dd: 0, cmp: '절대로 안 나와요!', why: '빨간 공이 하나도 없으면 절대로 안 나와요 → 불가능!', hit: 0, ab: 4, avg: '0.000', avgline: '4타수 0안타! · 안타 없음!' }
     ];
     if (!S52.sandbox.s6b) S52.sandbox.s6b = { idx: 2 };
     function paint() {
@@ -4191,16 +4530,35 @@
       var chips = ex.map(function (x, i) { return '<button type="button" class="s52-tab s52-tab-k' + (st.idx === i ? ' on' : '') + '" data-s6b-i="' + i + '">' + x.chip + '</button>'; }).join('');
       var pos = e.lv * 25;
       var stops = U6_LEVEL_SHORT.map(function (t, i) { return '<div class="s52-pstop' + (i === e.lv ? ' on' : '') + '" style="left:' + (i * 25) + '%"><i></i><span>' + t + '</span></div>'; }).join('');
+      var rr = reduceFrac(e.rn, e.tot);
+      var chain = fracHTML(e.rn, e.tot, 'sm');
+      if (rr.d !== 1 && rr.d !== e.tot) chain += ' <span class="s52-eq-op">=</span> ' + fracHTML(rr.n, rr.d, 'sm');
+      chain += ' <span class="s52-eq-op">=</span> ' + decDnum(e.dm, e.dd);
       root.innerHTML =
         '<div class="cc-title"><span class="badge">6단원 개념 ②</span> 가능성 — 불가능부터 확실까지</div>' +
         '<div class="s52-tabs s52-tabs-sm">' + chips + '</div>' +
-        '<div class="viz-box s52-p-box">' +
-          '<div class="s52-pjar">' + jarHTML('주머니', e.red, e.blue) + '<div class="s52-pask">공을 한 개 꺼낼 때,<br><b>빨간 공이 나올 가능성은?</b></div></div>' +
-          '<div class="s52-pruler"><span class="s52-prline"></span><span class="s52-pr0">0</span><span class="s52-pr1">1</span>' +
-            '<span class="s52-pneedle" style="left:' + pos + '%"></span>' + stops + '</div>' +
-          '<div class="s52-pans"><b>' + U6_LEVELS[e.lv] + '</b> — ' + e.why + '</div>' +
-        '</div>' +
-        '<div class="s52-tip">💡 가능성은 0(불가능)부터 1(확실)까지의 눈금으로: <b>반반(절반)보다 크면 ‘일 것 같다’, 작으면 ‘아닐 것 같다’</b>!</div>';
+        '<div class="s52-split s52-p-split">' +
+          '<div class="s52-split-l s52-p-fig">' +
+            '<div class="s52-pjar">' + jarHTML('주머니', e.red, e.blue) + '</div>' +
+            '<div class="s52-pruler"><span class="s52-prline"></span><span class="s52-pr0">0</span><span class="s52-pr1">1</span>' +
+              '<span class="s52-pneedle" style="left:' + pos + '%"></span>' + stops + '</div>' +
+          '</div>' +
+          '<div class="s52-split-r s52-p-side">' +
+            '<div class="s52-pask">공을 한 개 꺼낼 때, <b>빨간 공이 나올 가능성은?</b></div>' +
+            '<div class="s52-pans"><span class="s52-pterm">📘 교과서 표현</span> <b>' + U6_LEVELS[e.lv] + '</b> — ' + e.why + '</div>' +
+            '<div class="s52-pfrac">' +
+              '<div class="s52-pfrac-h">📊 수로 보면? (분수 · 소수)</div>' +
+              '<div class="s52-pfrac-chain">' + chain + '</div>' +
+              '<div class="s52-pfrac-cmp">' + e.cmp + '</div>' +
+            '</div>' +
+            '<div class="s52-pavg">' +
+              '<div class="s52-pavg-h">⚾ 야구 타율로 보면?</div>' +
+              '<div class="s52-pavg-chain">' + fracHTML(e.hit, e.ab, 'sm') + ' <span class="s52-eq-op">=</span> <b>' + e.avg + '</b></div>' +
+              '<div class="s52-pavg-sub">' + e.avgline + '</div>' +
+            '</div>' +
+            '<div class="s52-tip">💡 가능성은 0(불가능)부터 1(확실)까지의 눈금! 눈금자 위 ‘말’을 수로 바꾸면 바로 <b>(원하는 공 ÷ 전체 공)</b> 분수 확률이에요.<br>⚾ 로비에 뜨는 타율도 똑같은 확률이에요! (안타 수 ÷ 타수)</div>' +
+          '</div>' +
+        '</div>';
       root.querySelectorAll('[data-s6b-i]').forEach(function (bt) { bt.addEventListener('click', function () { S52.sandbox.s6b.idx = Number(bt.getAttribute('data-s6b-i')); try { SFX.swoosh(); } catch (e2) {} paint(); }); });
     }
     paint();
@@ -4515,6 +4873,355 @@
     '  .s52-meq{font-size:14px;gap:5px;} .s52-pask{font-size:11.5px;} .s52-pans{font-size:12px;} .s52-pans b{font-size:14px;}',
     '  .s52-pruler{width:calc(100% - 56px);height:62px;} .s52-pstop{font-size:9.5px;} .s52-pstop i{width:13px;height:13px;}',
     '  .s52-jar-b{max-width:96px;} .s52-jar-b i{width:10px;height:10px;} .s52-jar-c{font-size:10px;}',
+    '}',
+    '/* ============ v5.8.3 — 공용 가로 2단(PC/태블릿) · 폰 세로 1열 ============ */',
+    '.s52-split{display:flex;flex-direction:column;gap:8px;min-width:0;background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:10px 12px;margin-top:6px;text-align:center;}',
+    '.s52-split-l,.s52-split-r{display:flex;flex-direction:column;gap:8px;min-width:0;align-items:stretch;}',
+    '.s52-split .viz-box{margin-top:0;padding:8px 10px;}',
+    '.s52-split .s52-tip,.s52-split .s52-warn,.s52-split .s52-take,.s52-split .s52-insight{margin-top:0;}',
+    '@media (min-width: 641px){',
+    '  .s52-split{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:24px;align-items:center;padding:14px 20px;margin-top:0;}',
+    '  .s52-split-l,.s52-split-r{gap:10px;justify-content:center;}',
+    '  .s52-split-l{align-items:stretch;}',
+    '  .s52-split-l .viz-box{width:100%;}',
+    '  .concept-card .s52-split .viz-box{padding:10px 12px;background:#f8fafc;}',
+    '  .concept-card .s52-split .viz-box svg{max-height:clamp(150px,34vh,280px) !important;}',
+    '  .s52-s2a-split{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);}',
+    '  .s52-s1-split{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);}',
+    '  .s52-s1b-split .s52-rcards{grid-template-columns:repeat(3,minmax(0,1fr));}',
+    '  .s52-s1b-split .s52-round-top{gap:2px;}',
+    '  .s52-s1b-split .viz-box svg{max-height:clamp(120px,22vh,200px) !important;}',
+    '}',
+    '/* --- 1단원 --- */',
+    '.s52-s1-viz .s52-legend{margin-top:2px;}',
+    '/* --- 2단원 ① --- */',
+    '.s52-rep-rows{display:flex;flex-direction:column;gap:5px;width:100%;}',
+    '.s52-rep-side{align-items:center;}',
+    '/* --- 2단원 ② 3단계 --- */',
+    '.s52-s2b-steps{align-items:center;}',
+    '.s52-s2b-next{background:linear-gradient(180deg,#38bdf8,#2563eb) !important;color:#fff !important;border-color:#bfdbfe !important;box-shadow:0 3px 0 #1e40af !important;animation:s52glow 1.1s ease-in-out infinite;}',
+    '@keyframes s52glow{0%,100%{filter:brightness(1);}50%{filter:brightness(1.22);}}',
+    '.s52-s2b-cap{font-size:14px;font-weight:900;color:#1e293b;line-height:1.45;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:5px 10px;text-align:center;}',
+    '.s52-s2b-ctrl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}',
+    '.s52-s2b-grid .s52-svg{width:100%;max-width:330px;max-height:300px;}',
+    '.s52-s2b-side{align-items:stretch;}',
+    '@media (min-width: 641px){ .s52-s2b-grid .s52-svg{max-width:420px;max-height:360px;} }',
+    '/* --- 2단원 ③ B안 2탭 --- */',
+    '.s52-c2x-tabs .s52-c2x-tab{font-size:16.5px;padding:0 18px;}',
+    '.s52-c2x-x{display:inline-block;margin:0 4px;color:#94a3b8;font-weight:900;}',
+    '.s52-c2x-pre{margin-top:0;}',
+    '.s52-c2x-stage{gap:6px;text-align:center;align-items:stretch;}',
+    '.s52-c2x-step{background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;}',
+    '.s52-c2x-step.hot{border-color:#fdba74;background:#fff7ed;}',
+    '.s52-c2x-step.res{border-color:#86efac;background:#f0fdf4;}',
+    '.s52-c2x-k{font-size:12.5px;font-weight:900;color:#c2410c;background:#ffedd5;border-radius:999px;padding:1px 10px;line-height:1.4;}',
+    '.s52-c2x-eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font-size:21px;font-weight:900;color:#0b1930;line-height:1.15;}',
+    '.s52-c2x-eq .frac.md{font-size:26px;}',
+    '.s52-c2x-eq.big{font-size:25px;}',
+    '.s52-c2x-eq.big .s52-cfr .n,.s52-c2x-eq.big .s52-cfr .d{font-size:28px;}',
+    '.s52-c2x-op{font-size:19px;color:#94a3b8;font-weight:900;}',
+    '.s52-c2x-paren{display:inline-block;background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:1px 7px;color:#1d4ed8;font-size:19px;}',
+    '.s52-c2x-sub{font-size:12px;font-weight:800;color:#475569;}',
+    '.s52-c2x-chain{display:flex;align-items:center;justify-content:center;gap:4px;font-size:28px;font-weight:900;color:#0b1930;}',
+    '.s52-c2x-tk{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:42px;border-radius:10px;border:2.5px solid #cbd5e1;background:#fff;padding:0 5px;}',
+    '.s52-c2x-tk.hit{background:#fde68a;border-color:#f59e0b;color:#7c2d12;box-shadow:0 0 0 4px rgba(251,191,36,.3);text-decoration:line-through;text-decoration-color:#dc2626;text-decoration-thickness:3px;}',
+    '.s52-c2x-tk.soft{background:#e0f2fe;border-color:#38bdf8;color:#075985;}',
+    '.s52-c2x-op.div{color:#c2410c;} .s52-c2x-op.mul{color:#2563eb;}',
+    '.s52-c2x-cn{font-size:12.5px;font-weight:900;color:#1e293b;line-height:1.5;}',
+    '.s52-c2x-pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:14px;font-weight:900;}',
+    '.s52-c2x-pill.mul{background:#dbeafe;color:#1d4ed8;} .s52-c2x-pill.div{background:#ffedd5;color:#c2410c;}',
+    '.s52-c2x-side{align-items:stretch;gap:6px;}',
+    '.s52-c2x-cmphead{font-size:13px;font-weight:900;color:#1d4ed8;text-align:center;display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;}',
+    '.s52-c2x-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;}',
+    '.s52-c2x-cc{background:#fff;border:2.5px solid #e2e8f0;border-radius:12px;padding:5px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;}',
+    '.s52-c2x-cc.yuna{border-color:#fca5a5;background:#fef2f2;} .s52-c2x-cc.junu{border-color:#86efac;background:#f0fdf4;}',
+    '.s52-c2x-cc-h{font-size:12px;font-weight:900;color:#334155;line-height:1.25;}',
+    '.s52-c2x-cc-eq{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;font-size:14px;font-weight:900;color:#0b1930;}',
+    '.s52-c2x-cc-eq .frac.sm{font-size:19px;}',
+    '.s52-c2x-smop{color:#94a3b8;font-weight:900;font-size:13px;}',
+    '.s52-c2x-cc-n{font-size:11px;font-weight:900;line-height:1.3;}',
+    '.s52-c2x-cc-n.bad{color:#b91c1c;} .s52-c2x-cc-n.good{color:#15803d;}',
+    '/* 2단원 ③ Tab2 90° 회전 */',
+    '.s52-rot-svg{overflow:visible;}',
+    '.s52-rot-svg .s52-rot-block{transform-box:view-box;transform-origin:130px 133px;transition:transform .8s ease-in-out;}',
+    '.s52-rot-svg.rot .s52-rot-block{transform:translate(27px,-27px) rotate(90deg);}',
+    '.s52-rot-svg .s52-rot-res{opacity:0;transition:opacity .5s ease .35s;}',
+    '.s52-rot-svg.rot .s52-rot-res{opacity:1;}',
+    '.s52-rot-svg .s52-rot-b23,.s52-rot-svg .s52-rot-b34{opacity:1;transition:opacity .4s ease;}',
+    '.s52-rot-svg.rot .s52-rot-b23,.s52-rot-svg.rot .s52-rot-b34{opacity:0;}',
+    '.s52-rot-svg .s52-rot-cell.blue{fill:#bfdbfe;} .s52-rot-svg .s52-rot-cell.purple{fill:#ddd6fe;}',
+    '.s52-rot-svg .s52-rot-cell.blue,.s52-rot-svg .s52-rot-cell.purple{transition:opacity .5s ease .2s;}',
+    '.s52-rot-svg.rot .s52-rot-cell.blue,.s52-rot-svg.rot .s52-rot-cell.purple{opacity:.16;}',
+    '.s52-c2x-rotsvg .s52-rot-svg{width:100%;max-width:300px;height:auto;}',
+    '.s52-c2x-roteq{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-weight:900;color:#0b1930;}',
+    '.s52-c2x-roteq .frac.md{font-size:27px;}',
+    '.s52-c2x-legs{display:flex;flex-direction:column;gap:4px;align-items:center;}',
+    '.s52-c2x-legs .s52-gs-row{justify-content:center;}',
+    '.s52-c2x-rotrow{display:flex;justify-content:center;}',
+    '.s52-c2x-rotbtn{font-size:15px;min-height:42px;}',
+    '.s52-c2x-call{min-height:42px;display:flex;align-items:center;justify-content:center;}',
+    '@media (min-width: 641px){',
+    '  .concept-card .s52-c2x-rotsvg .s52-rot-svg{max-width:372px !important;}',
+    '  .s52-c2x-eq{font-size:23px;}',
+    '  .s52-c2x-chain{font-size:32px;}',
+    '}',
+    '/* --- 4단원 ① 0.1 합체 --- */',
+    '.s52-u01-stage{align-items:center;gap:6px;}',
+    '.s52-u01-rows{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}',
+    '.s52-u01-row{display:flex;align-items:center;gap:6px;}',
+    '.s52-u01-rn{font-size:12px;font-weight:900;color:#475569;width:42px;text-align:right;flex:none;}',
+    '.s52-u01-rw{display:inline-flex;gap:3px;align-items:center;flex-wrap:nowrap;}',
+    '.s52-u01-t{display:inline-block;width:15px;height:21px;border-radius:4px;background:#fb923c;border:1.5px solid #c2410c;}',
+    '.s52-u01-cap{font-size:14px;font-weight:900;color:#1e293b;line-height:1.4;}',
+    '.s52-u01-merged{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;}',
+    '.s52-u01-bar{display:inline-flex;align-items:center;gap:4px;padding:3px 5px 3px 4px;border:3px solid #2563eb;border-radius:9px;background:#eff6ff;box-shadow:0 0 0 3px #fde68a;animation:s52u01pop .55s ease both;}',
+    '.s52-u01-bar1{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2563eb;color:#fff;font-size:14px;font-weight:900;flex:none;}',
+    '.s52-u01-barcells{display:inline-flex;gap:0;}',
+    '.s52-u01-barcells .s52-u01-t.cell{width:13px;height:20px;border-radius:0;margin-left:-1.5px;}',
+    '.s52-u01-barcells .s52-u01-t.cell:first-child{border-radius:4px 0 0 4px;margin-left:0;}',
+    '.s52-u01-barcells .s52-u01-t.cell:last-child{border-radius:0 4px 4px 0;}',
+    '.s52-u01-left{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:2px dashed #c2410c;border-radius:10px;background:#fff7ed;}',
+    '.s52-u01-leftl{font-size:12px;font-weight:900;color:#9a3412;}',
+    '.s52-u01-norem{font-size:13px;font-weight:900;color:#15803d;background:#dcfce7;border-radius:999px;padding:2px 10px;}',
+    '.s52-u01-ans .s52-dnum{font-size:24px;height:30px;} .s52-u01-ans .s52-dnum b{height:30px;} .s52-u01-ans .s52-dnum i{height:30px;}',
+    '.s52-u01-side{align-items:stretch;gap:6px;}',
+    '.s52-u01-eqbox{background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:4px 10px;display:flex;flex-direction:column;gap:2px;align-items:center;}',
+    '.s52-u01-eqt{font-size:12.5px;font-weight:900;color:#1d4ed8;}',
+    '.s52-u01-geq{font-size:20px;gap:5px;} .s52-u01-geq .frac.md{font-size:25px;}',
+    '.s52-u01-geq .s52-dnum{font-size:25px;height:32px;} .s52-u01-geq .s52-dnum b{height:32px;} .s52-u01-geq .s52-dnum i{height:32px;}',
+    '.s52-u01-regroup{font-size:14px;font-weight:900;color:#1e293b;}',
+    '.s52-u01-regroup .s52-dnum{font-size:22px;height:28px;} .s52-u01-regroup .s52-dnum b{height:28px;} .s52-u01-regroup .s52-dnum i{height:28px;}',
+    '.s52-u01-btnrow{display:flex;justify-content:center;}',
+    '.s52-u01-mbtn{font-size:15px;min-height:42px;}',
+    '.s52-u01-ins{line-height:1.55;}',
+    '.s52-u01-tz{display:inline-flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap;font-size:15px;font-weight:900;color:#7c2d12;}',
+    '.s52-u01-tz em{font-style:normal;font-size:12px;color:#92400e;}',
+    '.s52-u01-tz .s52-dnum{font-size:22px;height:28px;} .s52-u01-tz .s52-dnum b{height:28px;} .s52-u01-tz .s52-dnum i{height:28px;}',
+    '@keyframes s52u01pop{0%{transform:scale(.6);opacity:0;box-shadow:0 0 0 8px #fde047;}60%{transform:scale(1.06);}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 3px #fde68a;}}',
+    '/* --- 4단원 ② 100칸 모눈 --- */',
+    '.s52-c2m-left .s52-svg{width:100%;max-width:320px;max-height:300px;}',
+    '.s52-c2m-side{align-items:stretch;gap:6px;}',
+    '.s52-c2m-side .s52-gs-row{justify-content:center;}',
+    '@media (min-width: 641px){ .s52-c2m-left .s52-svg{max-width:360px;} }',
+    '/* --- 4단원 ③ 작아지는 곱셈 (고정 눈금) --- */',
+    '.s52-u43-viz{align-items:center;gap:6px;}',
+    '.s52-u43-q{font-size:15px;font-weight:900;color:#1d4ed8;}',
+    '.s52-u43-chart{display:grid;grid-template-columns:40px minmax(0,1fr) 66px;column-gap:6px;align-items:stretch;width:100%;max-width:560px;margin:0 auto;}',
+    '.s52-u43-col{display:flex;flex-direction:column;justify-content:space-between;font-size:13px;font-weight:900;color:#475569;padding:20px 0 20px;}',
+    '.s52-u43-col.val{color:#0b1930;align-items:flex-start;padding-left:4px;}',
+    '.s52-u43-plot{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px 0 20px;}',
+    '.s52-u43-plot .s52-btrack{height:24px;}',
+    '.s52-u43-reftag{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;font-weight:900;color:#dc2626;white-space:nowrap;background:#fee2e2;border:1.5px solid #fca5a5;border-radius:999px;padding:0 7px;line-height:17px;z-index:2;}',
+    '.s52-u43-refline{position:absolute;top:20px;bottom:20px;width:0;border-left:2.5px dashed #dc2626;transform:translateX(-50%);pointer-events:none;}',
+    '.s52-u43-ticks{position:absolute;left:0;right:0;bottom:2px;height:14px;font-size:10px;font-weight:900;color:#64748b;}',
+    '.s52-u43-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}',
+    '.s52-u43-ticks span:first-child{transform:translateX(-20%);}',
+    '.s52-u43-ticks span:last-child{transform:translateX(-80%);}',
+    '.s52-u43-bar{display:block;height:100%;border-radius:6px;transform-origin:left center;}',
+    '.s52-u43-bar.base{background:#93c5fd;border:2px solid #2563eb;}',
+    '.s52-u43-bar.res.up{background:#4ade80;border:2px solid #16a34a;} .s52-u43-bar.res.same{background:#60a5fa;border:2px solid #2563eb;} .s52-u43-bar.res.down{background:#fb923c;border:2px solid #c2410c;}',
+    '.s52-u43-bar.grow{animation:s52u43grow .35s ease-out both;}',
+    '@keyframes s52u43grow{from{transform:scaleX(0);}to{transform:scaleX(1);}}',
+    '.s52-u43-side{align-items:stretch;gap:8px;}',
+    '.s52-u43-eq{font-size:21px;font-weight:900;color:#0b1930;text-align:center;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:4px 8px;}',
+    '.s52-u43-eq b{color:#c2410c;}',
+    '.s52-u43-side .s52-rules{margin-top:0;}',
+    '/* --- 4단원 ④ Step② 분수로 왜 더해요? --- */',
+    '.s52-c4-left{align-items:center;gap:6px;min-height:150px;justify-content:center;}',
+    '.s52-c4-right{align-items:stretch;gap:8px;}',
+    '.s52-c4w{display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;}',
+    '.s52-c4w-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-weight:900;color:#0b1930;}',
+    '.s52-c4w-tag{font-size:20px;color:#1d4ed8;background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:1px 10px;}',
+    '.s52-c4w-note{font-size:12.5px;color:#475569;background:#f1f5f9;border-radius:999px;padding:2px 9px;}',
+    '.s52-c4w-note b{color:#c2410c;}',
+    '.s52-c4w-row.big{gap:5px;}',
+    '.s52-c4w-row.big .s52-eq-op{font-size:19px;}',
+    '.s52-c4w-row .s52-cfr .n,.s52-c4w-row .s52-cfr .d{font-size:30px;}',
+    '.s52-c4w-row .s52-cfr.xs .n,.s52-c4w-row .s52-cfr.xs .d{font-size:21px;}',
+    '.s52-c4w-z{font-size:13px;color:#15803d;background:#dcfce7;border:2px solid #86efac;border-radius:999px;padding:2px 9px;}',
+    '.s52-c4w-cap{font-size:13px;}',
+    '.s52-c4-note{font-size:14px;font-weight:900;color:#1e293b;text-align:center;line-height:1.45;}',
+    '/* --- 5단원 ① 면 6개 + 전개도 --- */',
+    '.s52-faces-figs{align-items:center;gap:8px;}',
+    '.s52-facebox{display:flex;flex-direction:column;align-items:center;gap:2px;}',
+    '.s52-figcap{font-size:12px;font-weight:900;color:#475569;}',
+    '.s52-face3d .s52-fit{height:225px !important;max-height:225px !important;width:auto !important;}',
+    '.s52-facenet .s52-net-svg{width:100%;max-width:220px;height:auto;}',
+    '.s52-faces-side{align-items:stretch;gap:8px;}',
+    '.s52-fc-groups{display:flex;flex-direction:column;gap:5px;align-items:center;}',
+    '.s52-fc-row{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;}',
+    '.s52-fc-lab{font-size:11.5px;font-weight:900;border-radius:999px;padding:1px 8px;white-space:nowrap;}',
+    '.s52-fc-lab.vis{background:#dcfce7;color:#166534;} .s52-fc-lab.hid{background:#f1f5f9;color:#475569;}',
+    '.s52-fchip{min-height:36px;padding:0 10px;border-radius:10px;border:2.5px solid var(--fc);background:var(--fb);color:var(--fc);font-weight:900;font-size:14px;font-family:inherit;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 var(--fc);}',
+    '.s52-fchip.on{background:var(--fbr);color:#0b1930;border-color:#0b1930;box-shadow:0 0 0 3px #fde68a;}',
+    '.s52-fchip.all{border-color:#94a3b8;background:#f8fafc;color:#334155;box-shadow:0 3px 0 #94a3b8;font-size:12.5px;min-height:32px;}',
+    '.s52-fchip.all.on{border-color:#2563eb;background:#dbeafe;color:#1d4ed8;box-shadow:0 3px 0 #2563eb;}',
+    '.s52-u5-side{align-items:stretch;gap:8px;}',
+    '.s52-u5stage{align-items:center;}',
+    '@media (min-width: 641px){',
+    '  .s52-faces-figs{flex-direction:row;gap:14px;}',
+    '  .s52-face3d .s52-fit{height:250px !important;max-height:250px !important;}',
+    '  .s52-facenet .s52-net-svg{max-width:230px;}',
+    '  .s52-fchip{min-height:40px;font-size:15px;padding:0 13px;}',
+    '  .s52-fc-lab{font-size:12.5px;}',
+    '}',
+    '/* --- 5단원 ② 겨냥도 vs 전개도 --- */',
+    '.s52-s5b-grid{display:flex;flex-direction:column;gap:8px;}',
+    '.s52-s5b-panel{display:flex;flex-direction:column;gap:4px;min-width:0;}',
+    '.s52-s5b-ptitle{display:none;font-size:15px;font-weight:900;color:#0b1930;text-align:center;}',
+    '.s52-s5b-ptitle span{font-size:12px;color:#64748b;}',
+    '@media (max-width: 899px){',
+    '  .s52-s5b-grid.show-iso .s52-s5b-panel.net{display:none;}',
+    '  .s52-s5b-grid.show-net .s52-s5b-panel.iso{display:none;}',
+    '  .s52-s5b-grid .s52-s5b-panel .viz-box{margin-top:0;}',
+    '}',
+    '@media (min-width: 900px){',
+    '  .s52-s5b-tabs{display:none !important;}',
+    '  .s52-s5b-ptitle{display:block;}',
+    '  .s52-s5b-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;}',
+    '  .concept-card .s52-s5b-panel .viz-box{flex:1;justify-content:center;background:#fff;border-radius:16px;padding:10px 14px;}',
+    '  .concept-card .s52-s5b-panel .viz-box svg{max-height:clamp(180px,40vh,300px) !important;}',
+    '}',
+    '/* --- 6단원 ① 평균 --- */',
+    '.s52-m-chartwrap{align-items:center;gap:4px;}',
+    '.s52-mchart{position:relative;width:100%;display:flex;justify-content:center;padding:26px 0 0;}',
+    '.s52-mchart .s52-mcols{align-items:flex-end;justify-content:center;gap:22px;width:100%;margin:0;padding:0 0 4px;border-bottom:3px dashed #ff6a00;}',
+    '.s52-mchart .s52-mcol{display:flex;flex-direction:column;align-items:center;gap:3px;}',
+    '.s52-mchart .s52-mstack{display:flex;flex-direction:column-reverse;gap:2px;align-items:center;}',
+    '.s52-mchart .s52-mnum{font-size:15px;font-weight:900;color:#0b1930;line-height:18px;}',
+    '.s52-mtag{font-size:10.5px;font-weight:900;border-radius:999px;padding:0 6px;white-space:nowrap;line-height:15px;}',
+    '.s52-mtag.out{background:#ffedd5;color:#c2410c;border:1.5px solid #fdba74;}',
+    '.s52-mtag.in{background:#dcfce7;color:#15803d;border:1.5px solid #86efac;}',
+    '.s52-mtag.same{background:#f1f5f9;color:#64748b;border:1.5px solid #e2e8f0;}',
+    '.s52-mline{position:absolute;left:6%;right:6%;height:0;border-top:3px dashed #16a34a;pointer-events:none;}',
+    '.s52-mline span{position:absolute;right:0;top:-12px;background:#dcfce7;color:#166534;border:2px solid #86efac;border-radius:999px;font-size:12px;font-weight:900;padding:0 8px;line-height:18px;white-space:nowrap;}',
+    '.s52-mblk.moved{background:linear-gradient(180deg,#ffb347,#ff6a00) !important;border-color:#b84a00 !important;box-shadow:0 0 0 2px #fde68a;animation:s52pop .45s ease both;}',
+    '.s52-meqall{font-size:20px;font-weight:900;color:#166534;text-align:center;}',
+    '.s52-meqall span{font-size:13.5px;font-weight:900;color:#15803d;}',
+    '.s52-meqall.off{color:#64748b;font-size:15px;}',
+    '.s52-m-side{align-items:stretch;gap:8px;}',
+    '.s52-m-side .s52-meq{justify-content:center;flex-wrap:wrap;font-size:16px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:4px 8px;}',
+    '.s52-m-side .s52-meq1{display:inline-block;}',
+    '@media (min-width: 641px){',
+    '  .s52-mchart .s52-mblk{width:44px;height:17px;}',
+    '  .s52-mchart .s52-mcols{gap:34px;}',
+    '  .s52-meqall{font-size:23px;}',
+    '}',
+    '/* --- 6단원 ② 가능성 --- */',
+    '.s52-p-split .s52-p-fig{align-items:center;gap:4px;}',
+    '.s52-p-side{align-items:stretch;gap:6px;}',
+    '.s52-p-side .s52-pask{text-align:center;}',
+    '.s52-pterm{display:inline-block;font-size:11px;font-weight:900;color:#64748b;background:#f1f5f9;border-radius:999px;padding:0 7px;margin-right:2px;}',
+    '.s52-pfrac,.s52-pavg{background:#fff;border:2px solid #93c5fd;border-radius:12px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;}',
+    '.s52-pavg{border-color:#86efac;background:#f0fdf4;}',
+    '.s52-pfrac-h,.s52-pavg-h{font-size:12px;font-weight:900;color:#1d4ed8;}',
+    '.s52-pavg-h{color:#15803d;}',
+    '.s52-pfrac-chain,.s52-pavg-chain{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:18px;font-weight:900;color:#0b1930;}',
+    '.s52-pfrac-chain .frac.sm,.s52-pavg-chain .frac.sm{font-size:23px;}',
+    '.s52-pfrac-chain .s52-dnum{font-size:23px;height:30px;} .s52-pfrac-chain .s52-dnum b{height:30px;} .s52-pfrac-chain .s52-dnum i{height:30px;}',
+    '.s52-pfrac-cmp{font-size:12px;font-weight:900;color:#c2410c;}',
+    '.s52-pavg-chain b{font-size:22px;color:#15803d;}',
+    '.s52-pavg-sub{font-size:12.5px;font-weight:900;color:#166534;}',
+    '@media (min-width: 900px){',
+    '  .s52-p-split{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:26px;}',
+    '  .s52-p-split .s52-pjar{flex-direction:column;}',
+    '  .s52-p-side{gap:8px;}',
+    '  .s52-p-side .s52-pask{font-size:15px;}',
+    '  .s52-p-side .s52-pans{font-size:14.5px;}',
+    '  .s52-p-side .s52-pans b{font-size:17px;}',
+    '  .s52-pfrac-chain,.s52-pavg-chain{font-size:20px;}',
+    '  .s52-pavg-chain b{font-size:24px;}',
+    '  .s52-pruler{width:calc(100% - 44px);max-width:460px;height:78px;margin:18px 0 6px;}',
+    '  .s52-pstop{font-size:12px;}',
+    '  .s52-pstop i{width:17px;height:17px;}',
+    '}',
+    '/* ============ v5.8.3 폰(≤640px) 컴팩트 보정 ============ */',
+    '@media (max-width: 640px){',
+    '  .s52-split{padding:8px 9px;gap:6px;}',
+    '  .s52-split-l,.s52-split-r{gap:6px;}',
+    '  .s52-s2b-cap{font-size:11.5px;padding:4px 8px;}',
+    '  .s52-s2b-grid .s52-svg{max-width:270px;}',
+    '  .s52-c2x-tab{font-size:13.5px !important;padding:0 10px !important;}',
+    '  .s52-c2x-eq{font-size:16px;gap:3px;} .s52-c2x-eq .frac.md{font-size:20px;} .s52-c2x-eq.big{font-size:19px;}',
+    '  .s52-c2x-eq.big .s52-cfr .n,.s52-c2x-eq.big .s52-cfr .d{font-size:22px;}',
+    '  .s52-c2x-paren{font-size:14px;padding:0 5px;} .s52-c2x-op{font-size:15px;}',
+    '  .s52-c2x-sub{font-size:10.5px;}',
+    '  .s52-c2x-chain{font-size:22px;} .s52-c2x-tk{min-width:30px;height:34px;border-radius:8px;}',
+    '  .s52-c2x-cn{font-size:11px;} .s52-c2x-pill{font-size:12px;padding:0 6px;}',
+    '  .s52-c2x-step{padding:4px 6px;}',
+    '  .s52-c2x-cc-eq{font-size:12px;} .s52-c2x-cc-eq .frac.sm{font-size:16px;} .s52-c2x-cc-n{font-size:10px;} .s52-c2x-cc-h{font-size:10.5px;}',
+    '  .concept-card .s52-c2x-rotsvg .s52-rot-svg{max-width:300px !important;}',
+    '  .s52-c2x-roteq .frac.md{font-size:21px;} .s52-c2x-roteq{font-size:17px;}',
+    '  .s52-c2x-legs .s52-gs-row{font-size:11.5px;}',
+    '  .s52-u01-t{width:11px;height:16px;border-radius:3px;}',
+    '  .s52-u01-rn{width:34px;font-size:10.5px;}',
+    '  .s52-u01-cap{font-size:11.5px;}',
+    '  .s52-u01-bar1{width:18px;height:18px;font-size:12px;}',
+    '  .s52-u01-barcells .s52-u01-t.cell{width:9px;height:15px;}',
+    '  .s52-u01-leftl{font-size:10.5px;}',
+    '  .s52-u01-geq{font-size:16px;} .s52-u01-geq .frac.md{font-size:20px;}',
+    '  .s52-u01-eqt{font-size:11px;} .s52-u01-regroup{font-size:11.5px;}',
+    '  .s52-u01-tz{font-size:12px;} .s52-u01-mbtn{font-size:13px;min-height:36px;}',
+    '  .s52-c2m-left .s52-svg{max-width:230px;}',
+    '  .s52-c2m-side .s52-gs-row{font-size:11.5px;}',
+    '  .s52-u43-q{font-size:12.5px;}',
+    '  .s52-u43-chart{grid-template-columns:32px minmax(0,1fr) 52px;column-gap:3px;}',
+    '  .s52-u43-col{font-size:11px;padding:18px 0 18px;}',
+    '  .s52-u43-plot{padding:18px 0 18px;}',
+    '  .s52-u43-plot .s52-btrack{height:20px;}',
+    '  .s52-u43-refline{top:18px;bottom:18px;}',
+    '  .s52-u43-reftag{font-size:10px;padding:0 5px;line-height:15px;}',
+    '  .s52-u43-ticks{font-size:9px;}',
+    '  .s52-u43-eq{font-size:16px;}',
+    '  .s52-u43-side .s52-rules span{font-size:10.5px;}',
+    '  .s52-c4w-row .s52-cfr .n,.s52-c4w-row .s52-cfr .d{font-size:24px;}',
+    '  .s52-c4w-row .s52-cfr.xs .n,.s52-c4w-row .s52-cfr.xs .d{font-size:16px;}',
+    '  .s52-c4w-tag{font-size:16px;padding:0 7px;} .s52-c4w-note{font-size:10.5px;padding:1px 6px;}',
+    '  .s52-c4w-z{font-size:11px;} .s52-c4w-cap{font-size:11.5px;} .s52-c4-note{font-size:12px;}',
+    '  .s52-face3d .s52-fit{height:190px !important;max-height:190px !important;}',
+    '  .s52-facenet .s52-net-svg{max-width:190px;}',
+    '  .s52-fchip{min-height:32px;font-size:12px;padding:0 8px;border-radius:9px;}',
+    '  .s52-fchip.all{min-height:28px;font-size:11px;}',
+    '  .s52-fc-lab{font-size:10.5px;}',
+    '  .s52-figcap{font-size:10.5px;}',
+    '  .s52-mchart{padding:22px 0 0;}',
+    '  .s52-mchart .s52-mcols{gap:14px;}',
+    '  .s52-mchart .s52-mblk{width:24px;height:11px;}',
+    '  .s52-meqall{font-size:16px;} .s52-meqall span{font-size:11px;}',
+    '  .s52-mtag{font-size:9.5px;padding:0 4px;}',
+    '  .s52-mline span{font-size:10.5px;padding:0 6px;top:-10px;}',
+    '  .s52-m-side .s52-meq{font-size:12.5px;}',
+    '  .s52-p-side .s52-pask{font-size:12px;}',
+    '  .s52-p-side .s52-pans{font-size:12px;} .s52-p-side .s52-pans b{font-size:14px;}',
+    '  .s52-pfrac-h,.s52-pavg-h{font-size:11px;}',
+    '  .s52-pfrac-chain,.s52-pavg-chain{font-size:15px;} .s52-pfrac-chain .frac.sm,.s52-pavg-chain .frac.sm{font-size:19px;}',
+    '  .s52-pfrac-cmp,.s52-pavg-sub{font-size:11px;}',
+    '  .s52-pavg-chain b{font-size:18px;}',
+    '  .s52-p-split .s52-pruler{margin:12px 0 2px;}',
+    '  .s52-c2x-pre .frac.sm{font-size:15px;}',
+    '  .s52-c2x-pre .s52-tab{min-height:32px !important;padding:0 8px !important;}',
+    '  .s52-c2x-step{padding:3px 6px;gap:0;}',
+    '  .s52-c2x-k{font-size:10.5px;line-height:1.3;padding:0 7px;}',
+    '  .s52-c2x-eq .frac.md{font-size:17px;}',
+    '  .s52-c2x-eq{font-size:14px;gap:2px;line-height:1.1;}',
+    '  .s52-c2x-eq.big{font-size:16px;}',
+    '  .s52-c2x-eq.big .s52-cfr .n,.s52-c2x-eq.big .s52-cfr .d{font-size:19px;}',
+    '  .s52-c2x-paren{font-size:12.5px;padding:0 4px;border-width:1.5px;}',
+    '  .s52-c2x-sub{font-size:10px;}',
+    '  .s52-c2x-chain{font-size:19px;gap:3px;}',
+    '  .s52-c2x-tk{min-width:26px;height:30px;border-width:2px;}',
+    '  .s52-c2x-cn{font-size:10px;line-height:1.35;}',
+    '  .s52-c2x-pill{font-size:10.5px;padding:0 5px;}',
+    '  .s52-c2x-cmphead{font-size:10.5px;}',
+    '  .s52-c2x-cmphead .frac.sm{font-size:14px;}',
+    '  .s52-c2x-cc{padding:3px 3px;gap:1px;}',
+    '  .s52-c2x-cc-h{font-size:9.5px;}',
+    '  .s52-c2x-cc-eq{font-size:10.5px;gap:2px;}',
+    '  .s52-c2x-cc-eq .frac.sm{font-size:14px;}',
+    '  .s52-c2x-cc-n{font-size:9.5px;}',
+    '  .s52-c2x-smop{font-size:10px;}',
+    '  .concept-card[data-card-id="s5-c1"] .s52-tabs{gap:4px;}',
+    '  .concept-card[data-card-id="s5-c1"] .s52-tabs .s52-tab{min-height:32px !important;font-size:11.5px !important;padding:0 7px !important;border-radius:10px !important;}',
     '}'
   ].join('\n');
   if (typeof document !== 'undefined' && !document.getElementById('s52-css')) {
