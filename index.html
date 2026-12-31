@@ -2009,6 +2009,11 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .derby-diff[data-tdiff="hard"].on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
 .derby-diff[data-tdiff="easy"].on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#93c5fd;box-shadow:0 4px 0 #1e3a8a;}
 .derby-diff.dimmed{opacity:.4;}
+/* v5.9.0 — 🔗 5학년 연계 전용 칩 (4-review 전용) */
+.derby-chip.bridge-chip{background:linear-gradient(180deg,#e0f2fe,#bae6fd);border-color:#38bdf8;color:#075985;box-shadow:0 3px 0 #0284c7;}
+.derby-chip.bridge-chip.on{background:linear-gradient(180deg,#38bdf8,#2563eb);border-color:#bae6fd;color:#fff;box-shadow:0 3px 0 #1e40af;}
+.derby-chip.bridge-dim{opacity:.45;}
+.deep-toggle.dimmed{opacity:.4;pointer-events:none;}
 .derby-diff[data-wdiff="deep"].on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
 .derby-diff[data-wdiff="easy"].on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#93c5fd;box-shadow:0 4px 0 #1e3a8a;}
 .derby-diff[data-wdiff="hard"].on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fde047;box-shadow:0 4px 0 #7f1d1d;}
@@ -2255,7 +2260,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.8.7</span></div>
+    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.9.0</span></div>
     <div class="title-credit" id="title-credit">© 103universe</div>
   </div>
 </section>
@@ -3669,12 +3674,13 @@ window.EaglesSeason = {
   ORDER: SEASON_ORDER.slice(),
   active() { return save.activeSeason || '5-1'; },
   isReview() { return this.active() === '4-review'; },
-  /* v5.8 — 모듈 학기(4-review · 5-2): 자체 생성기/개념/용어를 window.EAGLES_4REVIEW · EAGLES_52 에서 읽는다 */
-  isModule() { const a = this.active(); return a === '4-review' || a === '5-2'; },
-  keyPrefix() { const a = this.active(); return a === '4-review' ? 'r' : (a === '5-2' ? 's' : 'u'); },
-  module() { const a = this.active(); if (a === '4-review') return window.EAGLES_4REVIEW || null; if (a === '5-2') return window.EAGLES_52 || null; return null; },
+  /* v5.8 — 모듈 학기(4-review · 5-2) / v5.9 — 6-1: 자체 생성기/개념/용어를 window.EAGLES_4REVIEW · EAGLES_52 · EAGLES_61 에서 읽는다 */
+  isModule() { const a = this.active(); return a === '4-review' || a === '5-2' || a === '6-1'; },
+  keyPrefix() { const a = this.active(); return a === '4-review' ? 'r' : (a === '5-2' ? 's' : (a === '6-1' ? 'x' : 'u')); },
+  module() { const a = this.active(); if (a === '4-review') return window.EAGLES_4REVIEW || null; if (a === '5-2') return window.EAGLES_52 || null; if (a === '6-1') return window.EAGLES_61 || null; return null; },
   data(id) { const D = window.EAGLES_SEMESTERS || {}; return D[id || this.active()] || D['5-1'] || null; },
-  unitCount() { const d = this.data(); const n = d && Array.isArray(d.units) && d.units.length ? d.units.length : 6; return Math.max(1, Math.min(12, n)); },
+  /* v5.9 — 유닛 목록에 준비 중(playable:false) 카드가 섞여 있어도 플레이 가능한 단원 수만 센다 (6-1: 1~3단원 + 4~6단원 준비 중 카드) */
+  unitCount() { const d = this.data(); let n = d && Array.isArray(d.units) && d.units.length ? d.units.length : 6; if (d && Array.isArray(d.units)) { const pl = d.units.filter(u => u && u.playable !== false).length; if (pl > 0) n = pl; } return Math.max(1, Math.min(12, n)); },
   units() { const n = this.unitCount(), out = []; for (let i = 1; i <= n; i++) out.push(i); return out; },
   unitTitle(n) { const d = this.data(); return (d && d.derbyUnitTitles && d.derbyUnitTitles[n]) || (d && d.units && d.units[n - 1] && d.units[n - 1].title) || (n + '단원'); },
   snapshot() { return { active: save.activeSeason || '5-1', seasons: Object.keys(save.seasons || {}), top: { hits: save.hits, atBats: save.atBats, deepHits: save.deepHits, championshipCount: save.championshipCount } }; },
@@ -3899,9 +3905,9 @@ function totalU6Stars() { return [1, 2].reduce((t, st) => t + (save.stars[U6_STA
 
 function lobbyCardInner(u) {
   const num = `<div class="unit-num">${u.num}</div>`;
-  if (u.id && (u.id.charAt(0) === 'r' || u.id.charAt(0) === 's')) {
-    /* v5.6 — 4학년 핵심 복습 / v5.8 — 5-2 모듈 단원 카드 */
-    const modTag = u.id.charAt(0) === 'r' ? ' · 4학년 복습' : ' · 5-2';
+  if (u.playable !== false && u.id && (u.id.charAt(0) === 'r' || u.id.charAt(0) === 's' || u.id.charAt(0) === 'x')) {
+    /* v5.6 — 4학년 핵심 복습 / v5.8 — 5-2 모듈 단원 카드 / v5.9 — 6-1 모듈 단원 카드 */
+    const modTag = u.id.charAt(0) === 'r' ? ' · 4학년 복습' : (u.id.charAt(0) === 'x' ? ' · 6-1' : ' · 5-2');
     return `${num}
       <div class="unit-kicker">${u.kicker}${modTag}</div>
       <div class="unit-title">${u.title}</div>
@@ -4038,7 +4044,7 @@ function renderLobby() {
     const S = window.EaglesSeason; const d = S ? (S.data() || {}) : {};
     let note = document.getElementById('lobby-soon-note');
     if (!note) { note = document.createElement('div'); note.id = 'lobby-soon-note'; note.className = 'lobby-soon-note'; map.parentNode.insertBefore(note, map.nextSibling); }
-    if (S && S.active() === '5-2' && d.soonNote) { note.hidden = false; note.textContent = d.soonNote; }
+    if (S && (S.active() === '5-2' || S.active() === '6-1') && d.soonNote) { note.hidden = false; note.textContent = d.soonNote; }
     else { note.hidden = true; note.textContent = ''; }
   })();
   units.forEach(u => {
@@ -4169,7 +4175,7 @@ function renderConcept() {
 }
 function openConcept(unit, stage) { Concept.open(unit, stage); }
 function startConceptGame() {
-  if (Concept.unit && (Concept.unit.charAt(0) === 'r' || Concept.unit.charAt(0) === 's')) {
+  if (Concept.unit && (Concept.unit.charAt(0) === 'r' || Concept.unit.charAt(0) === 's' || Concept.unit.charAt(0) === 'x')) {
     const n = Number(Concept.unit.slice(1)) || 1;
     if (typeof window.__startReviewPractice === 'function') window.__startReviewPractice(n);
     return;
@@ -11420,7 +11426,7 @@ function playerUnitsNow() {
   const S = window.EaglesSeason;
   if (S && typeof S.isModule === 'function' && S.isModule()) {
     const mod = typeof S.module === 'function' ? S.module() : null; const pre = typeof S.keyPrefix === 'function' ? S.keyPrefix() : 'u';
-    const arr = (mod && mod.unitsMeta) || [];
+    const arr = ((mod && mod.unitsMeta) || []).filter(u => u && u.playable !== false);
     return arr.map(u => ({ num: u.num, name: u.title, keys: [pre + u.num], max: 3 }));
   }
   return PLAYER_UNITS;
@@ -14383,6 +14389,21 @@ return QRCode;
     const key = 'u' + unitNum;
     return (typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[key]) || [];
   }
+  /* v5.9.0 — 🔗 5학년 연계 전용 모드 (4-review 전용): bridge:true 연계 문제만 모아 출제 */
+  function bridgeModeAvail() { return isReviewSeason() && !!(window.EAGLES_4REVIEW && window.EAGLES_4REVIEW.bridgeIds && window.EAGLES_4REVIEW.bridgeIds.length); }
+  function bridgeIdsOfUnit(unit) {
+    const R = window.EAGLES_4REVIEW; if (!R || !Array.isArray(R.templates)) return [];
+    return R.templates.filter(t => t.bridge && Number(t.unit) === Number(unit)).map(t => t.id);
+  }
+  function genBridgeQ(unit) {
+    const R = window.EAGLES_4REVIEW; const ids = bridgeIdsOfUnit(unit);
+    if (!R || !ids.length || typeof R.genTemplate !== 'function') return null;
+    for (let i = 0; i < 12; i++) {
+      let q = null; try { q = R.genTemplate(ids[Math.floor(Math.random() * ids.length)]); } catch (e) { q = null; }
+      if (q && q.meta && q.meta.bridge) return q;
+    }
+    return null;
+  }
 
   function playerTeamName() { return (save.player && save.player.teamName) || '불꽃 독수리'; }
   function computeCareer() {
@@ -14969,7 +14990,7 @@ return QRCode;
     { key: 'final', name: '결승', count: 5, need: 3 }
   ];
   const Tournament = {
-    active: false, phase: 'setup', baseDiff: 'easy', deep: false, story: false,
+    active: false, phase: 'setup', baseDiff: 'easy', deep: false, story: false, bridge: false, bridgeOffset: 0,
     units: [1, 2, 3, 4, 5, 6],
     round: 0, matches: null, problems: [], idx: 0, locked: false, cur: null,
     correct: 0, opp: 0, streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [],
@@ -14999,6 +15020,7 @@ return QRCode;
   /* v5.5 — 📝 문장제 토글: 단독이면 전 타석 문장제, 레전드 심화와 함께면 일반 타석 문장제 + 보스 타석 레전드 심화 */
   /* v5.5 — 난이도 표시 명칭: 루키(기본) · 프로(응용) · 레전드 🔥(심화) — 내부 키(easy/hard/deep, basic/appl/deep)는 그대로 */
   function tourneyTierLabel() {
+    if (Tournament.bridge) return '🔗 5학년 연계 전용';
     const base = tourneyBaseLabel();
     if (Tournament.deep && Tournament.story) return `${base} + 📝 문장제 + 레전드 심화(보스 구종)`;
     if (Tournament.story) return `${base} + 📝 문장제`;
@@ -15006,13 +15028,14 @@ return QRCode;
     return base;
   }
   function tourneyBadge() {
+    if (Tournament.bridge) return '🔗 연계';
     if (Tournament.deep && Tournament.story) return '📝+레전드 🔥';
     if (Tournament.story) return '문장제 📝';
     if (Tournament.deep) return '레전드 🔥';
     return Tournament.baseDiff === 'hard' ? '프로' : '루키';
   }
-  function tierBadgeText(t) { return t === 'story' ? '문장제 📝' : t === 'deep' ? '레전드 🔥' : t === 'hard' ? '프로' : '루키'; }
-  function tierLabelText(t) { return t === 'story' ? '📝 문장제·서술형' : t === 'deep' ? '레전드 심화 🔥 (보스 구종)' : t === 'hard' ? '프로 응용' : '루키 기본'; }
+  function tierBadgeText(t) { return t === 'bridge' ? '🔗 연계' : t === 'story' ? '문장제 📝' : t === 'deep' ? '레전드 🔥' : t === 'hard' ? '프로' : '루키'; }
+  function tierLabelText(t) { return t === 'bridge' ? '🔗 5학년 연계 전용' : t === 'story' ? '📝 문장제·서술형' : t === 'deep' ? '레전드 심화 🔥 (보스 구종)' : t === 'hard' ? '프로 응용' : '루키 기본'; }
   /* v5.4 토너먼트 라운드 곡선: 8강 루키 위주 → 4강 루키+레전드 혼합 → 결승 레전드 위주
      🔥 심화 ON 이면 각 라운드 마지막 타석에 보스 구종(심화) 1~2문제 */
   function tourneyRoundTiers(round, baseDiff, deep) {
@@ -15088,17 +15111,27 @@ return QRCode;
       const sel = tourneySelectedUnits();
       const us = unitsNow();
       const isAll = sel.length === us.length;
+      const bOn = !!Tournament.bridge;
+      const dimC = bOn ? ' bridge-dim' : '';
+      const brBtn = bridgeModeAvail() ? `<button type="button" class="derby-chip bridge-chip ${bOn ? 'on' : ''}" data-tunit="bridge">🔗 5학년 연계</button>` : '';
       uWrap.innerHTML =
-        `<button type="button" class="derby-chip ${isAll ? 'on' : ''}" data-tunit="all">전체</button>` +
-        us.map(n => `<button type="button" class="derby-chip ${sel.indexOf(n) >= 0 ? 'on' : ''}" data-tunit="${n}">${n}단원</button>`).join('');
+        `<button type="button" class="derby-chip ${isAll && !bOn ? 'on' : ''}${dimC}" data-tunit="all">전체</button>` +
+        us.map(n => `<button type="button" class="derby-chip ${!bOn && sel.indexOf(n) >= 0 ? 'on' : ''}${dimC}" data-tunit="${n}">${n}단원</button>`).join('') + brBtn;
       uWrap.querySelectorAll('[data-tunit]').forEach(b => b.addEventListener('click', () => {
         const val = b.dataset.tunit;
+        if (val === 'bridge') {
+          Tournament.bridge = !Tournament.bridge;
+          if (Tournament.bridge) { Tournament.units = unitsNow(); Tournament.deep = false; Tournament.story = false; }
+          SFX.swoosh(); renderTourneySetup(''); return;
+        }
         if (val === 'all') {
+          Tournament.bridge = false;
           Tournament.units = unitsNow();
           SFX.swoosh(); renderTourneySetup(''); return;
         }
         const n = Number(val);
         const cur = tourneySelectedUnits();
+        Tournament.bridge = false;
         if (cur.indexOf(n) >= 0) {
           if (cur.length <= 1) { SFX.wrong(); renderTourneySetup('최소 1개 단원은 선택해야 해요!'); return; }
           Tournament.units = cur.filter(x => x !== n);
@@ -15109,13 +15142,13 @@ return QRCode;
       }));
     }
     $$('#tourney-diff-chips .derby-diff').forEach(b => {
-      b.classList.toggle('on', b.dataset.tdiff === Tournament.baseDiff && !Tournament.deep && !Tournament.story);
-      b.classList.toggle('dimmed', Tournament.deep || Tournament.story);
+      b.classList.toggle('on', b.dataset.tdiff === Tournament.baseDiff && !Tournament.deep && !Tournament.story && !Tournament.bridge);
+      b.classList.toggle('dimmed', Tournament.deep || Tournament.story || Tournament.bridge);
     });
-    const chk = $('#tourney-deep-check'); if (chk) chk.checked = !!Tournament.deep;
-    const lab = $('#tourney-deep-label'); if (lab) lab.classList.toggle('on', !!Tournament.deep);
-    const schk = $('#tourney-story-check'); if (schk) schk.checked = !!Tournament.story;
-    const slab = $('#tourney-story-label'); if (slab) slab.classList.toggle('on', !!Tournament.story);
+    const chk = $('#tourney-deep-check'); if (chk) { chk.checked = !!Tournament.deep && !Tournament.bridge; chk.disabled = !!Tournament.bridge; }
+    const lab = $('#tourney-deep-label'); if (lab) { lab.classList.toggle('on', !!Tournament.deep && !Tournament.bridge); lab.classList.toggle('dimmed', !!Tournament.bridge); }
+    const schk = $('#tourney-story-check'); if (schk) { schk.checked = !!Tournament.story && !Tournament.bridge; schk.disabled = !!Tournament.bridge; }
+    const slab = $('#tourney-story-label'); if (slab) { slab.classList.toggle('on', !!Tournament.story && !Tournament.bridge); slab.classList.toggle('dimmed', !!Tournament.bridge); }
     const lb = $('#tourney-league-badge'); if (lb) { lb.textContent = tourneyBadge(); lb.classList.toggle('mlb', tourneyTier() !== 'easy' || !!Tournament.story); }
     const chip = $('#tourney-round-chip'); if (chip) chip.textContent = '8강';
     const sc = $('#tourney-score-chip'); if (sc) sc.textContent = '0 : 0';
@@ -15124,12 +15157,14 @@ return QRCode;
     if (sm) {
       const storyNote = Tournament.story ? (Tournament.deep ? ' · 일반 타석 📝 문장제 + 보스 타석 👹 레전드 심화' : ' · 모든 타석 📝 문장제·서술형') : '';
       sm.style.color = msg ? '#b91c1c' : '#1d4ed8';
-      sm.textContent = msg || `단원: ${tourneyUnitsLabel()} · 난이도: ${tourneyTierLabel()}${storyNote} · 8강→4강→결승 (2/3/3문제↑ 맞히면 우승!)`;
+      if (Tournament.bridge) sm.textContent = msg || '🔗 5학년 연계 전용 — 5-1·5-2로 이어지는 연계 문제만 모아 풀어요! (1~5단원 연계 · 8강→4강→결승) · 단원·난이도 선택은 잠금';
+      else sm.textContent = msg || `단원: ${tourneyUnitsLabel()} · 난이도: ${tourneyTierLabel()}${storyNote} · 8강→4강→결승 (2/3/3문제↑ 맞히면 우승!)`;
     }
   }
   function startTournament() {
     Tournament.matches = newBracket();
     Tournament.round = 0;
+    Tournament.bridgeOffset = 0;
     Tournament.phase = 'play';
     startTourneyRound();
   }
@@ -15144,6 +15179,17 @@ return QRCode;
        🔥 심화와 함께 ON이면 보스 타석(마지막 bossN타석)은 심화, 나머지 타석은 문장제! */
     const ST = window.EaglesStory;
     const storyOn = !!(Tournament.story && (isModuleSeason() ? !!(reviewMod() && typeof reviewMod().story === 'function') : (ST && typeof ST.gen === 'function')));
+    if (Tournament.bridge) {
+      /* v5.9.0 — 🔗 5학년 연계 전용: 라운드 문제를 1→2→3→4→5단원 연계로 차례대로 출제 (모든 5단원 골고루) */
+      for (let i = 0; i < def.count; i++) {
+        const bu = ((Tournament.bridgeOffset + i) % 5) + 1;
+        let q = null, tries = 0;
+        while (tries++ < 20) { q = genBridgeQ(bu); if (q && !probs.some(p => dqSig(p) === dqSig(q))) break; }
+        if (!q || probs.some(p => dqSig(p) === dqSig(q))) q = genBridgeQ((bu % 5) + 1);
+        if (q) { q._tier = 'bridge'; q._boss = false; probs.push(q); }
+      }
+      Tournament.bridgeOffset = (Tournament.bridgeOffset + def.count) % 5;
+    } else
     for (let i = 0; i < def.count; i++) {
       const u = units[i]; const qTier = tiers[i] || 'easy';
       const bossSlot = Tournament.deep && qTier === 'deep' && i >= def.count - bossN;
@@ -15192,7 +15238,7 @@ return QRCode;
     let q = Tournament.problems[Tournament.idx]; if (!q) return;
     /* v5.4 적응형: 같은 단원 2연속 오답 → 라벨은 그대로, 다음 문제 숫자만 살짝 완화 (📝 문장제는 원래 문장제 그대로 유지) */
     const V54 = window.EaglesV54;
-    if (V54 && !q._eased && q._tier !== 'story' && V54.shouldEase(q.unit)) {
+    if (V54 && !q._eased && q._tier !== 'story' && q._tier !== 'bridge' && V54.shouldEase(q.unit)) {
       const origTier = q._tier || tourneyTier();
       const eq = genEasedQ(q.unit, origTier);
       if (eq && dqSig(eq) !== dqSig(q)) {
@@ -15212,7 +15258,7 @@ return QRCode;
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
     wrap.querySelectorAll('.derby-opt').forEach(b => b.addEventListener('click', () => onTourneyPick(Number(b.dataset.i), b)));
     const hint = $('#tourney-hint'); hint.className = 'derby-hint';
-    const baseHint = qt === 'story' ? '📝 문장제·서술형 — 문제를 끝까지 읽고 알맞은 답을 골라라! ⚾' : '정답이라고 생각하는 보기를 눌러라! ⚾';
+    const baseHint = qt === 'story' ? '📝 문장제·서술형 — 문제를 끝까지 읽고 알맞은 답을 골라라! ⚾' : qt === 'bridge' ? '🔗 5학년 연계 — 4학년 개념이 5-1·5-2로 이어지는 문제! ⚾' : '정답이라고 생각하는 보기를 눌러라! ⚾';
     hint.textContent = (q._boss ? '👹 보스 구종! ' : '') + (q._eased ? '📘 살짝 몸풀기 문제 — 어렵지 않아! ⚾' : baseHint);
     $('#tourney-next').hidden = true; $('#tourney-outcome').hidden = true; $('#tourney-distance').hidden = true;
     const solb = $('#tourney-sol-btn'); if (solb) solb.classList.remove('attention');
@@ -15227,7 +15273,7 @@ return QRCode;
     q._pick = i;
     Tournament.locked = true; Tournament.pitches++;
     const tier = q._tier || tourneyTier(); const statTier = tierKeyForStat(tier);
-    const v54Tier = tier === 'story' ? 'easy' : tier;
+    const v54Tier = (tier === 'story' || tier === 'bridge') ? 'easy' : tier;
     const V54 = window.EaglesV54;
     const opts = Array.from(document.querySelectorAll('#tourney-opts .derby-opt'));
     opts.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
@@ -15367,6 +15413,7 @@ return QRCode;
   function openTournament() {
     Tournament.active = true;
     Tournament.phase = 'setup';
+    Tournament.bridge = false; Tournament.bridgeOffset = 0;
     Tournament.matches = newBracket();
     showScreen('tournament');
     const v = getTourneyView(); v.clearBalls(); v.resizeNow();
@@ -15382,13 +15429,14 @@ return QRCode;
      ============================================================ */
   const Weak = {
     active: false, phase: 'setup', unit: 1, diff: 'easy', idx: 0, cur: null, locked: false,
+    bridge: false, bridgeOffset: 0,
     streak: 0, hits: 0, pitches: 0, homers: 0, maxDist: 0, wrongs: [], view: null, conceptIdx: 0, sessionDone: 0,
     revenge: null, /* v5.4 계단식 오답 복수전: { entry, stage: 'warmup' | 'final' } */
     lastStorySig: '' /* v5.5 📝 문장제 전용: 직전 문장제 중복 방지 */
   };
   function getWeakView() { if (!Weak.view) Weak.view = new StadiumView($('#weak-canvas'), 'derby'); return Weak.view; }
-  function weakDiffLabel() { return Weak.diff === 'story' ? '문장제 📝' : Weak.diff === 'deep' ? '레전드 심화 🔥' : Weak.diff === 'hard' ? '프로 응용' : '루키 기본'; }
-  function weakBadge() { return Weak.diff === 'story' ? '문장제 📝' : Weak.diff === 'deep' ? '레전드 🔥' : Weak.diff === 'hard' ? '프로' : '루키'; }
+  function weakDiffLabel() { return Weak.bridge ? '🔗 5학년 연계' : Weak.diff === 'story' ? '문장제 📝' : Weak.diff === 'deep' ? '레전드 심화 🔥' : Weak.diff === 'hard' ? '프로 응용' : '루키 기본'; }
+  function weakBadge() { return Weak.bridge ? '🔗 연계' : Weak.diff === 'story' ? '문장제 📝' : Weak.diff === 'deep' ? '레전드 🔥' : Weak.diff === 'hard' ? '프로' : '루키'; }
   /* v5.5 — 📝 문장제는 응용(appl) 버킷으로 안전하게 기록 (diffStats·computeCareer 구조 유지) */
   function weakTierForStat() { return Weak.diff === 'story' ? 'hard' : Weak.diff === 'deep' ? 'deep' : Weak.diff === 'hard' ? 'hard' : 'easy'; }
   function weakV54Tier() { return Weak.diff === 'story' ? 'easy' : Weak.diff; }
@@ -15402,6 +15450,7 @@ return QRCode;
   }
   function openWeak(unit, diff) {
     Weak.active = true; Weak.phase = 'setup';
+    Weak.bridge = false; Weak.bridgeOffset = 0;
     if (unit) Weak.unit = Number(unit); else Weak.unit = 0;
     if (diff) Weak.diff = diff; else Weak.diff = '';
     if (!Weak.unit || !Weak.diff) {
@@ -15421,22 +15470,31 @@ return QRCode;
     const diag = coachDiagnosis();
     const dEl = $('#weak-diagnosis'); if (dEl) dEl.textContent = diag.text;
     const chips = $('#weak-unit-chips'); if (chips) {
+      const bOn = !!Weak.bridge;
+      const brBtn = bridgeModeAvail() ? `<button type="button" class="derby-chip weak-unit-chip bridge-chip ${bOn ? 'on' : ''}" data-wbridge="1">🔗 5학년 연계</button>` : '';
       chips.innerHTML = unitsNow().map(n => {
         const a = unitTierAccuracy(n);
         const pct = a.attempts ? Math.round(a.acc * 100) + '%' : '도전 전';
-        return `<button type="button" class="derby-chip weak-unit-chip ${Weak.unit === n ? 'on' : ''}" data-wunit="${n}">${n}단원 <span class="wu-pct">${pct}</span></button>`;
-      }).join('');
-      chips.querySelectorAll('[data-wunit]').forEach(b => b.addEventListener('click', () => { Weak.unit = Number(b.dataset.wunit); SFX.swoosh(); renderWeakSetup(''); }));
+        return `<button type="button" class="derby-chip weak-unit-chip ${!bOn && Weak.unit === n ? 'on' : ''}${bOn ? ' bridge-dim' : ''}" data-wunit="${n}">${n}단원 <span class="wu-pct">${pct}</span></button>`;
+      }).join('') + brBtn;
+      chips.querySelectorAll('[data-wunit]').forEach(b => b.addEventListener('click', () => { Weak.bridge = false; Weak.unit = Number(b.dataset.wunit); SFX.swoosh(); renderWeakSetup(''); }));
+      chips.querySelectorAll('[data-wbridge]').forEach(b => b.addEventListener('click', () => { Weak.bridge = !Weak.bridge; if (Weak.bridge) Weak.bridgeOffset = 0; SFX.swoosh(); renderWeakSetup(''); }));
     }
     $$('#weak-diff-chips .derby-diff').forEach(b => {
-      b.classList.toggle('on', b.dataset.wdiff === Weak.diff);
-      b.onclick = () => { Weak.diff = b.dataset.wdiff; SFX.swoosh(); renderWeakSetup(''); };
+      b.classList.toggle('on', b.dataset.wdiff === Weak.diff && !Weak.bridge);
+      b.classList.toggle('dimmed', !!Weak.bridge);
+      b.onclick = () => { if (Weak.bridge) return; Weak.diff = b.dataset.wdiff; SFX.swoosh(); renderWeakSetup(''); };
     });
-    const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.diff !== 'easy'); }
+    const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.bridge || Weak.diff !== 'easy'); }
     const pg = $('#weak-progress'); if (pg) pg.textContent = '연습 0문제';
     const st = $('#weak-streak'); if (st) st.innerHTML = '연속 안타 <b>0</b>';
+    const wsb = $('#weak-start-btn'); if (wsb) wsb.textContent = Weak.bridge ? '🔗 연계 연습 시작!' : '📘 개념 → 연습 시작!';
     const sm = $('#weak-setup-msg');
-    if (sm) { sm.style.color = msg ? '#b91c1c' : '#1d4ed8'; sm.textContent = msg || `선택: ${Weak.unit}단원 · ${weakDiffLabel()} — 📘 개념 카드부터 시작해요!`; }
+    if (sm) {
+      sm.style.color = msg ? '#b91c1c' : '#1d4ed8';
+      if (Weak.bridge) sm.textContent = msg || '🔗 5학년 연계 전용 — 4학년 1~5단원의 연계 문제만 모아서 풀어요! (1→5단원 차례대로) · 단원·난이도 선택은 잠금';
+      else sm.textContent = msg || `선택: ${Weak.unit}단원 · ${weakDiffLabel()} — 📘 개념 카드부터 시작해요!`;
+    }
   }
   function showWeakConcept() {
     Weak.phase = 'concept'; Weak.conceptIdx = 0;
@@ -15464,9 +15522,9 @@ return QRCode;
   function startWeakPractice() {
     Weak.phase = 'play'; Weak.idx = 0; Weak.streak = 0; Weak.hits = 0; Weak.pitches = 0; Weak.homers = 0; Weak.maxDist = 0; Weak.wrongs = []; Weak.locked = false; Weak.cur = null;
     $('#weak-setup').hidden = true; $('#weak-concept').hidden = true; $('#weak-play').hidden = false; $('#weak-end').hidden = true;
-    const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.diff !== 'easy'); }
-    const lt = $('#weak-league-tag'); if (lt) { lt.textContent = weakDiffLabel(); lt.classList.toggle('mlb', Weak.diff !== 'easy'); }
-    const ut = $('#weak-unit-tag'); if (ut) ut.textContent = `${Weak.unit}단원 · ${unitTitleOf(Weak.unit)}`;
+    const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.bridge || Weak.diff !== 'easy'); }
+    const lt = $('#weak-league-tag'); if (lt) { lt.textContent = weakDiffLabel(); lt.classList.toggle('mlb', Weak.bridge || Weak.diff !== 'easy'); }
+    const ut = $('#weak-unit-tag'); if (ut) ut.textContent = Weak.bridge ? '🔗 5학년 연계' : `${Weak.unit}단원 · ${unitTitleOf(Weak.unit)}`;
     SFX.batCrack(0.6);
     loadWeakQuestion();
   }
@@ -15478,7 +15536,14 @@ return QRCode;
     Weak.idx++;
     const V54 = window.EaglesV54;
     let q = null;
-    if (Weak.diff === 'story') {
+    if (Weak.bridge) {
+      /* v5.9.0 — 🔗 5학년 연계 전용: 1→5단원 연계 문제를 차례대로 (bridge:true 보장) */
+      let qb = null, tb = 0;
+      while (tb++ < 20 && !qb) { const bu = (Weak.bridgeOffset % 5) + 1; Weak.bridgeOffset = (Weak.bridgeOffset + 1) % 5; qb = genBridgeQ(bu); }
+      if (qb) { qb._tier = 'bridge'; qb._v54Revenge = ''; Weak.revenge = null; Weak.lastStorySig = ''; q = qb; }
+      else { Weak.bridge = false; }
+    }
+    if (!q && Weak.diff === 'story') {
       /* v5.5 — 📝 문장제 전용: 선택한 단원의 문장제·서술형만 출제 (v5.6 — 4-review는 자체 문장제 풀) */
       try { q = storyGenNow(Weak.unit); } catch (e) { q = null; }
       let tries = 0;
@@ -15507,6 +15572,7 @@ return QRCode;
     if (window.EaglesDiag) q.q = window.EaglesDiag.fixJosa(q.q);
     q._pick = null;
     Weak.cur = q; Weak.locked = false;
+    const wut = $('#weak-unit-tag'); if (wut) wut.textContent = Weak.bridge ? (q.unit + '단원 · ' + unitTitleOf(q.unit) + ' · 🔗 연계') : `${Weak.unit}단원 · ${unitTitleOf(Weak.unit)}`;
     $('#weak-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#weak-opts');
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
@@ -15515,6 +15581,7 @@ return QRCode;
     if (q._v54Revenge === 'warmup') hint.textContent = '🔁 복수전 몸풀기 — 방금 틀린 유형을 쉬운 숫자로 한 번! ⚾';
     else if (q._v54Revenge === 'final') hint.textContent = '🔥 이제 원래 난이도! 맞히면 복수 성공! 설욕 홈런!! ⚾';
     else if (q._eased) hint.textContent = '📘 살짝 몸풀기 문제 — 어렵지 않아! (부담 없이 계속 연습!) ⚾';
+    else if (Weak.bridge) hint.textContent = '🔗 5학년 연계 — 4학년에서 배운 개념이 5-1·5-2로 이어지는 문제! ⚾';
     else if (Weak.diff === 'story') hint.textContent = '📝 문장제·서술형 — 문제를 차분히 읽고 알맞은 답을 골라라! ⚾';
     else hint.textContent = '정답이라고 생각하는 보기를 눌러라! (부담 없이 계속 연습!) ⚾';
     $('#weak-next').hidden = true; $('#weak-outcome').hidden = true; $('#weak-distance').hidden = true;
@@ -15589,7 +15656,7 @@ return QRCode;
     end.innerHTML = `<div class="derby-end-card"><div class="round-result">
       <div class="rr-ico">💪</div>
       <div class="rr-title">약점 보완 연습 결과</div>
-      <div class="rr-score">${Weak.unit}단원 · ${weakDiffLabel()}</div>
+      <div class="rr-score">${Weak.bridge ? '🔗 5학년 연계' : (Weak.unit + '단원 · ' + weakDiffLabel())}</div>
       <div class="result-stats">
         <div class="rs"><div class="k">정답률</div><div class="v">${Weak.pitches ? Math.round(Weak.hits / Weak.pitches * 100) + '%' : '0%'}</div></div>
         <div class="rs"><div class="k">맞힌 문제</div><div class="v">${Weak.hits} / ${Weak.pitches}</div></div>
@@ -15899,8 +15966,8 @@ return QRCode;
   function onSeasonChanged() {
     const us = unitsNow();
     Tournament.units = us.slice(); Tournament.active = false; Tournament.phase = 'setup'; Tournament.cur = null;
-    Tournament.baseDiff = 'easy'; Tournament.deep = false; Tournament.story = false;
-    Weak.unit = 1; Weak.diff = 'easy'; Weak.active = false; Weak.phase = 'setup'; Weak.revenge = null; Weak.lastStorySig = '';
+    Tournament.baseDiff = 'easy'; Tournament.deep = false; Tournament.story = false; Tournament.bridge = false; Tournament.bridgeOffset = 0;
+    Weak.unit = 1; Weak.diff = 'easy'; Weak.active = false; Weak.phase = 'setup'; Weak.revenge = null; Weak.lastStorySig = ''; Weak.bridge = false; Weak.bridgeOffset = 0;
     try { if (typeof Derby !== 'undefined' && Derby) { Derby.units = us.slice(); Derby.active = false; Derby.phase = 'setup'; Derby.lastSig = ''; } } catch (e) {}
     updateSeasonChrome();
     try { renderLobby(); } catch (e) {}
@@ -15940,7 +16007,7 @@ return QRCode;
     /* weak */
     const wback = document.getElementById('weak-back'); if (wback) wback.addEventListener('click', () => { SFX.swoosh(); exitWeak(); });
     const wmute = document.getElementById('weak-mute'); if (wmute) wmute.addEventListener('click', toggleMute);
-    const wstart = document.getElementById('weak-start-btn'); if (wstart) wstart.addEventListener('click', () => { SFX.swoosh(); showWeakConcept(); });
+    const wstart = document.getElementById('weak-start-btn'); if (wstart) wstart.addEventListener('click', () => { SFX.swoosh(); if (Weak.bridge) startWeakPractice(); else showWeakConcept(); });
     const wcback = document.getElementById('weak-concept-back'); if (wcback) wcback.addEventListener('click', () => { SFX.swoosh(); renderWeakSetup(''); });
     const wcgo = document.getElementById('weak-concept-go'); if (wcgo) wcgo.addEventListener('click', () => { SFX.swoosh(); startWeakPractice(); });
     const wnext = document.getElementById('weak-next'); if (wnext) wnext.addEventListener('click', nextWeakPitch);
@@ -15977,6 +16044,7 @@ return QRCode;
      (함수 이름 switchToMlb는 기존 호출부 호환용) 반환값: 'hard' | 'deep' | false */
   function switchToMlb() {
     if (Tournament.active && currentScreen === 'tournament') {
+      if (Tournament.bridge) return false;
       if (Tournament.deep) return false;
       if (Tournament.baseDiff !== 'hard') {
         /* 루키 → 프로 응용 */
@@ -16007,6 +16075,7 @@ return QRCode;
       return 'deep';
     }
     if (Weak.active && currentScreen === 'weak') {
+      if (Weak.bridge) return false;
       if (Weak.diff === 'story' || Weak.diff === 'deep') return false;
       if (Weak.diff === 'hard') {
         /* 프로 응용 → 레전드 🔥 심화 */
@@ -16048,16 +16117,19 @@ return QRCode;
         const grid = document.getElementById('sem-grid');
         return { data: Object.keys(window.EAGLES_SEMESTERS || {}), cards: grid ? Array.from(grid.querySelectorAll('.sem-card')).map(b => ({ id: b.dataset.sem, cls: b.className, open: b.classList.contains('open') })) : [] };
       },
+      openConcept: function (unit, idx) { ConceptOverlay.openFor(unit); if (idx != null) { ConceptOverlay.idx = Number(idx); ConceptOverlay.render(); } return ConceptOverlay.idx; },
+      closeConcept: function () { ConceptOverlay.close(); },
       tourney: function () {
         const q = Tournament.cur;
         return {
           active: Tournament.active, phase: Tournament.phase, round: Tournament.round, roundName: TOURNEY_ROUNDS[Tournament.round].name,
-          baseDiff: Tournament.baseDiff, deep: Tournament.deep, story: !!Tournament.story, tier: tourneyTier(), tierLabel: tourneyTierLabel(), badge: tourneyBadge(),
+          baseDiff: Tournament.baseDiff, deep: Tournament.deep, story: !!Tournament.story, bridge: !!Tournament.bridge, tier: tourneyTier(), tierLabel: tourneyTierLabel(), badge: tourneyBadge(),
           tiers: Tournament.problems.map(p => p._tier || ''), bosses: Tournament.problems.map(p => !!p._boss), eased: Tournament.problems.map(p => !!p._eased),
           storyFlags: Tournament.problems.map(p => !!(p.meta && p.meta.story)), tmpls: Tournament.problems.map(p => (p.meta && p.meta.tmpl) || ''),
+          bridgeFlags: Tournament.problems.map(p => !!(p.meta && p.meta.bridge)), bridgeTos: Tournament.problems.map(p => (p.meta && p.meta.bridgeTo) || ''),
           correct: Tournament.correct, opp: Tournament.opp, need: TOURNEY_ROUNDS[Tournament.round].need, count: TOURNEY_ROUNDS[Tournament.round].count,
-          idx: Tournament.idx, problems: Tournament.problems.map(p => ({ unit: p.unit, sig: dqSig(p), kind: p.meta ? p.meta.kind : '', story: !!(p.meta && p.meta.story), tmpl: (p.meta && p.meta.tmpl) || '', ansTxt: p.ansText, tier: p._tier || '', boss: !!p._boss, eased: !!p._eased })), locked: Tournament.locked,
-          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, meta: q.meta || null, story: !!(q.meta && q.meta.story), tmpl: (q.meta && q.meta.tmpl) || '', tier: q._tier || '', boss: !!q._boss, eased: !!q._eased } : null,
+          idx: Tournament.idx, problems: Tournament.problems.map(p => ({ unit: p.unit, sig: dqSig(p), kind: p.meta ? p.meta.kind : '', story: !!(p.meta && p.meta.story), tmpl: (p.meta && p.meta.tmpl) || '', bridge: !!(p.meta && p.meta.bridge), bridgeTo: (p.meta && p.meta.bridgeTo) || '', ansTxt: p.ansText, tier: p._tier || '', boss: !!p._boss, eased: !!p._eased })), locked: Tournament.locked,
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, meta: q.meta || null, story: !!(q.meta && q.meta.story), tmpl: (q.meta && q.meta.tmpl) || '', bridge: !!(q.meta && q.meta.bridge), bridgeTo: (q.meta && q.meta.bridgeTo) || '', bridgeVis: !!(q.q && q.q.indexOf('r4-bridge-chip') >= 0), bridge5to2: !!(q.q && q.q.indexOf('🔗 5-2 연계') >= 0), tier: q._tier || '', boss: !!q._boss, eased: !!q._eased } : null,
           opponent: Tournament.opponent ? teamShort(Tournament.opponent) : '', bracket: Tournament.matches ? JSON.parse(JSON.stringify(Tournament.matches)) : null,
           nextVisible: !((document.getElementById('tourney-next') || { hidden: true }).hidden),
           endVisible: !((document.getElementById('tourney-end') || { hidden: true }).hidden),
@@ -16070,10 +16142,10 @@ return QRCode;
       weak: function () {
         const q = Weak.cur;
         return {
-          active: Weak.active, phase: Weak.phase, unit: Weak.unit, diff: Weak.diff, storyMode: Weak.diff === 'story', idx: Weak.idx, locked: Weak.locked,
+          active: Weak.active, phase: Weak.phase, unit: Weak.unit, diff: Weak.diff, storyMode: Weak.diff === 'story', bridge: !!Weak.bridge, idx: Weak.idx, locked: Weak.locked,
           streak: Weak.streak, hits: Weak.hits, pitches: Weak.pitches, homers: Weak.homers, maxDist: Weak.maxDist,
           revengeStage: Weak.revenge ? Weak.revenge.stage : '',
-          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, kind: q.meta ? q.meta.kind : '', story: !!(q.meta && q.meta.story), tmpl: (q.meta && q.meta.tmpl) || '', revenge: q._v54Revenge || '', eased: !!q._eased, tier: q._tier || Weak.diff } : null,
+          cur: q ? { unit: q.unit, q: q.q, vis: !!q.vis, vals: q.opts.map(o => o.txt), ansIdx: q.opts.findIndex(o => o.ok), ansTxt: q.ansText, sol: q.sol, kind: q.meta ? q.meta.kind : '', story: !!(q.meta && q.meta.story), tmpl: (q.meta && q.meta.tmpl) || '', bridge: !!(q.meta && q.meta.bridge), bridgeTo: (q.meta && q.meta.bridgeTo) || '', bridgeVis: !!(q.q && q.q.indexOf('r4-bridge-chip') >= 0), bridge5to2: !!(q.q && q.q.indexOf('🔗 5-2 연계') >= 0), revenge: q._v54Revenge || '', eased: !!q._eased, tier: q._tier || Weak.diff } : null,
           setupVisible: !((document.getElementById('weak-setup') || { hidden: true }).hidden),
           conceptVisible: !((document.getElementById('weak-concept') || { hidden: true }).hidden),
           playVisible: !((document.getElementById('weak-play') || { hidden: true }).hidden),
@@ -19214,15 +19286,16 @@ return QRCode;
     return null;
   }
   function diag(q, o) {
-    if (o.why) return { s: o.why, t: '' };
+    if (o.why) return { s: o.why, t: o.tip || '' };
     const T = plain(q.q), N = nums(T), At = String(q.ansText), A = nums(At)[0], v = nums(o.txt)[0];
     let k = q.meta && q.meta.kind, use = N;
     const cd = T.match(/\/(\d+)/); curD = cd ? Number(cd[1]) : 0;
     if (k === 'story' && (!q.meta.tmpl || q.meta.tmpl[0] === 'r')) { const s = storyKind(T, N); if (s) { k = s[0]; use = s[1]; } }
     if (!k || k[0] === '_') return null;
     let fn = Object.prototype.hasOwnProperty.call(R, k) ? R[k] : null;
-    /* v5.8 — 5-2 모듈 학기의 오답 진단 규칙 (window.EAGLES_52.diag) */
+    /* v5.8 — 5-2 모듈 학기의 오답 진단 규칙 (window.EAGLES_52.diag) / v5.9 — 6-1 (EAGLES_61.diag) */
     if (!fn && window.EAGLES_52 && window.EAGLES_52.diag && Object.prototype.hasOwnProperty.call(window.EAGLES_52.diag, k)) fn = window.EAGLES_52.diag[k];
+    if (!fn && window.EAGLES_61 && window.EAGLES_61.diag && Object.prototype.hasOwnProperty.call(window.EAGLES_61.diag, k)) fn = window.EAGLES_61.diag[k];
     if (!fn) return null;
     let r = null; try { r = fn(v, use, o, q, T, A, At); } catch (e) { r = null; }
     return r && !/NaN|undefined|Infinity/.test(r.s + r.t) ? r : null;
@@ -19479,8 +19552,9 @@ return QRCode;
   function build(q) {
     const k = q && q.meta && q.meta.kind; if (!k) return null;
     let fn = Object.prototype.hasOwnProperty.call(B, k) ? B[k] : null;
-    /* v5.8 — 5-2 모듈 학기의 쉬운 풀이(그림·이야기) 빌더 (window.EAGLES_52.easy) */
+    /* v5.8 — 5-2 모듈 학기의 쉬운 풀이(그림·이야기) 빌더 (window.EAGLES_52.easy) / v5.9 — 6-1 (EAGLES_61.easy) */
     if (!fn && window.EAGLES_52 && window.EAGLES_52.easy && Object.prototype.hasOwnProperty.call(window.EAGLES_52.easy, k)) fn = window.EAGLES_52.easy[k];
+    if (!fn && window.EAGLES_61 && window.EAGLES_61.easy && Object.prototype.hasOwnProperty.call(window.EAGLES_61.easy, k)) fn = window.EAGLES_61.easy[k];
     if (!fn) return null;
     if (q._easy === undefined) { let r = null; try { r = fn(q, q.meta, q.ansText); } catch (e) { r = null; } q._easy = r && !/undefined|NaN|Infinity/.test(r) ? r : null; }
     return q._easy;

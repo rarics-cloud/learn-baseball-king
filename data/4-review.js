@@ -40,7 +40,9 @@
   }
 
   var BRIDGE_ROW = function (toLabel) {
-    return '<div class="r4-bridge-row"><span class="r4-bridge-chip">🔗 5-1 연계</span><span class="r4-bridge-to">' + toLabel + '</span></div>';
+    /* v5.9.0 — 5단원 연계(r5_bridge_mul)는 5-2 소수의 곱셈 예고 → 배지도 '5-2 연계'로 정확히 표시 */
+    var chip = /^5-2/.test(String(toLabel)) ? '🔗 5-2 연계' : '🔗 5-1 연계';
+    return '<div class="r4-bridge-row"><span class="r4-bridge-chip">' + chip + '</span><span class="r4-bridge-to">' + toLabel + '</span></div>';
   };
 
   /* ---------- question builder (4 options, exactly 1 ok) ---------- */
