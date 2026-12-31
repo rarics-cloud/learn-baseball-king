@@ -179,23 +179,32 @@
     function Y(p) { return p.y + oy; }
     function pt(p) { return X(p).toFixed(1) + ',' + Y(p).toFixed(1); }
     var hl = opt.hl || '';
+    var sideMode = hl === 'side';
     var cBase = hl === 'base' || hl === 'top' ? '#fdba74' : '#bae6fd';
     var cBaseS = hl === 'base' || hl === 'top' ? '#c2410c' : '#1e3a8a';
-    var cSideA = hl === 'side' ? '#fb923c' : '#e0f2fe';
-    var cSideB = hl === 'side' ? '#fdba74' : '#cfe8fb';
+    var cSideA = sideMode ? '#fb923c' : '#e0f2fe';
+    var cSideB = sideMode ? '#fdba74' : '#cfe8fb';
     var s = '';
-    /* 옆면 채우기 (뒤→앞 순서로 그리되 면은 반투명이라 겹쳐도 OK) */
+    /* 옆면 채우기 (뒤→앞 순서) */
     for (var i = 0; i < n; i++) {
       var j = (i + 1) % n;
-      s += '<polygon points="' + pt(low[i]) + ' ' + pt(low[j]) + ' ' + pt(top[j]) + ' ' + pt(top[i]) + '" fill="' + (i % 2 ? cSideB : cSideA) + '" stroke="none"/>';
+      s += '<polygon points="' + pt(low[i]) + ' ' + pt(low[j]) + ' ' + pt(top[j]) + ' ' + pt(top[i]) + '" fill="' + (i % 2 ? cSideB : cSideA) + '"' + (sideMode ? ' fill-opacity="0.86"' : '') + ' stroke="none"/>';
     }
-    /* 밑면(아래) + 윗면 */
-    s += '<polygon points="' + low.map(pt).join(' ') + '" fill="' + cBase + '" stroke="none"/>';
-    s += '<polygon points="' + top.map(pt).join(' ') + '" fill="' + (hl === 'top' ? '#fb923c' : cBase) + '" stroke="none"/>';
+    /* 밑면(아래) + 윗면 — side 강조 땐 반투명이라 뒤쪽 옆면까지 비쳐 보임 */
+    s += '<polygon points="' + low.map(pt).join(' ') + '" fill="' + cBase + '"' + (sideMode ? ' fill-opacity="0.45"' : '') + ' stroke="none"/>';
+    s += '<polygon points="' + top.map(pt).join(' ') + '" fill="' + (hl === 'top' ? '#fb923c' : cBase) + '"' + (sideMode ? ' fill-opacity="0.45"' : '') + ' stroke="none"/>';
+    /* v5.9.1 side 강조 — 옆면 n개 모두에 선명한 주황 테두리 (뒤쪽 옆면은 점선) */
+    if (sideMode) {
+      for (i = 0; i < n; i++) {
+        j = (i + 1) % n;
+        var hid = low[i].back || low[j].back;
+        s += '<polygon points="' + pt(low[i]) + ' ' + pt(low[j]) + ' ' + pt(top[j]) + ' ' + pt(top[i]) + '" fill="none" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"' + (hid ? ' stroke-dasharray="6 4"' : '') + '/>';
+      }
+    }
     /* 숨은 모서리 (뒤쪽) — 점선 */
     var sw = hl === 'edge' ? 3.6 : 2.4;
     var eCol = hl === 'edge' ? '#c2410c' : '#1e3a8a';
-    var dCol = hl === 'edge' ? '#c2410c' : '#94a3b8';
+    var dCol = hl === 'edge' ? '#c2410c' : (sideMode ? '#9a3412' : '#94a3b8');
     for (i = 0; i < n; i++) {
       j = (i + 1) % n;
       if (low[i].back && low[j].back) s += '<line x1="' + X(low[i]).toFixed(1) + '" y1="' + Y(low[i]).toFixed(1) + '" x2="' + X(low[j]).toFixed(1) + '" y2="' + Y(low[j]).toFixed(1) + '" stroke="' + dCol + '" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>';
@@ -343,6 +352,25 @@
       h += '<span class="' + cls + '"><i class="' + (opt.color || 'on') + '" style="flex:' + c + '"></i><i style="flex:' + (d - c) + '"></i></span>';
     }
     return '<span class="s61-bars">' + h + '</span>';
+  }
+
+  /* ---------- 🔗 5-2 2단원 개념③(분수의 곱셈 · 방법 A/B)으로 바로 점프 (v5.9.1) ---------- */
+  function s61Jump52c3() {
+    try {
+      var ES = window.EaglesSeason, V = window.__eagles && window.__eagles.v53;
+      if (!ES || !V || !window.EAGLES_52) return;
+      var prev = ES.active();
+      if (prev !== '5-2') ES.set('5-2');
+      try { SFX.swoosh(); } catch (e) {}
+      V.openConcept('s2', 2);
+      var ov = document.getElementById('concept-overlay');
+      if (ov && typeof MutationObserver !== 'undefined') {
+        var mo = new MutationObserver(function () {
+          if (ov.hidden) { mo.disconnect(); if (prev && prev !== '5-2' && ES.active() === '5-2') ES.set(prev); }
+        });
+        mo.observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+      }
+    } catch (e) {}
   }
 
   /* ============================================================
@@ -2483,20 +2511,23 @@
       var right =
         '<div class="s61-steps">' +
           s61Step('①', fracHTML(a, b) + '을 <b>' + n + '묶음</b>으로 똑같이 나눠요. (' + fracHTML(a, b) + ' ÷ ' + n + ')', true) +
-          s61Step('②', '분자 <b>' + a + ' ÷ ' + n + ' = ' + k + '</b> → 한 묶음은 ' + k + '칸! 분모 ' + b + '은 그대로 둬요.', st.step >= 1) +
+          s61Step('②', '분자 <b>' + a + ' ÷ ' + n + ' = ' + k + '</b> → ' + a + '개를 ' + n + '묶음으로 → 한 묶음은 <b>' + k + '개</b>! 분모 ' + b + '은 그대로!', st.step >= 1) +
           s61Step('③', fracHTML(a, b) + ' ÷ ' + n + ' = ' + fracHTML(k, b) + (r.g > 1 ? ' = ' + ans.h + ' (' + r.g + '으로 약분)' : ''), st.step >= 2) +
         '</div>' +
         '<div class="s61-why">💡 분자가 자연수로 나누어떨어지면 <b>분자만 나누고 분모는 그대로</b>!</div>' +
-        '<div class="s61-warn">🚨 분모에 ' + n + '을 곱하는 게 아니에요!</div>' +
+        '<div class="s61-keybox"><b>🍎 왜 분모 ' + b + '은 그대로?</b> 분모 <b>' + b + '</b> = <b>1/' + b + '</b>짜리 조각의 크기(이름), 분자 <b>' + a + '</b> = 조각 개수(<b>' + a + '개 → ' + k + '개</b>)! 사과 ' + a + '개 ÷ ' + n + ' = 사과 ' + k + '개 — <b>크기는 그대로, 개수만 반으로!</b></div>' +
+        '<div class="s61-warn">🚨 분모에 ' + n + josa(n, '을/를') + ' 곱하는 게 아니에요!</div>' +
         '<div class="s61-btnrow">' +
-          '<button type="button" class="s61-btn pri" data-x1c1-step="1">' + (st.step >= 2 ? '↺ 처음부터' : '다음 단계 ▶') + '</button>' +
+          '<button type="button" class="s61-btn" data-x1c1-prev="1"' + (st.step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x1c1-step="1"' + (st.step >= 2 ? ' disabled' : '') + '>다음 단계 ▶</button>' +
           '<button type="button" class="s61-btn blue" data-x1c1-new="1">새 문제 ↻</button>' +
         '</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">1단원 개념 ①</span> 분수 ÷ 자연수 — 똑같이 나누기</div>' +
         '<div class="s61-toprow"><span class="s61-eqpill">분자가 나누어떨어질 때</span><span class="s61-hintpill">정답은 분자만 나누기!</span></div>' +
         s61Split(left, right);
-      root.querySelectorAll('[data-x1c1-step]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x1c1.step = (S61.sb.x1c1.step + 1) % 3; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x1c1-prev]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c1.step > 0) { S61.sb.x1c1.step--; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      root.querySelectorAll('[data-x1c1-step]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c1.step < 2) { S61.sb.x1c1.step++; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
       root.querySelectorAll('[data-x1c1-new]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x1c1 = fresh(); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
@@ -2529,14 +2560,16 @@
         '<div class="s61-why">💡 ÷ ' + n + '은 ' + n + '등분 중 1조각 → <b>× ' + fracHTML(1, n) + '</b>과 같아요. 그래서 분모에 ' + n + '을 곱해요!</div>' +
         '<div class="s61-warn">🚨 분자에 ' + n + '을 곱하면 나눗셈이 곱셈이 돼 버려요!</div>' +
         '<div class="s61-btnrow">' +
-          '<button type="button" class="s61-btn pri" data-x1c2-step="1">' + (st.step >= 2 ? '↺ 처음부터' : '다음 단계 ▶') + '</button>' +
+          '<button type="button" class="s61-btn" data-x1c2-prev="1"' + (st.step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x1c2-step="1"' + (st.step >= 2 ? ' disabled' : '') + '>다음 단계 ▶</button>' +
           '<button type="button" class="s61-btn blue" data-x1c2-new="1">새 문제 ↻</button>' +
         '</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">1단원 개념 ②</span> 분수 ÷ 자연수 — 나누어떨어지지 않을 때 (× 1/n)</div>' +
         '<div class="s61-toprow"><span class="s61-eqpill">' + fracHTML(a, b, 'xs') + ' ÷ ' + n + '</span><span class="s61-hintpill">÷ ' + n + ' = × ' + fracHTML(1, n, 'xs') + '</span></div>' +
         s61Split(left, right);
-      root.querySelectorAll('[data-x1c2-step]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x1c2.step = (S61.sb.x1c2.step + 1) % 3; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x1c2-prev]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c2.step > 0) { S61.sb.x1c2.step--; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      root.querySelectorAll('[data-x1c2-step]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c2.step < 2) { S61.sb.x1c2.step++; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
       root.querySelectorAll('[data-x1c2-new]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x1c2 = fresh(S61.sb.x1c2); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
@@ -2549,9 +2582,11 @@
     function paint() {
       var st = S61.sb.x1c3, n = st.n, f = FR[st.fi], a = f[0], b = f[1];
       var r = reduceFrac(a, b * n), ans = fOpt(a, b * n);
-      var unitBar = '<div class="s61-unitrow"><span class="s61-ulab">전체 = 1</span><div class="s61-bars"><div class="s61-ubar">' +
-        (function () { var h = ''; for (var i = 0; i < n; i++) h += '<i class="' + (i === 0 ? 'one' : '') + '">' + (i === 0 ? fracHTML(1, n, 'xs') : '') + '</i>'; return h; })() +
-        '</div><div class="s61-bcap">1을 ' + n + '등분한 1조각 = ' + fracHTML(1, n) + ' → 이만큼이 <b>÷ ' + n + '</b> 한 조각!</div></div></div>';
+      var unitBar = '<div class="s61-unitrow"><span class="s61-ulab">전체 = 1</span><div class="s61-bars"><div class="s61-ubarwrap">' +
+        '<span class="s61-ufrac" style="left:' + (100 / n / 2).toFixed(2) + '%">' + fracHTML(1, n, 'xs') + '</span>' +
+        '<div class="s61-ubar">' +
+        (function () { var h = ''; for (var i = 0; i < n; i++) h += '<i class="' + (i === 0 ? 'one' : '') + '"></i>'; return h; })() +
+        '</div></div><div class="s61-bcap">1을 ' + n + '등분한 1조각 = ' + fracHTML(1, n) + ' → 이만큼이 <b>÷ ' + n + '</b> 한 조각!</div></div></div>';
       var left = '<div class="viz-box s61-viz">' + unitBar +
           s61Brow(fracHTML(a, b, 'sm'), barsHTML(a, b) + '<div class="s61-bcap">나누어지는 분수</div>') +
           '<div class="s61-big">' + fracHTML(a, b) + ' <b>÷ ' + n + '</b> = ' + fracHTML(a, b) + ' × ' + fracHTML(1, n) + ' = ' + ans.h + '</div>' +
@@ -2577,7 +2612,55 @@
     paint();
   }
 
-  /* ---------- 1단원 개념 ④ : 대분수 ÷ 자연수 — 가분수로 먼저! ---------- */
+  /* ---------- 1단원 개념 ④ : 분수 × 분수 — 왜 분모×분모, 분자×분자? (초콜릿 판 2D 격자) ---------- */
+  function s61ChocoSVG(a, b, c, d) {
+    var S = 44, W0 = b * S, H0 = d * S;
+    var padL = 48, padT = 42, padR = 92, padB = 30;
+    var W = padL + W0 + padR, H = padT + H0 + padB;
+    var ox = padL, oy = padT;
+    var s = '<svg class="r4-svg s52-svg s61-shape s61-choco" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="초콜릿 판으로 보는 분수 곱셈 ' + a + '/' + b + ' 곱하기 ' + c + '/' + d + '">';
+    s += '<rect x="' + (ox - 5) + '" y="' + (oy - 5) + '" width="' + (W0 + 10) + '" height="' + (H0 + 10) + '" rx="12" fill="#b45309" stroke="#78350f" stroke-width="3"/>';
+    for (var r = 0; r < d; r++) for (var col = 0; col < b; col++) {
+      var inCol = col < a, inRow = r < c;
+      var fill = inCol && inRow ? '#fb923c' : (inCol ? '#bfdbfe' : (inRow ? '#ddd6fe' : '#fde68a'));
+      s += '<rect x="' + (ox + col * S + 3) + '" y="' + (oy + r * S + 3) + '" width="' + (S - 6) + '" height="' + (S - 6) + '" rx="6" fill="' + fill + '" stroke="#92400e" stroke-width="2"/>';
+    }
+    /* 위쪽: 가로로 b등분 중 a조각 */
+    var xw = a * S;
+    s += '<path d="M ' + ox + ' ' + (oy - 10) + ' v -6 H ' + (ox + xw) + ' v 6" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<text x="' + (ox + xw / 2) + '" y="' + (oy - 20) + '" text-anchor="middle" font-size="20" font-weight="900" fill="#1d4ed8">' + a + '/' + b + '</text>';
+    /* 왼쪽: 세로로 d줄 중 c줄 */
+    var yh = c * S;
+    s += '<path d="M ' + (ox - 10) + ' ' + oy + ' h -6 V ' + (oy + yh) + ' h 6" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<text x="' + (ox - 20) + '" y="' + (oy + yh / 2 + 7) + '" text-anchor="end" font-size="20" font-weight="900" fill="#6d28d9">' + c + '/' + d + '</text>';
+    /* 오른쪽: 겹친 칸 */
+    var rx = ox + W0 + 12;
+    s += '<text x="' + rx + '" y="' + (oy + H0 / 2 - 4) + '" font-size="15" font-weight="900" fill="#c2410c">' + (a * c) + '칸</text>';
+    s += '<text x="' + rx + '" y="' + (oy + H0 / 2 + 15) + '" font-size="13" font-weight="900" fill="#c2410c">겹친 칸</text>';
+    /* 아래: 전체 칸 */
+    s += '<text x="' + (ox + W0 / 2) + '" y="' + (oy + H0 + 24) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#475569">전체 ' + b + ' × ' + d + ' = ' + (b * d) + '조각</text>';
+    return s + '</svg>';
+  }
+  function cardX1c4x(root) {
+    function paint() {
+      var a = 2, b = 3, c = 3, d = 4, num = a * c, den = b * d, r = reduceFrac(num, den);
+      var left = '<div class="viz-box s61-viz">' + s61ChocoSVG(a, b, c, d) +
+        '<div class="s61-bcap">세로 ' + b + '조각 중 ' + a + '조각(파랑) × 가로 ' + d + '줄 중 ' + c + '줄(보라) → <b>두 번 겹친 주황 칸 ' + num + '개</b> = 전체 ' + den + '칸 중 ' + num + '칸!</div></div>';
+      var right =
+        '<div class="s61-big">' + fracHTML(a, b) + ' <b>×</b> ' + fracHTML(c, d) + ' = ' + fracHTML(a + '×' + c, b + '×' + d) + ' = ' + fracHTML(num, den) + ' = ' + fracHTML(r.n, r.d) + '</div>' +
+        '<div class="s61-why">🍫 초콜릿 판을 세로로 ' + b + '등분한 뒤 가로로 ' + d + '등분! 전체 조각 = <b>' + b + ' × ' + d + ' = ' + den + '조각</b>(새 조각 크기 = <b>분모×분모</b>), 겹친 칸 = <b>' + a + ' × ' + c + ' = ' + num + '조각</b>(겹친 개수 = <b>분자×분자</b>)!</div>' +
+        '<div class="s61-keybox">💡 <b>곱하면 (위×위)/(아래×아래) 한 덩어리!</b> 곱하기는 순서를 바꿔도 같아서(a×c = c×a), 미리 위·아래 짝을 지워 두는 지름길이에요!</div>' +
+        '<button type="button" class="s61-link52" data-x1c4x-link52="1">🔗 헷갈리면 <b>5-2 2단원 · 분수의 곱셈 개념③</b>(방법 A/B) 다시 보기!</button>';
+      root.innerHTML =
+        '<div class="cc-title"><span class="badge">1단원 개념 ④</span> 분수 × 분수 — 왜 분모×분모, 분자×분자?</div>' +
+        '<div class="s61-toprow"><span class="s61-eqpill">🍫 초콜릿 판으로 보기</span><span class="s61-hintpill">겹친 칸 = 분자×분자 · 전체 칸 = 분모×분모</span></div>' +
+        s61Split(left, right);
+      root.querySelectorAll('[data-x1c4x-link52]').forEach(function (bt) { bt.addEventListener('click', function () { s61Jump52c3(); }); });
+    }
+    paint();
+  }
+
+  /* ---------- 1단원 개념 ⑤ : 대분수 ÷ 자연수 — 가분수로 먼저! ---------- */
   function cardX1c4(root) {
     if (!S61.sb.x1c4) S61.sb.x1c4 = { w: 1, a: 1, b: 2, n: 3, step: 0 };
     function fresh() {
@@ -2603,20 +2686,22 @@
         '<div class="s61-why">💡 대분수는 <b>가분수로 먼저 바꾼 뒤</b> 분모에 자연수를 곱해요.</div>' +
         '<div class="s61-warn">🚨 정수 부분 ' + w + '은 그대로 두고 분수 부분만 나누면 안 돼요!</div>' +
         '<div class="s61-btnrow">' +
-          '<button type="button" class="s61-btn pri" data-x1c4-step="1">' + (st.step >= 2 ? '↺ 처음부터' : '다음 단계 ▶') + '</button>' +
+          '<button type="button" class="s61-btn" data-x1c4-prev="1"' + (st.step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x1c4-step="1"' + (st.step >= 2 ? ' disabled' : '') + '>다음 단계 ▶</button>' +
           '<button type="button" class="s61-btn blue" data-x1c4-new="1">새 문제 ↻</button>' +
         '</div>';
       root.innerHTML =
-        '<div class="cc-title"><span class="badge">1단원 개념 ④</span> 대분수 ÷ 자연수 — 가분수로 먼저!</div>' +
+        '<div class="cc-title"><span class="badge">1단원 개념 ⑤</span> 대분수 ÷ 자연수 — 가분수로 먼저!</div>' +
         '<div class="s61-toprow"><span class="s61-eqpill">' + mixedHTML(w, a, b, 'xs') + ' ÷ ' + n + '</span><span class="s61-hintpill">가분수 → × 1/' + n + ' → 약분</span></div>' +
         s61Split(left, right);
-      root.querySelectorAll('[data-x1c4-step]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x1c4.step = (S61.sb.x1c4.step + 1) % 3; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x1c4-prev]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c4.step > 0) { S61.sb.x1c4.step--; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      root.querySelectorAll('[data-x1c4-step]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c4.step < 2) { S61.sb.x1c4.step++; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
       root.querySelectorAll('[data-x1c4-new]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x1c4 = fresh(); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
   }
 
-  /* ---------- 1단원 개념 ⑤ : 직접 풀어 보기 (분수 ÷ 자연수) + 🔗 중1 예고 ---------- */
+  /* ---------- 1단원 개념 ⑥ : 직접 풀어 보기 (분수 ÷ 자연수) + 🔗 중1 예고 ---------- */
   function genX1c5() {
     var type = pick(['exact', 'notexact', 'blank']), a, b, n, k, r, ans, qHtml, wrongs, why, pic;
     if (type === 'exact') {
@@ -2696,7 +2781,7 @@
         '<div class="s61-rulebox"><b>분수 ÷ 자연수 정리</b><br>① 분자가 나누어떨어지면 → 분자만 나누기<br>② 나누어떨어지지 않으면 → × (1/나누는 수)로 바꿔 분모에 곱하기<br>③ 대분수는 가분수로 먼저!</div>' +
         '<div class="s61-next61">🔗 <b>중1 예고</b> — 중1 유리수 나눗셈에서 (분수) ÷ (분수) = (분수) × (역수)로 이어져요!</div>';
       root.innerHTML =
-        '<div class="cc-title"><span class="badge">1단원 개념 ⑤</span> 직접 풀어 보기 — 분수 ÷ 자연수 실력 굳히기</div>' +
+        '<div class="cc-title"><span class="badge">1단원 개념 ⑥</span> 직접 풀어 보기 — 분수 ÷ 자연수 실력 굳히기</div>' +
         s61Split(left, right);
       root.querySelectorAll('[data-opt]').forEach(function (bt) {
         bt.addEventListener('click', function () {
@@ -2714,20 +2799,30 @@
 
   /* ============================================================
      6-1 인터랙티브 개념 카드 — 2단원 각기둥과 각뿔 (5장)
+     v5.9.1 — ①~④ 3D 겨냥도 + 평면도(전개도) 나란히 · □ 표기 · ⑤ 찹찹찹 접기 연출
      ============================================================ */
+  function s61Duo(svg3d, netSvg) {
+    return '<div class="s61-duo">' +
+      '<div class="s61-duo-item"><span class="s61-duo-cap">🧊 3D 겨냥도</span>' + svg3d + '</div>' +
+      '<div class="s61-duo-item"><span class="s61-duo-cap">📐 평면도(전개도)</span>' + netSvg + '</div>' +
+    '</div>';
+  }
+
   function cardX2c1(root) {
     if (!S61.sb.x2c1) S61.sb.x2c1 = { hl: 'base' };
     var N = 5;
     var INFO = {
       base: { t: '밑면', d: '서로 <b>평행</b>하고 <b>합동</b>인 두 면! ' + polyName(N) + '기둥은 밑면이 <b>2개</b> (' + polyName(N) + '형).', c: '2개' },
-      side: { t: '옆면', d: '두 밑면을 이어 주는 면. ' + polyName(N) + '기둥은 옆면이 <b>직사각형 ' + N + '개</b>예요.', c: N + '개' },
+      side: { t: '옆면', d: '두 밑면을 이어 주는 면. ' + polyName(N) + '기둥은 옆면이 <b>직사각형 ' + N + '개</b>예요. (뒤쪽 옆면까지 <b>5개 모두</b>!)', c: N + '개' },
       edge: { t: '모서리', d: '면과 면이 만나는 <b>선분</b>. 밑면 ' + N + ' + ' + N + ' + 세로 ' + N + ' = <b>' + (3 * N) + '개</b>.', c: (3 * N) + '개' },
       vertex: { t: '꼭짓점', d: '모서리와 모서리가 만나는 <b>점</b>. 위 ' + N + ' + 아래 ' + N + ' = <b>' + (2 * N) + '개</b>.', c: (2 * N) + '개' }
     };
     function paint() {
       var st = S61.sb.x2c1, info = INFO[st.hl];
       var svg = prismSVG(N, { hl: st.hl, labels: { top: '윗면', bottom: '밑면', side: '옆면' }, R: 56, H: 96 });
-      var left = '<div class="viz-box s61-viz">' + svg + '<div class="s61-bcap">' + polyName(N) + '기둥 — 색칠한 부분이 <b>' + info.t + '</b>!</div></div>';
+      var net = netPrismSVG(N, { w: 34, h: 62 });
+      var left = '<div class="viz-box s61-viz">' + s61Duo(svg, net) +
+        '<div class="s61-bcap">' + polyName(N) + '기둥 — 색칠한 부분이 <b>' + info.t + '</b>! 평면도(전개도)에서도 밑면 2개 · 옆면 ' + N + '개를 하나씩 세어 보세요.</div></div>';
       var btns = ['base', 'side', 'edge', 'vertex'].map(function (k) {
         return '<button type="button" class="s61-btn' + (st.hl === k ? ' pri' : '') + '" data-x2c1="' + k + '">' + INFO[k].t + '</button>';
       }).join('');
@@ -2751,7 +2846,9 @@
       var st = S61.sb.x2c2, isP = st.tab === 'pyramid';
       var svg = isP ? pyramidSVG(N, { labels: { top: '꼭짓점', bottom: '밑면', side: '옆면' }, R: 56, H: 102 })
                     : prismSVG(N, { labels: { top: '윗면', bottom: '밑면', side: '옆면' }, R: 56, H: 96 });
-      var left = '<div class="viz-box s61-viz">' + svg + '<div class="s61-bcap">' + (isP ? '각뿔: 꼭대기 꼭짓점 1개에서 뾰족해져요!' : '각기둥: 위·아래 두 밑면이 평행하고 합동!') + '</div></div>';
+      var net = isP ? netPyramidSVG(N, { w: 46, sl: 58 }) : netPrismSVG(N, { w: 34, h: 62 });
+      var left = '<div class="viz-box s61-viz">' + s61Duo(svg, net) +
+        '<div class="s61-bcap">' + (isP ? '각뿔: 꼭대기 꼭짓점 1개에서 뾰족해져요! 전개도에선 삼각형 ' + N + '개 + 밑면 1개!' : '각기둥: 위·아래 두 밑면이 평행하고 합동! 전개도에선 직사각형 ' + N + '개 + 밑면 2개!') + '</div></div>';
       var rows = [
         ['밑면', '1개 (' + polyName(N) + '형)', '2개 (' + polyName(N) + '형 · 평행·합동)'],
         ['옆면', '삼각형 ' + N + '개', '직사각형 ' + N + '개'],
@@ -2778,20 +2875,22 @@
     function paint() {
       var st = S61.sb.x2c3, n = st.n;
       var svg = prismSVG(n, { labels: { top: '윗면', bottom: '밑면', side: '옆면' }, R: 56, H: 98 });
-      var left = '<div class="viz-box s61-viz">' + svg +
+      var net = netPrismSVG(n, { w: 34, h: 62 });
+      var left = '<div class="viz-box s61-viz">' + s61Duo(svg, net) +
         '<div class="s61-bcap">' + polyName(n) + '기둥 — 밑면은 ' + polyName(n) + '형 2개, 옆면은 직사각형 ' + n + '개!</div></div>';
       var tabs = NS.map(function (nn) { return '<button type="button" class="s52-tab' + (nn === n ? ' on' : '') + '" data-x2c3="' + nn + '">' + polyName(nn) + '기둥</button>'; }).join('');
       var right =
         '<div class="s52-tabs s61-ntabs">' + tabs + '</div>' +
         '<div class="s61-fcards">' +
-          '<div class="s61-fcard"><span class="fl">면</span><span class="ff">n + 2</span><span class="fv">' + n + ' + 2 = <b>' + (n + 2) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff">3n</span><span class="fv">3 × ' + n + ' = <b>' + (3 * n) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff">2n</span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">면</span><span class="ff">□ + 2<i>밑면 2 + 옆면 □</i></span><span class="fv">' + n + ' + 2 = <b>' + (n + 2) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff">□ × 3<i>위 □ + 아래 □ + 세로 기둥 □</i></span><span class="fv">3 × ' + n + ' = <b>' + (3 * n) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff">□ × 2<i>위 □ + 아래 □</i></span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
         '</div>' +
-        '<div class="s61-why">💡 n각기둥이면 밑면이 ' + n + '각형 2개 → 옆면 ' + n + '개 + 밑면 2개 = 면 n+2개! 모서리는 밑면 2n + 세로 n = 3n개!</div>' +
-        '<div class="s61-warn">🚨 n에는 언제나 <b>밑면의 변 수</b>를 넣어요.</div>';
+        '<div class="s61-why">💡 밑면의 변이 □개인 각기둥! 면 = 밑면 2개 + 옆면 □개 = <b>□ + 2</b> · 모서리 = 위 □개 + 아래 □개 + 세로 기둥 □개 = <b>□ × 3</b> · 꼭짓점 = 위 □개 + 아래 □개 = <b>□ × 2</b>!</div>' +
+        '<div class="s61-warn">🚨 지금은 □ = ' + n + '! □에는 언제나 <b>밑면의 변 수</b>를 넣어요.</div>' +
+        '<div class="s61-next61">🔗 <b>중1 예고</b> — 중학교에선 저 □를 영어 n으로 써요! □×3 → 3n</div>';
       root.innerHTML =
-        '<div class="cc-title"><span class="badge">2단원 개념 ③</span> n각기둥의 규칙 — 면 n+2 · 모서리 3n · 꼭짓점 2n</div>' +
+        '<div class="cc-title"><span class="badge">2단원 개념 ③</span> 각기둥의 규칙 — 면 □+2 · 모서리 □×3 · 꼭짓점 □×2</div>' +
         s61Split(left, right);
       root.querySelectorAll('[data-x2c3]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x2c3.n = Number(bt.getAttribute('data-x2c3')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
@@ -2804,27 +2903,183 @@
     function paint() {
       var st = S61.sb.x2c4, n = st.n;
       var svg = pyramidSVG(n, { labels: { top: '꼭짓점', bottom: '밑면', side: '옆면' }, R: 56, H: 104 });
-      var left = '<div class="viz-box s61-viz">' + svg +
+      var net = netPyramidSVG(n, { w: 46, sl: 58 });
+      var left = '<div class="viz-box s61-viz">' + s61Duo(svg, net) +
         '<div class="s61-bcap">' + polyName(n) + '뿔 — 밑면 ' + polyName(n) + '형 1개, 옆면 삼각형 ' + n + '개!</div></div>';
       var tabs = NS.map(function (nn) { return '<button type="button" class="s52-tab' + (nn === n ? ' on' : '') + '" data-x2c4="' + nn + '">' + polyName(nn) + '뿔</button>'; }).join('');
       var right =
         '<div class="s52-tabs s61-ntabs">' + tabs + '</div>' +
         '<div class="s61-fcards">' +
-          '<div class="s61-fcard"><span class="fl">면</span><span class="ff">n + 1</span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff">2n</span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff">n + 1</span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">면</span><span class="ff">□ + 1<i>밑면 1 + 옆면 □</i></span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff">□ × 2<i>밑면 □ + 옆면 □</i></span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff">□ + 1<i>밑면 □ + 꼭대기 1</i></span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
         '</div>' +
-        '<div class="s61-why">💡 n각뿔이면 밑면 1개 + 옆면 n개 = 면 n+1개! 모서리는 밑면 n + 옆 n = 2n개, 꼭짓점은 밑면 n + 꼭대기 1 = n+1개!</div>' +
-        '<div class="s61-warn">🚨 각기둥과 바꿔 쓰지 않도록! 각뿔은 면 n+1 · 모서리 2n · 꼭짓점 n+1.</div>';
+        '<div class="s61-why">💡 밑면의 변이 □개인 각뿔! 면 = 밑면 1개 + 옆면 □개 = <b>□ + 1</b> · 모서리 = 밑면 □개 + 옆면 □개 = <b>□ × 2</b> · 꼭짓점 = 밑면 □개 + 꼭대기 1개 = <b>□ + 1</b>!</div>' +
+        '<div class="s61-warn">🚨 각기둥과 바꿔 쓰지 않도록! 각뿔은 면 □+1 · 모서리 □×2 · 꼭짓점 □+1.</div>' +
+        '<div class="s61-next61">🔗 <b>중1 예고</b> — 중학교에선 저 □를 영어 n으로 써요! □×2 → 2n</div>';
       root.innerHTML =
-        '<div class="cc-title"><span class="badge">2단원 개념 ④</span> n각뿔의 규칙 — 면 n+1 · 모서리 2n · 꼭짓점 n+1</div>' +
+        '<div class="cc-title"><span class="badge">2단원 개념 ④</span> 각뿔의 규칙 — 면 □+1 · 모서리 □×2 · 꼭짓점 □+1</div>' +
         s61Split(left, right);
       root.querySelectorAll('[data-x2c4]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x2c4.n = Number(bt.getAttribute('data-x2c4')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
   }
 
-  /* ---------- 2단원 개념 ⑤ : 각기둥 전개도 판별 + 실력 굳히기 + 🔗 중1 예고 ---------- */
+  /* ============================================================
+     2단원 개념 ⑤ — 전개도 「찹찹찹」 접기 애니메이션 (SVG 3D 투영 엔진)
+     - 전개도(평면)에서 시작해 카메라가 살짝 위에서 내려다보며
+       면들이 차례로 접혀 완성된 3D 도형으로 착!
+     ============================================================ */
+  function s61FoldRot(axis, ang, p, o) {
+    var c = Math.cos(ang), s = Math.sin(ang);
+    var x = p[0] - o[0], y = p[1] - o[1], z = p[2] - o[2];
+    var dot = axis[0] * x + axis[1] * y + axis[2] * z;
+    var cx = axis[1] * z - axis[2] * y, cy = axis[2] * x - axis[0] * z, cz = axis[0] * y - axis[1] * x;
+    return [
+      o[0] + x * c + cx * s + axis[0] * dot * (1 - c),
+      o[1] + y * c + cy * s + axis[1] * dot * (1 - c),
+      o[2] + z * c + cz * s + axis[2] * dot * (1 - c)
+    ];
+  }
+  function s61FoldPrismModel(n) {
+    var w = 34, h = 62;
+    var R = w / (2 * Math.sin(Math.PI / n)), ap = w / (2 * Math.tan(Math.PI / n));
+    function ngPts(cx, cy, startDeg) {
+      var out = [];
+      for (var i = 0; i < n; i++) { var a = (startDeg + i * 360 / n) * Math.PI / 180; out.push([cx + R * Math.cos(a), cy + R * Math.sin(a), 0]); }
+      return out;
+    }
+    var faces = [];
+    for (var i = 0; i < n; i++) faces.push({ kind: 'side', idx: i, pts: [[i * w, 0, 0], [(i + 1) * w, 0, 0], [(i + 1) * w, h, 0], [i * w, h, 0]] });
+    faces.push({ kind: 'topcap', pts: ngPts(w / 2, -ap, 90 + 180 / n) });
+    faces.push({ kind: 'botcap', pts: ngPts(w / 2, h + ap, -90 + 180 / n) });
+    return { kind: 'prism', n: n, w: w, h: h, R: R, ap: ap, faces: faces };
+  }
+  function s61FoldPrismPose(model, phis, bTop, bBot) {
+    var n = model.n, w = model.w, h = model.h;
+    return model.faces.map(function (f) {
+      var pts = f.pts.map(function (p) {
+        if (f.kind === 'side') {
+          var q = p;
+          for (var k = f.idx; k >= 1; k--) q = s61FoldRot([0, 1, 0], -phis[k], q, [k * w, 0, 0]);
+          return q;
+        }
+        if (f.kind === 'topcap') return s61FoldRot([1, 0, 0], -bTop, p, [0, 0, 0]);
+        return s61FoldRot([1, 0, 0], bBot, p, [0, h, 0]);
+      });
+      return { kind: f.kind, idx: f.idx, pts: pts };
+    });
+  }
+  function s61FoldPyrModel(n) {
+    var w = 46, sl = 58;
+    var R = w / (2 * Math.sin(Math.PI / n)), ap = w / (2 * Math.tan(Math.PI / n));
+    var pts = [];
+    for (var i = 0; i < n; i++) { var a = (-90 + i * 360 / n) * Math.PI / 180; pts.push([R * Math.cos(a), R * Math.sin(a), 0]); }
+    var tris = [];
+    for (i = 0; i < n; i++) {
+      var p1 = pts[i], p2 = pts[(i + 1) % n];
+      var mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+      var len = Math.sqrt(mx * mx + my * my) || 1;
+      var apex = [mx + (mx / len) * sl, my + (my / len) * sl, 0];
+      var ax = [p2[0] - p1[0], p2[1] - p1[1], 0];
+      var al = Math.sqrt(ax[0] * ax[0] + ax[1] * ax[1]) || 1;
+      ax = [ax[0] / al, ax[1] / al, 0];
+      var gam = Math.acos(Math.max(-1, Math.min(1, -ap / sl)));
+      var test = s61FoldRot(ax, gam, apex, p1);
+      if (test[2] < 0) gam = -gam;
+      tris.push({ idx: i, p1: p1, p2: p2, apex: apex, axis: ax, gam: gam, hinge: p1 });
+    }
+    return { kind: 'pyramid', n: n, w: w, sl: sl, R: R, ap: ap, basePts: pts, tris: tris };
+  }
+  function s61FoldPyrPose(model, gams) {
+    var out = [{ kind: 'base', idx: 0, pts: model.basePts }];
+    model.tris.forEach(function (t, i) {
+      var ap2 = s61FoldRot(t.axis, gams[i], t.apex, t.hinge);
+      out.push({ kind: 'tri', idx: t.idx, pts: [t.p1, t.p2, ap2] });
+    });
+    return out;
+  }
+  function s61FoldEase(u) { u = Math.max(0, Math.min(1, u)); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+  function s61FoldScene(kind, n) {
+    var isPyr = kind === 'pyramid';
+    var thMax = (isPyr ? -62 : 26) * Math.PI / 180;
+    var model = isPyr ? s61FoldPyrModel(n) : s61FoldPrismModel(n);
+    var stages = [], t = 0;
+    if (isPyr) {
+      for (var i = 0; i < n; i++) { stages.push({ type: 'tri', idx: i, start: t, dur: 400 }); t += 100; }
+    } else {
+      for (var k = 1; k < n; k++) { stages.push({ type: 'hinge', idx: k, start: t, dur: 400 }); t += 120; }
+      stages.push({ type: 'top', start: t, dur: 380 }); t += 130;
+      stages.push({ type: 'bot', start: t, dur: 380 });
+    }
+    var DUR = t + 400 + 140;
+    function poseAt(ms) {
+      if (isPyr) {
+        var gams = [];
+        for (var q = 0; q < n; q++) gams.push(0);
+        stages.forEach(function (st) { gams[st.idx] = model.tris[st.idx].gam * s61FoldEase((ms - st.start) / st.dur); });
+        return s61FoldPyrPose(model, gams);
+      }
+      var phis = [];
+      for (var q2 = 0; q2 < n; q2++) phis.push(0);
+      var bTop = 0, bBot = 0;
+      stages.forEach(function (st) {
+        var u = s61FoldEase((ms - st.start) / st.dur);
+        if (st.type === 'hinge') phis[st.idx] = (2 * Math.PI / n) * u;
+        else if (st.type === 'top') bTop = (Math.PI / 2) * u;
+        else bBot = (Math.PI / 2) * u;
+      });
+      return s61FoldPrismPose(model, phis, bTop, bBot);
+    }
+    function thetaAt(ms) { return thMax * s61FoldEase(ms / (DUR * 0.82)); }
+    function project(poses, theta) {
+      var c = Math.cos(theta), s = Math.sin(theta);
+      var out = poses.map(function (f) {
+        var pts2 = [], dsum = 0;
+        f.pts.forEach(function (p) {
+          pts2.push([p[0], p[1] * c + p[2] * s]);
+          dsum += p[2] * c - p[1] * s;
+        });
+        return { kind: f.kind, idx: f.idx, pts2: pts2, depth: dsum / f.pts.length };
+      });
+      out.sort(function (a, b) { return a.depth - b.depth; });
+      return out;
+    }
+    function bboxAt(ms) {
+      var fs = project(poseAt(ms), thetaAt(ms));
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      fs.forEach(function (f) { f.pts2.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); });
+      return [x0, y0, x1, y1];
+    }
+    var b0 = bboxAt(0), b1 = bboxAt(DUR);
+    var ux0 = Math.min(b0[0], b1[0]), uy0 = Math.min(b0[1], b1[1]);
+    var ux1 = Math.max(b0[2], b1[2]), uy1 = Math.max(b0[3], b1[3]);
+    var pad = 8;
+    var box = [ux0 - pad, uy0 - pad, (ux1 - ux0) + pad * 2, (uy1 - uy0) + pad * 2];
+    var c0 = [(b0[0] + b0[2]) / 2, (b0[1] + b0[3]) / 2], c1 = [(b1[0] + b1[2]) / 2, (b1[1] + b1[3]) / 2];
+    var bcx = box[0] + box[2] / 2, bcy = box[1] + box[3] / 2;
+    var sEnd = Math.max(1, Math.min(box[2] / Math.max(1e-6, b1[2] - b1[0]), box[3] / Math.max(1e-6, b1[3] - b1[1])) * 0.9);
+    function render(ms) {
+      var theta = thetaAt(ms);
+      var fs = project(poseAt(ms), theta);
+      var e = s61FoldEase(ms / (DUR * 0.82));
+      var sc = 1 + (sEnd - 1) * e;
+      var cx = c0[0] + (c1[0] - c0[0]) * e, cy = c0[1] + (c1[1] - c0[1]) * e;
+      var s = '';
+      fs.forEach(function (f) {
+        var fill, stroke;
+        if (f.kind === 'side') { fill = f.idx % 2 ? '#cfe8fb' : '#e0f2fe'; stroke = '#1e3a8a'; }
+        else if (f.kind === 'tri') { fill = f.idx % 2 ? '#cfe8fb' : '#e0f2fe'; stroke = '#1e3a8a'; }
+        else { fill = '#fdba74'; stroke = '#c2410c'; }
+        s += '<polygon points="' + f.pts2.map(function (p) { return (bcx + (p[0] - cx) * sc).toFixed(1) + ',' + (bcy + (p[1] - cy) * sc).toFixed(1); }).join(' ') +
+          '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round"/>';
+      });
+      return s;
+    }
+    return { box: box, DUR: DUR, render: render };
+  }
+
+  /* ---------- 2단원 개념 ⑤ : 각기둥·각뿔 전개도 판별 + 실력 굳히기 ---------- */
   function genX2c5(kind) {
     var n = pick([3, 4, 5, 6]);
     var other = kind === 'prism' ? 'pyramid' : 'prism';
@@ -2837,34 +3092,76 @@
     ]);
     return { kind: kind, n: n, q: '다음 전개도로 만들 수 있는 입체도형은?', opts: opts, ansT: nm };
   }
+  function s61FoldDoneCap(qz) {
+    return '✨ 착! <b>' + polyName(qz.n) + (qz.kind === 'prism' ? '기둥' : '뿔') + '</b> 완성! ' + (qz.kind === 'prism'
+      ? '옆면 직사각형 ' + qz.n + '개 + 밑면 ' + polyName(qz.n) + '형 2개!'
+      : '옆면 삼각형 ' + qz.n + '개 + 밑면 ' + polyName(qz.n) + '형 1개!');
+  }
   function cardX2c5(root) {
-    if (!S61.sb.x2c5) S61.sb.x2c5 = { quiz: genX2c5('prism'), pick: -1 };
+    if (!S61.sb.x2c5) S61.sb.x2c5 = { quiz: genX2c5('prism'), pick: -1, folded: false };
+    if (S61._x2c5Raf) { try { cancelAnimationFrame(S61._x2c5Raf); } catch (e) {} S61._x2c5Raf = null; }
     function newQ(kind) {
-      S61.sb.x2c5 = { quiz: genX2c5(kind || pick(['prism', 'pyramid'])), pick: -1 };
+      if (S61._x2c5Raf) { try { cancelAnimationFrame(S61._x2c5Raf); } catch (e) {} S61._x2c5Raf = null; }
+      S61.sb.x2c5 = { quiz: genX2c5(kind || pick(['prism', 'pyramid'])), pick: -1, folded: false };
+    }
+    function playFold(svg, st) {
+      var qz = st.quiz;
+      var scene = s61FoldScene(qz.kind, qz.n);
+      var t0 = null;
+      svg.setAttribute('data-fold', 'running');
+      svg.innerHTML = scene.render(0);
+      function frame(ts) {
+        if (!document.body.contains(svg) || S61.sb.x2c5 !== st) { S61._x2c5Raf = null; return; }
+        if (t0 == null) t0 = ts;
+        var ms = ts - t0;
+        svg.innerHTML = scene.render(Math.min(ms, scene.DUR));
+        if (ms < scene.DUR) { S61._x2c5Raf = requestAnimationFrame(frame); }
+        else {
+          S61._x2c5Raf = null; st.folded = true;
+          svg.setAttribute('data-fold', 'done'); svg.classList.add('pop');
+          var cap = document.getElementById('s61-fold-cap'); if (cap) cap.innerHTML = s61FoldDoneCap(qz);
+          var rb = document.getElementById('s61-refold-btn'); if (rb) rb.hidden = false;
+          try { SFX.correct(); } catch (e) {}
+        }
+      }
+      S61._x2c5Raf = requestAnimationFrame(frame);
     }
     function paint() {
       var st = S61.sb.x2c5, qz = st.quiz, kind = qz.kind, n = qz.n;
-      var net = kind === 'prism' ? netPrismSVG(n, { w: 34, h: 62 }) : netPyramidSVG(n, { w: 46, sl: 58 });
-      var cap = kind === 'prism'
-        ? '옆면: 직사각형 <b>' + n + '개</b> · 밑면(색칠): ' + polyName(n) + '형 <b>2개</b> → ' + polyName(n) + '기둥!'
-        : '옆면: 삼각형 <b>' + n + '개</b> · 밑면(색칠): ' + polyName(n) + '형 <b>1개</b> → ' + polyName(n) + '뿔!';
-      var left = '<div class="viz-box s61-viz">' + net + '<div class="s61-bcap">' + cap + '</div></div>';
+      var pickedOk = st.pick >= 0 && qz.opts[st.pick].ok;
+      var scene = pickedOk ? s61FoldScene(kind, n) : null;
+      var left;
+      if (pickedOk) {
+        var b = scene.box;
+        left = '<div class="viz-box s61-viz"><svg id="s61-fold-svg" class="r4-svg s52-svg s61-fold" viewBox="' +
+          b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' ' + b[2].toFixed(1) + ' ' + b[3].toFixed(1) +
+          '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + polyName(n) + (kind === 'prism' ? '기둥' : '뿔') + ' 전개도 접기">' +
+          (st.folded ? scene.render(scene.DUR) : '') + '</svg>' +
+          '<div class="s61-bcap" id="s61-fold-cap">' + (st.folded ? s61FoldDoneCap(qz) : '✋ 전개도를 접는 중… <b>찹찹찹!</b>') + '</div></div>';
+      } else {
+        var net = kind === 'prism' ? netPrismSVG(n, { w: 34, h: 62 }) : netPyramidSVG(n, { w: 46, sl: 58 });
+        var cap = kind === 'prism'
+          ? '옆면: 직사각형 <b>' + n + '개</b> · 밑면(색칠): ' + polyName(n) + '형 <b>2개</b> → ' + polyName(n) + '기둥!'
+          : '옆면: 삼각형 <b>' + n + '개</b> · 밑면(색칠): ' + polyName(n) + '형 <b>1개</b> → ' + polyName(n) + '뿔!';
+        left = '<div class="viz-box s61-viz">' + net + '<div class="s61-bcap">' + cap + '</div></div>';
+      }
       var optsHtml = qz.opts.map(function (x, i) {
         var cls = '';
         if (st.pick >= 0) { if (x.ok) cls = 'right'; else if (i === st.pick) cls = 'wrong'; }
         return s61OptBtn(i, x.t, cls);
       }).join('');
       var fb = st.pick < 0 ? '<div class="s61-fb">전개도의 옆면과 밑면을 살펴보고 골라 보세요!</div>'
-        : (qz.opts[st.pick].ok ? '<div class="s61-fb">✅ 정답! ' + qz.ansT + ' — ' + (kind === 'prism' ? '옆면 직사각형 ' + n + '개, 밑면 ' + n + '각형 2개!' : '옆면 삼각형 ' + n + '개, 밑면 ' + n + '각형 1개!') + '</div>'
+        : (pickedOk ? '<div class="s61-fb">✅ 정답! ' + qz.ansT + ' — ' + (kind === 'prism' ? '옆면 직사각형 ' + n + '개, 밑면 ' + n + '각형 2개!' : '옆면 삼각형 ' + n + '개, 밑면 ' + n + '각형 1개!') + ' 이제 접어 볼까요? ⬇️</div>'
           : '<div class="s61-fb bad">❌ 아쉬워요! 정답은 <b>' + qz.ansT + '</b> — ' + (kind === 'prism' ? '옆면이 직사각형이면 각기둥!' : '옆면이 삼각형이면 각뿔!') + '</div>');
       var right =
         '<div class="s61-qline">' + qz.q + '</div>' +
         '<div class="s61-opts">' + optsHtml + '</div>' + fb +
         '<div class="s61-btnrow">' +
+          '<button type="button" id="s61-refold-btn" class="s61-btn pri" data-x2c5-refold="1"' + (st.folded ? '' : ' hidden') + '>다시 접기 ↻</button>' +
           '<button type="button" class="s61-btn blue" data-x2c5-new="prism">각기둥 전개도 ↻</button>' +
           '<button type="button" class="s61-btn blue" data-x2c5-new="pyramid">각뿔 전개도 ↻</button>' +
         '</div>' +
-        '<div class="s61-rulebox"><b>전개도 판별 규칙</b><br>① 옆면이 <b>직사각형</b> n개 → 각기둥 (밑면 2개)<br>② 옆면이 <b>삼각형</b> n개 → 각뿔 (밑면 1개)<br>③ 밑면의 변 수가 n → n각기둥 / n각뿔!</div>' +
+        '<div class="s61-rulebox"><b>전개도 판별 규칙</b><br>① 옆면이 <b>직사각형 □개</b> → 각기둥 (밑면 2개)<br>② 옆면이 <b>삼각형 □개</b> → 각뿔 (밑면 1개)<br>③ 밑면의 변 수가 □개 → <b>□각기둥 / □각뿔</b>!</div>' +
         '<div class="s61-next61">🔗 <b>중1 예고</b> — 중1 입체도형에서 전개도로 겉넓이와 부피를 구하는 것으로 이어져요!</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">2단원 개념 ⑤</span> 각기둥 전개도 판별 + 실력 굳히기</div>' +
@@ -2874,10 +3171,17 @@
           if (S61.sb.x2c5.pick >= 0) return;
           var i = Number(bt.getAttribute('data-opt'));
           S61.sb.x2c5.pick = i;
+          S61.sb.x2c5.folded = false;
           try { if (S61.sb.x2c5.quiz.opts[i].ok) SFX.correct(); else SFX.wrong(); } catch (e) {}
           paint();
         });
       });
+      var svgF = root.querySelector('#s61-fold-svg');
+      if (svgF) {
+        if (st.folded) { svgF.setAttribute('data-fold', 'done'); svgF.classList.add('pop'); }
+        else playFold(svgF, st);
+      }
+      root.querySelectorAll('[data-x2c5-refold]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x2c5.folded = false; try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-x2c5-new]').forEach(function (bt) { bt.addEventListener('click', function () { newQ(bt.getAttribute('data-x2c5-new')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
@@ -2887,10 +3191,25 @@
      6-1 인터랙티브 개념 카드 — 3단원 소수의 나눗셈 (5장)
      ============================================================ */
   function x3c1Fresh() {
-    var n = pick([2, 3, 4, 5]);
-    var q1 = rnd(1, 4), q2 = rnd(1, Math.floor(9 / n));
+    var n = pick([2, 3, 4]);
+    var q1 = rnd(1, 3), q2 = rnd(1, Math.floor(9 / n));
     var I = n * q1, T = n * q2;
     return { n: n, I: I, T: T, q1: q1, q2: q2, H: 10 * I + T, ansH: 10 * q1 + q2 };
+  }
+  /* v5.9.1 — 1은 네모 · 0.1은 막대로 보여 주는 블록 묶음 그림 */
+  function s61BlocksHTML(st) {
+    var n = st.n, q1 = st.q1, q2 = st.q2, I = st.I, T = st.T, ans = d1(st.ansH);
+    var h = '<div class="s61-blkrow">';
+    for (var g = 0; g < n; g++) {
+      var ones = '', rods = '';
+      for (var i = 0; i < q1; i++) ones += '<i class="s61-bk-one"></i>';
+      for (var j = 0; j < q2; j++) rods += '<i class="s61-bk-rod"></i>';
+      h += '<div class="s61-blkgrp"><div class="s61-bk-t">' + (g + 1) + '묶음</div><div class="s61-bk-b">' + ones + rods + '</div><div class="s61-bk-v">' + q1 + ' + ' + d1(q2) + ' = <b>' + ans + '</b></div></div>';
+    }
+    h += '</div>';
+    h += '<div class="s61-bk-leg"><span><i class="s61-bk-one"></i> = 1 하나</span><span><i class="s61-bk-rod"></i> = 0.1 한 조각</span></div>';
+    h += '<div class="s61-bcap">1이 ' + I + '개 → ' + q1 + '개씩 · 0.1이 ' + T + '개 → ' + q2 + '개씩 → 한 묶음 <b>' + ans + '</b>!</div>';
+    return h;
   }
   function cardX3c1(root) {
     if (!S61.sb.x3c1) S61.sb.x3c1 = x3c1Fresh();
@@ -2898,6 +3217,8 @@
       var st = S61.sb.x3c1, n = st.n, H = st.H, ansH = st.ansH, I = st.I, T = st.T, q1 = st.q1, q2 = st.q2;
       var left = '<div class="viz-box s61-viz">' + pvTableHTML([d1(H), d1(ansH)]) +
         '<div class="s61-big">' + d1(H) + ' <b>÷ ' + n + '</b> = ' + d1(ansH) + '</div>' +
+        '<div class="s61-bk-h">🍫 1은 네모, 0.1은 막대 — <b>' + n + '묶음</b>에 똑같이 나눠 담아요!</div>' +
+        s61BlocksHTML(st) +
         '<div class="s61-bcap">자리값끼리: ' + I + ' ÷ ' + n + ' = ' + q1 + ' · ' + d1(T) + ' ÷ ' + n + ' = ' + d1(q2) + '</div></div>';
       var right =
         '<div class="s61-steps">' +
@@ -2905,8 +3226,12 @@
           s61Step('②', '소수 부분: <b>' + d1(T) + ' ÷ ' + n + ' = ' + d1(q2) + '</b> (' + T + ' ÷ ' + n + ' = ' + q2 + ' → 0.' + q2 + ', 소수 첫째 자리)', true) +
           s61Step('③', '합치면 ' + q1 + ' + ' + d1(q2) + ' = <b>' + d1(ansH) + '</b>', true) +
         '</div>' +
-        '<div class="s61-why">💡 소수 ÷ 자연수는 <b>자리값끼리</b> 나눠요: 정수는 정수끼리, 0.1은 0.1끼리. 소수점 위치는 그대로!</div>' +
+        '<div class="s61-why">💡 소수 ÷ 자연수는 <b>자리값끼리</b>: 정수는 정수끼리, 0.1은 0.1끼리!</div>' +
         '<div class="s61-warn">🚨 소수 부분 ' + d1(T) + '을 나누지 않고 그대로 붙이면 ' + d1(q1 * 10 + T) + '이 되어 틀려요!</div>' +
+        '<div class="s61-sosu2">' +
+          '<div class="s61-sosu2-row a"><b>소수(小數)</b><span class="ex">0.1 · 2.5 · 3.14</span><em>점(.) 찍힌 작은 수! (지금 배우는 수)</em></div>' +
+          '<div class="s61-sosu2-row b"><b>소수(素數)</b><span class="ex">2 · 3 · 5 · 7 · 11</span><em>1과 자기 자신으로만 나눠지는 수! (중1 동명이인 · 옛날엔 솟수)</em></div>' +
+        '</div>' +
         '<div class="s61-btnrow"><button type="button" class="s61-btn blue" data-x3c1-new="1">새 문제 ↻</button></div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">3단원 개념 ①</span> 소수 ÷ 자연수 — 자리값끼리 나누기</div>' +
@@ -2945,14 +3270,16 @@
         '<div class="s61-why">💡 나누어떨어지지 않으면 <b>0을 붙여</b> 계속 나눠요. 0을 붙인 만큼 소수 자리가 하나 늘어나요!</div>' +
         '<div class="s61-warn">🚨 나머지를 버리고 ' + d1(q0) + '에서 멈추면 틀려요!</div>' +
         '<div class="s61-btnrow">' +
-          '<button type="button" class="s61-btn pri" data-x3c2-step="1">' + (step >= 2 ? '↺ 처음부터' : '다음 단계 ▶') + '</button>' +
+          '<button type="button" class="s61-btn" data-x3c2-prev="1"' + (step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x3c2-step="1"' + (step >= 2 ? ' disabled' : '') + '>다음 단계 ▶</button>' +
           '<button type="button" class="s61-btn blue" data-x3c2-new="1">새 문제 ↻</button>' +
         '</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">3단원 개념 ②</span> 0을 붙여 계속 나누기 — 나누어떨어지지 않을 때</div>' +
         '<div class="s61-toprow"><span class="s61-eqpill">' + d1(H) + ' ÷ ' + n + '</span><span class="s61-hintpill">나머지에 0을 붙이면 자리가 하나 더!</span></div>' +
         s61Split(left, right);
-      root.querySelectorAll('[data-x3c2-step]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x3c2.step = (S61.sb.x3c2.step + 1) % 3; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x3c2-prev]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x3c2.step > 0) { S61.sb.x3c2.step--; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      root.querySelectorAll('[data-x3c2-step]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x3c2.step < 2) { S61.sb.x3c2.step++; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
       root.querySelectorAll('[data-x3c2-new]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x3c2 = x3c2Fresh(S61.sb.x3c2); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
@@ -2985,14 +3312,16 @@
         '<div class="s61-why">💡 (자연수) ÷ (자연수)도 0을 붙여 계속 나누면 소수로 나타낼 수 있어요. 소수점은 원래 수의 일의 자리 뒤에!</div>' +
         '<div class="s61-warn">🚨 정수 몫 ' + q0 + '에서 멈추거나 소수점을 찍지 않으면 안 돼요!</div>' +
         '<div class="s61-btnrow">' +
-          '<button type="button" class="s61-btn pri" data-x3c3-step="1">' + (step >= 2 ? '↺ 처음부터' : '다음 단계 ▶') + '</button>' +
+          '<button type="button" class="s61-btn" data-x3c3-prev="1"' + (step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x3c3-step="1"' + (step >= 2 ? ' disabled' : '') + '>다음 단계 ▶</button>' +
           '<button type="button" class="s61-btn blue" data-x3c3-new="1">새 문제 ↻</button>' +
         '</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">3단원 개념 ③</span> (자연수) ÷ (자연수) 몫을 소수로 · 몫의 소수점 위치</div>' +
         '<div class="s61-toprow"><span class="s61-eqpill">' + c + ' ÷ ' + d + '</span><span class="s61-hintpill">0을 붙이면 소수 자리가 하나씩 늘어요</span></div>' +
         s61Split(left, right);
-      root.querySelectorAll('[data-x3c3-step]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x3c3.step = (S61.sb.x3c3.step + 1) % 3; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x3c3-prev]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x3c3.step > 0) { S61.sb.x3c3.step--; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      root.querySelectorAll('[data-x3c3-step]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x3c3.step < 2) { S61.sb.x3c3.step++; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
       root.querySelectorAll('[data-x3c3-new]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x3c3 = x3c3Fresh(S61.sb.x3c3); try { SFX.swoosh(); } catch (e) {} paint(); }); });
     }
     paint();
@@ -3120,8 +3449,8 @@
       var right =
         '<div class="s61-opts">' + optsHtml + '</div>' + fb +
         '<div class="s61-btnrow"><button type="button" class="s61-btn blue" data-x3c5-new="1">새 문제 ↻</button></div>' +
-        '<div class="s61-rulebox"><b>소수의 나눗셈 정리</b><br>① 자리값끼리 나누기 (정수는 정수, 0.1은 0.1)<br>② 나누어떨어지지 않으면 → 0을 붙여 계속 나누기<br>③ 반올림은 바로 아래 자리 수만 보기 (5 이상 올림)</div>' +
-        '<div class="s61-next61">🔗 <b>중1 예고</b> — 중1 유리수와 순환소수에서 0.333… 같은 무한소수를 배워요!</div>';
+        '<div class="s61-rulebox"><b>소수의 나눗셈 정리</b> ① 자리값끼리(정수는 정수, 0.1은 0.1) ② 안 나누어떨어지면 → 0을 붙여 계속 ③ 반올림은 바로 아래 자리 수만(5 이상 올림)</div>' +
+        '<div class="s61-next61">🔗 <b>중1 예고</b> — 중1 유리수와 순환소수에서 0.333… 같은 무한소수를 배워요!<br><b>소수(小數)</b>는 점(.) 찍힌 수(0.1·2.5) · <b>소수(素數)</b>는 1과 자기 자신으로만 나눠지는 수(2·3·5·7·11 — 옛날엔 솟수!)</div>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">3단원 개념 ⑤</span> 직접 풀어 보기 — 소수의 나눗셈 실력 굳히기</div>' +
         s61Split(left, right);
@@ -3179,6 +3508,42 @@
     '.s61-btnrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}',
     '.s61-btn{min-height:40px;padding:0 14px;border-radius:12px;border:2.5px solid #fdba74;background:#fff7ed;color:#9a3412;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #fdba74;white-space:nowrap;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:4px;}',
     '.s61-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #fdba74;}',
+    '.s61-btn[disabled]{opacity:.38;cursor:default;pointer-events:none;box-shadow:0 1px 0 #fdba74;transform:none;}',
+    '.s61-btn[hidden]{display:none !important;}',
+    '.s61-keybox{font-size:12.5px;font-weight:800;color:#7c2d12;background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:6px 10px;line-height:1.45;text-align:left;}',
+    '.s61-link52{width:100%;min-height:40px;padding:4px 10px;border-radius:12px;border:2.5px dashed #a78bfa;background:#f5f3ff;color:#5b21b6;font-weight:900;font-size:13px;font-family:inherit;cursor:pointer;line-height:1.35;touch-action:manipulation;}',
+    '.s61-link52:active{transform:translateY(2px);}',
+    '.s61-ubarwrap{position:relative;padding-top:42px;width:100%;}',
+    '.s61-ufrac{position:absolute;top:0;transform:translateX(-50%);display:inline-flex;justify-content:center;pointer-events:none;}',
+    '.s61-duo{display:flex;align-items:flex-start;justify-content:center;gap:4px;width:100%;}',
+    '.s61-duo-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;}',
+    '.s61-duo-cap{font-size:11.5px;font-weight:900;color:#475569;background:#f1f5f9;border:1.5px solid #cbd5e1;border-radius:999px;padding:1px 8px;white-space:nowrap;}',
+    '#co-body .viz-box .s61-duo svg.s61-shape{height:clamp(140px,27vh,200px) !important;width:auto !important;max-width:100%;}',
+    '.s61-fcard .ff{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:1px;}',
+    '.s61-fcard .ff i{font-style:normal;font-size:10.5px;font-weight:800;color:#64748b;white-space:nowrap;}',
+    '.s61-sosu2{display:flex;flex-direction:column;gap:4px;}',
+    '.s61-sosu2-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:#334155;border-radius:12px;padding:4px 8px;line-height:1.35;text-align:left;}',
+    '.s61-sosu2-row.a{background:#eff6ff;border:2px solid #93c5fd;}',
+    '.s61-sosu2-row.b{background:#faf5ff;border:2px solid #d8b4fe;}',
+    '.s61-sosu2-row b{font-size:13px;white-space:nowrap;}',
+    '.s61-sosu2-row.a b{color:#1d4ed8;} .s61-sosu2-row.b b{color:#7e22ce;}',
+    '.s61-sosu2-row .ex{font-weight:900;color:#0b1930;background:#fff;border-radius:8px;padding:1px 6px;white-space:nowrap;}',
+    '.s61-sosu2-row em{font-style:normal;color:#475569;font-size:12px;font-weight:800;}',
+    '.s61-blkrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;}',
+    '.s61-blkgrp{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff7ed;border:2px solid #fdba74;border-radius:10px;padding:3px 6px;}',
+    '.s61-bk-t{font-size:11px;font-weight:900;color:#c2410c;}',
+    '.s61-bk-b{display:flex;align-items:flex-end;gap:2px;min-height:22px;}',
+    '.s61-bk-one{display:inline-block;width:20px;height:20px;border-radius:4px;background:#60a5fa;border:2px solid #1d4ed8;box-sizing:border-box;}',
+    '.s61-bk-rod{display:inline-block;width:7px;height:20px;border-radius:3px;background:#fb923c;border:1.5px solid #c2410c;box-sizing:border-box;}',
+    '.s61-bk-v{font-size:11px;font-weight:900;color:#334155;white-space:nowrap;}',
+    '.s61-bk-leg{display:flex;gap:12px;justify-content:center;align-items:center;font-size:11.5px;font-weight:800;color:#475569;}',
+    '.s61-bk-leg span{display:inline-flex;align-items:center;gap:4px;}',
+    '.s61-bk-leg .s61-bk-one{width:14px;height:14px;border-radius:3px;}',
+    '.s61-bk-leg .s61-bk-rod{width:5px;height:14px;}',
+    '.s61-bk-h{font-size:12px;font-weight:900;color:#9a3412;}',
+    '.s61-fold{display:block;height:clamp(170px,32vh,240px) !important;width:auto !important;max-width:100%;margin:0 auto;transform-origin:center;}',
+    '.s61-fold.pop{animation:s61FoldPop .34s ease-out;}',
+    '@keyframes s61FoldPop{0%{transform:scale(.84);}55%{transform:scale(1.07);}100%{transform:scale(1);}}',
     '.s61-btn.pri{background:linear-gradient(180deg,#ff9a3d,#ff6a00);color:#fff;border-color:#ffd76a;box-shadow:0 3px 0 #b84a00;}',
     '.s61-btn.blue{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border-color:#bae6fd;box-shadow:0 3px 0 #075985;}',
     '.s61-ctlrow{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;}',
@@ -3229,7 +3594,7 @@
     '.s61-crow b{color:#0b1930;font-size:12.5px;}',
     '.s61-crow .onP{color:#c2410c;font-weight:900;}',
     '.s61-fcards{display:flex;flex-direction:column;gap:6px;}',
-    '.s61-fcard{display:grid;grid-template-columns:56px 1fr 1fr;align-items:center;gap:6px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:5px 10px;text-align:left;}',
+    '.s61-fcard{display:grid;grid-template-columns:56px 116px 1fr;align-items:center;gap:6px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:5px 10px;text-align:left;}',
     '.s61-fcard .fl{font-size:13.5px;font-weight:900;color:#075985;}',
     '.s61-fcard .ff{font-size:16px;font-weight:900;color:#c2410c;text-align:center;}',
     '.s61-fcard .fv{font-size:13.5px;font-weight:900;color:#0b1930;text-align:right;}',
@@ -3263,11 +3628,23 @@
     '  .s61-opt{min-height:42px;font-size:16px;}',
     '  .s61-shape{height:150px !important;}',
     '  #co-body .viz-box svg.s61-shape{max-height:none !important;height:150px !important;}',
+    '  #co-body .viz-box .s61-duo svg.s61-shape{height:128px !important;}',
+    '  .s61-duo-cap{font-size:9.5px;padding:1px 5px;}',
+    '  .s61-fold{height:150px !important;}',
+    '  .s61-ubarwrap{padding-top:40px;}',
+    '  .s61-sosu2-row{font-size:11px;padding:3px 6px;line-height:1.3;gap:4px;}',
+    '  .s61-sosu2-row b{font-size:11.5px;} .s61-sosu2-row .ex{font-size:11px;} .s61-sosu2-row em{font-size:10.5px;}',
+    '  .s61-blkgrp{padding:2px 3px;gap:1px;} .s61-bk-t,.s61-bk-v{font-size:9.5px;}',
+    '  .s61-bk-one{width:15px;height:15px;} .s61-bk-rod{width:5px;height:15px;} .s61-bk-b{min-height:17px;gap:1px;}',
+    '  .s61-bk-leg{display:none;}',
+    '  .s61-blkrow{gap:3px;} .s61-bk-h{font-size:11px;}',
     '  .s61-rq{font-size:32px;}',
     '  .s61-pv-h{width:28px;} .s61-pv-c{width:28px;height:28px;font-size:16px;}',
     '  .s61-crow{font-size:11px;grid-template-columns:52px 1fr 1fr;}',
-    '  .s61-fcard{grid-template-columns:46px 1fr 1fr;}',
-    '  .s61-fcard .ff{font-size:14px;} .s61-fcard .fv{font-size:12px;}',
+    '  .s61-fcard{grid-template-columns:42px 92px 1fr;}',
+    '  .s61-fcard .ff i{font-size:9.5px;}',
+    '  .s61-fcard .ff{font-size:14px;}',
+    '  .s61-fcard .fv{font-size:12px;}',
     '}'
   ].join('\n');
   if (typeof document !== 'undefined' && !document.getElementById('s61-css')) {
@@ -3283,10 +3660,10 @@
     { term: '기약분수', unit: 1, label: '기약분수', easy: '분자와 분모를 더 이상 약분할 수 없을 때까지 간단히 나타낸 분수예요.', hook: '🔒 분자·분모가 서로소(1 말고는 공약수 없음)!', hanja: '旣 이미 기 + 約 줄일 약 + 分 나눌 분 + 數 셈 수', ex: '4/10 → ÷2 → 2/5 (기약분수!)' },
     { term: '가분수', unit: 1, label: '가분수', easy: '분자가 분모보다 크거나 같은 분수예요. 대분수로 바꿀 수 있어요.', hook: '⬆️ 위(분자)가 아래(분모)보다 크거나 같아요!', hanja: '假 거짓 가 + 分 나눌 분 + 數 셈 수', ex: '7/4 = 1 3/4 (가분수 ↔ 대분수)' },
     { term: '대분수', unit: 1, label: '대분수', easy: '자연수와 진분수를 합쳐 쓴 분수예요. 나눌 때는 가분수로 먼저 바꿔요!', hook: '🔁 대분수 → 가분수: 정수 × 분모 + 분자!', hanja: '帶 띠 대 + 分 나눌 분 + 數 셈 수', ex: '1 1/2 = (1×2+1)/2 = 3/2' },
-    { term: '각기둥', unit: 2, label: '각기둥', easy: '서로 평행하고 합동인 두 밑면이 있고, 옆면이 직사각형인 입체도형이에요.', hook: '🏛️ 위·아래 밑면 2개! 면 n+2 · 모서리 3n · 꼭짓점 2n', hanja: '角 뿔 각 + 情(기둥 기 — 우리말)', ex: '오각기둥: 면 7개, 모서리 15개, 꼭짓점 10개' },
-    { term: '각뿔', unit: 2, label: '각뿔', easy: '밑면 1개와 꼭대기 꼭짓점 1개가 만나 뾰족한 입체도형이에요.', hook: '🔺 뾰족한 꼭대기! 면 n+1 · 모서리 2n · 꼭짓점 n+1', hanja: '角 뿔 각 + 뿔 뿔', ex: '사각뿔: 면 5개, 모서리 8개, 꼭짓점 5개' },
+    { term: '각기둥', unit: 2, label: '각기둥', easy: '서로 평행하고 합동인 두 밑면이 있고, 옆면이 직사각형인 입체도형이에요.', hook: '🏛️ 위·아래 밑면 2개! 면 □+2 · 모서리 □×3 · 꼭짓점 □×2 (□ = 밑면의 변 수)', hanja: '角 뿔 각 + 情(기둥 기 — 우리말)', ex: '오각기둥: 면 7개, 모서리 15개, 꼭짓점 10개' },
+    { term: '각뿔', unit: 2, label: '각뿔', easy: '밑면 1개와 꼭대기 꼭짓점 1개가 만나 뾰족한 입체도형이에요.', hook: '🔺 뾰족한 꼭대기! 면 □+1 · 모서리 □×2 · 꼭짓점 □+1 (□ = 밑면의 변 수)', hanja: '角 뿔 각 + 뿔 뿔', ex: '사각뿔: 면 5개, 모서리 8개, 꼭짓점 5개' },
     { term: '밑면', unit: 2, label: '밑면', easy: '각기둥에서 서로 평행하고 합동인 두 면, 각뿔에서는 아래쪽의 한 면이에요.', hook: '⬇️⬆️ 각기둥은 밑면이 2개, 각뿔은 1개!', hanja: '밑 밑 + 面 낯 면', ex: '오각기둥 → 밑면은 오각형 2개' },
-    { term: '옆면', unit: 2, label: '옆면', easy: '두 밑면(각뿔은 밑면과 꼭대기)을 옆에서 이어 주는 면이에요.', hook: '📐 각기둥 옆면 = 직사각형 n개 / 각뿔 옆면 = 삼각형 n개', hanja: '곁 옆 + 面 낯 면', ex: '육각기둥 → 옆면 직사각형 6개' },
+    { term: '옆면', unit: 2, label: '옆면', easy: '두 밑면(각뿔은 밑면과 꼭대기)을 옆에서 이어 주는 면이에요.', hook: '📐 각기둥 옆면 = 직사각형 □개 / 각뿔 옆면 = 삼각형 □개', hanja: '곁 옆 + 面 낯 면', ex: '육각기둥 → 옆면 직사각형 6개' },
     { term: '전개도', unit: 2, label: '전개도', easy: '입체도형을 잘라서 평평하게 펼쳐 놓은 그림이에요.', hook: '📄 옆면이 직사각형이면 각기둥, 삼각형이면 각뿔!', hanja: '展 펼칠 전 + 開 열 개 + 圖 그림 도', ex: '사각기둥 전개도: 직사각형 4개 + 사각형 2개' },
     { term: '소수의 나눗셈', unit: 3, label: '소수의 나눗셈', easy: '소수를 자연수로 자리값끼리 나누는 것이에요. 나누어떨어지지 않으면 0을 붙여요.', hook: '🔢 자리값끼리 → 0을 붙여 계속 → 소수점은 나누어지는 수와 같은 자리!', hanja: '小 작을 소 + 數 셈 수', ex: '4.8 ÷ 5 = 0.96 (0을 붙여 계속!)' },
     { term: '소수점', unit: 3, label: '소수점', easy: '소수에서 정수 부분과 소수 부분을 나눠 주는 점(·)이에요.', hook: '📍 몫의 소수점은 나누어지는 수의 소수점과 같은 자리!', hanja: '小 작을 소 + 數 셈 수 + 點 점 점', ex: '12.6 ÷ 3 = 4.2 (소수점 위치 그대로)' },
@@ -3297,7 +3674,7 @@
 
   var UNITS_META = [
     { id: 'x1', num: 1, kicker: '1단원', title: '분수의 나눗셈', desc: '(분수)÷(자연수), 대분수 나눗셈까지 — × 1/n 원리를 막대 그림으로 하나하나!', mech: '🍕 막대 나눗셈 · × 1/n 원리', playable: true },
-    { id: 'x2', num: 2, kicker: '2단원', title: '각기둥과 각뿔', desc: '밑면·옆면·모서리·꼭짓점부터 n각기둥·n각뿔 규칙, 전개도 판별까지!', mech: '🧊 입체도형 세기 · 📐 전개도 판별', playable: true },
+    { id: 'x2', num: 2, kicker: '2단원', title: '각기둥과 각뿔', desc: '밑면·옆면·모서리·꼭짓점부터 각기둥·각뿔의 규칙(□), 전개도 판별까지!', mech: '🧊 입체도형 세기 · 📐 전개도 판별', playable: true },
     { id: 'x3', num: 3, kicker: '3단원', title: '소수의 나눗셈', desc: '(소수)÷(자연수), 0을 붙여 계속 나누기, 몫의 반올림까지!', mech: '🔢 자리값 표 · 🎯 반올림', playable: true },
     { id: 'x4', num: 4, kicker: '4단원', title: '비와 비율', desc: '비·비율·백분율과 야구 타율(3할) 연결 — 다음 업데이트에서 열려요!', mech: '⚾ 직구·변화구 비율 · 100구 백분율', playable: false },
     { id: 'x5', num: 5, kicker: '5단원', title: '여러 가지 그래프', desc: '띠그래프와 원그래프 — 다음 업데이트에서 열려요!', mech: '📊 띠그래프 · 원그래프', playable: false },
@@ -3315,6 +3692,7 @@
       { id: 'x1-c1', render: cardX1c1 },
       { id: 'x1-c2', render: cardX1c2 },
       { id: 'x1-c3', render: cardX1c3 },
+      { id: 'x1-c4x', render: cardX1c4x },
       { id: 'x1-c4', render: cardX1c4 },
       { id: 'x1-c5', render: cardX1c5 }
     ],

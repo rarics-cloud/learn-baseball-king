@@ -3663,7 +3663,8 @@
       ];
       var stepBar = '<div class="s52-tabs s52-tabs-sm s52-s2b-steps">' +
         stepDefs.map(function (sd, i) { return '<button type="button" class="s52-tab s52-tab-k' + (step === i ? ' on' : '') + '" data-s2b-step="' + i + '">' + sd.t + '</button>'; }).join('') +
-        (step < 2 ? '<button type="button" class="s52-tab s52-tab-k s52-s2b-next" data-s2b-next="1">다음 단계 ▶</button>' : '') +
+        '<button type="button" class="s52-tab s52-tab-k s52-s2b-prev" data-s2b-prev="1"' + (step === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+        '<button type="button" class="s52-tab s52-tab-k s52-s2b-next" data-s2b-next="1"' + (step >= 2 ? ' disabled' : '') + '>다음 단계 ▶</button>' +
         '</div>';
       var legRows =
         '<div class="s52-gs-row"><span class="dot blue"></span>가로 ' + fracHTML(a, b, 'sm') + ' → ' + b + '칸 중 ' + a + '칸</div>' +
@@ -3706,6 +3707,7 @@
         '</div>';
       root.querySelectorAll('[data-s2b-p]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.idx = Number(b2.getAttribute('data-s2b-p')); S52.sandbox.s2b.step = 0; S52.sandbox.s2b.cancel = false; try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s2b-step]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.step = Number(b2.getAttribute('data-s2b-step')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      var pv = root.querySelector('[data-s2b-prev]'); if (pv) pv.addEventListener('click', function () { if (S52.sandbox.s2b.step > 0) { S52.sandbox.s2b.step--; try { SFX.swoosh(); } catch (e) {} paint(); } });
       var nx = root.querySelector('[data-s2b-next]'); if (nx) nx.addEventListener('click', function () { if (S52.sandbox.s2b.step < 2) { S52.sandbox.s2b.step++; try { SFX.correct(); } catch (e) {} paint(); } });
       root.querySelectorAll('[data-s2b-cancel]').forEach(function (b2) { b2.addEventListener('click', function () { S52.sandbox.s2b.cancel = !S52.sandbox.s2b.cancel; try { SFX.swoosh(); } catch (e) {} paint(); }); });
       root.querySelectorAll('[data-s2b-why]').forEach(function (b2) { b2.addEventListener('click', function () { try { SFX.swoosh(); } catch (e) {} var nx2 = document.getElementById('concept-next'); if (nx2 && !nx2.hidden) nx2.click(); }); });
@@ -4980,6 +4982,7 @@
     '.s52-bubble{font-size:13.5px;font-weight:900;color:#1d4ed8;background:#eff6ff;border:2px solid #93c5fd;border-radius:999px;padding:3px 12px;text-align:center;}',
     '.s52-c2c-note{font-size:14px;font-weight:900;color:#1e293b;text-align:center;line-height:1.45;}',
     '.s52-stepbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}',
+    '.s52-tab[disabled],.s52-toggle[disabled]{opacity:.38;cursor:default;pointer-events:none;}',
     '.s52-take{font-size:13.5px;font-weight:800;color:#166534;background:#dcfce7;border:2px solid #86efac;border-radius:12px;padding:5px 12px;line-height:1.45;text-align:center;margin-top:6px;}',
     '.s52-warn{font-size:13.5px;font-weight:800;color:#9a3412;background:#ffedd5;border:2px solid #fdba74;border-radius:12px;padding:5px 12px;line-height:1.45;text-align:center;margin-top:5px;}',
     '.s52-c2c-link{min-height:34px !important;margin-left:6px;font-size:12.5px !important;}',
