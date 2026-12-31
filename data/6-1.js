@@ -219,8 +219,10 @@
     }
     if (hl === 'vertex') {
       for (i = 0; i < n; i++) {
-        s += '<circle cx="' + X(low[i]).toFixed(1) + '" cy="' + Y(low[i]).toFixed(1) + '" r="5" fill="#fde047" stroke="#b45309" stroke-width="2"/>';
-        s += '<circle cx="' + X(top[i]).toFixed(1) + '" cy="' + Y(top[i]).toFixed(1) + '" r="5" fill="#fde047" stroke="#b45309" stroke-width="2"/>';
+        s += '<circle cx="' + X(top[i]).toFixed(1) + '" cy="' + Y(top[i]).toFixed(1) + '" r="6.2" fill="#fb923c" stroke="#b91c1c" stroke-width="2.4" data-vtx="top"/>';
+      }
+      for (i = 0; i < n; i++) {
+        s += '<circle cx="' + X(low[i]).toFixed(1) + '" cy="' + Y(low[i]).toFixed(1) + '" r="6.2" fill="#fb923c" stroke="#b91c1c" stroke-width="2.4" data-vtx="bot"/>';
       }
     }
     /* 라벨 — 모두 도형 바깥 */
@@ -275,8 +277,8 @@
       if (!(low[i].back && low[j].back)) s += '<line x1="' + X(low[i]).toFixed(1) + '" y1="' + Y(low[i]).toFixed(1) + '" x2="' + X(low[j]).toFixed(1) + '" y2="' + Y(low[j]).toFixed(1) + '" stroke="' + eCol + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
     }
     if (hl === 'vertex') {
-      s += '<circle cx="' + X(apex).toFixed(1) + '" cy="' + Y(apex).toFixed(1) + '" r="5" fill="#fde047" stroke="#b45309" stroke-width="2"/>';
-      for (i = 0; i < n; i++) s += '<circle cx="' + X(low[i]).toFixed(1) + '" cy="' + Y(low[i]).toFixed(1) + '" r="5" fill="#fde047" stroke="#b45309" stroke-width="2"/>';
+      s += '<circle cx="' + X(apex).toFixed(1) + '" cy="' + Y(apex).toFixed(1) + '" r="6.2" fill="#fb923c" stroke="#b91c1c" stroke-width="2.4" data-vtx="apex"/>';
+      for (i = 0; i < n; i++) s += '<circle cx="' + X(low[i]).toFixed(1) + '" cy="' + Y(low[i]).toFixed(1) + '" r="6.2" fill="#fb923c" stroke="#b91c1c" stroke-width="2.4" data-vtx="bot"/>';
     }
     if (L.top) s += '<text x="' + ox.toFixed(1) + '" y="' + (minY + oy - 8).toFixed(1) + '" font-size="' + fs + '" font-weight="900" fill="#075985" text-anchor="middle">' + esc(L.top) + '</text>';
     if (L.bottom) s += '<text x="' + ox.toFixed(1) + '" y="' + (maxY + oy + 8 + fs).toFixed(1) + '" font-size="' + fs + '" font-weight="900" fill="#9a3412" text-anchor="middle">' + esc(L.bottom) + '</text>';
@@ -304,11 +306,28 @@
     var VW = Math.round(maxX - minX + pad * 2), VH = Math.round(maxY - minY + pad * 2);
     var ox = pad - minX, oy = pad - minY;
     function ps(arr) { return arr.map(function (p) { return (ox + p[0]).toFixed(1) + ',' + (oy + p[1]).toFixed(1); }).join(' '); }
+    /* v5.9.2 — 전개도 하이라이트(3D 겨냥도와 동기화): hl = 'base' | 'side' | 'edge' | 'vertex' | '' */
+    var hl = opt.hl || '';
+    var sideHl = hl === 'side', baseHl = hl === 'base', edgeHl = hl === 'edge', vertHl = hl === 'vertex';
     var s = '';
-    for (var i = 0; i < n; i++) s += '<rect x="' + (i * w + ox).toFixed(1) + '" y="' + (oy).toFixed(1) + '" width="' + w + '" height="' + h + '" fill="' + (i % 2 ? '#cfe8fb' : '#e0f2fe') + '" stroke="#1e3a8a" stroke-width="2.2"/>';
-    s += '<polygon points="' + ps(topP) + '" fill="#fdba74" stroke="#c2410c" stroke-width="2.2"/>';
-    s += '<polygon points="' + ps(botP) + '" fill="#fdba74" stroke="#c2410c" stroke-width="2.2"/>';
-    return svgShapeWrap(s, VW, VH, '각기둥의 전개도');
+    for (var i = 0; i < n; i++) {
+      var sf = sideHl ? (i % 2 ? '#fdba74' : '#fb923c') : (baseHl ? '#eaf4fd' : (i % 2 ? '#cfe8fb' : '#e0f2fe'));
+      var ss = (sideHl || edgeHl) ? '#c2410c' : '#1e3a8a';
+      var sw = edgeHl ? 3.8 : (sideHl ? 3 : 2.2);
+      s += '<rect x="' + (i * w + ox).toFixed(1) + '" y="' + (oy).toFixed(1) + '" width="' + w + '" height="' + h + '" fill="' + sf + '" stroke="' + (sideHl ? '#9a3412' : ss) + '" stroke-width="' + sw + '" stroke-linejoin="round" data-side="' + i + '"' + (sideHl ? ' fill-opacity="0.9"' : '') + '/>';
+    }
+    var bf = baseHl ? '#fb923c' : (sideHl ? '#ffedd5' : '#fdba74');
+    var bs = edgeHl ? '#c2410c' : (sideHl ? '#fdba74' : '#c2410c');
+    var bsw = edgeHl ? 3.8 : (baseHl ? 3.4 : (sideHl ? 1.8 : 2.2));
+    s += '<polygon points="' + ps(topP) + '" fill="' + bf + '" stroke="' + bs + '" stroke-width="' + bsw + '" stroke-linejoin="round" data-cap="top"/>';
+    s += '<polygon points="' + ps(botP) + '" fill="' + bf + '" stroke="' + bs + '" stroke-width="' + bsw + '" stroke-linejoin="round" data-cap="bot"/>';
+    if (vertHl) {
+      topP.concat(botP).forEach(function (p) {
+        s += '<circle cx="' + (ox + p[0]).toFixed(1) + '" cy="' + (oy + p[1]).toFixed(1) + '" r="6.2" fill="#fb923c" stroke="#b91c1c" stroke-width="2.4" data-vtx="net"/>';
+      });
+    }
+    var aria = '각기둥의 전개도' + (baseHl ? ' — 밑면 2개 강조' : sideHl ? ' — 옆면 ' + n + '개 강조' : edgeHl ? ' — 모서리 강조' : vertHl ? ' — 꼭짓점 ' + (2 * n) + '개 강조' : '');
+    return svgShapeWrap(s, VW, VH, aria);
   }
   function netPyramidSVG(n, opt) {
     opt = opt || {};
@@ -1973,6 +1992,1600 @@
   ];
 
   /* ============================================================
+     UNIT 4 — 비와 비율 (v5.9.2)
+     루키(easy) · 프로(hard) · 레전드(deep) · 📝 문장제(story)
+     ============================================================ */
+
+  /* ---------- 4단원 공통 도우미 ---------- */
+  function x4Opt(txt, why, tip) { return { h: String(txt), txt: String(txt), why: why || '', tip: tip || '' }; }
+  function x4Pick3(correctTxt, cands) {
+    var out = [], seen = {}; seen[String(correctTxt)] = 1;
+    for (var i = 0; i < cands.length && out.length < 3; i++) {
+      var c = cands[i]; if (!c) continue; var t = String(c.txt); if (seen[t]) continue; seen[t] = 1; out.push(c);
+    }
+    return out;
+  }
+  function x4Pct(p) { return (Math.round(p * 100) / 100) + '%'; }
+  function x4Dec3(h, t) {
+    /* 소수 셋째 자리까지 (정수 연산 → 오차 없음) */
+    var q = Math.round(h * 1000 / t); var s = String(q); while (s.length < 4) s = '0' + s;
+    return s.slice(0, s.length - 3) + '.' + s.slice(s.length - 3);
+  }
+  function x4BarVis(n, total, col, cap) {
+    var x0 = 10, w = 300;
+    var segW = Math.max(2, w * n / total);
+    return '<svg class="r4-svg s52-svg" viewBox="0 0 320 62" role="img" aria-label="전체 ' + total + ' 중 ' + n + '">' +
+      '<rect x="' + x0 + '" y="12" width="' + w + '" height="30" rx="8" fill="#fff" stroke="#475569" stroke-width="2.5"/>' +
+      '<rect x="' + x0 + '" y="12" width="' + segW.toFixed(1) + '" height="30" rx="8" fill="' + (col || '#60a5fa') + '"/>' +
+      '<text x="' + (x0 + w) + '" y="57" text-anchor="end" font-size="12" font-weight="800" fill="#64748b">전체 ' + total + ' · 색칠 ' + n + '</text></svg>';
+  }
+
+  /* ---------- 4-루키 ① : 두 양의 비를 : 로 나타내기 ---------- */
+  function x4_ratioForm() {
+    var PR = [['사과', '배', 3, 4], ['빨간 풍선', '파란 풍선', 2, 5], ['야구공', '배트', 4, 7], ['직구', '변화구', 5, 6], ['남학생', '여학생', 3, 8], ['안타', '아웃', 7, 4]];
+    var pr = pick(PR), a = pr[0], b = pr[1], na = pr[2], nb = pr[3];
+    var ansT = na + ' : ' + nb;
+    var q = '<b>' + a + ' ' + na + '개</b>와 <b>' + b + ' ' + nb + '개</b>가 있어요. ' + a + '와 ' + b + '의 비를 기호 <b>:</b>로 나타내면? <span class="s61-optcut">(' + a + ' : ' + b + ' 순서로)</span>';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(nb + ' : ' + na, a + '와 ' + b + '의 차례가 바뀌었어요.', a + '가 앞, ' + b + '가 뒤! ' + na + ' : ' + nb + '예요.'),
+      x4Opt(na + ' : ' + (na + nb), '뒤에 ' + b + '의 개수 대신 두 수를 더한 수를 썼어요.', b + '의 개수 ' + nb + '를 그대로 뒤에 써요.'),
+      x4Opt(nb + ' : ' + (na + nb), '차례도 바뀌고 뒤 수도 더한 수를 썼어요.', na + ' : ' + nb + '처럼 ‘' + a + ' : ' + b + '’ 차례로!'),
+      x4Opt(na + ' × ' + nb, '비는 곱셈이 아니라 ‘:’ 기호로 나타내요.', na + ' : ' + nb)
+    ]);
+    var sol = solStep('① 차례 정하기', '먼저 ' + a + ' ' + na + '개, 그다음 ' + b + ' ' + nb + '개');
+    sol += solStep('② 기호 : 로 나타내기', na + ' : ' + nb);
+    sol += '<div class="sol-why">💡 비는 두 수의 차례를 정해 ‘:’로 나타내요.</div><div class="sol-trap">🚨 ' + a + '가 앞, ' + b + '가 뒤예요. 차례를 바꾸면 다른 비가 돼요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    var vis = '<svg class="r4-svg s52-svg" viewBox="0 0 300 66" role="img" aria-label="비 나타내기"><text x="20" y="30" font-size="18" font-weight="900" fill="#1d4ed8">' + a + ' ' + na + '개</text><text x="140" y="36" font-size="28" font-weight="900" fill="#c2410c">:</text><text x="176" y="30" font-size="18" font-weight="900" fill="#7c3aed">' + b + ' ' + nb + '개</text></svg>';
+    return mkQ(4, q, correct, wrongs, sol, vis, { kind: 'x4_ratioForm', na: na, nb: nb, a: a, b: b });
+  }
+
+  /* ---------- 4-루키 ② : 비 읽기 ---------- */
+  function x4_readRatio() {
+    var pairs = [[7, 5], [3, 8], [6, 2], [9, 4], [5, 11], [10, 7], [8, 3], [4, 9]];
+    var p = pick(pairs), a = p[0], b = p[1];
+    var ansT = a + ' 대 ' + b;
+    var q = '<b>' + a + ' : ' + b + '</b>를 바르게 읽은 것은?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(b + ' 대 ' + a, '앞의 수와 뒤의 수를 바꿔 읽었어요.', '‘:’는 ‘대’라고 읽고, 앞의 수부터 읽어요: ' + a + ' 대 ' + b),
+      x4Opt(a + ' 빼기 ' + b, '‘:’를 빼기로 읽으면 안 돼요.', '‘:’는 ‘대’라고 읽어요!'),
+      x4Opt(a + ' 곱하기 ' + b, '‘:’를 곱하기로 읽으면 안 돼요.', '‘:’는 ‘대’라고 읽어요!'),
+      x4Opt(a + ' 나누기 ' + b, '‘:’는 나눗셈 기호 ÷와 달라요.', '비는 ‘' + a + ' 대 ' + b + '’라고 읽어요.')
+    ]);
+    var sol = solStep('① 앞의 수 읽기', a + '부터 읽어요.');
+    sol += solStep('② ‘:’ 읽기', '‘:’는 ‘대’라고 읽어요.');
+    sol += solStep('③ 이어 읽기', a + ' 대 ' + b);
+    sol += '<div class="sol-why">💡 a : b는 ‘a 대 b’라고 읽어요.</div><div class="sol-trap">🚨 ‘:’를 ÷나 ×로 읽지 않아요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_readRatio', a: a, b: b });
+  }
+
+  /* ---------- 4-루키 ③ : 비를 비율(분수)로 ---------- */
+  function x4_ratioToRateFrac() {
+    var FR = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [1, 5], [3, 7], [2, 7], [5, 8], [3, 8], [5, 6], [1, 6]];
+    var f = pick(FR), a = f[0], b = f[1];
+    var ans = fOpt(a, b);
+    var q = '비 <b>' + a + ' : ' + b + '</b>의 비율을 분수로 나타내면?';
+    var wrongs = [
+      fW(b, a, '기준량과 비교하는 양의 자리를 바꿨어요.', '비율 = (비교하는 양) ÷ (기준량) = ' + a + ' ÷ ' + b + ' = ' + a + '/' + b),
+      fW(a, a + b, '두 수를 더한 수를 분모로 썼어요.', '분모는 ‘:’ 뒤의 기준량 ' + b + '예요.'),
+      fW(a + b, b, '두 수를 더한 수를 분자로 썼어요.', '분자는 ‘:’ 앞의 비교하는 양 ' + a + '예요.'),
+      fW(a + 1, b, '분자를 하나 더 크게 썼어요.', a + ' ÷ ' + b + ' = ' + a + '/' + b)
+    ];
+    var sol = solStep('① 기준량 찾기', '‘:’의 뒤에 있는 ' + b + '가 기준량이에요.');
+    sol += solStep('② 비율 구하기', '(비교하는 양) ÷ (기준량) = ' + a + ' ÷ ' + b + ' = ' + fracHTML(a, b));
+    sol += '<div class="sol-why">💡 비율 = (비교하는 양) ÷ (기준량)! 비 ' + a + ' : ' + b + '에서 ‘:’ 뒤의 ' + b + '로 나눠요.</div><div class="sol-trap">🚨 ' + b + ' ÷ ' + a + '처럼 거꾸로 나누면 안 돼요!</div><div class="sol-final">정답: ' + ans.h + '</div>';
+    return mkQ(4, q, ans, wrongs, sol, '', { kind: 'x4_ratioToRateFrac', a: a, b: b });
+  }
+
+  /* ---------- 4-루키 ④ : 소수 비율 → 백분율 ---------- */
+  function x4_rateToPercentInt() {
+    var L = [['0.6', 60], ['0.25', 25], ['0.75', 75], ['0.4', 40], ['0.3', 30], ['0.8', 80], ['0.15', 15], ['0.05', 5], ['0.12', 12], ['0.35', 35], ['0.9', 90], ['0.02', 2], ['0.5', 50], ['0.07', 7]];
+    var it = pick(L), dTxt = it[0], pct = it[1];
+    var ansT = pct + '%';
+    var q = '비율 <b>' + dTxt + '</b>을 백분율로 나타내면?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt((pct / 10) + '%', '100을 곱할 때 자리를 하나 덜 옮겼어요.', '0.' + dTxt.split('.')[1] + ' → ' + dTxt + ' × 100 = ' + pct + '%'),
+      x4Opt(dTxt + '%', '0.1을 곱한 것과 같아요. 백분율은 비율에 100을 곱해요.', dTxt + ' × 100 = ' + pct + ' (%)'),
+      x4Opt((pct * 10) + '%', '100을 곱할 때 자리를 하나 더 옮겼어요.', dTxt + ' × 100 = ' + pct + ' (%)'),
+      x4Opt(Math.round(pct / 2 * 10) / 10 + '%', '비율을 반으로 줄여 버렸어요.', dTxt + ' × 100 = ' + pct + ' (%)')
+    ]);
+    var sol = solStep('① 백분율 구하기', '비율에 100을 곱하고 %를 붙여요.');
+    sol += solStep('② 계산', dTxt + ' × 100 = ' + pct + ' → ' + pct + '%');
+    sol += '<div class="sol-why">💡 비율 1은 100%, 0.01은 1%! 비율을 %로 바꾸려면 100을 곱해요.</div><div class="sol-trap">🚨 100을 곱할 때 소수점을 오른쪽으로 두 칸 옮겨요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    var vis = x4BarVis(pct, 100, '#fb923c', pct + '%');
+    return mkQ(4, q, correct, wrongs, sol, vis, { kind: 'x4_rateToPercentInt', dTxt: dTxt, pct: pct });
+  }
+
+  /* ---------- 4-루키 ⑤ : 분수 비율 → 백분율 ---------- */
+  function x4_fracToPercent() {
+    var L = [[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 5, 20], [2, 5, 40], [3, 5, 60], [4, 5, 80], [1, 10, 10], [3, 10, 30], [7, 10, 70], [9, 10, 90], [1, 20, 5], [1, 25, 4], [3, 25, 12], [7, 20, 35], [3, 20, 15]];
+    var it = pick(L), a = it[0], b = it[1], pct = it[2];
+    var ansT = pct + '%';
+    var q = '비율 ' + fracHTML(a, b) + '을 백분율로 나타내면?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt((pct / 10) + '%', '100을 곱할 때 자리를 하나 덜 옮겼어요.', fracHTML(a, b) + ' = ' + (a / b) + ' → × 100 = ' + pct + '%'),
+      x4Opt((pct * 10) + '%', '100을 곱할 때 자리를 하나 더 옮겼어요.', fracHTML(a, b) + ' → ' + a + ' ÷ ' + b + ' × 100 = ' + pct + '%'),
+      x4Opt(a + '%', '분자만 그대로 %로 썼어요.', '(비교하는 양) ÷ (기준량) × 100 = ' + a + ' ÷ ' + b + ' × 100 = ' + pct + '%'),
+      x4Opt((100 - pct) + '%', '100에서 뺀 수를 썼어요.', fracHTML(a, b) + ' → ' + a + ' ÷ ' + b + ' = ' + (a / b) + ' → × 100 = ' + pct + '%')
+    ]);
+    var sol = solStep('① 분수 → 소수', a + ' ÷ ' + b + ' = ' + (a / b));
+    sol += solStep('② 소수 → 백분율', (a / b) + ' × 100 = ' + pct + ' → ' + pct + '%');
+    sol += '<div class="sol-why">💡 분수 비율을 %로 바꾸려면 (분자 ÷ 분모) × 100을 해요.</div><div class="sol-trap">🚨 분모 ' + b + '을 %로 쓰면 안 돼요! 100을 곱해야 해요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_fracToPercent', a: a, b: b, pct: pct });
+  }
+
+  /* ---------- 4-루키 ⑥ : 비를 가장 간단한 자연수의 비로 ---------- */
+  function x4_simplifyRatio() {
+    var BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [3, 7], [4, 7], [5, 6], [2, 7], [5, 8], [3, 8]];
+    var bs = pick(BASE), k = pick([2, 3, 4, 5, 6, 7, 8, 9]);
+    var a = bs[0] * k, b = bs[1] * k, sa = bs[0], sb = bs[1];
+    var ansT = sa + ' : ' + sb;
+    var q = '<b>' + a + ' : ' + b + '</b>를 가장 간단한 자연수의 비로 나타내면?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(sa + ' : ' + b, '앞의 수만 ' + k + josa(k, '으로/로') + ' 나눴어요.', '두 수를 모두 ' + k + josa(k, '으로/로') + ' 나눠야 해요: ' + a + '÷' + k + '=' + sa + ', ' + b + '÷' + k + '=' + sb),
+      x4Opt(sb + ' : ' + sa, '차례를 바꿨어요.', '나누기만 하고 차례는 그대로! ' + sa + ' : ' + sb),
+      x4Opt(a + ' : ' + b, '아직 ' + k + josa(k, '으로/로') + ' 나눌 수 있어요.', '두 수의 공약수 ' + k + josa(k, '으로/로') + ' 나눠요.'),
+      x4Opt((sa + 1) + ' : ' + sb, '앞의 수를 하나 더 크게 썼어요.', a + ' ÷ ' + k + ' = ' + sa + '예요.')
+    ]);
+    var sol = solStep('① 공약수 찾기', a + '와 ' + b + '의 공약수 ' + k);
+    sol += solStep('② 두 수를 모두 나누기', a + ' ÷ ' + k + ' = ' + sa + ', ' + b + ' ÷ ' + k + ' = ' + sb);
+    sol += solStep('③ 가장 간단한 비', sa + ' : ' + sb + ' (더 이상 같은 수로 나눌 수 없어요!)');
+    sol += '<div class="sol-why">💡 가장 간단한 자연수의 비 = 앞·뒤 두 수를 최대공약수로 나눈 비!</div><div class="sol-trap">🚨 한쪽 수만 나누면 비율이 달라져요. 두 수를 꼭 같이 나눠요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_simplifyRatio', a: a, b: b, sa: sa, sb: sb, k: k });
+  }
+
+  /* ---------- 4-루키 ⑦ : 백분율의 뜻 ---------- */
+  function x4_percentMeaning() {
+    var P = pick([10, 20, 25, 30, 40, 50, 60, 75, 80]);
+    var ansT = '전체를 100으로 보았을 때 그중 ' + P + '만큼의 비율';
+    var q = '<b>' + P + '%</b>의 뜻으로 가장 알맞은 것은?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt('전체 ' + P + '개 가운데 1개만큼의 비율', '‘' + P + '개 중 1개’가 아니라 ‘100 중 ' + P + '’예요.', '% 기호는 언제나 전체를 100으로 놓고 비교해요.'),
+      x4Opt('전체를 ' + P + '으로 보았을 때 100만큼의 비율', '전체와 그 안의 수가 바뀌었어요.', '100% = 전체! ' + P + '% = 전체를 100으로 봤을 때 ' + P + '만큼'),
+      x4Opt(P + '을 1로 보고 비교한 비율', '%는 ‘1’이 아니라 ‘100’을 기준으로 해요.', '백분율은 전체를 100으로 놓은 비율이에요.'),
+      x4Opt('전체를 1000으로 보았을 때 그중 ' + P + '만큼의 비율', '1000이 아니라 100이 기준이에요.', '백(百)분율 — ‘100’이 기준!')
+    ]);
+    var sol = solStep('① 백분율의 뜻', '전체를 100으로 보았을 때의 비율!');
+    sol += solStep('② ' + P + '% 읽기', '전체(100) 중 ' + P + '만큼 → ' + P + '%');
+    sol += '<div class="sol-why">💡 %는 ‘100분의 몇’을 뜻해요. ' + P + '% = ' + fracHTML(P, 100) + ' = ' + (P / 100) + '</div><div class="sol-trap">🚨 ' + P + '%를 ‘' + P + '개 중 1개’로 헷갈리지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(P, 100, '#fb923c', P + '%'), { kind: 'x4_percentMeaning', P: P });
+  }
+
+  /* ---------- 4-루키 ⑧ : 몇 칸 중 몇 칸 → 백분율 ---------- */
+  function x4_rateFracOfTotal() {
+    var L = [[10, 3], [10, 7], [20, 5], [20, 15], [25, 10], [25, 20], [50, 15], [50, 30], [50, 45], [100, 42], [100, 65], [100, 8], [40, 10], [40, 30], [80, 20]];
+    var it = pick(L), total = it[0], n = it[1], pct = n * 100 / total;
+    var ansT = pct + '%';
+    var q = '전체 <b>' + total + '칸</b> 중 <b>' + n + '칸</b>을 색칠했어요. 색칠한 부분은 전체의 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(n + '%', '색칠한 칸 수를 그대로 %로 썼어요.', '비율 = ' + n + ' ÷ ' + total + ' → 100을 곱해요.'),
+      x4Opt((100 - pct) + '%', '색칠하지 않은 부분의 비율을 구했어요.', '색칠한 부분: ' + n + ' ÷ ' + total + ' × 100 = ' + pct + '%'),
+      x4Opt((pct * 10) + '%', '100을 곱할 때 자리를 하나 더 옮겼어요.', n + ' ÷ ' + total + ' = ' + (n / total) + ' → ' + pct + '%'),
+      x4Opt((pct / 10) + '%', '100을 곱할 때 자리를 하나 덜 옮겼어요.', n + ' ÷ ' + total + ' = ' + (n / total) + ' → ' + pct + '%')
+    ]);
+    var sol = solStep('① 비율 구하기', '색칠한 칸 ÷ 전체 칸 = ' + n + ' ÷ ' + total + ' = ' + (n / total));
+    sol += solStep('② 백분율로', (n / total) + ' × 100 = ' + pct + ' → ' + pct + '%');
+    sol += '<div class="sol-why">💡 백분율 = (비교하는 양) ÷ (기준량) × 100!</div><div class="sol-trap">🚨 칸 수 ' + n + '을 그대로 %로 쓰면 안 돼요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(n, total, '#60a5fa', n + '칸'), { kind: 'x4_rateFracOfTotal', total: total, n: n, pct: pct });
+  }
+
+  /* ---------- 4-프로 ① : 전체의 몇 % 구하기 ---------- */
+  function x4_percentOfNum() {
+    var A = pick([10000, 20000, 30000, 40000, 50000, 15000, 25000, 60000, 80000]);
+    var P = pick([5, 10, 15, 20, 25, 30, 40, 50]);
+    var ans = A * P / 100;
+    var ansT = comma(ans) + '원';
+    var q = '<b>' + comma(A) + '원</b>의 <b>' + P + '%</b>는 얼마일까요?';
+    var correct = nOpt(ans, '원');
+    var wrongs = [
+      nW(A * (100 - P) / 100, '원', '100−' + P + '를 곱해서 ‘' + P + '%’가 아니라 남는 양을 구했어요.', comma(A) + ' × ' + P + ' ÷ 100 = ' + comma(ans) + '원'),
+      nW(Math.round(A * P / 1000), '원', '100으로 나눌 때 자리를 하나 더 옮겼어요.', comma(A) + ' × ' + P + '/100 = ' + comma(ans) + '원'),
+      nW(Math.round(A * P / 10), '원', '100으로 나눠야 하는데 10으로만 나눴어요.', '100으로 나눠야 해요: ' + comma(A) + ' × ' + P + ' ÷ 100'),
+      nW(A - P, '원', '퍼센트를 금액에서 그대로 빼 버렸어요.', comma(A) + ' × ' + P + '/100 = ' + comma(ans) + '원')
+    ];
+    var sol = solStep('① %를 분수로', P + '% = ' + fracHTML(P, 100));
+    sol += solStep('② 곱하기', comma(A) + ' × ' + fracHTML(P, 100) + ' = ' + comma(ans) + '원');
+    sol += '<div class="sol-why">💡 (기준량)의 몇 % = (기준량) × (백분율) = ' + comma(A) + ' × ' + P + '/100</div><div class="sol-trap">🚨 ‘%’는 100으로 나누라는 뜻이에요. ' + P + '를 그대로 빼지 않아요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    var vis = x4BarVis(P, 100, '#34d399', P + '%');
+    return mkQ(4, q, correct, wrongs, sol, vis, { kind: 'x4_percentOfNum', A: A, P: P, ans: ans });
+  }
+
+  /* ---------- 4-프로 ② : 할인한 가격 ---------- */
+  function x4_salePrice() {
+    var A = pick([10000, 12000, 15000, 20000, 25000, 30000, 40000, 50000]);
+    var P = pick([10, 20, 25, 30, 40, 50, 15]);
+    var sale = A * (100 - P) / 100, disc = A * P / 100;
+    var ansT = comma(sale) + '원';
+    var q = '정가가 <b>' + comma(A) + '원</b>인 물건을 <b>' + P + '% 할인</b>해서 팔아요. 낼 돈은 얼마일까요?';
+    var correct = nOpt(sale, '원');
+    var wrongs = [
+      nW(disc, '원', '할인 금액만 구했어요. 낼 돈이 아니에요.', '낼 돈 = 정가 − 할인 금액 = ' + comma(A) + ' − ' + comma(disc) + ' = ' + comma(sale) + '원 (정가의 ' + (100 - P) + '%)'),
+      nW(A * (100 + P) / 100, '원', '할인인데 %를 더해서 값을 올렸어요.', '할인은 정가의 (100−' + P + ')%, 즉 ' + (100 - P) + '%만 내요.'),
+      nW(A - P, '원', '정가에서 ' + P + '를 그대로 뺐어요. ' + P + '는 %지 원이 아니에요.', '할인 금액 = ' + comma(A) + ' × ' + P + '/100 = ' + comma(disc) + '원'),
+      nW(sale + P, '원', '할인금액 계산에 % 숫자를 그대로 더했어요.', '낼 돈 = ' + comma(A) + ' × ' + (100 - P) + '/100 = ' + comma(sale) + '원')
+    ];
+    var sol = solStep('① 할인 금액', comma(A) + ' × ' + P + '/100 = ' + comma(disc) + '원');
+    sol += solStep('② 낼 돈', '정가 − 할인 금액 = ' + comma(A) + ' − ' + comma(disc) + ' = ' + comma(sale) + '원');
+    sol += solStep('③ 다른 방법', P + '% 할인 = ' + (100 - P) + '%만 내요 → ' + comma(A) + ' × ' + (100 - P) + '/100 = ' + comma(sale) + '원');
+    sol += '<div class="sol-why">💡 ' + P + '% 할인하면 정가의 <b>' + (100 - P) + '%</b>만 내면 돼요!</div><div class="sol-trap">🚨 할인 금액(' + comma(disc) + '원)과 낼 돈(' + comma(sale) + '원)을 바꿔 쓰지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(100 - P, 100, '#34d399', (100 - P) + '% 지불'), { kind: 'x4_salePrice', A: A, P: P, sale: sale, disc: disc });
+  }
+
+  /* ---------- 4-프로 ③ : 전체의 몇 %인지 구하기 ---------- */
+  function x4_findPercent() {
+    var CASES = [[20, 5], [20, 8], [25, 10], [25, 5], [40, 12], [40, 10], [40, 30], [50, 15], [50, 20], [50, 35], [80, 20], [80, 60], [100, 45], [100, 8], [200, 50], [200, 130], [200, 30]];
+    var cs = pick(CASES), T = cs[0], n = cs[1], pct = n * 100 / T;
+    var WHO = pick(['안경을 쓴 학생', '야구를 좋아하는 학생', '버스를 타고 오는 학생', '독서를 좋아하는 학생', '수영을 배우는 학생']);
+    var ansT = pct + '%';
+    var q = '전체 <b>' + T + '명</b> 중 <b>' + n + '명</b>이 ' + WHO + '이에요. ' + WHO + '은(는) 전체의 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(n + '%', '학생 수를 그대로 %로 썼어요.', n + ' ÷ ' + T + ' × 100 = ' + pct + '%'),
+      x4Opt((100 - pct) + '%', '나머지 학생들의 비율을 구했어요.', '구하는 쪽: ' + n + ' ÷ ' + T + ' × 100 = ' + pct + '%'),
+      x4Opt((pct * 10) + '%', '100을 곱할 때 자리를 하나 더 옮겼어요.', n + ' ÷ ' + T + ' = ' + (n / T) + ' → × 100 = ' + pct + '%'),
+      x4Opt((T - n) + '%', '나머지 학생 수를 그대로 %로 썼어요.', n + ' ÷ ' + T + ' × 100 = ' + pct + '%'),
+      x4Opt((pct / 10) + '%', '100을 곱할 때 자리를 하나 덜 옮겼어요.', n + ' ÷ ' + T + ' × 100 = ' + pct + '%'),
+      x4Opt((pct + 10) + '%', '뺄셈을 잘못했어요.', n + ' ÷ ' + T + ' × 100 = ' + pct + '%')
+    ]);
+    var sol = solStep('① 비율 구하기', n + ' ÷ ' + T + ' = ' + (n / T));
+    sol += solStep('② 백분율로', (n / T) + ' × 100 = ' + pct + ' → ' + pct + '%');
+    sol += '<div class="sol-why">💡 (비교하는 학생 수) ÷ (전체 학생 수) × 100 = 백분율!</div><div class="sol-trap">🚨 기준량은 ‘전체 ' + T + '명’이에요. ' + n + '으로 나누면 안 돼요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(n, T, '#60a5fa', n + '명'), { kind: 'x4_findPercent', T: T, n: n, pct: pct });
+  }
+
+  /* ---------- 4-프로 ④ : 기준량(어떤 수) 구하기 ---------- */
+  function x4_findBase() {
+    var P = pick([5, 10, 20, 25, 40, 50]);
+    var base = pick([40, 60, 80, 100, 120, 160, 200, 300, 400, 500, 1000].filter(function (v) { return v * P % 100 === 0 && v * P / 100 >= 2; }));
+    var N = base * P / 100;
+    if (N === base || N < 2) { P = 25; base = 80; N = 20; }
+    var ansT = comma(base);
+    var q = '어떤 수의 <b>' + P + '%</b>가 <b>' + comma(N) + '</b>일 때, 어떤 수는 얼마일까요?';
+    var correct = nOpt(base);
+    var wrongs = [
+      nW(Math.round(N * P / 100), '', '100을 나눠야 하는데 ' + P + '를 또 곱했어요.', '어떤 수 = ' + comma(N) + ' ÷ ' + P + ' × 100 = ' + comma(base)),
+      nW(N + P, '', '%를 그대로 더했어요.', '어떤 수 × ' + P + '/100 = ' + comma(N) + ' → 어떤 수 = ' + comma(N) + ' × 100 ÷ ' + P),
+      nW(Math.round(N * 100 / (100 - P)), '', '100−' + P + '로 나눴어요.', '어떤 수 = ' + comma(N) + ' × 100 ÷ ' + P + ' = ' + comma(base)),
+      nW(N, '', '어떤 수가 아니라 그 %의 값을 그대로 썼어요.', '어떤 수는 ' + comma(N) + '보다 커야 해요: ' + comma(N) + ' ÷ ' + P + '/100'),
+      nW(Math.round(N * (100 + P) / 100), '', '100 대신 (100+' + P + ')를 곱했어요.', '어떤 수 = ' + comma(N) + ' × 100 ÷ ' + P + ' = ' + comma(base)),
+      nW(N * 2, '', '두 배로 잡았어요.', '어떤 수 = ' + comma(N) + ' × 100 ÷ ' + P + ' = ' + comma(base)),
+      nW(N + 100, '', '100을 더했어요.', '어떤 수 = ' + comma(N) + ' × 100 ÷ ' + P + ' = ' + comma(base))
+    ];
+    var sol = solStep('① 식 세우기', '어떤 수 × ' + P + '/100 = ' + comma(N));
+    sol += solStep('② 어떤 수 구하기', '어떤 수 = ' + comma(N) + ' ÷ ' + P + '/100 = ' + comma(N) + ' × 100 ÷ ' + P + ' = ' + comma(base));
+    sol += solStep('③ 확인', comma(base) + ' × ' + P + '/100 = ' + comma(N) + ' ✓');
+    sol += '<div class="sol-why">💡 (어떤 수)의 몇 %가 N일 때 → 어떤 수 = N ÷ (몇 %)!</div><div class="sol-trap">🚨 ' + comma(N) + '에 ' + P + '/100을 곱하면 더 작아져요. 나눠야 해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_findBase', base: base, P: P, N: N });
+  }
+
+  /* ---------- 4-프로 ⑤ : 두 비의 비율 비교 ---------- */
+  function x4_compareRatio() {
+    var PAIRS = [[[2, 3], [3, 5], 1], [[1, 2], [2, 5], 1], [[3, 4], [4, 5], 2], [[2, 5], [1, 3], 1], [[5, 6], [7, 8], 2], [[3, 5], [5, 8], 2], [[4, 7], [1, 2], 1], [[2, 3], [5, 7], 2], [[5, 8], [3, 5], 1], [[7, 10], [2, 3], 1], [[3, 8], [1, 3], 1], [[4, 9], [2, 5], 1]];
+    var pr = pick(PAIRS), A = pr[0], B = pr[1], which = pr[2];
+    var aT = A[0] + ' : ' + A[1], bT = B[0] + ' : ' + B[1];
+    var ansT = which === 1 ? aT : bT, otherT = which === 1 ? bT : aT;
+    var q = '두 비 <b>' + aT + '</b>와 <b>' + bT + '</b> 중 비율이 <b>더 큰</b> 비는?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(otherT, '비율을 계산해 보면 반대예요.', aT + ' = ' + (A[0] / A[1]).toFixed(3) + ', ' + bT + ' = ' + (B[0] / B[1]).toFixed(3) + ' → 더 큰 쪽은 ' + ansT),
+      x4Opt('두 비율이 같다', '두 비율은 서로 달라요.', aT + ' = ' + (A[0] / A[1]).toFixed(3) + ', ' + bT + ' = ' + (B[0] / B[1]).toFixed(3)),
+      x4Opt('구할 수 없다', '각 비를 비율(분수)로 바꾸면 비교할 수 있어요.', '비의 앞 수 ÷ 뒤 수로 비율을 구해 비교해요.')
+    ]);
+    var sol = solStep('① ' + aT + '의 비율', A[0] + ' ÷ ' + A[1] + ' = ' + (A[0] / A[1]).toFixed(3) + '…');
+    sol += solStep('② ' + bT + '의 비율', B[0] + ' ÷ ' + B[1] + ' = ' + (B[0] / B[1]).toFixed(3) + '…');
+    sol += solStep('③ 비교', '비율이 더 큰 비는 ' + ansT);
+    sol += '<div class="sol-why">💡 비는 비율(앞 수 ÷ 뒤 수)로 바꿔야 크기를 비교할 수 있어요!</div><div class="sol-trap">🚨 앞의 수가 더 크다고 비율이 큰 게 아니에요! 예: 5 : 6(0.833) < 7 : 8(0.875)</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_compareRatio', aT: aT, bT: bT, ansT: ansT });
+  }
+
+  /* ---------- 4-프로 ⑥ : 비율이 같은 비 찾기 ---------- */
+  function x4_equivRatio() {
+    var BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [3, 7], [4, 5], [2, 7]];
+    var bs = pick(BASE), a = bs[0], b = bs[1];
+    var k = pick([2, 3, 4, 5, 6]), m = pick([2, 3, 4, 5, 6, 7].filter(function (x) { return x !== k; }));
+    var A = a * k, B = b * k;
+    var ansT = (a * m) + ' : ' + (b * m);
+    var q = '<b>' + A + ' : ' + B + '</b>와 비율이 <b>같은</b> 비는?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt((b * m) + ' : ' + (a * m), '앞뒤를 바꿨어요. 비율이 ' + (b / a === 1 ? 1 : '다르게') + ' 돼요.', '같은 수를 곱한 ' + (a * m) + ' : ' + (b * m) + '여야 비율이 같아요.'),
+      x4Opt((A + 1) + ' : ' + (B + 1), '앞뒤에 1을 더하면 비율이 달라져요.', '비율이 같으려면 두 수에 같은 수를 곱해야 해요.'),
+      x4Opt((A + a) + ' : ' + (B + b + 1), '뒤의 수가 하나 더 커서 비율이 달라졌어요.', A + ' : ' + B + ' = ' + a + ' : ' + b + ' → 뒤 수를 ' + b + '씩 더한 ' + (A + a) + ' : ' + (B + b) + '가 답!'),
+      x4Opt((a * k + 1) + ' : ' + (b * k + 1), '앞뒤에 1을 더했어요.', '같은 수 ' + m + josa(m, '을/를') + ' 곱해요.')
+    ]);
+    var sol = solStep('① ' + A + ' : ' + B + ' 간단히 하기', A + ' ÷ ' + k + ' : ' + B + ' ÷ ' + k + ' = ' + a + ' : ' + b);
+    sol += solStep('② 같은 비율 찾기', a + ' : ' + b + '에 같은 수를 곱하면 비율이 그대로! → ' + a + '×' + m + ' : ' + b + '×' + m + ' = ' + ansT);
+    sol += '<div class="sol-why">💡 비의 앞뒤 두 수에 같은 수를 곱하거나 나누면 비율이 같아요!</div><div class="sol-trap">🚨 앞뒤에 같은 수를 더하면(＋1) 비율이 달라져요. 곱해야 같아요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_equivRatio', A: A, B: B, a: a, b: b, m: m });
+  }
+
+  /* ---------- 4-프로 ⑦ : 야구 타율 (안타 ÷ 타수) ---------- */
+  function x4_battingAvg() {
+    var L = [[10, 3], [20, 6], [40, 12], [50, 15], [100, 30], [100, 27], [40, 10], [20, 8], [50, 18], [100, 35], [25, 5], [20, 5], [100, 21], [40, 16], [50, 16], [100, 28], [100, 32], [25, 7], [50, 21], [20, 7]];
+    var it = pick(L), T = it[0], H = it[1], dec = x4Dec3(H, T);
+    var ansT = dec;
+    var q = '야구에서 타율은 <b>(안타 수) ÷ (타수)</b>예요. 어느 선수가 <b>' + T + '타수</b>에서 <b>' + H + '안타</b>를 쳤을 때, 타율을 소수 셋째 자리까지 바르게 나타내면?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(x4Dec3(T, H), '안타와 타수의 자리를 바꿔 나눴어요.', '타율 = 안타 ÷ 타수 = ' + H + ' ÷ ' + T + ' = ' + dec),
+      x4Opt(x4Dec3(T - H, T), '안타가 아닌 ‘아웃’의 비율을 구했어요.', '안타 ÷ 타수 = ' + H + ' ÷ ' + T + ' = ' + dec),
+      x4Opt(x4Dec3(H * 2, T), '안타 수를 두 배로 놓고 계산했어요.', H + ' ÷ ' + T + ' = ' + dec),
+      x4Opt(x4Dec3(H, T + H), '분모를 ‘타수 + 안타’로 썼어요.', '나누는 수는 타수 ' + T + '예요.')
+    ]);
+    var sol = solStep('① 타율의 뜻', '타율 = 안타 ÷ 타수');
+    sol += solStep('② 계산', H + ' ÷ ' + T + ' = ' + dec);
+    sol += '<div class="sol-why">💡 ' + dec + '은 ‘' + (dec * 10 === Math.round(dec * 10) ? String(Math.round(dec * 10) / 10).replace('.', '') : '') + '할’이라고도 읽어요. 0.300은 ‘3할’ = 30%!</div><div class="sol-trap">🚨 타수로 나눠야 해요. 안타 ÷ (타수+안타)가 아니에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(H, T, '#fb923c', H + '안타'), { kind: 'x4_battingAvg', T: T, H: H, dec: dec });
+  }
+
+  /* ---------- 4-프로 ⑧ : 분수 비율 → 소수 ---------- */
+  function x4_rateToDec() {
+    var L = [[1, 2], [3, 4], [1, 4], [3, 5], [2, 5], [12, 25], [7, 20], [9, 50], [3, 8], [5, 8], [1, 8], [7, 10], [3, 25], [11, 20], [1, 25], [13, 50], [4, 25], [7, 40]];
+    var it = pick(L), a = it[0], b = it[1];
+    var v = Math.round(a * 1000 / b);
+    var dec = decStr(v, 3);
+    var q = '비율 ' + fracHTML(a, b) + '을 소수로 나타내면?';
+    var correct = sOpt(dec);
+    var wrongs = x4Pick3(dec, [
+      x4Opt(decStr(v * 10, 3), '소수점을 한 칸 더 옮겼어요.', a + ' ÷ ' + b + ' = ' + dec),
+      x4Opt(decStr(Math.round(b * 1000 / a), 3), '분자와 분모를 바꿔 나눴어요.', a + ' ÷ ' + b + ' = ' + dec),
+      x4Opt(decStr(1000 - v, 3), '1에서 뺀 수를 썼어요.', a + ' ÷ ' + b + ' = ' + dec),
+      x4Opt(decStr(Math.round(v / 10), 3), '소수점을 한 칸 덜 옮겼어요.', a + ' ÷ ' + b + ' = ' + dec)
+    ]);
+    var sol = solStep('① 분자 ÷ 분모', a + ' ÷ ' + b + ' = ' + dec);
+    sol += solStep('② 확인', dec + ' × ' + b + ' = ' + a);
+    sol += '<div class="sol-why">💡 비율을 소수로 바꿀 때는 (앞 수) ÷ (뒤 수)를 계산해요.</div><div class="sol-trap">🚨 ' + b + ' ÷ ' + a + '처럼 거꾸로 나누지 마세요!</div><div class="sol-final">정답: ' + dec + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_rateToDec', a: a, b: b, dec: dec });
+  }
+
+  /* ---------- 4-프로 ⑨ : 1시간(1단위)당 거리 ---------- */
+  function x4_unitRateSpeed() {
+    var T = pick([2, 3, 4, 5]), sp = pick([20, 30, 40, 50, 60, 80, 90, 100, 120]), D = T * sp;
+    var ansT = comma(sp) + ' km';
+    var q = '자동차가 <b>' + T + '시간</b> 동안 <b>' + comma(D) + ' km</b>를 달렸어요. 1시간 동안 간 거리(속력)는 시속 몇 km일까요?';
+    var correct = nOpt(sp, ' km');
+    var wrongs = [
+      nW(D * T, ' km', '나눗셈 대신 곱셈을 했어요.', comma(D) + ' ÷ ' + T + ' = ' + sp + ' km'),
+      nW(D, ' km', '전체 거리를 그대로 답했어요. 1시간 동안의 거리를 구해요.', comma(D) + ' ÷ ' + T + ' = ' + sp + ' km'),
+      nW(sp * 2, ' km', '1시간이 아니라 2시간 동안 간 거리를 구했어요.', comma(D) + ' ÷ ' + T + ' = ' + sp + ' km'),
+      nW(Math.round(D / (T + 1)), ' km', '시간을 하나 더해서 나눴어요.', T + '시간으로 나눠요: ' + comma(D) + ' ÷ ' + T)
+    ];
+    var sol = solStep('① 뜻 알기', '속력 = (간 거리) ÷ (걸린 시간)');
+    sol += solStep('② 계산', comma(D) + ' ÷ ' + T + ' = ' + sp + ' (km)');
+    sol += '<div class="sol-why">💡 1시간처럼 ‘1단위’당 양을 구할 때는 나눗셈! ' + comma(D) + ' ÷ ' + T + ' = ' + sp + ' km</div><div class="sol-trap">🚨 거리 × 시간을 하면 안 돼요. 거리 ÷ 시간!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_unitRateSpeed', T: T, D: D, sp: sp });
+  }
+
+  /* ---------- 4-레전드 ① : 올렸다가 내리면? (+20% → -20%) ---------- */
+  function x4_upDownTrap() {
+    var L = [[10000, 20], [10000, 25], [20000, 25], [4000, 20], [10000, 10], [5000, 20], [1000, 10], [20000, 20], [50000, 20], [10000, 30], [8000, 25], [2000, 10]];
+    var it = pick(L), A = it[0], P = it[1];
+    var up = A * (100 + P) / 100, down = up * (100 - P) / 100;
+    if (Math.floor(down) !== down) { A = 10000; P = 20; up = 12000; down = 9600; }
+    var ansT = comma(down) + '원';
+    var q = '<b>' + comma(A) + '원</b>짜리 물건 가격을 <b>' + P + '% 올렸다가</b>, 올라간 가격에서 다시 <b>' + P + '% 내렸어요</b>. 지금 가격은 얼마일까요?';
+    var correct = nOpt(down, '원');
+    var wrongs = [
+      nW(A, '원', '‘올렸다가 같은 %로 내리면 제자리’라고 생각했어요. 기준량이 바뀌어요!', '올린 뒤 가격 ' + comma(up) + '원의 ' + P + '%를 내려요: ' + comma(up) + ' × ' + (100 - P) + '/100 = ' + comma(down) + '원'),
+      nW(up, '원', '올린 가격에서 멈췄어요.', '내릴 때는 ‘바뀐 가격(기준)’의 ' + P + '%를 빼요: ' + comma(down) + '원'),
+      nW(A * (100 - P) / 100, '원', '처음 가격에서 바로 ' + P + '%를 내린 값을 구했어요.', '올릴 때 기준: ' + comma(A) + '원 → 내릴 때 기준: ' + comma(up) + '원!'),
+      nW(down + A * P / 1000, '원', '내리는 %를 잘못 계산했어요.', comma(up) + ' × ' + (100 - P) + '/100 = ' + comma(down) + '원')
+    ];
+    var sol = solStep('① ' + P + '% 올리기', comma(A) + ' × ' + (100 + P) + '/100 = ' + comma(up) + '원');
+    sol += solStep('② ' + P + '% 내리기 (기준이 바뀜!)', comma(up) + ' × ' + (100 - P) + '/100 = ' + comma(down) + '원');
+    sol += solStep('③ 비교', '처음 ' + comma(A) + '원 → ' + comma(down) + '원 (원래 가격보다 ' + comma(A - down) + '원 싸요!)');
+    sol += '<div class="sol-why">💡 올릴 때의 기준은 ' + comma(A) + '원, 내릴 때의 기준은 ' + comma(up) + '원으로 <b>기준량이 바뀌어요</b>!</div><div class="sol-trap">🚨 같은 %로 올렸다 내려도 원래 값으로 돌아오지 않아요. ' + ((100 + P) * (100 - P) / 100) + '%가 돼요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_upDownTrap', A: A, P: P, up: up, down: down });
+  }
+
+  /* ---------- 4-레전드 ② : 소금물 농도 ---------- */
+  function x4_concentration() {
+    var L = [[20, 180], [10, 90], [30, 120], [40, 160], [15, 135], [25, 75], [10, 40], [20, 80], [50, 150], [12, 48], [6, 114], [30, 270], [40, 60], [5, 95], [36, 84], [8, 72]];
+    var it = pick(L), S = it[0], W = it[1], tot = S + W, pct = S / tot * 100;
+    var ansT = x4Pct(pct);
+    var q = '소금 <b>' + S + ' g</b>을 물 <b>' + W + ' g</b>에 녹였어요. 소금물의 농도는 몇 %일까요? <span class="s61-optcut">(농도 = 소금 ÷ 소금물)</span>';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(x4Pct(Math.round(S / W * 1000) / 10), '물의 양으로만 나눴어요. 기준은 소금물 전체예요.', '소금물 = 소금 + 물 = ' + S + ' + ' + W + ' = ' + tot + ' g → ' + S + ' ÷ ' + tot + ' × 100 = ' + pct + '%'),
+      x4Opt(x4Pct(Math.round(W / tot * 1000) / 10), '물의 비율을 구했어요. 농도는 소금의 비율!', S + ' ÷ ' + tot + ' × 100 = ' + pct + '%'),
+      x4Opt(x4Pct(Math.round(S / tot * 10000) / 100 / 10), '100을 곱할 때 자리를 하나 덜 옮겼어요.', S + ' ÷ ' + tot + ' × 100 = ' + pct + '%'),
+      x4Opt(x4Pct(S / tot), '100을 곱하지 않았어요.', S + ' ÷ ' + tot + ' = ' + (S / tot) + ' → × 100 = ' + pct + '%')
+    ]);
+    var sol = solStep('① 소금물 전체 양', '소금 + 물 = ' + S + ' + ' + W + ' = ' + tot + ' g');
+    sol += solStep('② 농도(백분율)', S + ' ÷ ' + tot + ' = ' + (S / tot) + ' → × 100 = ' + pct + '%');
+    sol += '<div class="sol-why">💡 농도 = 소금 ÷ (소금 + 물) × 100! 기준은 ‘소금물 전체’예요.</div><div class="sol-trap">🚨 소금 ÷ 물로 나누면 안 돼요. 물도 소금물에 들어 있어요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(S, tot, '#fb923c', S + ' g'), { kind: 'x4_concentration', S: S, W: W, tot: tot, pct: pct });
+  }
+
+  /* ---------- 4-레전드 ③ : 인구밀도 ---------- */
+  function x4_density() {
+    var A = pick([2, 4, 5, 8, 10, 20]), d = pick([300, 450, 600, 800, 1200, 1500, 2000, 2500]), n = A * d;
+    var ansT = comma(d) + '명';
+    var q = '넓이가 <b>' + A + ' km²</b>인 마을에 <b>' + comma(n) + '명</b>이 살아요. 인구밀도(1 km²당 사람 수)는 몇 명일까요?';
+    var correct = nOpt(d, '명');
+    var wrongs = [
+      nW(n * A, '명', '나눗셈 대신 곱셈을 했어요.', '인구밀도 = 인구 ÷ 넓이 = ' + comma(n) + ' ÷ ' + A + ' = ' + comma(d) + '명'),
+      nW(n, '명', '전체 인구를 그대로 답했어요.', '1 km²당으로 나눠야 해요: ' + comma(n) + ' ÷ ' + A),
+      nW(d * 10, '명', '자리를 하나 더 옮겼어요.', comma(n) + ' ÷ ' + A + ' = ' + comma(d) + '명'),
+      nW(Math.round(n / (A + 1)), '명', '넓이를 하나 더해서 나눴어요.', '넓이 ' + A + ' km²로 나눠요: ' + comma(n) + ' ÷ ' + A + ' = ' + comma(d))
+    ];
+    var sol = solStep('① 뜻 알기', '인구밀도 = (인구) ÷ (넓이) → 1 km²당 사람 수');
+    sol += solStep('② 계산', comma(n) + ' ÷ ' + A + ' = ' + comma(d) + '명');
+    sol += '<div class="sol-why">💡 ‘1 km²당’처럼 1단위당 양은 나눗셈으로 구해요.</div><div class="sol-trap">🚨 인구 × 넓이가 아니라 인구 ÷ 넓이예요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_density', A: A, n: n, d: d });
+  }
+
+  /* ---------- 4-레전드 ④ : 비례식 빈칸 (a : b = □ : D) ---------- */
+  function x4_ratioBlank() {
+    var BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [3, 7], [4, 5]];
+    var bs = pick(BASE), a = bs[0], b = bs[1], k = pick([2, 3, 4, 5, 6, 7]);
+    var B = b * k, A = a * k;
+    var ansT = String(A);
+    var q = '<b>' + a + ' : ' + b + ' = □ : ' + B + '</b>일 때, □ 안에 알맞은 수는?';
+    var correct = nOpt(A);
+    var wrongs = [
+      nW(a + k, '', '곱하지 않고 더했어요.', a + ' × ' + k + ' = ' + A),
+      nW(A + k, '', '곱한 값에 ' + k + josa(k, '을/를') + ' 더했어요.', a + ' × ' + k + ' = ' + A),
+      nW(B, '', '뒤의 수와 같다고 보고 그대로 썼어요.', '앞의 수도 ' + k + '배가 돼야 해요: ' + a + ' × ' + k + ' = ' + A),
+      nW(a + b, '', '두 수를 더했어요.', a + ' × ' + k + ' = ' + A),
+      nW(A + 1, '', '곱한 값에 1을 더했어요.', a + ' × ' + k + ' = ' + A),
+      nW(A + B, '', '두 수를 더했어요. 곱해야 해요!', a + ' × ' + k + ' = ' + A)
+    ];
+    var sol = solStep('① 뒤의 수가 몇 배?', b + ' → ' + B + ' : ' + k + '배');
+    sol += solStep('② 앞의 수도 같은 배로', a + ' × ' + k + ' = ' + A);
+    sol += solStep('③ 확인', a + ' : ' + b + ' = ' + A + ' : ' + B + ' ✓');
+    sol += '<div class="sol-why">💡 비율이 같으면 두 수에 같은 수를 곱하거나 나눠요.</div><div class="sol-trap">🚨 더하기가 아니라 곱하기! ' + b + ' × ' + k + ' = ' + B + '이므로 ' + a + ' × ' + k + ' = ' + A + '</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_ratioBlank', a: a, b: b, k: k, A: A, B: B });
+  }
+
+  /* ---------- 4-레전드 ⑤ : 비로 전체 나누기 ---------- */
+  function x4_partsTotal() {
+    var BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [3, 7], [4, 5]];
+    var bs = pick(BASE), a = bs[0], b = bs[1], k = pick([2, 3, 4, 5, 6]);
+    var T = (a + b) * k, A = a * k, Bn = b * k;
+    var ansT = comma(A) + '개';
+    var q = '빨간 공과 파란 공의 수의 비가 <b>' + a + ' : ' + b + '</b>이고, 모두 합하면 <b>' + T + '개</b>예요. 빨간 공은 몇 개일까요?';
+    var correct = nOpt(A, '개');
+    var wrongs = [
+      nW(Bn, '개', '파란 공의 개수를 구했어요.', '빨간 공은 ' + a + '몫! 전체 ' + T + '개를 ' + (a + b) + '몫으로 나눠요: ' + T + ' ÷ ' + (a + b) + ' = ' + k + ', ' + a + ' × ' + k + ' = ' + A + '개'),
+      nW(T, '개', '전체 개수를 그대로 답했어요.', T + ' ÷ ' + (a + b) + ' = ' + k + ' → ' + a + ' × ' + k + ' = ' + A),
+      nW(a, '개', '비의 수 ' + a + '를 그대로 답했어요.', '한 몫이 ' + k + '개예요. ' + a + ' × ' + k + ' = ' + A),
+      nW(A + 1, '개', '한 개 더 셌어요.', '한 몫 ' + k + '개 × ' + a + '몫 = ' + A + '개')
+    ];
+    var sol = solStep('① 전체 몇 몫?', a + ' + ' + b + ' = ' + (a + b) + '몫');
+    sol += solStep('② 한 몫의 개수', T + ' ÷ ' + (a + b) + ' = ' + k + '개');
+    sol += solStep('③ 빨간 공', '한 몫 ' + k + '개 × ' + a + '몫 = ' + comma(A) + '개 (파란 공은 ' + k + ' × ' + b + ' = ' + Bn + '개)');
+    sol += '<div class="sol-why">💡 비로 전체를 나눌 때: 전체 ÷ (몫의 합) = 한 몫 → 한 몫 × 구하는 몫!</div><div class="sol-trap">🚨 ‘' + a + ' : ' + b + '’는 전체를 ' + (a + b) + '몫으로 나눈 거예요. ' + b + '몫이 아니라요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_partsTotal', a: a, b: b, k: k, T: T, A: A, B: Bn });
+  }
+
+  /* ---------- 4-레전드 ⑥ : 몇 % 더 많은지 ---------- */
+  function x4_percentMore() {
+    var L = [[15, 10], [12, 8], [18, 12], [25, 20], [30, 20], [24, 20], [16, 10], [20, 10], [30, 25], [21, 14], [9, 6], [35, 25], [22, 20], [33, 30], [28, 20], [45, 36], [14, 10], [18, 10], [26, 20], [24, 16], [36, 30], [50, 40], [32, 20], [27, 15]];
+    var it = pick(L), A = it[0], B = it[1], pct = (A - B) / B * 100;
+    var ansT = pct + '%';
+    var q = '<b>' + A + '명</b>은 <b>' + B + '명</b>보다 몇 % 더 많을까요? <span class="s61-optcut">(' + B + '명을 기준으로)</span>';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(x4Pct(Math.round((A - B) / A * 1000) / 10), '기준을 ' + B + '명이 아니라 ' + A + '명으로 잡았어요.', '‘~보다’ 앞의 ' + B + '명이 기준! (' + A + '−' + B + ') ÷ ' + B + ' × 100 = ' + pct + '%'),
+      x4Opt((A - B) + '%', '개수 차이(' + (A - B) + ')를 그대로 %로 썼어요.', '(' + A + ' − ' + B + ') ÷ ' + B + ' × 100 = ' + pct + '%'),
+      x4Opt(x4Pct(Math.round(A / B * 1000) / 10), A + '명이 ' + B + '명의 몇 %인지를 구했어요.', '‘더 많은 양’만 비교해요: (' + A + '−' + B + ') ÷ ' + B + ' × 100 = ' + pct + '%'),
+      x4Opt(x4Pct(Math.round((A - B) / B * 10000) / 100), '100을 곱할 때 자리를 하나 더 옮겼어요.', '(' + A + '−' + B + ') ÷ ' + B + ' × 100 = ' + pct + '%')
+    ]);
+    var sol = solStep('① 기준량 찾기', '‘' + B + '명보다’ → 기준량은 ' + B + '명!');
+    sol += solStep('② 더 많은 양', A + ' − ' + B + ' = ' + (A - B) + '명');
+    sol += solStep('③ 몇 %인지', (A - B) + ' ÷ ' + B + ' × 100 = ' + pct + '%');
+    sol += '<div class="sol-why">💡 (더 많은 양) ÷ (기준량) × 100! ‘~보다’의 앞에 있는 수가 기준이에요.</div><div class="sol-trap">🚨 ' + A + '명을 기준으로 나누면 답이 달라져요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_percentMore', A: A, B: B, pct: pct });
+  }
+
+  /* ---------- 4-레전드 ⑦ : 속력으로 걸리는 시간 ---------- */
+  function x4_timeGiven() {
+    var sp = pick([40, 45, 50, 60, 70, 80, 90]), T = pick([2, 3, 4, 5]), D = sp * T;
+    var ansT = T + '시간';
+    var q = '시속 <b>' + sp + ' km</b>로 달리는 자동차가 <b>' + comma(D) + ' km</b>를 가는 데 걸리는 시간은 몇 시간일까요?';
+    var correct = nOpt(T, '시간');
+    var wrongs = [
+      nW(D * sp, '시간', '곱셈을 했어요. 시간 = 거리 ÷ 속력이에요.', comma(D) + ' ÷ ' + sp + ' = ' + T + '시간'),
+      nW(sp, '시간', '속력을 그대로 답했어요.', '시간 = ' + comma(D) + ' ÷ ' + sp + ' = ' + T),
+      nW(T + 1, '시간', '한 시간 더했어요.', comma(D) + ' ÷ ' + sp + ' = ' + T + '시간'),
+      nW(Math.round(D / (sp * 2)), '시간', '속력을 두 배로 해서 나눴어요.', comma(D) + ' ÷ ' + sp + ' = ' + T + '시간')
+    ];
+    var sol = solStep('① 뜻 알기', '걸린 시간 = (간 거리) ÷ (속력)');
+    sol += solStep('② 계산', comma(D) + ' ÷ ' + sp + ' = ' + T + '시간');
+    sol += solStep('③ 확인', '속력 ' + sp + ' × ' + T + '시간 = ' + comma(D) + ' km ✓');
+    sol += '<div class="sol-why">💡 속력 = 거리 ÷ 시간이니까, 시간 = 거리 ÷ 속력!</div><div class="sol-trap">🚨 거리 × 속력을 하면 시간이 아니에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, '', { kind: 'x4_timeGiven', sp: sp, D: D, T: T });
+  }
+
+  /* ---------- 4-문장제 ① : 야구 장갑 할인 ---------- */
+  function x4_storyGlove() {
+    var A = pick([30000, 40000, 50000, 20000]), P = pick([10, 20, 25, 30, 40]);
+    var sale = A * (100 - P) / 100, disc = A * P / 100;
+    var ansT = comma(sale) + '원';
+    var q = '스포츠 가게에서 야구 장갑을 팔아요. 장갑의 정가는 <b>' + comma(A) + '원</b>인데, 오늘은 <b>' + P + '% 할인</b>해서 판대요.<br>할인해서 낼 돈은 얼마일까요?';
+    var correct = nOpt(sale, '원');
+    var wrongs = [
+      nW(disc, '원', '할인 금액(' + comma(disc) + '원)만 구했어요.', '낼 돈 = 정가 − 할인 금액 = ' + comma(A) + ' − ' + comma(disc) + ' = ' + comma(sale) + '원'),
+      nW(A, '원', '할인하지 않은 정가를 그대로 썼어요.', '정가의 ' + (100 - P) + '%만 내요: ' + comma(A) + ' × ' + (100 - P) + '/100 = ' + comma(sale) + '원'),
+      nW(A * (100 + P) / 100, '원', '할인인데 값을 더 올렸어요.', '할인은 낼 돈이 줄어요: ' + comma(sale) + '원'),
+      nW(A - P, '원', '정가에서 ' + P + '를 그대로 뺐어요. ' + P + '는 %예요.', '할인 금액 = ' + comma(A) + ' × ' + P + '/100 = ' + comma(disc) + '원')
+    ];
+    var sol = solStep('① 할인 금액', comma(A) + ' × ' + P + '/100 = ' + comma(disc) + '원');
+    sol += solStep('② 낼 돈', comma(A) + ' − ' + comma(disc) + ' = ' + comma(sale) + '원');
+    sol += '<div class="sol-why">💡 ' + P + '% 할인 = 정가의 ' + (100 - P) + '%만 내요!</div><div class="sol-trap">🚨 할인 금액과 낼 돈을 바꿔 쓰지 마세요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(100 - P, 100, '#34d399', (100 - P) + '% 지불'), { kind: 'x4_storyGlove', A: A, P: P, sale: sale, disc: disc });
+  }
+
+  /* ---------- 4-문장제 ② : 오늘의 타율 ---------- */
+  function x4_storyPlayer() {
+    var L = [[5, 2], [10, 3], [4, 1], [5, 4], [20, 6], [25, 8], [8, 3], [10, 4], [20, 5], [50, 16], [40, 12], [16, 5]];
+    var it = pick(L), T = it[0], H = it[1], dec = x4Dec3(H, T);
+    var ansT = dec;
+    var q = '야구 경기에서 우리 팀 4번 타자는 <b>' + T + '타수 ' + H + '안타</b>를 쳤어요.<br>타율(안타 ÷ 타수)을 소수 셋째 자리까지 나타내면 얼마일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(x4Dec3(T, H), '타수와 안타 수를 바꿔 나눴어요.', '타율 = 안타 ÷ 타수 = ' + H + ' ÷ ' + T + ' = ' + dec),
+      x4Opt(x4Dec3(T - H, T), '안타가 아닌 아웃의 비율을 구했어요.', H + ' ÷ ' + T + ' = ' + dec),
+      x4Opt(x4Dec3(H, T + H), '분모를 타수 + 안타로 썼어요.', '나누는 수는 타수 ' + T + '예요.'),
+      x4Opt(x4Dec3(H * 2, T), '안타 수를 두 배로 놓았어요.', H + ' ÷ ' + T + ' = ' + dec)
+    ]);
+    var sol = solStep('① 타율의 식', '타율 = 안타 ÷ 타수');
+    sol += solStep('② 계산', H + ' ÷ ' + T + ' = ' + dec);
+    sol += '<div class="sol-why">💡 타율 ' + dec + '은 %로 바꾸면 ' + (H * 100 / T) + '%이고, ‘' + (Math.round(dec * 10) / 10).toString().replace('0.', '') + '할’이라고도 해요!</div><div class="sol-trap">🚨 안타 ÷ 타수! 타수 ÷ 안타가 아니에요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(H, T, '#fb923c', H + '안타'), { kind: 'x4_storyPlayer', T: T, H: H, dec: dec });
+  }
+
+  /* ---------- 4-문장제 ③ : 투수 100구 ---------- */
+  function x4_storyPitcher() {
+    var L = [[64, 36], [60, 40], [72, 28], [55, 45], [70, 30], [58, 42], [65, 35], [48, 52], [80, 20], [75, 25], [62, 38], [54, 46]];
+    var it = pick(L), dd = it[0], bb = it[1];
+    var ansT = dd + '%';
+    var q = '우리 팀 투수가 오늘 경기에서 <b>100구</b>를 던졌어요. 그중 <b>직구가 ' + dd + '개</b>, 나머지 ' + bb + '개는 변화구였어요.<br>직구는 전체 100구의 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(bb + '%', '변화구의 비율을 구했어요.', '직구는 ' + dd + ' ÷ 100 × 100 = ' + dd + '%'),
+      x4Opt((dd / 10) + '%', '100을 곱할 때 자리를 하나 덜 옮겼어요.', dd + ' ÷ 100 = ' + (dd / 100) + ' → × 100 = ' + dd + '%'),
+      x4Opt((dd * 10) + '%', '100을 곱할 때 자리를 하나 더 옮겼어요.', dd + ' ÷ 100 × 100 = ' + dd + '%'),
+      x4Opt((100 - dd + 100) + '%', '100을 넘는 수를 썼어요.', '전체 100구 중 ' + dd + '개 → ' + dd + '%')
+    ]);
+    var sol = solStep('① 비율 구하기', '직구 ' + dd + ' ÷ 전체 100 = ' + (dd / 100));
+    sol += solStep('② 백분율로', (dd / 100) + ' × 100 = ' + dd + '%');
+    sol += solStep('③ 변화구 확인', '변화구 ' + bb + ' ÷ 100 × 100 = ' + bb + '% · ' + dd + '% + ' + bb + '% = 100% ✓');
+    sol += '<div class="sol-why">💡 전체가 100이면 개수 그대로가 %와 같아요! ' + dd + '개 = ' + dd + '%</div><div class="sol-trap">🚨 변화구의 %를 묻는 게 아니에요. 직구 ' + dd + '개의 %예요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(dd, 100, '#fb923c', '직구 ' + dd + '%'), { kind: 'x4_storyPitcher', dd: dd, bb: bb });
+  }
+
+  /* ---------- 4-문장제 ④ : 소금물 만들기 ---------- */
+  function x4_storySalt() {
+    var L = [[30, 170], [20, 180], [40, 160], [10, 190], [50, 150], [25, 175], [60, 140], [15, 185], [45, 155], [35, 165]];
+    var it = pick(L), S = it[0], W = it[1], tot = S + W, pct = S / tot * 100;
+    var ansT = pct + '%';
+    var q = '과학 실험에서 소금 <b>' + S + ' g</b>을 물 <b>' + W + ' g</b>에 모두 녹여 소금물 <b>' + tot + ' g</b>을 만들었어요.<br>이 소금물의 농도는 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x4Pick3(ansT, [
+      x4Opt(Math.round(S / W * 1000) / 10 + '%', '소금을 물로만 나눴어요. 기준은 소금물 전체예요.', '소금물 ' + tot + ' g 중 소금 ' + S + ' g → ' + S + ' ÷ ' + tot + ' × 100 = ' + pct + '%'),
+      x4Opt(Math.round(W / tot * 1000) / 10 + '%', '물의 비율을 구했어요.', '소금 ÷ 소금물 = ' + S + ' ÷ ' + tot + ' × 100 = ' + pct + '%'),
+      x4Opt(S + '%', '소금의 양을 그대로 %로 썼어요.', S + ' ÷ ' + tot + ' × 100 = ' + pct + '%'),
+      x4Opt(Math.round(S / tot * 10000) / 100 + '%', '100을 곱할 때 자리를 덜 옮겼어요.', S + ' ÷ ' + tot + ' × 100 = ' + pct + '%')
+    ]);
+    var sol = solStep('① 소금물 전체', '소금 ' + S + ' g + 물 ' + W + ' g = ' + tot + ' g');
+    sol += solStep('② 농도', S + ' ÷ ' + tot + ' = ' + (S / tot) + ' → × 100 = ' + pct + '%');
+    sol += '<div class="sol-why">💡 농도 = 소금 ÷ (소금 + 물) × 100!</div><div class="sol-trap">🚨 소금 ÷ 물 = ' + Math.round(S / W * 1000) / 10 + '%가 아니에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(4, q, correct, wrongs, sol, x4BarVis(S, tot, '#fb923c', '소금 ' + S + ' g'), { kind: 'x4_storySalt', S: S, W: W, tot: tot, pct: pct });
+  }
+
+  var S4_EASY = [x4_ratioForm, x4_readRatio, x4_ratioToRateFrac, x4_rateToPercentInt, x4_fracToPercent, x4_simplifyRatio, x4_percentMeaning, x4_rateFracOfTotal];
+  var S4_HARD = [x4_percentOfNum, x4_salePrice, x4_findPercent, x4_findBase, x4_compareRatio, x4_equivRatio, x4_battingAvg, x4_rateToDec, x4_unitRateSpeed];
+  var S4_DEEP = [x4_upDownTrap, x4_concentration, x4_density, x4_ratioBlank, x4_partsTotal, x4_percentMore, x4_timeGiven];
+  var S4_STORY = [['x4_storyGlove', x4_storyGlove], ['x4_storyPlayer', x4_storyPlayer], ['x4_storyPitcher', x4_storyPitcher], ['x4_storySalt', x4_storySalt]];
+
+  /* ============================================================
+     UNIT 5 — 여러 가지 그래프 (v5.9.2) 띠그래프 · 원그래프
+     ============================================================ */
+  var x5C = ['#fb923c', '#60a5fa', '#34d399', '#a78bfa', '#f472b6', '#fbbf24'];
+  function x5Parts(arr) {
+    /* arr: [['직구',60],['변화구',40]] → [{label, pct, color}] */
+    return arr.map(function (a, i) { return { label: a[0], pct: a[1], color: x5C[i % x5C.length] }; });
+  }
+  function x5BandSVG(parts, opt) {
+    opt = opt || {};
+    var W = 340, H = 88, x0 = 12, w = 316, y = 26, h = 32;
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="띠그래프">';
+    var cur = x0;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], pw = w * p.pct / 100;
+      s += '<rect x="' + cur.toFixed(1) + '" y="' + y + '" width="' + pw.toFixed(1) + '" height="' + h + '" fill="' + p.color + '" stroke="#fff" stroke-width="2"/>';
+      if (p.pct >= 12) s += '<text x="' + (cur + pw / 2).toFixed(1) + '" y="' + (y + 21) + '" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">' + p.pct + '%</text>';
+      else s += '<text x="' + (cur + pw / 2).toFixed(1) + '" y="' + (y - 7) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#334155">' + p.pct + '%</text>';
+      s += '<text x="' + (cur + pw / 2).toFixed(1) + '" y="' + (y + h + 20) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#334155">' + p.label + '</text>';
+      cur += pw;
+    }
+    return s + '</svg>';
+  }
+  function x5CircleSVG(parts, opt) {
+    opt = opt || {};
+    var cx = 76, cy = 80, r = 62;
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 340 164" role="img" aria-label="원그래프">';
+    var ang = -90;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], sweep = p.pct * 3.6;
+      if (parts.length === 1) {
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + p.color + '"/>';
+      } else {
+        var a0 = ang * Math.PI / 180, a1 = (ang + sweep) * Math.PI / 180;
+        var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="' + p.color + '" stroke="#fff" stroke-width="2"/>';
+      }
+      if (p.pct >= 6) {
+        var mid = (ang + sweep / 2) * Math.PI / 180, lx = cx + r * 0.62 * Math.cos(mid), ly = cy + r * 0.62 * Math.sin(mid);
+        s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4.5).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff">' + p.pct + '%</text>';
+      }
+      ang += sweep;
+    }
+    for (i = 0; i < parts.length; i++) {
+      s += '<rect x="166" y="' + (26 + i * 25) + '" width="14" height="14" rx="3" fill="' + parts[i].color + '"/><text x="186" y="' + (38 + i * 25) + '" font-size="13" font-weight="900" fill="#334155">' + parts[i].label + ' ' + parts[i].pct + '%</text>';
+    }
+    return s + '</svg>';
+  }
+  var x5Opt = x4Opt, x5Pick3 = x4Pick3;
+
+  var X5_SETS = [
+    [['직구', 60], ['변화구', 40]],
+    [['직구', 55], ['변화구', 30], ['기타', 15]],
+    [['직구', 70], ['변화구', 20], ['기타', 10]],
+    [['야구', 45], ['축구', 25], ['농구', 20], ['수영', 10]],
+    [['김치찌개', 35], ['카레', 30], ['비빔밥', 25], ['기타', 10]],
+    [['직구', 48], ['변화구', 32], ['기타', 20]],
+    [['독서', 40], ['게임', 30], ['운동', 20], ['기타', 10]],
+    [['직구', 64], ['변화구', 26], ['기타', 10]],
+    [['사과', 50], ['포도', 30], ['귤', 20]]
+  ];
+  function x5Set() { var a = pick(X5_SETS); if (a.reduce(function (s, x) { return s + x[1]; }, 0) !== 100) return X5_SETS[0]; return a.slice(); }
+
+  /* ---------- 5-루키 ① : 띠그래프에서 항목의 백분율 읽기 ---------- */
+  function x5_bandItemPct() {
+    var raw = x5Set(), parts = x5Parts(raw), target = pick(parts);
+    var ansT = target.pct + '%';
+    var q = '띠그래프에서 <b>' + target.label + '</b>이(가) 차지하는 백분율은 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var others = parts.filter(function (p) { return p !== target; });
+    var wrongs = x5Pick3(ansT, others.map(function (p) { return x5Opt(p.pct + '%', '그건 ‘' + p.label + '’의 백분율이에요.', '‘' + target.label + '’ 칸을 찾아 읽어요: ' + target.pct + '%'); }).concat([
+      x5Opt((100 - target.pct) + '%', '나머지 부분의 합을 구했어요.', '‘' + target.label + '’ 칸의 숫자를 그대로 읽어요: ' + target.pct + '%'),
+      x5Opt(target.pct + '개', '백분율은 ‘%’로 나타내요.', '‘%’를 붙여서 ' + target.pct + '%'),
+      x5Opt((target.pct * 10) + '%', '수를 10배로 크게 썼어요.', '‘' + target.label + '’ 칸의 숫자는 ' + target.pct + '예요.'),
+      x5Opt((target.pct + 10) + '%', '수를 잘못 읽었어요.', '‘' + target.label + '’ 칸의 숫자는 ' + target.pct + '예요.'),
+      x5Opt(Math.round(target.pct / 2) + '%', '수를 반으로 줄였어요.', '‘' + target.label + '’ 칸의 숫자는 ' + target.pct + '예요.')
+    ]));
+    var sol = solStep('① 띠그래프 읽기', '띠그래프에서 ‘' + target.label + '’가 차지하는 길이를 봐요.');
+    sol += solStep('② 백분율', '그 칸에 적힌 숫자가 바로 백분율! → ' + target.pct + '%');
+    sol += '<div class="sol-why">💡 띠그래프는 전체를 100%로 하고, 각 항목의 백분율만큼 길이를 나눈 그래프예요.</div><div class="sol-trap">🚨 다른 항목(' + others[0].label + ' ' + others[0].pct + '%)의 %와 헷갈리지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, x5BandSVG(parts), { kind: 'x5_bandItemPct', label: target.label, pct: target.pct, parts: raw });
+  }
+
+  /* ---------- 5-루키 ② : 띠그래프 전체의 합 ---------- */
+  function x5_bandSum() {
+    var ansT = '100%';
+    var q = '띠그래프에서 전체 항목의 <b>백분율을 모두 더하면</b> 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt('360%', '360은 원그래프의 중심각 합이에요.', '띠그래프는 전체를 100%로 해요.'),
+      x5Opt('50%', '전체의 절반이에요. 띠그래프 전체는 100%예요.', '떠그래프의 전체 길이 = 100%'),
+      x5Opt('10%', '10은 100을 10으로 나눈 수예요.', '전체가 100%!'),
+      x5Opt('평균에 따라 달라진다', '띠그래프는 언제나 전체를 100%로 정해요.', '전체 = 100% 약속!')
+    ]);
+    var sol = solStep('① 띠그래프의 약속', '전체를 100%로 정해요.');
+    sol += solStep('② 확인', '항목별 백분율의 합 = 100%');
+    sol += '<div class="sol-why">💡 띠그래프도 원그래프도 전체의 합은 언제나 100%!</div><div class="sol-trap">🚨 원그래프의 중심각 합 360°와 헷갈리지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, x5BandSVG(x5Parts(X5_SETS[1])), { kind: 'x5_bandSum' });
+  }
+
+  /* ---------- 5-루키 ③ : 원그래프 1% = 3.6° ---------- */
+  function x5_circleUnit() {
+    var ansT = '3.6°';
+    var q = '원그래프에서 <b>1%</b>를 나타내는 중심각의 크기는 몇 도일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt('1°', '1%를 1°로 착각했어요. 전체 360°를 100등분해요.', '360° ÷ 100 = 3.6°'),
+      x5Opt('100°', '100은 백분율의 전체예요.', '원은 360°! 360 ÷ 100 = 3.6°'),
+      x5Opt('36°', '360을 10으로 나눈 수예요.', '360° ÷ 100 = 3.6°'),
+      x5Opt('6°', '나눗셈을 잘못했어요.', '360 ÷ 100 = 3.6°')
+    ]);
+    var sol = solStep('① 원그래프의 전체', '원의 중심각은 360°');
+    sol += solStep('② 100등분', '360° ÷ 100 = 3.6°');
+    sol += '<div class="sol-why">💡 원그래프에서 1% = 3.6°! 그래서 10%는 36°, 25%는 90°가 돼요.</div><div class="sol-trap">🚨 1%를 1°나 10°로 쓰지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, x5CircleSVG(x5Parts(X5_SETS[3])), { kind: 'x5_circleUnit' });
+  }
+
+  /* ---------- 5-루키 ④ : 백분율 → 중심각 ---------- */
+  function x5_angleFromPct() {
+    var P = pick([10, 20, 25, 50, 75, 5, 15, 30, 40, 60, 80]);
+    var ang = Math.round(P * 3.6 * 10) / 10;
+    var ansT = ang + '°';
+    var q = '원그래프에서 <b>' + P + '%</b>를 나타내는 중심각의 크기는 몇 도일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt(P + '°', '백분율 ' + P + '를 그대로 각도로 썼어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((Math.round(P * 3.6 * 10) / 100) + '°', '소수점을 한 자리 더 옮겼어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((Math.round(P * 3.6 * 10) * 10 / 10) + '°', '3.6 대신 36을 곱했어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((360 - ang) + '°', '나머지 부분의 중심각을 구했어요.', P + '%의 중심각 = ' + P + ' × 3.6 = ' + ang + '°')
+    ]);
+    var sol = solStep('① 1%의 중심각', '1% = 3.6°');
+    sol += solStep('② ' + P + '%의 중심각', '3.6° × ' + P + ' = ' + ang + '°');
+    sol += '<div class="sol-why">💡 중심각 = 3.6° × 백분율!</div><div class="sol-trap">🚨 ' + P + '%는 ' + P + '°가 아니에요. 1%가 3.6°예요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_angleFromPct', P: P, ang: ang });
+  }
+
+  /* ---------- 5-루키 ⑤ : 가장 큰 항목 찾기 ---------- */
+  function x5_largestItem() {
+    var raw = x5Set(); if (raw.length < 3) raw = X5_SETS[3].slice();
+    var parts = x5Parts(raw), big = parts.reduce(function (m, p) { return p.pct > m.pct ? p : m; }, parts[0]);
+    var ansT = big.label;
+    var q = '아래 띠그래프에서 <b>가장 큰 백분율</b>을 차지하는 항목은?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, parts.filter(function (p) { return p !== big; }).map(function (p) { return x5Opt(p.label, '‘' + p.label + '’은 ' + p.pct + '%로, ‘' + big.label + '’(' + big.pct + '%)보다 작아요.', '가장 긴 칸을 찾아요: ' + big.label + ' ' + big.pct + '%'); }).concat([
+      x5Opt('모두 같다', '항목마다 백분율이 달라요.', '가장 큰 수: ' + big.pct + '% (' + big.label + ')')
+    ]));
+    var sol = solStep('① 백분율 비교', parts.map(function (p) { return p.label + ' ' + p.pct + '%'; }).join(' · '));
+    sol += solStep('② 가장 큰 항목', big.pct + '% → ' + big.label);
+    sol += '<div class="sol-why">💡 띠그래프에서는 칸이 가장 긴 항목이 가장 큰 비율이에요.</div><div class="sol-trap">🚨 칸의 길이가 아니라 적힌 백분율 숫자로 비교해도 같아요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, x5BandSVG(parts), { kind: 'x5_largestItem', ans: ansT, parts: raw });
+  }
+
+  /* ---------- 5-루키 ⑥ : 전체의 몇 %는 몇 명 ---------- */
+  function x5_countFromPct() {
+    var T = pick([100, 200, 400, 50, 20, 80, 300, 40]), P = pick([10, 20, 25, 30, 40, 50, 15, 75, 5]);
+    var n = T * P / 100;
+    if (Math.floor(n) !== n) { T = 100; P = 30; n = 30; }
+    var ansT = comma(n) + '명';
+    var q = '전체가 <b>' + comma(T) + '명</b>일 때, <b>' + P + '%</b>에 해당하는 사람은 몇 명일까요?';
+    var correct = nOpt(n, '명');
+    var wrongs = [
+      nW(T - n, '명', '나머지 사람 수를 구했어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(Math.round(n / 10), '명', '자리를 하나 덜 옮겼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(n * 10, '명', '자리를 하나 더 옮겼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(P, '명', '백분율 숫자를 그대로 사람 수로 썼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(P + 10, '명', '백분율 숫자에 10을 더했어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(T, '명', '전체 사람 수를 그대로 답했어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명')
+    ];
+    var sol = solStep('① %를 분수로', P + '% = ' + fracHTML(P, 100));
+    sol += solStep('② 계산', comma(T) + ' × ' + fracHTML(P, 100) + ' = ' + comma(n) + '명');
+    sol += '<div class="sol-why">💡 (전체) × (백분율) = 그 항목의 수!</div><div class="sol-trap">🚨 ' + P + '명이 아니라 ' + comma(T) + ' × ' + P + '/100명이에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_countFromPct', T: T, P: P, n: n });
+  }
+
+  /* ---------- 5-프로 ① : 중심각 → 백분율 ---------- */
+  function x5_pctFromAngle() {
+    var P = pick([10, 20, 25, 30, 40, 50, 60, 75, 15, 5, 45, 12]), ang = Math.round(P * 3.6 * 10) / 10;
+    var ansT = P + '%';
+    var q = '원그래프에서 중심각의 크기가 <b>' + ang + '°</b>인 항목은 전체의 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt((Math.round(ang / 36 * 1000) / 10) + '%', '3.6이 아니라 36으로 나눴어요.', ang + ' ÷ 3.6 = ' + P + ' (%)'),
+      x5Opt((Math.round(ang * 3.6 * 10) / 10) + '%', '나눗셈 대신 곱셈을 했어요.', ang + ' ÷ 3.6 = ' + P + ' (%)'),
+      x5Opt((100 - P) + '%', '나머지 부분의 백분율을 구했어요.', ang + ' ÷ 3.6 = ' + P + ' (%)'),
+      x5Opt((P + 10) + '%', '백분율을 10 더했어요.', ang + ' ÷ 3.6 = ' + P + ' (%)'),
+      x5Opt((P * 10) + '%', '수를 10배로 크게 썼어요.', ang + ' ÷ 3.6 = ' + P + ' (%)'),
+      x5Opt(Math.round(P / 2) + '%', '백분율을 반으로 줄였어요.', ang + ' ÷ 3.6 = ' + P + ' (%)')
+    ]);
+    var sol = solStep('① 1%의 중심각', '1% = 3.6°');
+    sol += solStep('② 백분율 구하기', ang + '° ÷ 3.6° = ' + P + ' → ' + P + '%');
+    sol += '<div class="sol-why">💡 백분율 = 중심각 ÷ 3.6° (또는 중심각 ÷ 360° × 100)</div><div class="sol-trap">🚨 각도를 그대로 %로 쓰면 안 돼요! 3.6으로 나눠요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_pctFromAngle', ang: ang, P: P });
+  }
+
+  /* ---------- 5-프로 ② : 전체와 수 → 백분율 ---------- */
+  function x5_pctFromCount() {
+    var CASES = [[50, 20], [50, 15], [40, 10], [40, 30], [25, 10], [25, 5], [80, 20], [80, 60], [100, 45], [100, 35], [200, 50], [200, 130], [20, 7], [20, 13], [400, 100], [400, 60]];
+    var cs = pick(CASES), T = cs[0], n = cs[1], P = n * 100 / T;
+    var ansT = P + '%';
+    var q = '전체 <b>' + T + '명</b> 중 <b>' + n + '명</b>이 ‘야구’를 좋아해요. ‘야구’를 좋아하는 학생은 전체의 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt(n + '%', '학생 수를 그대로 %로 썼어요.', n + ' ÷ ' + T + ' × 100 = ' + P + '%'),
+      x5Opt((100 - P) + '%', '좋아하지 않는 학생의 비율을 구했어요.', n + ' ÷ ' + T + ' × 100 = ' + P + '%'),
+      x5Opt((P * 10) + '%', '100을 곱할 때 자리를 하나 더 옮겼어요.', n + ' ÷ ' + T + ' = ' + (n / T) + ' → × 100 = ' + P + '%'),
+      x5Opt((T - n) + '%', '나머지 학생 수를 그대로 %로 썼어요.', n + ' ÷ ' + T + ' × 100 = ' + P + '%'),
+      x5Opt((P + 10) + '%', '뺄셈을 잘못했어요.', n + ' ÷ ' + T + ' × 100 = ' + P + '%'),
+      x5Opt((P / 10) + '%', '100을 곱할 때 자리를 하나 덜 옮겼어요.', n + ' ÷ ' + T + ' × 100 = ' + P + '%')
+    ]);
+    var sol = solStep('① 비율', n + ' ÷ ' + T + ' = ' + (n / T));
+    sol += solStep('② 백분율', (n / T) + ' × 100 = ' + P + '%');
+    sol += '<div class="sol-why">💡 띠그래프·원그래프를 만들 때 항목의 백분율 = (항목의 수) ÷ (전체) × 100!</div><div class="sol-trap">🚨 전체 ' + T + '명으로 나눠야 해요. ' + n + '명으로 나누면 안 돼요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_pctFromCount', T: T, n: n, P: P });
+  }
+
+  /* ---------- 5-프로 ③ : 중심각과 전체 → 수 ---------- */
+  function x5_countFromAngle() {
+    var T = pick([200, 400, 100, 360, 180, 240, 300]), P = pick([10, 20, 25, 30, 40, 50, 15, 45, 60, 75]);
+    var ang = Math.round(P * 3.6 * 10) / 10, n = T * P / 100;
+    if (Math.floor(n) !== n) { T = 200; P = 30; ang = 108; n = 60; }
+    var ansT = comma(n) + '명';
+    var q = '원그래프에서 어떤 항목의 중심각이 <b>' + ang + '°</b>이고, 전체가 <b>' + comma(T) + '명</b>이에요. 이 항목에 해당하는 사람은 몇 명일까요?';
+    var correct = nOpt(n, '명');
+    var wrongs = [
+      nW(T - n, '명', '나머지 사람 수를 구했어요.', '백분율 ' + P + '% → ' + comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(Math.round(ang), '명', '중심각을 그대로 사람 수로 썼어요.', ang + '° ÷ 3.6 = ' + P + '% → ' + comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(P, '명', '백분율 숫자를 그대로 사람 수로 썼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(Math.round(T * ang / 100), '명', '360°가 아니라 100으로 나눴어요.', '백분율 = ' + ang + ' ÷ 3.6 = ' + P + '%'),
+      nW(Math.round(T * ang / 360), '명', '중심각을 360°로 나눈 값을 그대로 썼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(n + 10, '명', '10을 더했어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(n * 2, '명', '두 배로 셌어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명'),
+      nW(Math.round(n / 2), '명', '반으로 줄였어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명')
+    ];
+    var sol = solStep('① 중심각 → 백분율', ang + '° ÷ 3.6 = ' + P + '%');
+    sol += solStep('② 사람 수 구하기', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '명');
+    sol += '<div class="sol-why">💡 원그래프 문제: 중심각 ÷ 3.6 = 백분율 → 전체 × 백분율 = 수!</div><div class="sol-trap">🚨 ' + ang + '°를 ' + ang + '명으로 쓰면 안 돼요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_countFromAngle', T: T, ang: ang, P: P, n: n });
+  }
+
+  /* ---------- 5-프로 ④ : 조사 결과 → 띠그래프 백분율 ---------- */
+  function x5_bandFromCounts() {
+    var L = [[[54, 46], 0], [[36, 44, 20], 1], [[25, 35, 40], 2], [[18, 27, 45, 10], 3], [[63, 27, 10], 1], [[48, 32, 20], 2], [[15, 25, 30, 30], 0], [[28, 42, 20, 10], 1]];
+    var it = pick(L), arr = it[0], idx = rnd(0, arr.length - 1);
+    var T = arr.reduce(function (s, x) { return s + x; }, 0);
+    var tot = T === 100 ? 100 : T;
+    var P = arr[idx] * 100 / tot;
+    while (Math.floor(P) !== P) idx = 0;
+    P = arr[idx] * 100 / tot;
+    var NAMES = ['직구', '변화구', '기타', '변화구'];
+    var label = NAMES[idx] || '항목';
+    var ansT = P + '%';
+    var q = '전체 <b>' + tot + '개</b> 중 ‘' + label + '’이(가) <b>' + arr[idx] + '개</b>일 때, ‘' + label + '’을(를) 띠그래프로 나타내면 백분율은 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt(arr[idx] + '%', '개수를 그대로 %로 썼어요.', arr[idx] + ' ÷ ' + tot + ' × 100 = ' + P + '%'),
+      x5Opt((100 - P) + '%', '나머지의 비율을 구했어요.', arr[idx] + ' ÷ ' + tot + ' × 100 = ' + P + '%'),
+      x5Opt((P * 10) + '%', '100을 곱할 때 자리를 하나 더 옮겼어요.', arr[idx] + ' ÷ ' + tot + ' = ' + (arr[idx] / tot) + ' → × 100 = ' + P + '%'),
+      x5Opt((P / 10) + '%', '100을 곱할 때 자리를 하나 덜 옮겼어요.', arr[idx] + ' ÷ ' + tot + ' × 100 = ' + P + '%')
+    ]);
+    var sol = solStep('① 비율', arr[idx] + ' ÷ ' + tot + ' = ' + (arr[idx] / tot));
+    sol += solStep('② 백분율', (arr[idx] / tot) + ' × 100 = ' + P + '%');
+    sol += '<div class="sol-why">💡 백분율 = (그 항목의 수) ÷ (전체) × 100</div><div class="sol-trap">🚨 나머지 항목의 %와 더하면 100%가 되는지 확인해 봐요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_bandFromCounts', n: arr[idx], tot: tot, P: P, label: label });
+  }
+
+  /* ---------- 5-프로 ⑤ : 가장 큰 항목은 가장 작은 항목의 몇 배 ---------- */
+  function x5_compareTimes() {
+    var S = [[60, 20, 20], [50, 30, 20], [75, 15, 10], [40, 40, 20], [64, 24, 12], [45, 30, 25], [80, 10, 10], [48, 32, 20], [54, 36, 10], [36, 24, 12], [70, 20, 10], [56, 24, 20]];
+    var a = pick(S), big = Math.max.apply(null, a), small = Math.min.apply(null, a);
+    if (big === small) { a = [60, 20, 20]; big = 60; small = 20; }
+    var times = big / small;
+    var ansT = times + '배';
+    var q = '띠그래프에서 <b>가장 큰 항목</b>은 <b>가장 작은 항목</b>의 몇 배일까요? <span class="s61-optcut">(' + big + '%와 ' + small + '%)</span>';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt((big - small) + '배', '빼기로 구했어요. ‘몇 배’는 나눗셈이에요.', big + ' ÷ ' + small + ' = ' + times + '배'),
+      x5Opt((big - small) + '%p', '차이를 %p로 구했어요. ‘몇 배’를 물었어요.', big + '% ÷ ' + small + '% = ' + times),
+      x5Opt((times + 1) + '배', '하나 더했어요.', big + ' ÷ ' + small + ' = ' + times + '배'),
+      x5Opt(Math.round(small / big * 100) / 100 + '배', '작은 것을 큰 것으로 나눴어요.', big + ' ÷ ' + small + ' = ' + times + '배')
+    ]);
+    var sol = solStep('① 가장 큰 항목·작은 항목', big + '% 와 ' + small + '%');
+    sol += solStep('② 몇 배인지', big + ' ÷ ' + small + ' = ' + times + '배');
+    sol += '<div class="sol-why">💡 ‘A는 B의 몇 배’ = A ÷ B!</div><div class="sol-trap">🚨 빼기(' + (big - small) + ')가 아니라 나누기예요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_compareTimes', big: big, small: small, times: times });
+  }
+
+  /* ---------- 5-프로 ⑥ : 수 → 원그래프 중심각 ---------- */
+  function x5_angleForCount() {
+    var T = pick([50, 100, 200, 400, 40, 25, 80, 20]), P = pick([10, 20, 25, 30, 40, 50, 15, 75, 5, 60, 12, 8]);
+    var n = T * P / 100;
+    if (Math.floor(n) !== n) { T = 100; P = 30; n = 30; }
+    var ang = Math.round(P * 3.6 * 10) / 10;
+    var ansT = ang + '°';
+    var q = '전체 <b>' + comma(T) + '명</b> 중 <b>' + comma(n) + '명</b>이 좋아하는 운동이에요. 이것을 원그래프로 그리면 중심각의 크기는 몇 도일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt(P + '°', '백분율 ' + P + '를 그대로 각도로 썼어요.', P + '% × 3.6 = ' + ang + '°'),
+      x5Opt((Math.round(P * 36 * 10) / 10) + '°', '3.6 대신 36을 곱했어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((360 - ang) + '°', '나머지 부분의 중심각이에요.', P + '% → ' + P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((Math.round(ang * 10) / 100) + '°', '소수점을 한 자리 더 옮겼어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((ang + 10) + '°', '10을 더했어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((Math.round(ang / 2 * 10) / 10) + '°', '각도를 반으로 줄였어요.', P + ' × 3.6 = ' + ang + '°')
+    ]);
+    var sol = solStep('① 백분율 구하기', comma(n) + ' ÷ ' + comma(T) + ' × 100 = ' + P + '%');
+    sol += solStep('② 중심각 구하기', P + ' × 3.6° = ' + ang + '°');
+    sol += solStep('③ 다른 방법', comma(n) + ' ÷ ' + comma(T) + ' × 360° = ' + ang + '°');
+    sol += '<div class="sol-why">💡 중심각 = 360° × (그 항목의 수 ÷ 전체) = 3.6° × 백분율!</div><div class="sol-trap">🚨 %를 먼저 구한 뒤 3.6을 곱해요. %를 각도로 바로 쓰지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_angleForCount', T: T, n: n, P: P, ang: ang });
+  }
+
+  /* ---------- 5-레전드 ① : 띠그래프 나머지 항목의 % ---------- */
+  function x5_missingPct() {
+    var A = pick([35, 25, 40, 45, 30, 28, 32, 42, 15, 20, 38, 50]);
+    var B = pick([25, 30, 20, 25, 35, 22, 28, 18, 45, 40, 32, 30]);
+    if (A + B >= 100) { A = 35; B = 25; }
+    var C = 100 - A - B;
+    var ansT = C + '%';
+    var q = '띠그래프에서 A는 <b>' + A + '%</b>, B는 <b>' + B + '%</b>를 차지해요. 나머지 C는 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt((A + B) + '%', 'A와 B를 더했어요. 나머지 C를 구해요.', '100 − ' + A + ' − ' + B + ' = ' + C),
+      x5Opt((100 - A) + '%', 'B를 빼지 않았어요.', '100 − ' + A + ' − ' + B + ' = ' + C),
+      x5Opt((100 - B) + '%', 'A를 빼지 않았어요.', '100 − ' + A + ' − ' + B + ' = ' + C),
+      x5Opt((C + 10) + '%', '뺄셈을 잘못했어요.', '100 − ' + A + ' − ' + B + ' = ' + C),
+      x5Opt((C / 10) + '%', '100을 곱할 때 자리를 잘못 옮겼어요.', '100 − ' + A + ' − ' + B + ' = ' + C),
+      x5Opt((C * 10) + '%', '수를 10배로 크게 썼어요.', '100 − ' + A + ' − ' + B + ' = ' + C)
+    ]);
+    var sol = solStep('① 전체는 100%', '띠그래프의 합은 100%');
+    sol += solStep('② 나머지', '100 − ' + A + ' − ' + B + ' = ' + C + '%');
+    sol += '<div class="sol-why">💡 띠그래프·원그래프에서 전체는 100% → 모르는 항목 = 100 − (아는 항목들)</div><div class="sol-trap">🚨 100에서 두 항목을 모두 빼야 해요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, x5BandSVG([{ label: 'A', pct: A, color: x5C[0] }, { label: 'B', pct: B, color: x5C[1] }, { label: 'C', pct: C, color: x5C[2] }]), { kind: 'x5_missingPct', A: A, B: B, C: C });
+  }
+
+  /* ---------- 5-레전드 ② : 원그래프 나머지 중심각 ---------- */
+  function x5_missingAngle() {
+    var P1 = pick([20, 25, 30, 35, 40, 10, 15, 45]), ang1 = Math.round(P1 * 3.6 * 10) / 10;
+    var P2 = pick([15, 20, 25, 10, 30, 5, 35]), ang2 = Math.round(P2 * 3.6 * 10) / 10;
+    if (P1 + P2 >= 90) { P1 = 30; P2 = 25; ang1 = 108; ang2 = 90; }
+    var P3 = 100 - P1 - P2, ang3 = Math.round(P3 * 3.6 * 10) / 10;
+    var ansT = ang3 + '°';
+    var q = '원그래프에서 두 항목의 중심각이 각각 <b>' + ang1 + '°</b>, <b>' + ang2 + '°</b>예요. 나머지 항목의 중심각은 몇 도일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt((ang1 + ang2) + '°', '두 각을 더했어요. 나머지 각을 구해요.', '360 − ' + ang1 + ' − ' + ang2 + ' = ' + ang3 + '°'),
+      x5Opt((360 - ang1) + '°', '두 번째 각을 빼지 않았어요.', '360 − ' + ang1 + ' − ' + ang2 + ' = ' + ang3 + '°'),
+      x5Opt(P3 + '°', '백분율 ' + P3 + '를 그대로 각도로 썼어요.', P3 + '% × 3.6 = ' + ang3 + '°'),
+      x5Opt((360 - ang2) + '°', '첫 번째 각을 빼지 않았어요.', '360 − ' + ang1 + ' − ' + ang2 + ' = ' + ang3 + '°'),
+      x5Opt((Math.round(ang3 / 2 * 10) / 10) + '°', '각도를 반으로 줄였어요.', '360 − ' + ang1 + ' − ' + ang2 + ' = ' + ang3 + '°'),
+      x5Opt((ang3 + 36) + '°', '10%만큼 크게 잡았어요.', '360 − ' + ang1 + ' − ' + ang2 + ' = ' + ang3 + '°')
+    ]);
+    var sol = solStep('① 원의 중심각 합', '360°');
+    sol += solStep('② 나머지 각', '360° − ' + ang1 + '° − ' + ang2 + '° = ' + ang3 + '°');
+    sol += solStep('③ 확인', '각 항목의 %로 바꾸면 ' + P1 + '%, ' + P2 + '%, ' + P3 + '% → 합 100% ✓');
+    sol += '<div class="sol-why">💡 원그래프의 중심각을 모두 더하면 360°!</div><div class="sol-trap">🚨 100%에서 빼는 게 아니라 360°에서 빼는 거예요! (또는 %로 바꿔 계산)</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_missingAngle', ang1: ang1, ang2: ang2, ang3: ang3, P3: P3 });
+  }
+
+  /* ---------- 5-레전드 ③ : %p 차이로 몇 명 차이 ---------- */
+  function x5_countDiff() {
+    var T = pick([200, 400, 100, 300, 500, 800, 50, 80]), P1 = pick([40, 45, 35, 50, 30, 25]), P2 = pick([25, 20, 15, 30, 10, 5]);
+    if (P1 <= P2) P2 = P1 - 15;
+    var n1 = T * P1 / 100, n2 = T * P2 / 100;
+    if (Math.floor(n1) !== n1 || Math.floor(n2) !== n2) { T = 200; P1 = 45; P2 = 25; n1 = 90; n2 = 50; }
+    var diff = n1 - n2;
+    var ansT = comma(diff) + '명';
+    var q = '전체 <b>' + comma(T) + '명</b> 설문에서 A는 <b>' + P1 + '%</b>, B는 <b>' + P2 + '%</b>를 차지해요. A를 고른 사람은 B를 고른 사람보다 몇 명 더 많을까요?';
+    var correct = nOpt(diff, '명');
+    var wrongs = [
+      nW(P1 - P2, '명', '%p 차이를 그대로 사람 수로 썼어요.', T + ' × ' + (P1 - P2) + '/100 = ' + comma(diff) + '명'),
+      nW(n1, '명', 'A의 사람 수만 구했어요.', 'A ' + n1 + '명 − B ' + n2 + '명 = ' + diff + '명'),
+      nW(n1 + n2, '명', '두 항목의 사람 수를 더했어요.', '차이를 구해야 해요: ' + n1 + ' − ' + n2 + ' = ' + diff + '명'),
+      nW(T - diff, '명', '나머지 사람 수를 구했어요.', 'A ' + n1 + '명, B ' + n2 + '명 → 차 ' + diff + '명'),
+      nW(T - n1, '명', 'A를 고르지 않은 사람 수를 구했어요.', 'A ' + n1 + '명 − B ' + n2 + '명 = ' + diff + '명'),
+      nW(diff + 10, '명', '10을 더했어요.', 'A ' + n1 + '명 − B ' + n2 + '명 = ' + diff + '명'),
+      nW(diff * 2, '명', '두 배로 셌어요.', 'A ' + n1 + '명 − B ' + n2 + '명 = ' + diff + '명'),
+      nW(n2 + 10, '명', 'B의 사람 수에 10을 더했어요.', 'A ' + n1 + '명 − B ' + n2 + '명 = ' + diff + '명')
+    ];
+    var sol = solStep('① A의 사람 수', comma(T) + ' × ' + P1 + '/100 = ' + comma(n1) + '명');
+    sol += solStep('② B의 사람 수', comma(T) + ' × ' + P2 + '/100 = ' + comma(n2) + '명');
+    sol += solStep('③ 차이', comma(n1) + ' − ' + comma(n2) + ' = ' + comma(diff) + '명');
+    sol += solStep('④ 다른 방법', '백분율 차 ' + (P1 - P2) + '% → ' + comma(T) + ' × ' + (P1 - P2) + '/100 = ' + comma(diff) + '명');
+    sol += '<div class="sol-why">💡 %p 차이로 바로 구할 수 있어요: 전체 × (백분율 차) ÷ 100!</div><div class="sol-trap">🚨 ‘' + (P1 - P2) + '%p’는 ' + (P1 - P2) + '명이 아니에요. 전체가 ' + comma(T) + '명이니까요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_countDiff', T: T, P1: P1, P2: P2, n1: n1, n2: n2, diff: diff });
+  }
+
+  /* ---------- 5-레전드 ④ : %p 차이 ---------- */
+  function x5_pctPointDiff() {
+    var P1 = pick([45, 38, 42, 50, 36, 55, 62, 48]), P2 = pick([30, 22, 32, 25, 28, 20, 40, 36]);
+    if (P1 <= P2) P2 = P1 - 12;
+    var d = P1 - P2;
+    var ansT = d + '%p';
+    var q = '띠그래프에서 A는 <b>' + P1 + '%</b>, B는 <b>' + P2 + '%</b>예요. A는 B보다 <b>몇 %p</b> 더 큰가요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt((Math.round(d / P2 * 1000) / 10) + '%', 'B를 기준으로 한 상대적인 비율을 구했어요.', '%p 차이 = 그냥 뺄셈: ' + P1 + ' − ' + P2 + ' = ' + d + '%p'),
+      x5Opt((P1 + P2) + '%p', '두 백분율을 더했어요.', '‘몇 %p 더 큰가’는 뺄셈! ' + P1 + ' − ' + P2 + ' = ' + d + '%p'),
+      x5Opt(d + '%', '%p 대신 %로 썼어요. 차이는 %p(퍼센트포인트)라고 해요.', '두 백분율의 차이는 ' + d + '%p!'),
+      x5Opt((P1 - P2 + 10) + '%p', '뺄셈을 잘못했어요.', P1 + ' − ' + P2 + ' = ' + d + '%p')
+    ]);
+    var sol = solStep('① %p의 뜻', '두 백분율을 뺀 차이를 %p(퍼센트포인트)라고 해요.');
+    sol += solStep('② 계산', P1 + ' − ' + P2 + ' = ' + d + '%p');
+    sol += '<div class="sol-why">💡 ‘몇 %p 차이’ = 두 백분율의 차이! ' + P1 + '% − ' + P2 + '% = ' + d + '%p</div><div class="sol-trap">🚨 ‘몇 % 더 큰가’(비율)와 ‘몇 %p 차이’(뺄셈)를 구별해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, x5BandSVG([{ label: 'A', pct: P1, color: x5C[0] }, { label: 'B', pct: P2, color: x5C[1] }, { label: '기타', pct: 100 - P1 - P2, color: x5C[2] }]), { kind: 'x5_pctPointDiff', P1: P1, P2: P2, d: d });
+  }
+
+  /* ---------- 5-레전드 ⑤ : 원그래프 두 항목 중심각의 차 ---------- */
+  function x5_angleDiff() {
+    var P1 = pick([25, 30, 40, 35, 50, 45, 20]), P2 = pick([15, 10, 20, 5, 25, 12]);
+    if (P1 <= P2) P2 = 10;
+    var dP = P1 - P2, dAng = Math.round(dP * 3.6 * 10) / 10;
+    var ansT = dAng + '°';
+    var q = '원그래프에서 A는 <b>' + P1 + '%</b>, B는 <b>' + P2 + '%</b>를 차지해요. A의 중심각은 B의 중심각보다 몇 도 더 클까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt(dP + '°', '백분율 차이를 그대로 각도로 썼어요.', dP + '% × 3.6 = ' + dAng + '°'),
+      x5Opt((Math.round((P1 + P2) * 3.6 * 10) / 10) + '°', '두 항목의 중심각을 더했어요.', '(' + P1 + '−' + P2 + ') × 3.6 = ' + dAng + '°'),
+      x5Opt((Math.round(dP * 3.6 * 10) / 100) + '°', '소수점을 한 자리 더 옮겼어요.', dP + ' × 3.6 = ' + dAng + '°'),
+      x5Opt((Math.round(P1 * 3.6 * 10) / 10) + '°', 'A의 중심각만 구했어요.', '두 중심각의 차: (' + P1 + '−' + P2 + ') × 3.6 = ' + dAng + '°')
+    ]);
+    var sol = solStep('① 백분율 차', P1 + ' − ' + P2 + ' = ' + dP + '%');
+    sol += solStep('② 각도의 차', dP + ' × 3.6° = ' + dAng + '°');
+    sol += solStep('③ 확인', 'A ' + (P1 * 3.6) + '° − B ' + (P2 * 3.6) + '° = ' + dAng + '°');
+    sol += '<div class="sol-why">💡 백분율 차이 × 3.6° = 중심각의 차이!</div><div class="sol-trap">🚨 ' + dP + '%p를 ' + dP + '°로 쓰면 안 돼요. × 3.6을 곱해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_angleDiff', P1: P1, P2: P2, dP: dP, dAng: dAng });
+  }
+
+  /* ---------- 5-문장제 ① : 투수 100구 띠그래프 ---------- */
+  function x5_storyPitcher() {
+    var L = [[[62, 28, 10], 0], [[55, 35, 10], 1], [[48, 42, 10], 0], [[70, 20, 10], 2], [[58, 26, 16], 1], [[64, 24, 12], 0], [[45, 40, 15], 2]];
+    var it = pick(L), arr = it[0], idx = it[1];
+    var names = ['직구', '변화구', '기타'];
+    var P = arr[idx], label = names[idx];
+    var ansT = P + '%';
+    var q = '우리 팀 투수가 오늘 경기에서 <b>100구</b>를 던졌어요. 그 결과를 띠그래프로 나타냈더니 직구 <b>' + arr[0] + '개</b>, 변화구 <b>' + arr[1] + '개</b>, 기타 <b>' + arr[2] + '개</b>였어요.<br>‘' + label + '’은 전체의 몇 %일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x5Pick3(ansT, [
+      x5Opt(arr[(idx + 1) % 3] + '%', '다른 항목의 비율을 구했어요.', label + ' ' + P + '개 ÷ 100 × 100 = ' + P + '%'),
+      x5Opt((P / 10) + '%', '자리를 하나 덜 옮겼어요.', P + ' ÷ 100 × 100 = ' + P + '%'),
+      x5Opt((100 - P) + '%', '나머지의 합을 구했어요.', label + '의 비율은 ' + P + '%'),
+      x5Opt((P * 10) + '%', '자리를 하나 더 옮겼어요.', P + ' ÷ 100 × 100 = ' + P + '%')
+    ]);
+    var sol = solStep('① 전체 투구 수', '100구');
+    sol += solStep('② 백분율', P + ' ÷ 100 × 100 = ' + P + '%');
+    sol += solStep('③ 합 확인', arr[0] + '% + ' + arr[1] + '% + ' + arr[2] + '% = 100% ✓');
+    sol += '<div class="sol-why">💡 전체가 100이면 개수가 그대로 %가 돼요! 100구 = 100%</div><div class="sol-trap">🚨 구하는 항목의 개수를 %로 바꿔요. 다른 항목과 헷갈리지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, x5BandSVG(x5Parts([[names[0], arr[0]], [names[1], arr[1]], [names[2], arr[2]]])), { kind: 'x5_storyPitcher', arr: arr, label: label, P: P });
+  }
+
+  /* ---------- 5-문장제 ② : 급식 만족도 조사 ---------- */
+  function x5_storyLunch() {
+    var T = pick([200, 400, 100, 300]), P1 = pick([35, 40, 45, 30]), P2 = pick([25, 20, 30, 35]);
+    if (P1 + P2 >= 95) { P1 = 40; P2 = 35; }
+    var P3 = 100 - P1 - P2;
+    var n1 = T * P1 / 100, n3 = T * P3 / 100;
+    if (Math.floor(n1) !== n1 || Math.floor(n3) !== n3) { T = 200; P1 = 40; P2 = 35; P3 = 25; n1 = 80; n3 = 50; }
+    var askFirst = pick([true, false]);
+    var ansT = comma(askFirst ? n1 : n3) + '명';
+    var what = askFirst ? '‘아주 좋아요’' : '‘그저 그래요’';
+    var askP = askFirst ? P1 : P3, otherP = askFirst ? P3 : P1, otherN = askFirst ? n3 : n1;
+    var q = '학교에서 <b>' + comma(T) + '명</b>에게 급식을 조사했어요. ‘아주 좋아요’ ' + P1 + '%, ‘좋아요’ ' + P2 + '%, ‘그저 그래요’ ' + P3 + '%였어요.<br>' + what + '라고 답한 학생은 몇 명일까요?';
+    var correct = nOpt(askFirst ? n1 : n3, '명');
+    var wrongs = [
+      nW(otherN, '명', '다른 항목(' + otherP + '%)의 사람 수를 구했어요.', what + '는 ' + askP + '% → ' + comma(T) + ' × ' + askP + '/100 = ' + comma(askFirst ? n1 : n3) + '명'),
+      nW(askP, '명', '백분율 숫자를 그대로 사람 수로 썼어요.', comma(T) + ' × ' + askP + '/100 = ' + comma(askFirst ? n1 : n3) + '명'),
+      nW(T - (askFirst ? n1 : n3), '명', '나머지 사람 수를 구했어요.', comma(T) + ' × ' + askP + '/100 = ' + comma(askFirst ? n1 : n3) + '명'),
+      nW(Math.round((askFirst ? n1 : n3) / 10), '명', '자리를 하나 덜 옮겼어요.', comma(T) + ' × ' + askP + '/100 = ' + comma(askFirst ? n1 : n3) + '명'),
+      nW(askP + 10, '명', '백분율에 10을 더했어요.', comma(T) + ' × ' + askP + '/100 = ' + comma(askFirst ? n1 : n3) + '명'),
+      nW(T, '명', '전체 사람 수를 그대로 답했어요.', comma(T) + ' × ' + askP + '/100 = ' + comma(askFirst ? n1 : n3) + '명')
+    ];
+    var sol = solStep('① 구하는 항목의 %', what + ' = ' + askP + '%');
+    sol += solStep('② 사람 수 구하기', comma(T) + ' × ' + askP + '/100 = ' + comma(askFirst ? n1 : n3) + '명');
+    sol += solStep('③ 확인', P1 + '% + ' + P2 + '% + ' + P3 + '% = 100% ✓');
+    sol += '<div class="sol-why">💡 (항목의 사람 수) = (전체) × (그 항목의 백분율)!</div><div class="sol-trap">🚨 ' + askP + '%를 ' + askP + '명으로 쓰면 안 돼요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_storyLunch', T: T, P1: P1, P2: P2, P3: P3, n1: n1, n3: n3, askFirst: askFirst });
+  }
+
+  /* ---------- 5-문장제 ③ : 도서관 책 원그래프 ---------- */
+  function x5_storyBooks() {
+    var T = pick([200, 400, 300, 500, 100]), P = pick([20, 25, 30, 40, 10, 15, 35, 45]);
+    var n = T * P / 100, ang = Math.round(P * 3.6 * 10) / 10;
+    if (Math.floor(n) !== n) { T = 200; P = 30; n = 60; ang = 108; }
+    var askAng = pick([true, false]);
+    var ansT = askAng ? ang + '°' : comma(n) + '권';
+    var q = '도서관에 있는 책 <b>' + comma(T) + '권</b>을 종류별로 조사했더니, 동화책이 전체의 <b>' + P + '%</b>였어요.<br>' + (askAng ? '동화책을 원그래프로 그리면 중심각의 크기는 몇 도일까요?' : '동화책은 모두 몇 권일까요?');
+    var correct = askAng ? sOpt(ansT) : nOpt(n, '권');
+    var wrongs = askAng ? [
+      x5Opt(P + '°', '백분율 ' + P + '를 그대로 각도로 썼어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((360 - ang) + '°', '나머지 부분의 중심각이에요.', P + '% × 3.6 = ' + ang + '°'),
+      x5Opt((Math.round(ang / 10 * 100) / 100) + '°', '소수점을 한 자리 더 옮겼어요.', P + ' × 3.6 = ' + ang + '°'),
+      x5Opt((Math.round(P * 36 / 10) * 10) / 10 + '°', '3.6 대신 36을 곱했어요.', P + ' × 3.6 = ' + ang + '°')
+    ] : [
+      nW(T - n, '권', '나머지 책의 수를 구했어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '권'),
+      nW(P, '권', '백분율을 그대로 권 수로 썼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '권'),
+      nW(Math.round(n / 10), '권', '자리를 하나 덜 옮겼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '권'),
+      nW(n * 10, '권', '자리를 하나 더 옮겼어요.', comma(T) + ' × ' + P + '/100 = ' + comma(n) + '권')
+    ];
+    var sol = solStep('① 뜻 확인', askAng ? '중심각 = 백분율 × 3.6°' : '권 수 = 전체 × 백분율');
+    sol += solStep('② 계산', askAng ? P + ' × 3.6° = ' + ang + '°' : comma(T) + ' × ' + P + '/100 = ' + comma(n) + '권');
+    sol += '<div class="sol-why">💡 원그래프는 중심각 3.6° = 1%, 띠그래프는 길이 1%! 백분율만 알면 둘 다 구할 수 있어요.</div><div class="sol-trap">🚨 ' + (askAng ? '각도' : '권 수') + '를 물었어요. ' + (askAng ? '%를 그대로 각도로 쓰지 마세요!' : '%를 그대로 권 수로 쓰지 마세요!') + '</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(5, q, correct, wrongs, sol, '', { kind: 'x5_storyBooks', T: T, P: P, n: n, ang: ang, askAng: askAng });
+  }
+
+  var S5_EASY = [x5_bandItemPct, x5_bandSum, x5_circleUnit, x5_angleFromPct, x5_largestItem, x5_countFromPct];
+  var S5_HARD = [x5_pctFromAngle, x5_pctFromCount, x5_countFromAngle, x5_bandFromCounts, x5_compareTimes, x5_angleForCount];
+  var S5_DEEP = [x5_missingPct, x5_missingAngle, x5_countDiff, x5_pctPointDiff, x5_angleDiff];
+  var S5_STORY = [['x5_storyPitcher', x5_storyPitcher], ['x5_storyLunch', x5_storyLunch], ['x5_storyBooks', x5_storyBooks]];
+
+  /* ============================================================
+     UNIT 6 — 직육면체의 부피와 겉넓이 (v5.9.2)
+     ============================================================ */
+  var x6Opt = x4Opt, x6Pick3 = x4Pick3;
+  function x6CubeStackSVG(a, b, c) {
+    /* 1cm³ 쌓기나무: 한 층 a×b, c층 → 계단식 그림 */
+    var u = 12, W = 340, H = 116;
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 340 116" role="img" aria-label="쌓기나무 ' + a + '개 × ' + b + '줄 × ' + c + '층">';
+    var x0 = 16, y0 = 100;
+    for (var z = 0; z < c; z++) {
+      for (var r = 0; r < b; r++) {
+        for (var k = 0; k < a; k++) {
+          var px = x0 + k * u + z * 7 + r * 4, py = y0 - r * 5 - z * 9 - u;
+          var col = ['#fde68a', '#bfdbfe', '#fdba74', '#86efac', '#ddd6fe'][z % 5];
+          s += '<rect x="' + px + '" y="' + (py - (c - 1 - z) * 4) + '" width="' + (u - 1.5) + '" height="' + (u - 1.5) + '" rx="2" fill="' + col + '" stroke="#475569" stroke-width="1.4"/>';
+        }
+      }
+    }
+    s += '<text x="330" y="20" text-anchor="end" font-size="12.5" font-weight="900" fill="#334155">가로 ' + a + ' × 세로 ' + b + ' × 높이 ' + c + '층</text></svg>';
+    return s;
+  }
+  function x6BoxSVG(a, b, c, opt) {
+    /* 직육면체 겨냥도 — 가로 a, 세로(Depth) b, 높이 c */
+    opt = opt || {};
+    var k = Math.min(150 / a, 84 / c, 52 / (b * 0.4));
+    var W, D, Hh, dy;
+    W = a * k; D = b * k * 0.4; Hh = c * k; dy = D * 0.55;
+    if (W + D > 250) { var f = 250 / (W + D); k *= f; W = a * k; D = b * k * 0.4; Hh = c * k; dy = D * 0.55; }
+    var x0 = Math.max(58, (340 - (W + D)) / 2), y0 = 22 + dy;
+    if (y0 + Hh > 104) { var f2 = (104 - y0) / Hh; k *= f2; W = a * k; D = b * k * 0.4; Hh = c * k; }
+    x0 = Math.max(58, (340 - (W + D)) / 2);
+    function P(x, y) { return x.toFixed(1) + ',' + y.toFixed(1); }
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 340 126" role="img" aria-label="가로 ' + a + ' 세로 ' + b + ' 높이 ' + c + ' 직육면체">';
+    /* 윗면 */
+    s += '<polygon points="' + P(x0, y0) + ' ' + P(x0 + W, y0) + ' ' + P(x0 + W + D, y0 - dy) + ' ' + P(x0 + D, y0 - dy) + '" fill="#fdba74" stroke="#9a3412" stroke-width="2.2" stroke-linejoin="round"/>';
+    /* 앞면 */
+    s += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + W.toFixed(1) + '" height="' + Hh.toFixed(1) + '" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="2.2"/>';
+    /* 옆면 */
+    s += '<polygon points="' + P(x0 + W, y0) + ' ' + P(x0 + W + D, y0 - dy) + ' ' + P(x0 + W + D, y0 - dy + Hh) + ' ' + P(x0 + W, y0 + Hh) + '" fill="#bae6fd" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>';
+    /* 라벨 — 도형 바깥 */
+    s += '<text x="' + (x0 + W / 2).toFixed(1) + '" y="' + (y0 + Hh + 17).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1e40af">가로 ' + a + ' cm</text>';
+    s += '<text x="' + (x0 - 6).toFixed(1) + '" y="' + (y0 + Hh / 2 + 4).toFixed(1) + '" text-anchor="end" font-size="12.5" font-weight="900" fill="#9a3412">높이 ' + c + ' cm</text>';
+    s += '<text x="' + (x0 + W + D / 2 + 4).toFixed(1) + '" y="' + (y0 - dy - 7).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="900" fill="#075985">세로 ' + b + ' cm</text>';
+    return s + '</svg>';
+  }
+  function x6Wr(v, why, tip) { var s = comma(v) + ' cm³'; return { h: s, txt: s, why: why, tip: tip || '' }; }
+  function x6Sr(v, why, tip) { var s = comma(v) + ' cm²'; return { h: s, txt: s, why: why, tip: tip || '' }; }
+
+  /* ---------- 6-루키 ① : 직육면체의 부피 ---------- */
+  function x6_volumeCuboid() {
+    var a = rnd(3, 9), b = rnd(2, 8), c = rnd(2, 7);
+    var ans = a * b * c, S = 2 * (a * b + b * c + c * a);
+    var ansT = comma(ans) + ' cm³';
+    var q = '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>, 높이 <b>' + c + ' cm</b>인 직육면체의 부피는?';
+    var correct = nOpt(ans, ' cm³');
+    var wrongs = [
+      x6Wr(a + b + c, '가로·세로·높이를 더했어요. 부피는 곱해야 해요.', '가로 × 세로 × 높이 = ' + a + ' × ' + b + ' × ' + c + ' = ' + comma(ans)),
+      x6Wr(S, '겉넓이 공식 2×(가로×세로 + 세로×높이 + 높이×가로)로 계산했어요.', '부피 = 가로 × 세로 × 높이 = ' + comma(ans) + ' cm³'),
+      x6Wr(a * b + c, '가로×세로(밑면의 넓이)에 높이를 더했어요. 높이만큼 곱해요.', a + ' × ' + b + ' = ' + (a * b) + '(한 층) → × ' + c + '층 = ' + comma(ans)),
+      x6Wr(a * b * c * 2, '두 배로 계산했어요.', a + ' × ' + b + ' × ' + c + ' = ' + comma(ans))
+    ];
+    var sol = solStep('① 부피 = 한 층의 쌓기나무 수 × 층수', '가로 × 세로 × 높이');
+    sol += solStep('② 계산', a + ' × ' + b + ' = ' + (a * b) + ' (한 층), ' + (a * b) + ' × ' + c + ' = ' + comma(ans) + ' cm³');
+    sol += '<div class="sol-why">💡 직육면체의 부피 = 가로 × 세로 × 높이!</div><div class="sol-trap">🚨 2×(…)로 계산하는 것은 겉넓이예요. 부피는 세 번 곱해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6BoxSVG(a, b, c), { kind: 'x6_volumeCuboid', a: a, b: b, c: c, ans: ans });
+  }
+
+  /* ---------- 6-루키 ② : 정육면체의 부피 ---------- */
+  function x6_volumeCube() {
+    var a = rnd(2, 9), ans = a * a * a;
+    var ansT = comma(ans) + ' cm³';
+    var q = '한 모서리의 길이가 <b>' + a + ' cm</b>인 정육면체의 부피는?';
+    var correct = nOpt(ans, ' cm³');
+    var wrongs = [
+      x6Wr(a * a, '가로 × 세로까지만 곱했어요. 높이도 같은 수로 곱해요.', a + ' × ' + a + ' × ' + a + ' = ' + comma(ans)),
+      x6Wr(6 * a * a, '그건 정육면체의 겉넓이예요!', '겉넓이 = 한 면 × 6, 부피 = ' + a + ' × ' + a + ' × ' + a + ' = ' + comma(ans)),
+      x6Wr(3 * a, '세 번 더했어요. 세 번 곱해야 해요.', a + ' × ' + a + ' × ' + a + ' = ' + comma(ans)),
+      x6Wr(a * a * a + a, '하나 더 더했어요.', a + ' × ' + a + ' × ' + a + ' = ' + comma(ans))
+    ];
+    var sol = solStep('① 정육면체 = 가로·세로·높이가 모두 같아요', a + ', ' + a + ', ' + a);
+    sol += solStep('② 계산', a + ' × ' + a + ' × ' + a + ' = ' + comma(ans) + ' cm³');
+    sol += '<div class="sol-why">💡 정육면체의 부피 = 한 모서리 × 한 모서리 × 한 모서리!</div><div class="sol-trap">🚨 6 × (한 모서리)²은 겉넓이예요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6BoxSVG(a, a, a), { kind: 'x6_volumeCube', a: a, ans: ans });
+  }
+
+  /* ---------- 6-루키 ③ : 1 cm³ 쌓기나무 개수 ---------- */
+  function x6_unitCubeCount() {
+    var a = rnd(2, 6), b = rnd(2, 5), c = rnd(2, 4), ans = a * b * c;
+    var ansT = comma(ans) + '개';
+    var q = '한 모서리가 1 cm인 쌓기나무를 <b>가로 ' + a + '개</b>, <b>세로 ' + b + '줄</b>, <b>높이 ' + c + '층</b>으로 쌓았어요. 쌓기나무는 모두 몇 개일까요?';
+    var correct = nOpt(ans, '개');
+    var wrongs = [
+      x6Opt(comma(a + b + c) + '개', '가로·세로·높이를 더했어요.', '한 층에 ' + a + ' × ' + b + ' = ' + (a * b) + '개, ' + c + '층 → ' + comma(ans) + '개'),
+      x6Opt(comma(a * b) + '개', '한 층의 개수만 구했어요. ' + c + '층이에요!', (a * b) + ' × ' + c + ' = ' + comma(ans) + '개'),
+      x6Opt(comma(a * c) + '개', '가로 × 높이만 곱했어요. 세로 ' + b + '줄도 곱해요.', a + ' × ' + b + ' × ' + c + ' = ' + comma(ans)),
+      x6Opt(comma(ans * 2) + '개', '두 배로 셌어요.', a + ' × ' + b + ' × ' + c + ' = ' + comma(ans)),
+      x6Opt(comma(a * b + c) + '개', '한 층의 개수에 층 수를 더했어요. 곱해요!', a + ' × ' + b + ' × ' + c + ' = ' + comma(ans)),
+      x6Opt(comma(a + b) + '개', '가로와 세로만 더했어요.', a + ' × ' + b + ' × ' + c + ' = ' + comma(ans))
+    ];
+    var sol = solStep('① 한 층의 개수', '가로 × 세로 = ' + a + ' × ' + b + ' = ' + (a * b) + '개');
+    sol += solStep('② 층만큼 곱하기', (a * b) + ' × ' + c + '층 = ' + comma(ans) + '개');
+    sol += '<div class="sol-why">💡 1 cm³ 쌓기나무가 몇 개 들어가는지가 바로 부피! → ' + comma(ans) + ' cm³</div><div class="sol-trap">🚨 더하지 말고 세 수를 모두 곱해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6CubeStackSVG(a, b, c), { kind: 'x6_unitCubeCount', a: a, b: b, c: c, ans: ans });
+  }
+
+  /* ---------- 6-루키 ④ : 1 cm³의 뜻 ---------- */
+  function x6_unitCubeDef() {
+    var ansT = '1 cm³';
+    var q = '한 모서리의 길이가 <b>1 cm</b>인 정육면체의 부피를 무엇이라고 할까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x6Pick3(ansT, [
+      x6Opt('1 cm', 'cm는 길이의 단위예요. 부피는 cm³(세제곱센티미터)!', '가로 · 세로 · 높이를 곱한 부피의 단위는 cm³'),
+      x6Opt('1 cm²', 'cm²는 넓이의 단위예요.', '부피의 단위는 cm³ — cm 위에 작은 3!'),
+      x6Opt('6 cm³', '겉면 6개의 넓이를 부피로 착각했어요.', '1 × 1 × 1 = 1 cm³'),
+      x6Opt('3 cm³', '가로·세로·높이를 더한 게 아니라 곱해요.', '1 × 1 × 1 = 1 cm³')
+    ]);
+    var sol = solStep('① 1 cm³의 뜻', '한 모서리가 1 cm인 정육면체의 부피');
+    sol += solStep('② 확인', '1 × 1 × 1 = 1 cm³');
+    sol += '<div class="sol-why">💡 부피의 단위 cm³는 한 모서리 1 cm인 정육면체가 기준이에요.</div><div class="sol-trap">🚨 cm(길이)·cm²(넓이)·cm³(부피)를 구별해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_unitCubeDef' });
+  }
+
+  /* ---------- 6-루키 ⑤ : 마주 보는 면의 쌍 ---------- */
+  function x6_facePairs() {
+    var ansT = '3쌍';
+    var q = '직육면체에서 <b>서로 마주 보고 있는 면</b>은 모두 몇 쌍일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x6Pick3(ansT, [
+      x6Opt('2쌍', '세 방향(가로·세로·높이)마다 한 쌍씩 있어요.', '앞뒤 · 위아래 · 양옆 → 3쌍 = 면 6개'),
+      x6Opt('6쌍', '면의 개수는 6개예요. 쌍은 2개가 짝이니까 3쌍!', '6개 ÷ 2 = 3쌍'),
+      x6Opt('4쌍', '면이 6개인데 4쌍이면 짝이 맞지 않아요.', '6개 ÷ 2 = 3쌍 (앞뒤·위아래·양옆)'),
+      x6Opt('1쌍', '마주 보는 방향이 세 가지나 돼요.', '가로·세로·높이 방향으로 각각 1쌍 → 3쌍')
+    ]);
+    var sol = solStep('① 면의 개수', '직육면체는 면이 6개');
+    sol += solStep('② 짝 짓기', '앞·뒤, 위·아래, 왼쪽·오른쪽 → 3쌍');
+    sol += '<div class="sol-why">💡 직육면체는 마주 보는 면이 3쌍이고, 서로 합동이에요!</div><div class="sol-trap">🚨 6쌍이 아니라 3쌍이에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_facePairs' });
+  }
+
+  /* ---------- 6-루키 ⑥ : 직육면체의 겉넓이 ---------- */
+  function x6_surfaceCuboid() {
+    var a = rnd(3, 8), b = rnd(2, 7), c = rnd(2, 6);
+    var S = 2 * (a * b + b * c + c * a), V = a * b * c;
+    var ansT = comma(S) + ' cm²';
+    var q = '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>, 높이 <b>' + c + ' cm</b>인 직육면체의 겉넓이는?';
+    var correct = nOpt(S, ' cm²');
+    var wrongs = [
+      x6Sr(S / 2, '세 쌍의 면 넓이를 더하기만 했어요. 마주 보는 면이 2개씩 있어요!', '2 × (' + a + '×' + b + ' + ' + b + '×' + c + ' + ' + c + '×' + a + ') = ' + comma(S)),
+      x6Sr(V, '그건 부피예요! 겉넓이는 모든 면의 넓이를 더한 거예요.', '겉넓이 = 2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = ' + comma(S)),
+      x6Sr(2 * (a * b), '한 쌍의 면(위·아래)만 계산했어요.', '세 쌍 모두: 2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = ' + comma(S)),
+      x6Sr(2 * (a + b + c), '모서리 길이의 합을 구했어요.', '면의 넓이를 더해야 해요: ' + comma(S) + ' cm²'),
+      x6Sr(2 * (a * b + b * c), '한 쌍의 면을 빼먹었어요. 세 쌍 모두 더해요!', '2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = ' + comma(S)),
+      x6Sr(S + 10, '10을 더했어요.', '2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = ' + comma(S) + ' cm²')
+    ];
+    var sol = solStep('① 세 쌍의 면 넓이', '가로×세로 ' + a + '×' + b + '=' + (a * b) + ' · 세로×높이 ' + b + '×' + c + '=' + (b * c) + ' · 높이×가로 ' + c + '×' + a + '=' + (c * a));
+    sol += solStep('② 한 쌍씩 2개', '2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = 2 × ' + (a * b + b * c + c * a) + ' = ' + comma(S) + ' cm²');
+    sol += '<div class="sol-why">💡 직육면체의 겉넓이 = 2 × (가로×세로 + 세로×높이 + 높이×가로)!</div><div class="sol-trap">🚨 마주 보는 면이 2개씩 있어서 꼭 2를 곱해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6BoxSVG(a, b, c), { kind: 'x6_surfaceCuboid', a: a, b: b, c: c, S: S });
+  }
+
+  /* ---------- 6-프로 ① : 부피와 밑면 → 높이 ---------- */
+  function x6_volumeMissingH() {
+    var a = rnd(3, 8), b = rnd(2, 7), h = rnd(2, 6), V = a * b * h;
+    var ansT = h + ' cm';
+    var q = '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>인 직육면체의 부피가 <b>' + comma(V) + ' cm³</b>예요. 높이는 몇 cm일까요?';
+    var correct = nOpt(h, ' cm');
+    var wrongs = [
+      x6Opt(comma(V - a * b) + ' cm', '부피에서 밑면의 넓이를 뺐어요. 나눠야 해요.', '높이 = 부피 ÷ (가로 × 세로) = ' + comma(V) + ' ÷ ' + (a * b) + ' = ' + h),
+      x6Opt('' + Math.round(V / (a + b) * 10) / 10 + ' cm', '가로 × 세로가 아니라 가로 + 세로로 나눴어요.', '밑면의 넓이 = ' + a + ' × ' + b + ' = ' + (a * b) + ' → ' + comma(V) + ' ÷ ' + (a * b) + ' = ' + h),
+      x6Opt((h + 1) + ' cm', '하나 더 크게 구했어요.', comma(V) + ' ÷ ' + (a * b) + ' = ' + h + ' cm'),
+      x6Opt((a + b) + ' cm', '가로와 세로를 더했어요.', '높이 = ' + comma(V) + ' ÷ ' + (a * b) + ' = ' + h + ' cm'),
+      x6Opt((h - 1 > 0 ? h - 1 : h + 2) + ' cm', '하나 더 작게 구했어요.', comma(V) + ' ÷ ' + (a * b) + ' = ' + h + ' cm'),
+      x6Opt((a + b + h) + ' cm', '세 수를 더했어요.', '높이 = ' + comma(V) + ' ÷ ' + (a * b) + ' = ' + h + ' cm')
+    ];
+    var sol = solStep('① 밑면의 넓이', a + ' × ' + b + ' = ' + (a * b) + ' cm²');
+    sol += solStep('② 높이 구하기', '높이 = 부피 ÷ 밑면의 넓이 = ' + comma(V) + ' ÷ ' + (a * b) + ' = ' + h + ' cm');
+    sol += solStep('③ 확인', a + ' × ' + b + ' × ' + h + ' = ' + comma(V) + ' cm³ ✓');
+    sol += '<div class="sol-why">💡 가로 × 세로 × 높이 = 부피 → 높이 = 부피 ÷ (가로 × 세로)!</div><div class="sol-trap">🚨 밑면의 넓이는 가로 + 세로가 아니라 가로 × 세로예요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_volumeMissingH', a: a, b: b, h: h, V: V });
+  }
+
+  /* ---------- 6-프로 ② : 부피와 가로·높이 → 세로 ---------- */
+  function x6_volumeMissingB() {
+    var a = rnd(3, 8), b = rnd(2, 7), c = rnd(2, 6), V = a * b * c;
+    var ansT = b + ' cm';
+    var q = '가로 <b>' + a + ' cm</b>, 높이 <b>' + c + ' cm</b>인 직육면체의 부피가 <b>' + comma(V) + ' cm³</b>예요. 세로는 몇 cm일까요?';
+    var correct = nOpt(b, ' cm');
+    var wrongs = [
+      x6Opt('' + Math.round(V / (a + c) * 10) / 10 + ' cm', '가로 + 높이로 나눴어요. 가로 × 높이로 나눠요.', '세로 = 부피 ÷ (가로 × 높이) = ' + comma(V) + ' ÷ ' + (a * c) + ' = ' + b),
+      x6Opt(comma(V - a * c) + ' cm', '부피에서 빼지 말고 나눠요.', comma(V) + ' ÷ ' + (a * c) + ' = ' + b + ' cm'),
+      x6Opt((b + 1) + ' cm', '하나 더 크게 구했어요.', comma(V) + ' ÷ ' + (a * c) + ' = ' + b + ' cm'),
+      x6Opt('' + Math.round(V / a * 10) / 10 + ' cm', '높이를 빼고 가로로만 나눴어요.', '가로 × 높이 = ' + (a * c) + ' → ' + comma(V) + ' ÷ ' + (a * c) + ' = ' + b)
+    ];
+    var sol = solStep('① 가로 × 높이', a + ' × ' + c + ' = ' + (a * c) + ' cm²');
+    sol += solStep('② 세로 구하기', '세로 = 부피 ÷ (가로 × 높이) = ' + comma(V) + ' ÷ ' + (a * c) + ' = ' + b + ' cm');
+    sol += solStep('③ 확인', a + ' × ' + b + ' × ' + c + ' = ' + comma(V) + ' ✓');
+    sol += '<div class="sol-why">💡 부피 ÷ (아는 두 변의 곱) = 모르는 한 변!</div><div class="sol-trap">🚨 세 변 중 아는 두 개를 먼저 곱해요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_volumeMissingB', a: a, b: b, c: c, V: V });
+  }
+
+  /* ---------- 6-프로 ③ : 부피 → 정육면체의 한 모서리 ---------- */
+  function x6_cubeEdgeFromVolume() {
+    var L = [[8, 2], [27, 3], [64, 4], [125, 5], [216, 6], [1000, 10], [343, 7], [512, 8]];
+    var it = pick(L), V = it[0], e = it[1];
+    var ansT = e + ' cm';
+    var q = '부피가 <b>' + comma(V) + ' cm³</b>인 정육면체의 한 모서리의 길이는 몇 cm일까요?';
+    var correct = nOpt(e, ' cm');
+    var wrongs = [
+      x6Opt('' + Math.round(V / 6 * 10) / 10 + ' cm', '겉넓이 6면처럼 6으로 나눴어요.', e + ' × ' + e + ' × ' + e + ' = ' + V + ' → ' + e + ' cm'),
+      x6Opt('' + Math.round(V / 3 * 10) / 10 + ' cm', '부피를 3으로 나눴어요.', e + ' × ' + e + ' × ' + e + ' = ' + V + ' → ' + e + ' cm'),
+      x6Opt((e + 1) + ' cm', '하나 더 크게 구했어요.', e + ' × ' + e + ' × ' + e + ' = ' + V + ' cm³'),
+      x6Opt((e - 1) + ' cm', '하나 더 작게 구했어요.', e + ' × ' + e + ' × ' + e + ' = ' + V + ' cm³')
+    ];
+    var sol = solStep('① 정육면체의 부피', '한 모서리 × 한 모서리 × 한 모서리 = ' + comma(V));
+    sol += solStep('② 같은 수 세 번 곱하기', e + ' × ' + e + ' × ' + e + ' = ' + comma(V) + ' → 한 모서리 ' + e + ' cm');
+    sol += '<div class="sol-why">💡 부피가 ' + comma(V) + '이면 ‘같은 수를 세 번 곱해서 ' + comma(V) + '이 되는 수’를 찾아요!</div><div class="sol-trap">🚨 ' + comma(V) + ' ÷ 3 = ' + Math.round(V / 3 * 10) / 10 + '은 모서리가 아니에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_cubeEdgeFromVolume', V: V, e: e });
+  }
+
+  /* ---------- 6-프로 ④ : 정육면체의 겉넓이 ---------- */
+  function x6_surfaceCube() {
+    var a = rnd(2, 9), S = 6 * a * a, V = a * a * a;
+    var ansT = comma(S) + ' cm²';
+    var q = '한 모서리의 길이가 <b>' + a + ' cm</b>인 정육면체의 겉넓이는?';
+    var correct = nOpt(S, ' cm²');
+    var wrongs = [
+      x6Opt(comma(V) + ' cm²', '그건 부피예요! 겉넓이는 면의 넓이를 모두 더한 거예요.', '한 면 ' + a + '×' + a + ' = ' + (a * a) + ' → × 6면 = ' + comma(S)),
+      x6Opt(comma(a * a) + ' cm²', '한 면의 넓이만 구했어요. 정육면체는 면이 6개!', a + ' × ' + a + ' × 6 = ' + comma(S)),
+      x6Opt(comma(4 * a * a) + ' cm²', '면을 4개만 더했어요. 정육면체는 면이 6개예요.', '6 × ' + (a * a) + ' = ' + comma(S)),
+      x6Opt(comma(a * a * 6 + 6) + ' cm²', '6을 더했어요.', '6 × ' + (a * a) + ' = ' + comma(S) + ' cm²')
+    ];
+    var sol = solStep('① 한 면의 넓이', a + ' × ' + a + ' = ' + (a * a) + ' cm²');
+    sol += solStep('② 6면', (a * a) + ' × 6 = ' + comma(S) + ' cm²');
+    sol += '<div class="sol-why">💡 정육면체의 겉넓이 = (한 면의 넓이) × 6!</div><div class="sol-trap">🚨 면이 6개인데 4개만 더하지 않아요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6BoxSVG(a, a, a), { kind: 'x6_surfaceCube', a: a, S: S });
+  }
+
+  /* ---------- 6-프로 ⑤ : 1 m³는 몇 cm³? ---------- */
+  function x6_m3ToCm3() {
+    var ansT = '1,000,000 cm³';
+    var q = '<b>1 m³</b>는 몇 cm³일까요?';
+    var correct = sOpt(ansT);
+    var wrongs = x6Pick3(ansT, [
+      x6Opt('100 cm³', '1 m = 100 cm이지만, 부피는 세 방향이에요.', '100 × 100 × 100 = 1,000,000 cm³'),
+      x6Opt('10,000 cm³', '100 × 100까지만 곱했어요. 높이도 100배!', '가로·세로·높이 모두 100배 → 100 × 100 × 100'),
+      x6Opt('1,000 cm³', '100을 한 번만 곱했어요.', '100 × 100 × 100 = 1,000,000 cm³'),
+      x6Opt('100,000 cm³', '0의 개수를 하나 덜 썼어요.', '100 × 100 = 10,000, 10,000 × 100 = 1,000,000 cm³')
+    ]);
+    var sol = solStep('① 1 m = 100 cm', '가로 100배, 세로 100배, 높이 100배');
+    sol += solStep('② 세 방향으로 곱하기', '100 × 100 × 100 = 1,000,000 cm³');
+    sol += '<div class="sol-why">💡 1 m³ = 100 cm × 100 cm × 100 cm = 1,000,000 cm³! (100배가 세 번!)</div><div class="sol-trap">🚨 100이 아니라 100 × 100 × 100이에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_m3ToCm3' });
+  }
+
+  /* ---------- 6-프로 ⑥ : m³ → cm³ 변환 ---------- */
+  function x6_convertVol() {
+    var K = rnd(2, 9), ans = K * 1000000;
+    var ansT = comma(ans) + ' cm³';
+    var q = '<b>' + K + ' m³</b>는 몇 cm³일까요?';
+    var correct = nOpt(ans, ' cm³');
+    var wrongs = [
+      x6Wr(K * 100, '1 m³를 100 cm³로 생각했어요.', '1 m³ = 1,000,000 cm³ → ' + K + ' × 1,000,000 = ' + comma(ans)),
+      x6Wr(K * 10000, '100 × 100까지만 생각했어요.', K + ' × 1,000,000 = ' + comma(ans)),
+      x6Wr(K * 1000, '1000배로 생각했어요.', K + ' × 1,000,000 = ' + comma(ans)),
+      x6Wr(K, '단위를 바꾸지 않았어요.', K + ' m³ = ' + K + ' × 1,000,000 cm³')
+    ];
+    var sol = solStep('① 1 m³ = 1,000,000 cm³', '100 × 100 × 100');
+    sol += solStep('② 계산', K + ' × 1,000,000 = ' + comma(ans) + ' cm³');
+    sol += '<div class="sol-why">💡 m³를 cm³로 바꿀 때는 1,000,000을 곱해요!</div><div class="sol-trap">🚨 길이 1 m = 100 cm처럼 100만 곱하면 안 돼요. 부피는 100을 세 번 곱해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_convertVol', K: K, ans: ans });
+  }
+
+  /* ---------- 6-프로 ⑦ : 정육면체의 겉넓이 → 한 모서리 ---------- */
+  function x6_surfaceCubeMissingEdge() {
+    var L = [[54, 3], [96, 4], [150, 5], [216, 6], [294, 7], [384, 8], [486, 9]];
+    var it = pick(L), S = it[0], e = it[1];
+    var ansT = e + ' cm';
+    var q = '겉넓이가 <b>' + S + ' cm²</b>인 정육면체의 한 모서리의 길이는 몇 cm일까요?';
+    var correct = nOpt(e, ' cm');
+    var wrongs = [
+      x6Opt('' + Math.round(S / 6 * 10) / 10 + ' cm', '한 면의 넓이(' + (e * e) + ')에서 멈췄어요.', '한 면 = ' + S + ' ÷ 6 = ' + (e * e) + ' → ' + e + ' × ' + e + ' = ' + (e * e) + ' → ' + e + ' cm'),
+      x6Opt('' + Math.round(S / 12 * 10) / 10 + ' cm', '12는 모서리의 수예요. 겉넓이는 면 6개로 나눠요.', S + ' ÷ 6 = ' + (e * e) + ' → 한 모서리 ' + e + ' cm'),
+      x6Opt((e + 1) + ' cm', '하나 더 크게 구했어요.', '한 면 ' + (e * e) + ' → ' + e + ' cm'),
+      x6Opt((e - 1) + ' cm', '하나 더 작게 구했어요.', '한 면 ' + (e * e) + ' → ' + e + ' cm')
+    ];
+    var sol = solStep('① 한 면의 넓이', S + ' ÷ 6 = ' + (e * e) + ' cm²');
+    sol += solStep('② 한 모서리', '같은 수 두 번 곱해서 ' + (e * e) + ' → ' + e + ' × ' + e + ' → ' + e + ' cm');
+    sol += '<div class="sol-why">💡 겉넓이 ÷ 6 = 한 면의 넓이 → 한 면의 넓이로 한 모서리 찾기!</div><div class="sol-trap">🚨 겉넓이를 6으로 나눈 값은 ‘한 면의 넓이’이지 모서리가 아니에요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_surfaceCubeMissingEdge', S: S, e: e });
+  }
+
+  /* ---------- 6-레전드 ① : 겉넓이와 가로·세로 → 높이 ---------- */
+  function x6_surfaceMissingH() {
+    var a = rnd(3, 7), b = rnd(2, 6), h = rnd(2, 5);
+    var S = 2 * (a * b + (a + b) * h);
+    var ansT = h + ' cm';
+    var q = '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>인 직육면체의 겉넓이가 <b>' + S + ' cm²</b>예요. 높이는 몇 cm일까요?';
+    var correct = nOpt(h, ' cm');
+    var wrongs = [
+      x6Opt('' + Math.round((S / 2 - a * b) / Math.max(a, b) * 10) / 10 + ' cm', '옆면 4개의 넓이를 한 변으로만 나눴어요.', '(높이×가로 + 높이×세로) = 높이 × (' + a + '+' + b + ') → ' + h + ' cm'),
+      x6Opt('' + Math.round(S / (2 * (a + b)) * 10) / 10 + ' cm', '위·아래 면의 넓이를 빼지 않았어요.', 'S ÷ 2 = ' + (S / 2) + ', ' + (S / 2) + ' − ' + (a * b) + ' = ' + (S / 2 - a * b) + ' → ÷ ' + (a + b) + ' = ' + h),
+      x6Opt((h + 1) + ' cm', '하나 더 크게 구했어요.', '(겉넓이 ÷ 2 − 가로×세로) ÷ (가로+세로) = ' + h),
+      x6Opt('' + Math.round(S / 2 - a * b) + ' cm', '옆면 4개의 넓이 합에서 멈췄어요.', '옆면 넓이 합 ' + (S / 2 - a * b) + ' ÷ (' + a + '+' + b + ') = ' + h + ' cm')
+    ];
+    var sol = solStep('① 겉넓이 ÷ 2', S + ' ÷ 2 = ' + (S / 2) + ' cm² (세 쌍의 면 넓이 합)');
+    sol += solStep('② 위·아래 면 빼기', (S / 2) + ' − ' + (a * b) + ' = ' + (S / 2 - a * b) + ' cm² (옆면 4개의 넓이 합)');
+    sol += solStep('③ 높이', (S / 2 - a * b) + ' ÷ (' + a + ' + ' + b + ') = ' + h + ' cm');
+    sol += '<div class="sol-why">💡 겉넓이 문제: 겉넓이 ÷ 2 → 밑면 빼기 → 모르는 쪽으로 나누기!</div><div class="sol-trap">🚨 겉넓이를 2로 나누는 걸 잊지 마세요. 마주 보는 면이 2개씩 있어요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_surfaceMissingH', a: a, b: b, h: h, S: S });
+  }
+
+  /* ---------- 6-레전드 ② : 수조에 물을 높이까지 ---------- */
+  function x6_volTank() {
+    var a = pick([8, 10, 12, 6, 15, 20]), b = pick([5, 4, 6, 10, 8]), c = pick([6, 8, 10, 12]), h = rnd(2, c - 1);
+    var V = a * b * h, full = a * b * c;
+    var ansT = comma(V) + ' cm³';
+    var q = '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>, 높이 <b>' + c + ' cm</b>인 직육면체 모양 수조에 물을 <b>높이 ' + h + ' cm</b>까지 채웠어요. 물의 부피는 몇 cm³일까요?';
+    var correct = nOpt(V, ' cm³');
+    var wrongs = [
+      x6Wr(full, '수조를 가득 채운 부피를 구했어요. 물은 높이 ' + h + ' cm까지예요.', '물의 부피 = ' + a + ' × ' + b + ' × ' + h + ' = ' + comma(V) + ' cm³'),
+      x6Wr(full - V, '물이 없는 빈 부분의 부피를 구했어요.', '물의 높이 ' + h + ' cm만 곱해요: ' + comma(V) + ' cm³'),
+      x6Wr(a * b * c / 2, '수조의 절반으로 생각했어요. 높이가 ' + h + ' cm예요!', a + ' × ' + b + ' × ' + h + ' = ' + comma(V)),
+      x6Wr(a + b + h, '세 수를 더했어요.', a + ' × ' + b + ' × ' + h + ' = ' + comma(V)),
+      x6Wr(a * b, '한 층의 넓이만 구했어요. 높이 ' + h + '를 곱해요!', a + ' × ' + b + ' × ' + h + ' = ' + comma(V)),
+      x6Wr(a * b * (h + 1), '높이를 하나 더 크게 잡았어요.', a + ' × ' + b + ' × ' + h + ' = ' + comma(V))
+    ];
+    var sol = solStep('① 물의 모양', '가로 ' + a + ', 세로 ' + b + ', 높이 ' + h + '인 직육면체');
+    sol += solStep('② 부피', a + ' × ' + b + ' × ' + h + ' = ' + comma(V) + ' cm³');
+    sol += '<div class="sol-why">💡 물의 높이만큼만 직육면체로 생각해요!</div><div class="sol-trap">🚨 수조 높이 ' + c + ' cm가 아니라 물 높이 ' + h + ' cm를 곱해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_volTank', a: a, b: b, c: c, h: h, V: V });
+  }
+
+  /* ---------- 6-레전드 ③ : 부피 → 정육면체의 겉넓이 ---------- */
+  function x6_cubeSurfaceFromVol() {
+    var L = [[8, 2], [27, 3], [64, 4], [125, 5], [216, 6], [1000, 10]];
+    var it = pick(L), V = it[0], e = it[1], S = 6 * e * e;
+    var ansT = comma(S) + ' cm²';
+    var q = '부피가 <b>' + comma(V) + ' cm³</b>인 정육면체의 겉넓이는 몇 cm²일까요?';
+    var correct = nOpt(S, ' cm²');
+    var wrongs = [
+      x6Sr(V, '부피를 그대로 겉넓이로 썼어요.', '한 모서리 ' + e + ' cm → 겉넓이 6 × ' + e + ' × ' + e + ' = ' + comma(S)),
+      x6Sr(e * e, '한 면의 넓이(' + (e * e) + ')에서 멈췄어요.', '6 × ' + (e * e) + ' = ' + comma(S) + ' cm²'),
+      x6Sr(e * e * e * 6, '부피에 6을 곱했어요.', '한 모서리 ' + e + ' → 겉넓이 6 × ' + e + ' × ' + e + ' = ' + comma(S)),
+      x6Sr(4 * e * e, '면 4개만 더했어요.', '6 × ' + (e * e) + ' = ' + comma(S) + ' cm²')
+    ];
+    var sol = solStep('① 부피 → 한 모서리', e + ' × ' + e + ' × ' + e + ' = ' + comma(V) + ' → ' + e + ' cm');
+    sol += solStep('② 한 면의 넓이', e + ' × ' + e + ' = ' + (e * e) + ' cm²');
+    sol += solStep('③ 겉넓이', (e * e) + ' × 6 = ' + comma(S) + ' cm²');
+    sol += '<div class="sol-why">💡 부피로 한 모서리를 먼저 찾고, 겉넓이 = 한 면 × 6!</div><div class="sol-trap">🚨 부피 ' + comma(V) + '에 6을 곱하는 게 아니에요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_cubeSurfaceFromVol', V: V, e: e, S: S });
+  }
+
+  /* ---------- 6-레전드 ④ : 겉넓이 → 정육면체의 부피 ---------- */
+  function x6_cubeVolFromSurface() {
+    var L = [[54, 3], [96, 4], [150, 5], [216, 6], [384, 8], [600, 10], [294, 7]];
+    var it = pick(L), S = it[0], e = it[1], V = e * e * e;
+    var ansT = comma(V) + ' cm³';
+    var q = '겉넓이가 <b>' + S + ' cm²</b>인 정육면체의 부피는 몇 cm³일까요?';
+    var correct = nOpt(V, ' cm³');
+    var wrongs = [
+      x6Wr(S, '겉넓이를 그대로 부피로 썼어요.', '한 면 = ' + S + ' ÷ 6 = ' + (e * e) + ' → 한 모서리 ' + e + ' cm → 부피 ' + comma(V)),
+      x6Wr(e * e, '한 면의 넓이(' + (e * e) + ')에서 멈췄어요.', e + ' × ' + e + ' × ' + e + ' = ' + comma(V)),
+      x6Wr(S * e, '겉넓이에 모서리를 곱했어요.', '부피 = ' + e + ' × ' + e + ' × ' + e + ' = ' + comma(V)),
+      x6Wr(Math.round(Math.pow(S / 6, 1.5)) + 1, '계산이 조금 어긋났어요.', e + ' × ' + e + ' × ' + e + ' = ' + comma(V))
+    ];
+    var sol = solStep('① 한 면의 넓이', S + ' ÷ 6 = ' + (e * e) + ' cm²');
+    sol += solStep('② 한 모서리', e + ' × ' + e + ' = ' + (e * e) + ' → ' + e + ' cm');
+    sol += solStep('③ 부피', e + ' × ' + e + ' × ' + e + ' = ' + comma(V) + ' cm³');
+    sol += '<div class="sol-why">💡 겉넓이 ÷ 6 → 한 면 → 한 모서리 → 부피!</div><div class="sol-trap">🚨 겉넓이 ' + S + '를 그대로 부피로 쓰면 안 돼요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_cubeVolFromSurface', S: S, e: e, V: V });
+  }
+
+  /* ---------- 6-레전드 ⑤ : 작은 정육면체를 쌓아 큰 정육면체 ---------- */
+  function x6_twoCubesVol() {
+    var e = pick([2, 3, 4, 5]), cnt = e * e * e;
+    var ansT = e + ' cm';
+    var q = '한 모서리가 <b>1 cm</b>인 작은 정육면체 <b>' + cnt + '개</b>로 가장 큰 정육면체를 만들었어요. 만든 정육면체의 한 모서리는 몇 cm일까요?';
+    var correct = nOpt(e, ' cm');
+    var wrongs = [
+      x6Opt('' + Math.round(cnt / 3 * 10) / 10 + ' cm', '개수를 3으로 나눴어요.', e + ' × ' + e + ' × ' + e + ' = ' + cnt + ' → 한 모서리 ' + e + ' cm'),
+      x6Opt('' + Math.round(cnt / 6 * 10) / 10 + ' cm', '면 6개처럼 6으로 나눴어요.', e + ' × ' + e + ' × ' + e + ' = ' + cnt + ' → ' + e + ' cm'),
+      x6Opt((e + 1) + ' cm', '하나 더 크게 구했어요.', e + ' × ' + e + ' × ' + e + ' = ' + cnt),
+      x6Opt(cnt + ' cm', '개수를 그대로 길이로 썼어요.', e + ' × ' + e + ' × ' + e + ' = ' + cnt + ' → 한 모서리 ' + e + ' cm')
+    ];
+    var sol = solStep('① 큰 정육면체의 부피', '1 cm³짜리 ' + cnt + '개 → 부피 ' + cnt + ' cm³');
+    sol += solStep('② 한 모서리', e + ' × ' + e + ' × ' + e + ' = ' + cnt + ' → ' + e + ' cm');
+    sol += solStep('③ 확인', '한 줄 ' + e + '개 → 한 층 ' + (e * e) + '개 → ' + e + '층 = ' + cnt + '개 ✓');
+    sol += '<div class="sol-why">💡 작은 정육면체의 개수 = 큰 정육면체의 부피(cm³)!</div><div class="sol-trap">🚨 ' + cnt + ' ÷ 3 = ' + Math.round(cnt / 3 * 10) / 10 + '처럼 나누지 않아요. 같은 수를 세 번 곱해서 ' + cnt + '가 되는 수!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_twoCubesVol', e: e, cnt: cnt });
+  }
+
+  /* ---------- 6-레전드 ⑥ : 수조의 절반까지 물 ---------- */
+  function x6_volumeHalf() {
+    var a = pick([4, 6, 8, 10, 12]), b = pick([5, 6, 10, 4, 8]), c = pick([6, 8, 10, 12]);
+    var full = a * b * c, half = full / 2;
+    var ansT = comma(half) + ' cm³';
+    var q = '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>, 높이 <b>' + c + ' cm</b>인 수조에 물을 <b>가득 찬 높이의 절반</b>까지 채웠어요. 물의 부피는 몇 cm³일까요?';
+    var correct = nOpt(half, ' cm³');
+    var wrongs = [
+      x6Wr(full, '가득 찼을 때의 부피를 구했어요. 절반이에요!', full + ' ÷ 2 = ' + comma(half) + ' cm³'),
+      x6Wr(a * b * (c / 2) * 2, '두 배로 계산했어요.', '수조의 절반 = 높이 ' + (c / 2) + ' cm → ' + a + ' × ' + b + ' × ' + (c / 2) + ' = ' + comma(half)),
+      x6Wr(Math.round(a * b * c / 4), '4분의 1로 계산했어요.', '절반 = ÷ 2 → ' + comma(half)),
+      x6Wr(a + b + c, '세 변을 더했어요.', a + ' × ' + b + ' × ' + c + ' ÷ 2 = ' + comma(half))
+    ];
+    var sol = solStep('① 가득 찬 부피', a + ' × ' + b + ' × ' + c + ' = ' + comma(full) + ' cm³');
+    sol += solStep('② 절반', comma(full) + ' ÷ 2 = ' + comma(half) + ' cm³ (높이가 ' + (c / 2) + ' cm인 것과 같아요)');
+    sol += '<div class="sol-why">💡 절반 높이 = 높이를 2로 나눈 것과 같아요!</div><div class="sol-trap">🚨 가득 찬 부피를 그대로 쓰지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_volumeHalf', a: a, b: b, c: c, full: full, half: half });
+  }
+
+  /* ---------- 6-문장제 ① : 선물 상자 부피 ---------- */
+  function x6_storyGift() {
+    var a = pick([30, 25, 40, 20, 15]), b = pick([20, 15, 25, 10, 12]), c = pick([15, 10, 20, 8, 12]);
+    var V = a * b * c;
+    var ansT = comma(V) + ' cm³';
+    var q = '민수가 친구에게 줄 선물을 직육면체 모양 상자에 담으려고 해요. 상자의 가로는 <b>' + a + ' cm</b>, 세로는 <b>' + b + ' cm</b>, 높이는 <b>' + c + ' cm</b>예요.<br>이 상자의 부피는 몇 cm³일까요?';
+    var correct = nOpt(V, ' cm³');
+    var wrongs = [
+      x6Wr(2 * (a * b + b * c + c * a), '겉넓이를 구했어요. 부피는 가로×세로×높이!', a + ' × ' + b + ' × ' + c + ' = ' + comma(V) + ' cm³'),
+      x6Wr(a + b + c, '세 길이를 더했어요.', a + ' × ' + b + ' × ' + c + ' = ' + comma(V)),
+      x6Wr(a * b * c / 1000, 'cm를 m로 바꿔 버렸어요. 단위는 cm³ 그대로예요.', comma(V) + ' cm³'),
+      x6Wr(a * b + c, '가로×세로에 높이를 더했어요. 높이만큼 곱해요!', a + ' × ' + b + ' × ' + c + ' = ' + comma(V))
+    ];
+    var sol = solStep('① 한 층에 들어가는 쌓기나무', a + ' × ' + b + ' = ' + (a * b) + '개');
+    sol += solStep('② ' + c + '층', (a * b) + ' × ' + c + ' = ' + comma(V) + ' cm³');
+    sol += '<div class="sol-why">💡 상자의 부피 = 가로 × 세로 × 높이!</div><div class="sol-trap">🚨 겉넓이(포장지 넓이)와 부피를 헷갈리지 마세요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6BoxSVG(a, b, c), { kind: 'x6_storyGift', a: a, b: b, c: c, V: V });
+  }
+
+  /* ---------- 6-문장제 ② : 수족관 물의 부피 ---------- */
+  function x6_storyTank() {
+    var a = pick([50, 60, 40, 80]), b = pick([40, 30, 50, 20]), c = pick([30, 40, 50, 25]), h = pick([10, 15, 20, 25]);
+    if (h >= c) h = 10;
+    var V = a * b * h, full = a * b * c;
+    var ansT = comma(V) + ' cm³';
+    var q = '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>, 높이 <b>' + c + ' cm</b>인 직육면체 모양 수족관에 물을 <b>' + h + ' cm</b> 높이까지 채웠어요.<br>수족관에 들어 있는 물의 부피는 몇 cm³일까요?';
+    var correct = nOpt(V, ' cm³');
+    var wrongs = [
+      x6Wr(full, '수족관을 가득 채운 부피를 구했어요. 물은 ' + h + ' cm 높이까지예요.', a + ' × ' + b + ' × ' + h + ' = ' + comma(V)),
+      x6Wr(a * b * c - V, '빈 공간의 부피를 구했어요.', '물의 부피 = ' + a + ' × ' + b + ' × ' + h + ' = ' + comma(V) + ' cm³'),
+      x6Wr(a * b + h, '가로×세로에 높이를 더했어요.', '물의 높이 ' + h + '를 곱해요: ' + comma(V) + ' cm³'),
+      x6Wr(a + b + h, '세 수를 더했어요.', a + ' × ' + b + ' × ' + h + ' = ' + comma(V))
+    ];
+    var sol = solStep('① 물의 모양', '가로 ' + a + ', 세로 ' + b + ', 높이 ' + h + '인 직육면체');
+    sol += solStep('② 부피', a + ' × ' + b + ' × ' + h + ' = ' + comma(V) + ' cm³');
+    sol += '<div class="sol-why">💡 물의 부피 = 가로 × 세로 × (물의 높이)!</div><div class="sol-trap">🚨 수족관 높이 ' + c + ' cm가 아니라 물 높이 ' + h + ' cm를 곱해요.</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, '', { kind: 'x6_storyTank', a: a, b: b, c: c, h: h, V: V });
+  }
+
+  /* ---------- 6-문장제 ③ : 포장지 (겉넓이) ---------- */
+  function x6_storyWrap() {
+    var a = pick([25, 20, 30, 15, 18]), b = pick([12, 10, 15, 8, 14]), c = pick([10, 8, 12, 6, 9]);
+    var S = 2 * (a * b + b * c + c * a);
+    var ansT = comma(S) + ' cm²';
+    var q = '직육면체 모양 선물 상자(가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>, 높이 <b>' + c + ' cm</b>)를 포장지로 빈틈없이 감싸려고 해요.<br>필요한 포장지의 넓이는 적어도 몇 cm²일까요?';
+    var correct = nOpt(S, ' cm²');
+    var wrongs = [
+      x6Wr(a * b * c, '부피를 구했어요. 포장지의 넓이는 겉넓이예요!', '2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = ' + comma(S)),
+      x6Sr(S / 2, '마주 보는 면이 2개씩 있어요. 2를 곱해야 해요.', '2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = ' + comma(S) + ' cm²'),
+      x6Sr(a * b, '한 면(밑면)의 넓이만 구했어요.', '모든 6개의 면을 더해요: ' + comma(S) + ' cm²'),
+      x6Sr(2 * (a + b + c), '모서리 길이의 합을 구했어요.', '면의 넓이를 더해요: ' + comma(S) + ' cm²')
+    ];
+    var sol = solStep('① 세 쌍의 면', '가로×세로 ' + (a * b) + ' · 세로×높이 ' + (b * c) + ' · 높이×가로 ' + (c * a));
+    sol += solStep('② 겉넓이', '2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = ' + comma(S) + ' cm²');
+    sol += '<div class="sol-why">💡 상자를 감싸는 포장지의 넓이 = 겉넓이 = 2 × (가로×세로 + 세로×높이 + 높이×가로)!</div><div class="sol-trap">🚨 부피(가로×세로×높이)가 아니라 겉넓이예요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6BoxSVG(a, b, c), { kind: 'x6_storyWrap', a: a, b: b, c: c, S: S });
+  }
+
+  /* ---------- 6-문장제 ④ : 쌓기나무로 쌓기 ---------- */
+  function x6_storyCubes() {
+    var a = rnd(4, 8), b = rnd(3, 6), c = rnd(2, 5), ans = a * b * c;
+    var ansT = comma(ans) + '개';
+    var q = '한 모서리가 1 cm인 쌓기나무를 바닥에 <b>가로 ' + a + '개</b>, <b>세로 ' + b + '개</b>씩 놓고, <b>' + c + '층</b>으로 쌓았어요.<br>쌓기나무는 모두 몇 개일까요?';
+    var correct = nOpt(ans, '개');
+    var wrongs = [
+      x6Opt(comma(a * b) + '개', '한 층의 개수만 셌어요. ' + c + '층이에요!', (a * b) + ' × ' + c + ' = ' + comma(ans) + '개'),
+      x6Opt(comma(a + b + c) + '개', '더했어요. 곱해야 해요.', a + ' × ' + b + ' × ' + c + ' = ' + comma(ans)),
+      x6Opt(comma(a * b + c) + '개', '한 층에 층 수를 더했어요.', (a * b) + ' × ' + c + ' = ' + comma(ans)),
+      x6Opt(comma(ans + a * b) + '개', '한 층을 더 셌어요.', a + ' × ' + b + ' × ' + c + ' = ' + comma(ans))
+    ];
+    var sol = solStep('① 한 층의 개수', a + ' × ' + b + ' = ' + (a * b) + '개');
+    sol += solStep('② 층만큼 곱하기', (a * b) + ' × ' + c + ' = ' + comma(ans) + '개');
+    sol += '<div class="sol-why">💡 쌓기나무 전체 개수 = 가로 × 세로 × 높이(층수)!</div><div class="sol-trap">🚨 한 층만 세면 ' + (a * b) + '개예요. ' + c + '층을 곱해요!</div><div class="sol-final">정답: ' + ansT + '</div>';
+    return mkQ(6, q, correct, wrongs, sol, x6CubeStackSVG(a, b, c), { kind: 'x6_storyCubes', a: a, b: b, c: c, ans: ans });
+  }
+
+  var S6_EASY = [x6_volumeCuboid, x6_volumeCube, x6_unitCubeCount, x6_unitCubeDef, x6_facePairs, x6_surfaceCuboid];
+  var S6_HARD = [x6_volumeMissingH, x6_volumeMissingB, x6_cubeEdgeFromVolume, x6_surfaceCube, x6_m3ToCm3, x6_convertVol, x6_surfaceCubeMissingEdge];
+  var S6_DEEP = [x6_surfaceMissingH, x6_volTank, x6_cubeSurfaceFromVol, x6_cubeVolFromSurface, x6_twoCubesVol, x6_volumeHalf];
+  var S6_STORY = [['x6_storyGift', x6_storyGift], ['x6_storyTank', x6_storyTank], ['x6_storyWrap', x6_storyWrap], ['x6_storyCubes', x6_storyCubes]];
+
+  /* ============================================================
      6-1 쉬운 풀이 (EaglesEasy 확장: window.EAGLES_61.easy)
      builder(q, meta, ansText) → HTML (.sol-step > .sol-easy / .sol-pic / sol-why / sol-trap / sol-final)
      ============================================================ */
@@ -2472,6 +4085,463 @@
   };
 
   /* ============================================================
+     6-1 쉬운 풀이 (EaglesEasy 확장) — 4~6단원 (v5.9.2)
+     S61_EASY[kind] = function (q, m, ansText) → ezPack61(...)
+     ============================================================ */
+
+  /* ---------- UNIT 4 : 비와 비율 ---------- */
+  S61_EASY.x4_ratioForm = function (q, m) {
+    return ezPack61([
+      ['차례 정하기', m.a + '을(를) 먼저, ' + m.b + '을(를) 나중에 써요.'],
+      ['기호 : 로 나타내기', m.a + ' ' + m.na + '개 : ' + m.b + ' ' + m.nb + '개 → <b>' + m.na + ' : ' + m.nb + '</b>']
+    ], '', '비는 두 수의 차례를 정해 ‘:’로 나타내요.', '차례를 바꾸면 다른 비가 돼요!', q.ansHtml);
+  };
+  S61_EASY.x4_readRatio = function (q, m) {
+    return ezPack61([
+      ['읽는 방법', '‘:’는 ‘대’라고 읽어요.'],
+      ['앞에서부터', m.a + ' 대 ' + m.b]
+    ], '', 'a : b는 ‘a 대 b’라고 읽어요.', '‘:’를 ÷, ×로 읽지 않아요!', q.ansHtml);
+  };
+  S61_EASY.x4_ratioToRateFrac = function (q, m) {
+    return ezPack61([
+      ['기준량 찾기', '‘:’ 뒤의 ' + m.b + '가 기준량이에요.', ezBar61(m.a, m.b, fracHTML(m.a, m.b, 'sm'))],
+      ['비율 = 비교하는 양 ÷ 기준량', m.a + ' ÷ ' + m.b + ' = ' + fracHTML(m.a, m.b)]
+    ], '', '비율은 ‘:’ 앞의 수를 ‘:’ 뒤의 수로 나눈 값이에요.', m.b + ' ÷ ' + m.a + '처럼 거꾸로 나누지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x4_rateToPercentInt = function (q, m) {
+    return ezPack61([
+      ['백분율의 뜻', '비율에 100을 곱하고 %를 붙여요.', ezBar61(m.pct, 100, m.pct + '%')],
+      ['계산', m.dTxt + ' × 100 = ' + m.pct + ' → ' + m.pct + '%']
+    ], '', '비율 1 = 100%, 0.01 = 1%예요.', '소수점을 오른쪽으로 두 칸 옮겨요!', q.ansHtml);
+  };
+  S61_EASY.x4_fracToPercent = function (q, m) {
+    return ezPack61([
+      ['분수 → 소수', m.a + ' ÷ ' + m.b + ' = ' + (m.a / m.b), ezBar61(m.pct, 100, m.pct + '%')],
+      ['× 100 → %', (m.a / m.b) + ' × 100 = ' + m.pct + ' → ' + m.pct + '%']
+    ], '', '분수 비율은 (분자 ÷ 분모) × 100으로 %로 바꿔요.', '분모를 그대로 %로 쓰면 안 돼요!', q.ansHtml);
+  };
+  S61_EASY.x4_simplifyRatio = function (q, m) {
+    return ezPack61([
+      ['공약수 찾기', m.a + '와 ' + m.b + '를 둘 다 ' + m.k + '으로 나눌 수 있어요.'],
+      ['두 수를 모두 나누기', m.a + ' ÷ ' + m.k + ' = ' + m.sa + ', ' + m.b + ' ÷ ' + m.k + ' = ' + m.sb],
+      ['가장 간단한 비', m.sa + ' : ' + m.sb]
+    ], '', '가장 간단한 자연수의 비 = 두 수를 최대공약수로 나눈 비!', '한쪽 수만 나누면 비율이 달라져요.', q.ansHtml);
+  };
+  S61_EASY.x4_percentMeaning = function (q, m) {
+    return ezPack61([
+      ['백분율의 뜻', '전체를 100으로 보았을 때의 비율이에요.', ezBar61(m.P, 100, m.P + '%')],
+      ['' + m.P + '%', '전체(100) 중 ' + m.P + '만큼 → ' + m.P + '% = ' + fracHTML(m.P, 100)]
+    ], '', '%는 ‘100분의 몇’을 뜻해요.', '‘' + m.P + '개 중 1개’가 아니라 ‘100 중 ' + m.P + '’예요!', q.ansHtml);
+  };
+  S61_EASY.x4_rateFracOfTotal = function (q, m) {
+    return ezPack61([
+      ['비율 구하기', '색칠한 칸 ÷ 전체 칸 = ' + m.n + ' ÷ ' + m.total + ' = ' + (m.n / m.total), ezBar61(m.n, m.total, m.n + '칸')],
+      ['백분율로', (m.n / m.total) + ' × 100 = ' + m.pct + '%']
+    ], '', '백분율 = (비교하는 양) ÷ (기준량) × 100!', '색칠한 칸 수를 그대로 %로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x4_percentOfNum = function (q, m) {
+    return ezPack61([
+      ['%를 분수로', m.P + '% = ' + fracHTML(m.P, 100), ezBar61(m.P, 100, m.P + '%')],
+      ['곱하기', comma(m.A) + ' × ' + fracHTML(m.P, 100) + ' = ' + comma(m.ans) + '원']
+    ], '', '(기준량) × (백분율) = 그 %에 해당하는 양!', m.P + '를 그대로 빼면 안 돼요. 100으로 나눠요!', q.ansHtml);
+  };
+  S61_EASY.x4_salePrice = function (q, m) {
+    return ezPack61([
+      ['할인 금액', comma(m.A) + ' × ' + m.P + '/100 = ' + comma(m.disc) + '원', ezBar61(100 - m.P, 100, (100 - m.P) + '% 지불')],
+      ['낼 돈', '정가 − 할인 금액 = ' + comma(m.A) + ' − ' + comma(m.disc) + ' = ' + comma(m.sale) + '원'],
+      ['빠른 방법', m.P + '% 할인 = 정가의 ' + (100 - m.P) + '%만 내요 → ' + comma(m.sale) + '원']
+    ], '', m.P + '% 할인하면 정가의 ' + (100 - m.P) + '%만 내면 돼요!', '할인 금액과 낼 돈을 바꿔 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x4_findPercent = function (q, m) {
+    return ezPack61([
+      ['비율', m.n + ' ÷ ' + m.T + ' = ' + (m.n / m.T), ezBar61(m.n, m.T, m.n + '명')],
+      ['백분율로', (m.n / m.T) + ' × 100 = ' + m.pct + '%']
+    ], '', '(비교하는 양) ÷ (전체) × 100 = 백분율!', '기준량은 전체 ' + m.T + '명이에요!', q.ansHtml);
+  };
+  S61_EASY.x4_findBase = function (q, m) {
+    return ezPack61([
+      ['식 세우기', '어떤 수 × ' + m.P + '/100 = ' + comma(m.N)],
+      ['어떤 수 구하기', comma(m.N) + ' × 100 ÷ ' + m.P + ' = ' + comma(m.base)],
+      ['확인', comma(m.base) + ' × ' + m.P + '/100 = ' + comma(m.N) + ' ✓']
+    ], '', '(어떤 수)의 몇 %가 N이면 → 어떤 수 = N ÷ (몇 %)!', comma(m.N) + '에 ' + m.P + '/100을 곱하지 말고 나눠요!', q.ansHtml);
+  };
+  S61_EASY.x4_compareRatio = function (q, m) {
+    return ezPack61([
+      ['각 비를 비율로', m.aT + ' → ' + m.aT.split(' : ')[0] + ' ÷ ' + m.aT.split(' : ')[1] + ', ' + m.bT + ' → ' + m.bT.split(' : ')[0] + ' ÷ ' + m.bT.split(' : ')[1]],
+      ['비교', '비율이 더 큰 비는 <b>' + m.ansT + '</b>']
+    ], '', '비는 비율(앞 수 ÷ 뒤 수)로 바꿔 비교해요.', '앞의 수가 크다고 비율이 큰 게 아니에요!', q.ansHtml);
+  };
+  S61_EASY.x4_equivRatio = function (q, m) {
+    return ezPack61([
+      ['간단히 하기', m.A + ' : ' + m.B + ' = ' + m.a + ' : ' + m.b],
+      ['같은 수 곱하기', m.a + ' : ' + m.b + '의 두 수에 같은 수 ' + m.m + '을(를) 곱해요.'],
+      ['답', m.a + '×' + m.m + ' : ' + m.b + '×' + m.m]
+    ], '', '비의 앞뒤에 같은 수를 곱하거나 나누면 비율이 같아요!', '앞뒤에 같은 수를 더하면(＋1) 비율이 달라져요!', q.ansHtml);
+  };
+  S61_EASY.x4_battingAvg = function (q, m) {
+    return ezPack61([
+      ['타율의 뜻', '타율 = 안타 ÷ 타수', ezBar61(m.H, m.T, m.H + '안타')],
+      ['계산', m.H + ' ÷ ' + m.T + ' = ' + m.dec]
+    ], '', '타율 = 안타 ÷ 타수! 0.300은 3할, 30%예요.', '타수로 나눠야 해요. (타수+안타)가 아니에요!', q.ansHtml);
+  };
+  S61_EASY.x4_rateToDec = function (q, m) {
+    return ezPack61([
+      ['분자 ÷ 분모', m.a + ' ÷ ' + m.b + ' = ' + m.dec],
+      ['확인', m.dec + ' × ' + m.b + ' = ' + m.a]
+    ], '', '분수 비율을 소수로 바꿀 때는 앞 수 ÷ 뒤 수!', m.b + ' ÷ ' + m.a + '처럼 거꾸로 나누지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x4_unitRateSpeed = function (q, m) {
+    return ezPack61([
+      ['뜻 알기', '속력 = (간 거리) ÷ (걸린 시간)'],
+      ['계산', comma(m.D) + ' ÷ ' + m.T + ' = ' + comma(m.sp) + ' km']
+    ], '', '1시간처럼 ‘1단위’당 양은 나눗셈으로 구해요.', '거리 × 시간이 아니라 거리 ÷ 시간!', q.ansHtml);
+  };
+  S61_EASY.x4_upDownTrap = function (q, m) {
+    return ezPack61([
+      ['① ' + m.P + '% 올리기', comma(m.A) + ' × ' + (100 + m.P) + '/100 = ' + comma(m.up) + '원'],
+      ['② ' + m.P + '% 내리기 (기준이 바뀜!)', comma(m.up) + ' × ' + (100 - m.P) + '/100 = ' + comma(m.down) + '원'],
+      ['③ 비교', comma(m.A) + '원 → ' + comma(m.down) + '원']
+    ], '', '올릴 때 기준은 ' + comma(m.A) + '원, 내릴 때 기준은 ' + comma(m.up) + '원!', '같은 %로 올렸다 내려도 제자리로 돌아오지 않아요!', q.ansHtml);
+  };
+  S61_EASY.x4_concentration = function (q, m) {
+    return ezPack61([
+      ['소금물 전체 양', '소금 + 물 = ' + m.S + ' + ' + m.W + ' = ' + m.tot + ' g'],
+      ['농도', m.S + ' ÷ ' + m.tot + ' × 100 = ' + m.pct + '%', ezBar61(m.S, m.tot, m.S + ' g')]
+    ], '', '농도 = 소금 ÷ (소금 + 물) × 100!', '소금 ÷ 물로 나누면 안 돼요!', q.ansHtml);
+  };
+  S61_EASY.x4_density = function (q, m) {
+    return ezPack61([
+      ['뜻 알기', '인구밀도 = (인구) ÷ (넓이) → 1 km²당 사람 수'],
+      ['계산', comma(m.n) + ' ÷ ' + m.A + ' = ' + comma(m.d) + '명']
+    ], '', '‘1 km²당’처럼 1단위당 양은 나눗셈이에요.', '인구 × 넓이가 아니라 인구 ÷ 넓이!', q.ansHtml);
+  };
+  S61_EASY.x4_ratioBlank = function (q, m) {
+    return ezPack61([
+      ['뒤의 수가 몇 배?', m.b + ' → ' + m.B + ' : ' + m.k + '배'],
+      ['앞의 수도 같은 배', m.a + ' × ' + m.k + ' = ' + m.A],
+      ['확인', m.a + ' : ' + m.b + ' = ' + m.A + ' : ' + m.B]
+    ], '', '비율이 같으면 두 수에 같은 수를 곱해요.', '더하기가 아니라 곱하기!', q.ansHtml);
+  };
+  S61_EASY.x4_partsTotal = function (q, m) {
+    return ezPack61([
+      ['전체 몇 몫?', m.a + ' + ' + m.b + ' = ' + (m.a + m.b) + '몫'],
+      ['한 몫의 개수', m.T + ' ÷ ' + (m.a + m.b) + ' = ' + m.k + '개'],
+      ['빨간 공', m.k + ' × ' + m.a + '몫 = ' + comma(m.A) + '개']
+    ], '', '전체 ÷ (몫의 합) = 한 몫 → 한 몫 × 구하는 몫!', '‘' + m.a + ' : ' + m.b + '’는 전체를 ' + (m.a + m.b) + '몫으로 나눈 거예요.', q.ansHtml);
+  };
+  S61_EASY.x4_percentMore = function (q, m) {
+    return ezPack61([
+      ['기준량 찾기', '‘' + m.B + '명보다’ → 기준량은 ' + m.B + '명!'],
+      ['더 많은 양', m.A + ' − ' + m.B + ' = ' + (m.A - m.B) + '명'],
+      ['몇 %인지', (m.A - m.B) + ' ÷ ' + m.B + ' × 100 = ' + m.pct + '%']
+    ], '', '(더 많은 양) ÷ (기준량) × 100!', '‘~보다’ 앞의 ' + m.B + '명이 기준이에요.', q.ansHtml);
+  };
+  S61_EASY.x4_timeGiven = function (q, m) {
+    return ezPack61([
+      ['뜻 알기', '걸린 시간 = (간 거리) ÷ (속력)'],
+      ['계산', comma(m.D) + ' ÷ ' + m.sp + ' = ' + m.T + '시간']
+    ], '', '시간 = 거리 ÷ 속력!', '거리 × 속력을 하면 시간이 아니에요!', q.ansHtml);
+  };
+  S61_EASY.x4_storyGlove = function (q, m) {
+    return ezPack61([
+      ['할인 금액', comma(m.A) + ' × ' + m.P + '/100 = ' + comma(m.disc) + '원', ezBar61(100 - m.P, 100, (100 - m.P) + '% 지불')],
+      ['낼 돈', comma(m.A) + ' − ' + comma(m.disc) + ' = ' + comma(m.sale) + '원']
+    ], '', m.P + '% 할인 = 정가의 ' + (100 - m.P) + '%만 내요!', '할인 금액과 낼 돈을 바꿔 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x4_storyPlayer = function (q, m) {
+    return ezPack61([
+      ['타율의 식', '타율 = 안타 ÷ 타수', ezBar61(m.H, m.T, m.H + '안타')],
+      ['계산', m.H + ' ÷ ' + m.T + ' = ' + m.dec]
+    ], '', '타율 = 안타 ÷ 타수!', '타수 ÷ 안타가 아니에요!', q.ansHtml);
+  };
+  S61_EASY.x4_storyPitcher = function (q, m) {
+    return ezPack61([
+      ['비율 구하기', '직구 ' + m.dd + ' ÷ 전체 100 = ' + (m.dd / 100), ezBar61(m.dd, 100, '직구 ' + m.dd + '%')],
+      ['백분율로', (m.dd / 100) + ' × 100 = ' + m.dd + '%'],
+      ['변화구 확인', m.bb + '% → ' + m.dd + '% + ' + m.bb + '% = 100%']
+    ], '', '전체가 100이면 개수가 그대로 %와 같아요!', '변화구가 아니라 직구의 %를 구해요!', q.ansHtml);
+  };
+  S61_EASY.x4_storySalt = function (q, m) {
+    return ezPack61([
+      ['소금물 전체', '소금 ' + m.S + ' g + 물 ' + m.W + ' g = ' + m.tot + ' g'],
+      ['농도', m.S + ' ÷ ' + m.tot + ' × 100 = ' + m.pct + '%', ezBar61(m.S, m.tot, '소금 ' + m.S + ' g')]
+    ], '', '농도 = 소금 ÷ (소금 + 물) × 100!', '소금 ÷ 물이 아니에요!', q.ansHtml);
+  };
+
+  /* ---------- UNIT 5 : 여러 가지 그래프 ---------- */
+  S61_EASY.x5_bandItemPct = function (q, m) {
+    return ezPack61([
+      ['띠그래프 읽기', '띠그래프에서 ‘' + m.label + '’ 칸의 길이를 봐요.'],
+      ['백분율', '그 칸에 적힌 숫자 → ' + m.pct + '%']
+    ], '', '띠그래프는 전체를 100%로 하고 백분율만큼 길이를 나눠요.', '다른 항목의 %와 헷갈리지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_bandSum = function (q) {
+    return ezPack61([
+      ['띠그래프의 약속', '전체를 100%로 정해요.'],
+      ['합', '모든 항목의 백분율 합 = 100%']
+    ], '', '띠그래프·원그래프 모두 전체의 합은 100%예요.', '원그래프의 360°와 헷갈리지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_circleUnit = function (q) {
+    return ezPack61([
+      ['원그래프의 전체', '원의 중심각은 360°'],
+      ['100등분', '360° ÷ 100 = 3.6°']
+    ], '', '원그래프에서 1% = 3.6°!', '1%를 1°로 착각하지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_angleFromPct = function (q, m) {
+    return ezPack61([
+      ['1%의 중심각', '1% = 3.6°'],
+      ['' + m.P + '%의 중심각', '3.6° × ' + m.P + ' = ' + m.ang + '°']
+    ], '', '중심각 = 3.6° × 백분율!', m.P + '%는 ' + m.P + '°가 아니에요!', q.ansHtml);
+  };
+  S61_EASY.x5_largestItem = function (q, m) {
+    return ezPack61([
+      ['백분율 비교', m.parts.map(function (p) { return p[0] + ' ' + p[1] + '%'; }).join(' · ')],
+      ['가장 큰 항목', m.ans]
+    ], '', '띠그래프에서 칸이 가장 긴 항목이 가장 큰 비율이에요.', '숫자를 하나씩 비교해 봐요!', q.ansHtml);
+  };
+  S61_EASY.x5_countFromPct = function (q, m) {
+    return ezPack61([
+      ['%를 분수로', m.P + '% = ' + fracHTML(m.P, 100), ezBar61(m.P, 100, m.P + '%')],
+      ['계산', comma(m.T) + ' × ' + fracHTML(m.P, 100) + ' = ' + comma(m.n) + '명']
+    ], '', '(전체) × (백분율) = 그 항목의 수!', m.P + '명이 아니라 ' + comma(m.T) + ' × ' + m.P + '/100명이에요!', q.ansHtml);
+  };
+  S61_EASY.x5_pctFromAngle = function (q, m) {
+    return ezPack61([
+      ['1%의 중심각', '1% = 3.6°'],
+      ['백분율', m.ang + '° ÷ 3.6° = ' + m.P + ' → ' + m.P + '%']
+    ], '', '백분율 = 중심각 ÷ 3.6°!', '각도를 그대로 %로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_pctFromCount = function (q, m) {
+    return ezPack61([
+      ['비율', m.n + ' ÷ ' + m.T + ' = ' + (m.n / m.T), ezBar61(m.n, m.T, m.n + '명')],
+      ['백분율', (m.n / m.T) + ' × 100 = ' + m.P + '%']
+    ], '', '백분율 = (항목의 수) ÷ (전체) × 100!', '전체 ' + m.T + '명으로 나눠야 해요!', q.ansHtml);
+  };
+  S61_EASY.x5_countFromAngle = function (q, m) {
+    return ezPack61([
+      ['중심각 → 백분율', m.ang + '° ÷ 3.6 = ' + m.P + '%'],
+      ['사람 수', comma(m.T) + ' × ' + m.P + '/100 = ' + comma(m.n) + '명']
+    ], '', '중심각 ÷ 3.6 = 백분율 → 전체 × 백분율 = 수!', m.ang + '°를 ' + m.ang + '명으로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_bandFromCounts = function (q, m) {
+    return ezPack61([
+      ['비율', m.n + ' ÷ ' + m.tot + ' = ' + (m.n / m.tot), ezBar61(m.n, m.tot, m.n + '개')],
+      ['백분율', (m.n / m.tot) + ' × 100 = ' + m.P + '%']
+    ], '', '백분율 = (그 항목의 수) ÷ (전체) × 100!', '개수를 그대로 %로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_compareTimes = function (q, m) {
+    return ezPack61([
+      ['가장 큰·작은 항목', m.big + '% 와 ' + m.small + '%'],
+      ['몇 배인지', m.big + ' ÷ ' + m.small + ' = ' + m.times + '배']
+    ], '', '‘A는 B의 몇 배’ = A ÷ B!', '빼기가 아니라 나누기예요!', q.ansHtml);
+  };
+  S61_EASY.x5_angleForCount = function (q, m) {
+    return ezPack61([
+      ['백분율', comma(m.n) + ' ÷ ' + comma(m.T) + ' × 100 = ' + m.P + '%', ezBar61(m.n, m.T, m.n + '명')],
+      ['중심각', m.P + ' × 3.6° = ' + m.ang + '°']
+    ], '', '중심각 = 3.6° × 백분율 = 360° × (그 항목의 수 ÷ 전체)!', '%를 각도로 바로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_missingPct = function (q, m) {
+    return ezPack61([
+      ['전체는 100%', '띠그래프의 합은 100%'],
+      ['나머지', '100 − ' + m.A + ' − ' + m.B + ' = ' + m.C + '%']
+    ], '', '모르는 항목 = 100 − (아는 항목들)!', '100에서 두 항목을 모두 빼야 해요.', q.ansHtml);
+  };
+  S61_EASY.x5_missingAngle = function (q, m) {
+    return ezPack61([
+      ['원의 중심각 합', '360°'],
+      ['나머지 각', '360° − ' + m.ang1 + '° − ' + m.ang2 + '° = ' + m.ang3 + '°'],
+      ['확인', '백분율로 바꾸면 합이 100%!']
+    ], '', '원그래프의 중심각을 모두 더하면 360°!', '100%에서 빼는 게 아니라 360°에서 빼요!', q.ansHtml);
+  };
+  S61_EASY.x5_countDiff = function (q, m) {
+    return ezPack61([
+      ['A의 사람 수', comma(m.T) + ' × ' + m.P1 + '/100 = ' + comma(m.n1) + '명'],
+      ['B의 사람 수', comma(m.T) + ' × ' + m.P2 + '/100 = ' + comma(m.n2) + '명'],
+      ['차이', comma(m.n1) + ' − ' + comma(m.n2) + ' = ' + comma(m.diff) + '명']
+    ], '', '전체 × (백분율 차) ÷ 100으로도 구할 수 있어요!', '%p 차이 ' + (m.P1 - m.P2) + '는 ' + (m.P1 - m.P2) + '명이 아니에요!', q.ansHtml);
+  };
+  S61_EASY.x5_pctPointDiff = function (q, m) {
+    return ezPack61([
+      ['%p의 뜻', '두 백분율을 뺀 차이를 %p라고 해요.'],
+      ['계산', m.P1 + ' − ' + m.P2 + ' = ' + m.d + '%p']
+    ], '', '‘몇 %p 차이’ = 두 백분율의 뺄셈!', '% 더 큰가(비율)와 %p 차이(뺄셈)를 구별해요!', q.ansHtml);
+  };
+  S61_EASY.x5_angleDiff = function (q, m) {
+    return ezPack61([
+      ['백분율 차', m.P1 + ' − ' + m.P2 + ' = ' + m.dP + '%'],
+      ['각도의 차', m.dP + ' × 3.6° = ' + m.dAng + '°']
+    ], '', '백분율 차이 × 3.6° = 중심각의 차이!', m.dP + '%p를 ' + m.dP + '°로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_storyPitcher = function (q, m) {
+    return ezPack61([
+      ['전체 투구 수', '100구 → 100%'],
+      ['백분율', m.P + ' ÷ 100 × 100 = ' + m.P + '%'],
+      ['합 확인', m.arr[0] + '% + ' + m.arr[1] + '% + ' + m.arr[2] + '% = 100%']
+    ], '', '전체가 100이면 개수가 그대로 %가 돼요!', '구하는 항목의 개수를 %로 바꿔요!', q.ansHtml);
+  };
+  S61_EASY.x5_storyLunch = function (q, m) {
+    var askP = m.askFirst ? m.P1 : m.P3, ansN = m.askFirst ? m.n1 : m.n3;
+    return ezPack61([
+      ['구하는 항목의 %', (m.askFirst ? '아주 좋아요 ' : '그저 그래요 ') + askP + '%'],
+      ['사람 수', comma(m.T) + ' × ' + askP + '/100 = ' + comma(ansN) + '명']
+    ], '', '(항목의 사람 수) = 전체 × 그 항목의 백분율!', askP + '%를 ' + askP + '명으로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x5_storyBooks = function (q, m) {
+    return ezPack61(m.askAng ? [
+      ['1%의 중심각', '1% = 3.6°'],
+      ['중심각', m.P + ' × 3.6° = ' + m.ang + '°']
+    ] : [
+      ['권 수 구하기', comma(m.T) + ' × ' + m.P + '/100 = ' + comma(m.n) + '권', ezBar61(m.P, 100, m.P + '%')]
+    ], '', '원그래프는 1% = 3.6°, 띠그래프는 1% = 길이 1%!', m.askAng ? '%를 그대로 각도로 쓰지 마세요!' : '%를 그대로 권 수로 쓰지 마세요!', q.ansHtml);
+  };
+
+  /* ---------- UNIT 6 : 직육면체의 부피와 겉넓이 ---------- */
+  S61_EASY.x6_volumeCuboid = function (q, m) {
+    return ezPack61([
+      ['한 층의 쌓기나무', '가로 × 세로 = ' + m.a + ' × ' + m.b + ' = ' + (m.a * m.b) + '개'],
+      ['층만큼 곱하기', (m.a * m.b) + ' × ' + m.c + ' = ' + comma(m.ans) + ' cm³']
+    ], '', '직육면체의 부피 = 가로 × 세로 × 높이!', '2×(…)는 겉넓이예요. 부피는 세 번 곱해요!', q.ansHtml);
+  };
+  S61_EASY.x6_volumeCube = function (q, m) {
+    return ezPack61([
+      ['정육면체의 세 변', m.a + ', ' + m.a + ', ' + m.a + ' cm'],
+      ['계산', m.a + ' × ' + m.a + ' × ' + m.a + ' = ' + comma(m.ans) + ' cm³']
+    ], '', '정육면체의 부피 = 한 모서리 × 한 모서리 × 한 모서리!', '6 × (한 모서리)²은 겉넓이예요!', q.ansHtml);
+  };
+  S61_EASY.x6_unitCubeCount = function (q, m) {
+    return ezPack61([
+      ['한 층의 개수', m.a + ' × ' + m.b + ' = ' + (m.a * m.b) + '개'],
+      ['층만큼 곱하기', (m.a * m.b) + ' × ' + m.c + '층 = ' + comma(m.ans) + '개']
+    ], '', '1 cm³ 쌓기나무의 개수 = 부피(cm³)!', '더하지 말고 세 수를 모두 곱해요!', q.ansHtml);
+  };
+  S61_EASY.x6_unitCubeDef = function (q) {
+    return ezPack61([
+      ['1 cm³의 뜻', '한 모서리가 1 cm인 정육면체의 부피'],
+      ['확인', '1 × 1 × 1 = 1 cm³']
+    ], '', '부피의 단위 cm³는 한 모서리 1 cm인 정육면체!', 'cm(길이)·cm²(넓이)·cm³(부피)를 구별해요!', q.ansHtml);
+  };
+  S61_EASY.x6_facePairs = function (q) {
+    return ezPack61([
+      ['면의 개수', '직육면체는 면이 6개'],
+      ['짝 짓기', '앞·뒤, 위·아래, 양옆 → 3쌍']
+    ], '', '마주 보는 면은 3쌍이고 서로 합동이에요!', '6쌍이 아니라 3쌍이에요!', q.ansHtml);
+  };
+  S61_EASY.x6_surfaceCuboid = function (q, m) {
+    return ezPack61([
+      ['세 쌍의 면', '가로×세로 ' + (m.a * m.b) + ' · 세로×높이 ' + (m.b * m.c) + ' · 높이×가로 ' + (m.c * m.a)],
+      ['2개씩 있으니 × 2', '2 × (' + (m.a * m.b) + ' + ' + (m.b * m.c) + ' + ' + (m.c * m.a) + ') = ' + comma(m.S) + ' cm²']
+    ], '', '겉넓이 = 2 × (가로×세로 + 세로×높이 + 높이×가로)!', '마주 보는 면이 2개씩 있어서 꼭 2를 곱해요!', q.ansHtml);
+  };
+  S61_EASY.x6_volumeMissingH = function (q, m) {
+    return ezPack61([
+      ['밑면의 넓이', m.a + ' × ' + m.b + ' = ' + (m.a * m.b) + ' cm²'],
+      ['높이 = 부피 ÷ 밑면의 넓이', comma(m.V) + ' ÷ ' + (m.a * m.b) + ' = ' + m.h + ' cm'],
+      ['확인', m.a + ' × ' + m.b + ' × ' + m.h + ' = ' + comma(m.V)]
+    ], '', '가로 × 세로 × 높이 = 부피 → 높이 = 부피 ÷ (가로 × 세로)!', '밑면의 넓이는 가로 + 세로가 아니라 가로 × 세로!', q.ansHtml);
+  };
+  S61_EASY.x6_volumeMissingB = function (q, m) {
+    return ezPack61([
+      ['가로 × 높이', m.a + ' × ' + m.c + ' = ' + (m.a * m.c) + ' cm²'],
+      ['세로 = 부피 ÷ (가로 × 높이)', comma(m.V) + ' ÷ ' + (m.a * m.c) + ' = ' + m.b + ' cm'],
+      ['확인', m.a + ' × ' + m.b + ' × ' + m.c + ' = ' + comma(m.V)]
+    ], '', '부피 ÷ (아는 두 변의 곱) = 모르는 한 변!', '빼지 말고 나눠요!', q.ansHtml);
+  };
+  S61_EASY.x6_cubeEdgeFromVolume = function (q, m) {
+    return ezPack61([
+      ['정육면체의 부피', '한 모서리 × 한 모서리 × 한 모서리 = ' + comma(m.V)],
+      ['같은 수 세 번 곱하기', m.e + ' × ' + m.e + ' × ' + m.e + ' = ' + comma(m.V) + ' → ' + m.e + ' cm']
+    ], '', '부피가 ' + comma(m.V) + '이면 같은 수를 세 번 곱해 ' + comma(m.V) + '이 되는 수를 찾아요!', comma(m.V) + ' ÷ 3을 하면 안 돼요!', q.ansHtml);
+  };
+  S61_EASY.x6_surfaceCube = function (q, m) {
+    return ezPack61([
+      ['한 면의 넓이', m.a + ' × ' + m.a + ' = ' + (m.a * m.a) + ' cm²'],
+      ['6면', (m.a * m.a) + ' × 6 = ' + comma(m.S) + ' cm²']
+    ], '', '정육면체의 겉넓이 = (한 면의 넓이) × 6!', '정육면체는 면이 6개예요!', q.ansHtml);
+  };
+  S61_EASY.x6_m3ToCm3 = function (q) {
+    return ezPack61([
+      ['1 m = 100 cm', '가로 100배, 세로 100배, 높이 100배'],
+      ['세 방향으로 곱하기', '100 × 100 × 100 = 1,000,000 cm³']
+    ], '', '1 m³ = 100 × 100 × 100 = 1,000,000 cm³!', '100이 아니라 100을 세 번 곱해요!', q.ansHtml);
+  };
+  S61_EASY.x6_convertVol = function (q, m) {
+    return ezPack61([
+      ['1 m³ = 1,000,000 cm³', '100 × 100 × 100'],
+      ['계산', m.K + ' × 1,000,000 = ' + comma(m.ans) + ' cm³']
+    ], '', 'm³ → cm³는 1,000,000을 곱해요!', '길이처럼 100만 곱하면 안 돼요!', q.ansHtml);
+  };
+  S61_EASY.x6_surfaceCubeMissingEdge = function (q, m) {
+    return ezPack61([
+      ['한 면의 넓이', m.S + ' ÷ 6 = ' + (m.e * m.e) + ' cm²'],
+      ['한 모서리', m.e + ' × ' + m.e + ' = ' + (m.e * m.e) + ' → ' + m.e + ' cm']
+    ], '', '겉넓이 ÷ 6 = 한 면의 넓이 → 한 모서리!', '겉넓이 ÷ 6은 모서리가 아니라 ‘한 면의 넓이’예요!', q.ansHtml);
+  };
+  S61_EASY.x6_surfaceMissingH = function (q, m) {
+    return ezPack61([
+      ['겉넓이 ÷ 2', m.S + ' ÷ 2 = ' + (m.S / 2) + ' cm²'],
+      ['위·아래 면 빼기', (m.S / 2) + ' − ' + (m.a * m.b) + ' = ' + (m.S / 2 - m.a * m.b) + ' cm²'],
+      ['높이', (m.S / 2 - m.a * m.b) + ' ÷ (' + m.a + ' + ' + m.b + ') = ' + m.h + ' cm']
+    ], '', '겉넓이 ÷ 2 → 밑면 빼기 → 모르는 쪽으로 나누기!', '겉넓이를 2로 나누는 걸 잊지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x6_volTank = function (q, m) {
+    return ezPack61([
+      ['물의 모양', '가로 ' + m.a + ', 세로 ' + m.b + ', 높이 ' + m.h + '인 직육면체'],
+      ['부피', m.a + ' × ' + m.b + ' × ' + m.h + ' = ' + comma(m.V) + ' cm³']
+    ], '', '물의 높이만큼만 직육면체로 생각해요!', '수조 높이 ' + m.c + ' cm가 아니라 물 높이 ' + m.h + ' cm를 곱해요!', q.ansHtml);
+  };
+  S61_EASY.x6_cubeSurfaceFromVol = function (q, m) {
+    return ezPack61([
+      ['부피 → 한 모서리', m.e + ' × ' + m.e + ' × ' + m.e + ' = ' + comma(m.V) + ' → ' + m.e + ' cm'],
+      ['한 면의 넓이', m.e + ' × ' + m.e + ' = ' + (m.e * m.e) + ' cm²'],
+      ['겉넓이', (m.e * m.e) + ' × 6 = ' + comma(m.S) + ' cm²']
+    ], '', '부피로 한 모서리를 먼저 찾고, 겉넓이 = 한 면 × 6!', '부피에 6을 곱하는 게 아니에요!', q.ansHtml);
+  };
+  S61_EASY.x6_cubeVolFromSurface = function (q, m) {
+    return ezPack61([
+      ['한 면의 넓이', m.S + ' ÷ 6 = ' + (m.e * m.e) + ' cm²'],
+      ['한 모서리', m.e + ' × ' + m.e + ' = ' + (m.e * m.e) + ' → ' + m.e + ' cm'],
+      ['부피', m.e + ' × ' + m.e + ' × ' + m.e + ' = ' + comma(m.V) + ' cm³']
+    ], '', '겉넓이 ÷ 6 → 한 면 → 한 모서리 → 부피!', '겉넓이를 그대로 부피로 쓰면 안 돼요!', q.ansHtml);
+  };
+  S61_EASY.x6_twoCubesVol = function (q, m) {
+    return ezPack61([
+      ['큰 정육면체의 부피', '1 cm³짜리 ' + m.cnt + '개 → ' + m.cnt + ' cm³'],
+      ['한 모서리', m.e + ' × ' + m.e + ' × ' + m.e + ' = ' + m.cnt + ' → ' + m.e + ' cm']
+    ], '', '작은 정육면체의 개수 = 큰 정육면체의 부피(cm³)!', m.cnt + ' ÷ 3처럼 나누지 않아요!', q.ansHtml);
+  };
+  S61_EASY.x6_volumeHalf = function (q, m) {
+    return ezPack61([
+      ['가득 찬 부피', m.a + ' × ' + m.b + ' × ' + m.c + ' = ' + comma(m.full) + ' cm³'],
+      ['절반', comma(m.full) + ' ÷ 2 = ' + comma(m.half) + ' cm³']
+    ], '', '절반 높이 = 높이를 2로 나눈 것과 같아요!', '가득 찬 부피를 그대로 쓰지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x6_storyGift = function (q, m) {
+    return ezPack61([
+      ['한 층에 들어가는 쌓기나무', m.a + ' × ' + m.b + ' = ' + (m.a * m.b) + '개'],
+      [m.c + '층', (m.a * m.b) + ' × ' + m.c + ' = ' + comma(m.V) + ' cm³']
+    ], '', '상자의 부피 = 가로 × 세로 × 높이!', '겉넓이와 부피를 헷갈리지 마세요!', q.ansHtml);
+  };
+  S61_EASY.x6_storyTank = function (q, m) {
+    return ezPack61([
+      ['물의 모양', '가로 ' + m.a + ', 세로 ' + m.b + ', 높이 ' + m.h + '인 직육면체'],
+      ['부피', m.a + ' × ' + m.b + ' × ' + m.h + ' = ' + comma(m.V) + ' cm³']
+    ], '', '물의 부피 = 가로 × 세로 × (물의 높이)!', '수족관 높이 ' + m.c + ' cm가 아니라 물 높이 ' + m.h + ' cm를 곱해요!', q.ansHtml);
+  };
+  S61_EASY.x6_storyWrap = function (q, m) {
+    return ezPack61([
+      ['세 쌍의 면', '가로×세로 ' + (m.a * m.b) + ' · 세로×높이 ' + (m.b * m.c) + ' · 높이×가로 ' + (m.c * m.a)],
+      ['겉넓이', '2 × (' + (m.a * m.b) + ' + ' + (m.b * m.c) + ' + ' + (m.c * m.a) + ') = ' + comma(m.S) + ' cm²']
+    ], '', '포장지의 넓이 = 겉넓이 = 2 × (세 쌍의 면 넓이 합)!', '부피가 아니라 겉넓이예요!', q.ansHtml);
+  };
+  S61_EASY.x6_storyCubes = function (q, m) {
+    return ezPack61([
+      ['한 층의 개수', m.a + ' × ' + m.b + ' = ' + (m.a * m.b) + '개'],
+      ['층만큼 곱하기', (m.a * m.b) + ' × ' + m.c + ' = ' + comma(m.ans) + '개']
+    ], '', '쌓기나무 전체 개수 = 가로 × 세로 × 높이(층수)!', '한 층만 세면 ' + (m.a * m.b) + '개예요. ' + m.c + '층을 곱해요!', q.ansHtml);
+  };
+
+  /* ============================================================
      6-1 인터랙티브 개념 카드 — 1단원 분수의 나눗셈 (5장)
      ============================================================ */
   var S61 = { sb: {} };
@@ -2612,49 +4682,75 @@
     paint();
   }
 
-  /* ---------- 1단원 개념 ④ : 분수 × 분수 — 왜 분모×분모, 분자×분자? (초콜릿 판 2D 격자) ---------- */
-  function s61ChocoSVG(a, b, c, d) {
-    var S = 44, W0 = b * S, H0 = d * S;
-    var padL = 48, padT = 42, padR = 92, padB = 30;
+  /* ---------- 1단원 개념 ④ : 분수 × 분수 — 왜 분모×분모, 분자×분자? (초콜릿 판 4겹 레이어, v5.9.2) ---------- */
+  function s61ChocoSVG(a, b, c, d, step) {
+    var S = 50, W0 = b * S, H0 = d * S;
+    var padL = 58, padT = 46, padR = 116, padB = 40;
     var W = padL + W0 + padR, H = padT + H0 + padB;
     var ox = padL, oy = padT;
-    var s = '<svg class="r4-svg s52-svg s61-shape s61-choco" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="초콜릿 판으로 보는 분수 곱셈 ' + a + '/' + b + ' 곱하기 ' + c + '/' + d + '">';
+    var s = '<svg class="r4-svg s52-svg s61-choco" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="초콜릿 판으로 보는 분수 곱셈 ' + a + '/' + b + ' 곱하기 ' + c + '/' + d + ' — ' + (step + 1) + '/4 단계">';
     s += '<rect x="' + (ox - 5) + '" y="' + (oy - 5) + '" width="' + (W0 + 10) + '" height="' + (H0 + 10) + '" rx="12" fill="#b45309" stroke="#78350f" stroke-width="3"/>';
     for (var r = 0; r < d; r++) for (var col = 0; col < b; col++) {
-      var inCol = col < a, inRow = r < c;
-      var fill = inCol && inRow ? '#fb923c' : (inCol ? '#bfdbfe' : (inRow ? '#ddd6fe' : '#fde68a'));
-      s += '<rect x="' + (ox + col * S + 3) + '" y="' + (oy + r * S + 3) + '" width="' + (S - 6) + '" height="' + (S - 6) + '" rx="6" fill="' + fill + '" stroke="#92400e" stroke-width="2"/>';
+      var hit = (step === 3 && col < a && r < c);
+      var fill = hit ? '#fb923c' : '#fff7ed';
+      s += '<rect class="s61-choco-cell' + (hit ? ' hit' : '') + '" style="animation-delay:' + ((r * a + col) * 0.1).toFixed(1) + 's" x="' + (ox + col * S + 3) + '" y="' + (oy + r * S + 3) + '" width="' + (S - 6) + '" height="' + (S - 6) + '" rx="7" fill="' + fill + '" stroke="' + (hit ? '#c2410c' : '#92400e') + '" stroke-width="' + (hit ? 3 : 2) + '"/>';
     }
-    /* 위쪽: 가로로 b등분 중 a조각 */
-    var xw = a * S;
-    s += '<path d="M ' + ox + ' ' + (oy - 10) + ' v -6 H ' + (ox + xw) + ' v 6" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
-    s += '<text x="' + (ox + xw / 2) + '" y="' + (oy - 20) + '" text-anchor="middle" font-size="20" font-weight="900" fill="#1d4ed8">' + a + '/' + b + '</text>';
-    /* 왼쪽: 세로로 d줄 중 c줄 */
-    var yh = c * S;
-    s += '<path d="M ' + (ox - 10) + ' ' + oy + ' h -6 V ' + (oy + yh) + ' h 6" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
-    s += '<text x="' + (ox - 20) + '" y="' + (oy + yh / 2 + 7) + '" text-anchor="end" font-size="20" font-weight="900" fill="#6d28d9">' + c + '/' + d + '</text>';
-    /* 오른쪽: 겹친 칸 */
-    var rx = ox + W0 + 12;
-    s += '<text x="' + rx + '" y="' + (oy + H0 / 2 - 4) + '" font-size="15" font-weight="900" fill="#c2410c">' + (a * c) + '칸</text>';
-    s += '<text x="' + rx + '" y="' + (oy + H0 / 2 + 15) + '" font-size="13" font-weight="900" fill="#c2410c">겹친 칸</text>';
-    /* 아래: 전체 칸 */
-    s += '<text x="' + (ox + W0 / 2) + '" y="' + (oy + H0 + 24) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#475569">전체 ' + b + ' × ' + d + ' = ' + (b * d) + '조각</text>';
+    if (step === 1 || step === 2) {
+      var xw = a * S;
+      s += '<rect x="' + ox + '" y="' + oy + '" width="' + xw + '" height="' + H0 + '" fill="#3b82f6" fill-opacity="0.42"/>';
+      s += '<path d="M ' + ox + ' ' + (oy - 10) + ' v -6 H ' + (ox + xw) + ' v 6" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<text x="' + (ox + xw / 2) + '" y="' + (oy - 20) + '" text-anchor="middle" font-size="21" font-weight="900" fill="#1d4ed8">' + a + '/' + b + '</text>';
+    }
+    if (step === 2) {
+      var yh = c * S;
+      s += '<rect x="' + ox + '" y="' + oy + '" width="' + W0 + '" height="' + yh + '" fill="#7c3aed" fill-opacity="0.34"/>';
+      s += '<path d="M ' + (ox - 10) + ' ' + oy + ' h -6 V ' + (oy + yh) + ' h 6" fill="none" stroke="#6d28d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<text x="' + (ox - 20) + '" y="' + (oy + yh / 2 + 7) + '" text-anchor="end" font-size="21" font-weight="900" fill="#6d28d9">' + c + '/' + d + '</text>';
+      s += '<text x="' + (ox + W0 / 2) + '" y="' + (oy + H0 + 28) + '" text-anchor="middle" font-size="19" font-weight="900" fill="#c2410c">전체 = ' + b + ' × ' + d + ' = ' + (b * d) + '칸!</text>';
+    }
+    if (step === 0) {
+      s += '<text x="' + (ox + W0 / 2) + '" y="' + (oy + H0 / 2 + 10) + '" text-anchor="middle" font-size="26" font-weight="900" fill="#b45309">전체 = 1</text>';
+    }
+    if (step === 3) {
+      var rx = ox + W0 + 12;
+      s += '<text x="' + rx + '" y="' + (oy + H0 / 2 - 4) + '" font-size="20" font-weight="900" fill="#c2410c">' + (a * c) + '칸</text>';
+      s += '<text x="' + rx + '" y="' + (oy + H0 / 2 + 17) + '" font-size="13" font-weight="900" fill="#c2410c">겹친 칸</text>';
+      s += '<text x="' + (ox + W0 / 2) + '" y="' + (oy + H0 + 28) + '" text-anchor="middle" font-size="20" font-weight="900" fill="#15803d">' + (a * c) + '/' + (b * d) + ' = 1/2 !</text>';
+    }
     return s + '</svg>';
   }
   function cardX1c4x(root) {
+    var a = 2, b = 3, c = 3, d = 4, num = a * c, den = b * d, r = reduceFrac(num, den);
+    if (!S61.sb.x1c4x) S61.sb.x1c4x = { step: 0 };
+    var CAPS = [
+      '🍫 초콜릿 판 하나 = <b>전체 1</b>!',
+      '세로로 <b>3등분</b> → <b>2줄</b>(파랑)을 칠하면 <b>' + a + '/' + b + '</b>',
+      '가로로 <b>4등분</b> → <b>3줄</b>(보라)을 칠하면 <b>' + c + '/' + d + '</b> · 전체는 <b>3×4 = 12칸</b>!',
+      '두 번 겹친 <b>주황 6칸</b> → <b>' + num + '/' + den + ' = ' + r.n + '/' + r.d + '</b>!'
+    ];
     function paint() {
-      var a = 2, b = 3, c = 3, d = 4, num = a * c, den = b * d, r = reduceFrac(num, den);
-      var left = '<div class="viz-box s61-viz">' + s61ChocoSVG(a, b, c, d) +
-        '<div class="s61-bcap">세로 ' + b + '조각 중 ' + a + '조각(파랑) × 가로 ' + d + '줄 중 ' + c + '줄(보라) → <b>두 번 겹친 주황 칸 ' + num + '개</b> = 전체 ' + den + '칸 중 ' + num + '칸!</div></div>';
-      var right =
-        '<div class="s61-big">' + fracHTML(a, b) + ' <b>×</b> ' + fracHTML(c, d) + ' = ' + fracHTML(a + '×' + c, b + '×' + d) + ' = ' + fracHTML(num, den) + ' = ' + fracHTML(r.n, r.d) + '</div>' +
-        '<div class="s61-why">🍫 초콜릿 판을 세로로 ' + b + '등분한 뒤 가로로 ' + d + '등분! 전체 조각 = <b>' + b + ' × ' + d + ' = ' + den + '조각</b>(새 조각 크기 = <b>분모×분모</b>), 겹친 칸 = <b>' + a + ' × ' + c + ' = ' + num + '조각</b>(겹친 개수 = <b>분자×분자</b>)!</div>' +
-        '<div class="s61-keybox">💡 <b>곱하면 (위×위)/(아래×아래) 한 덩어리!</b> 곱하기는 순서를 바꿔도 같아서(a×c = c×a), 미리 위·아래 짝을 지워 두는 지름길이에요!</div>' +
+      var st = S61.sb.x1c4x.step;
+      var left = '<div class="viz-box s61-viz">' + s61ChocoSVG(a, b, c, d, st) +
+        '<div class="s61-bcap s61-u1c4x-cap">' + CAPS[st] + '</div></div>';
+      var eq = st >= 3
+        ? fracHTML(a, b) + ' <b>×</b> ' + fracHTML(c, d) + ' = ' + fracHTML(a + '×' + c, b + '×' + d) + ' = ' + fracHTML(num, den) + ' = ' + fracHTML(r.n, r.d)
+        : fracHTML(a, b) + ' <b>×</b> ' + fracHTML(c, d) + ' = ?';
+      var right = '<div class="s61-big">' + eq + '</div>' +
+        (st >= 3
+          ? '<div class="s61-keybox">💡 <b>(위×위)/(아래×아래)</b> — 겹친 칸 = 분자×분자, 전체 칸 = 분모×분모!</div>'
+          : '<div class="s61-why">💡 ' + (st === 0 ? '전체 1을 세로로 3등분, 가로로 4등분해 볼까요?' : (st === 1 ? '이제 가로 방향도 ' + d + '등분해요!' : '두 번 겹친 칸을 세어 보세요!')) + '</div>') +
+        (st >= 3 ? '<div class="s61-why">✂️ <b>대각선 약분</b>: 2와 4를 2로 → ' + fracHTML(1, 3) + ' × ' + fracHTML(3, 2) + ' = ' + fracHTML(1, 2) + '</div>' : '') +
+        '<div class="s61-btnrow">' +
+          '<button type="button" class="s61-btn" data-x1c4x-prev="1"' + (st === 0 ? ' disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x1c4x-step="1"' + (st >= 3 ? ' disabled' : '') + '>다음 단계 ▶</button>' +
+        '</div>' +
         '<button type="button" class="s61-link52" data-x1c4x-link52="1">🔗 헷갈리면 <b>5-2 2단원 · 분수의 곱셈 개념③</b>(방법 A/B) 다시 보기!</button>';
       root.innerHTML =
         '<div class="cc-title"><span class="badge">1단원 개념 ④</span> 분수 × 분수 — 왜 분모×분모, 분자×분자?</div>' +
-        '<div class="s61-toprow"><span class="s61-eqpill">🍫 초콜릿 판으로 보기</span><span class="s61-hintpill">겹친 칸 = 분자×분자 · 전체 칸 = 분모×분모</span></div>' +
+        '<div class="s61-toprow"><span class="s61-eqpill">🍫 초콜릿 판으로 보기</span><span class="s61-hintpill">' + (st + 1) + ' / 4 단계 · 겹친 칸 = 분자×분자</span></div>' +
         s61Split(left, right);
+      root.querySelectorAll('[data-x1c4x-prev]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c4x.step > 0) { S61.sb.x1c4x.step--; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      root.querySelectorAll('[data-x1c4x-step]').forEach(function (bt) { bt.addEventListener('click', function () { if (S61.sb.x1c4x.step < 3) { S61.sb.x1c4x.step++; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
       root.querySelectorAll('[data-x1c4x-link52]').forEach(function (bt) { bt.addEventListener('click', function () { s61Jump52c3(); }); });
     }
     paint();
@@ -2812,17 +4908,17 @@
     if (!S61.sb.x2c1) S61.sb.x2c1 = { hl: 'base' };
     var N = 5;
     var INFO = {
-      base: { t: '밑면', d: '서로 <b>평행</b>하고 <b>합동</b>인 두 면! ' + polyName(N) + '기둥은 밑면이 <b>2개</b> (' + polyName(N) + '형).', c: '2개' },
-      side: { t: '옆면', d: '두 밑면을 이어 주는 면. ' + polyName(N) + '기둥은 옆면이 <b>직사각형 ' + N + '개</b>예요. (뒤쪽 옆면까지 <b>5개 모두</b>!)', c: N + '개' },
-      edge: { t: '모서리', d: '면과 면이 만나는 <b>선분</b>. 밑면 ' + N + ' + ' + N + ' + 세로 ' + N + ' = <b>' + (3 * N) + '개</b>.', c: (3 * N) + '개' },
-      vertex: { t: '꼭짓점', d: '모서리와 모서리가 만나는 <b>점</b>. 위 ' + N + ' + 아래 ' + N + ' = <b>' + (2 * N) + '개</b>.', c: (2 * N) + '개' }
+      base: { t: '밑면', d: '서로 <b>평행</b>하고 <b>합동</b>인 두 면! ' + polyName(N) + '기둥은 밑면이 <b>2개</b> (' + polyName(N) + '형).', c: '2개', cap: '3D 겨냥도와 평면도(전개도) <b>둘 다</b> 밑면 ' + polyName(N) + '형 <b>2개</b>가 주황!' },
+      side: { t: '옆면', d: '두 밑면을 이어 주는 면. ' + polyName(N) + '기둥은 옆면이 <b>직사각형 ' + N + '개</b>예요. (뒤쪽 옆면까지 <b>5개 모두</b>!)', c: N + '개', cap: '3D와 평면도 <b>둘 다</b> 옆면 직사각형 <b>' + N + '개</b>가 주황! (밑면은 연한 색)' },
+      edge: { t: '모서리', d: '면과 면이 만나는 <b>선분</b>. 밑면 ' + N + ' + ' + N + ' + 세로 ' + N + ' = <b>' + (3 * N) + '개</b>.', c: (3 * N) + '개', cap: '3D의 모서리 <b>' + (3 * N) + '개</b>와 전개도의 <b>모든 선분</b>을 진한 주황으로 강조!' },
+      vertex: { t: '꼭짓점', d: '모서리와 모서리가 만나는 <b>점</b>. 위 ' + N + ' + 아래 ' + N + ' = <b>' + (2 * N) + '개</b>.', c: (2 * N) + '개', cap: '3D의 꼭짓점 <b>' + (2 * N) + '개</b>와 전개도의 꼭짓점 <b>' + (2 * N) + '개</b>를 큰 동그란 점으로!' }
     };
     function paint() {
       var st = S61.sb.x2c1, info = INFO[st.hl];
       var svg = prismSVG(N, { hl: st.hl, labels: { top: '윗면', bottom: '밑면', side: '옆면' }, R: 56, H: 96 });
-      var net = netPrismSVG(N, { w: 34, h: 62 });
+      var net = netPrismSVG(N, { w: 34, h: 62, hl: st.hl });
       var left = '<div class="viz-box s61-viz">' + s61Duo(svg, net) +
-        '<div class="s61-bcap">' + polyName(N) + '기둥 — 색칠한 부분이 <b>' + info.t + '</b>! 평면도(전개도)에서도 밑면 2개 · 옆면 ' + N + '개를 하나씩 세어 보세요.</div></div>';
+        '<div class="s61-bcap s61-x2c1-cap">' + polyName(N) + '기둥 — ' + info.cap + '</div></div>';
       var btns = ['base', 'side', 'edge', 'vertex'].map(function (k) {
         return '<button type="button" class="s61-btn' + (st.hl === k ? ' pri' : '') + '" data-x2c1="' + k + '">' + INFO[k].t + '</button>';
       }).join('');
@@ -2882,9 +4978,9 @@
       var right =
         '<div class="s52-tabs s61-ntabs">' + tabs + '</div>' +
         '<div class="s61-fcards">' +
-          '<div class="s61-fcard"><span class="fl">면</span><span class="ff">□ + 2<i>밑면 2 + 옆면 □</i></span><span class="fv">' + n + ' + 2 = <b>' + (n + 2) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff">□ × 3<i>위 □ + 아래 □ + 세로 기둥 □</i></span><span class="fv">3 × ' + n + ' = <b>' + (3 * n) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff">□ × 2<i>위 □ + 아래 □</i></span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">면</span><span class="ff"><b>□ + 2</b><i>|</i>밑면 2 + 옆면 □</span><span class="fv">' + n + ' + 2 = <b>' + (n + 2) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff"><b>□ × 3</b><i>|</i>위 □ + 아래 □ + 세로 기둥 □</span><span class="fv">3 × ' + n + ' = <b>' + (3 * n) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff"><b>□ × 2</b><i>|</i>위 □ + 아래 □</span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
         '</div>' +
         '<div class="s61-why">💡 밑면의 변이 □개인 각기둥! 면 = 밑면 2개 + 옆면 □개 = <b>□ + 2</b> · 모서리 = 위 □개 + 아래 □개 + 세로 기둥 □개 = <b>□ × 3</b> · 꼭짓점 = 위 □개 + 아래 □개 = <b>□ × 2</b>!</div>' +
         '<div class="s61-warn">🚨 지금은 □ = ' + n + '! □에는 언제나 <b>밑면의 변 수</b>를 넣어요.</div>' +
@@ -2910,9 +5006,9 @@
       var right =
         '<div class="s52-tabs s61-ntabs">' + tabs + '</div>' +
         '<div class="s61-fcards">' +
-          '<div class="s61-fcard"><span class="fl">면</span><span class="ff">□ + 1<i>밑면 1 + 옆면 □</i></span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff">□ × 2<i>밑면 □ + 옆면 □</i></span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
-          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff">□ + 1<i>밑면 □ + 꼭대기 1</i></span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">면</span><span class="ff"><b>□ + 1</b><i>|</i>밑면 1 + 옆면 □</span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">모서리</span><span class="ff"><b>□ × 2</b><i>|</i>밑면 □ + 옆면 □</span><span class="fv">2 × ' + n + ' = <b>' + (2 * n) + '개</b></span></div>' +
+          '<div class="s61-fcard"><span class="fl">꼭짓점</span><span class="ff"><b>□ + 1</b><i>|</i>밑면 □ + 꼭대기 1</span><span class="fv">' + n + ' + 1 = <b>' + (n + 1) + '개</b></span></div>' +
         '</div>' +
         '<div class="s61-why">💡 밑면의 변이 □개인 각뿔! 면 = 밑면 1개 + 옆면 □개 = <b>□ + 1</b> · 모서리 = 밑면 □개 + 옆면 □개 = <b>□ × 2</b> · 꼭짓점 = 밑면 □개 + 꼭대기 1개 = <b>□ + 1</b>!</div>' +
         '<div class="s61-warn">🚨 각기둥과 바꿔 쓰지 않도록! 각뿔은 면 □+1 · 모서리 □×2 · 꼭짓점 □+1.</div>' +
@@ -3130,20 +5226,24 @@
       var st = S61.sb.x2c5, qz = st.quiz, kind = qz.kind, n = qz.n;
       var pickedOk = st.pick >= 0 && qz.opts[st.pick].ok;
       var scene = pickedOk ? s61FoldScene(kind, n) : null;
+      var net = kind === 'prism' ? netPrismSVG(n, { w: 34, h: 62 }) : netPyramidSVG(n, { w: 46, sl: 58 });
       var left;
       if (pickedOk) {
+        /* v5.9.2 — 정답 후: 왼쪽에 펼친 평면도(전개도) 유지 + 오른쪽에 찹찹찹 접혀 완성되는 3D 입체도형 나란히! */
         var b = scene.box;
-        left = '<div class="viz-box s61-viz"><svg id="s61-fold-svg" class="r4-svg s52-svg s61-fold" viewBox="' +
+        var foldSvg = '<svg id="s61-fold-svg" class="r4-svg s52-svg s61-fold s61-fold-duo" viewBox="' +
           b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' ' + b[2].toFixed(1) + ' ' + b[3].toFixed(1) +
           '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + polyName(n) + (kind === 'prism' ? '기둥' : '뿔') + ' 전개도 접기">' +
-          (st.folded ? scene.render(scene.DUR) : '') + '</svg>' +
-          '<div class="s61-bcap" id="s61-fold-cap">' + (st.folded ? s61FoldDoneCap(qz) : '✋ 전개도를 접는 중… <b>찹찹찹!</b>') + '</div></div>';
+          (st.folded ? scene.render(scene.DUR) : '') + '</svg>';
+        left = '<div class="viz-box s61-viz"><div class="s61-duo s61-duo-pair">' +
+            '<div class="s61-duo-item"><span class="s61-duo-cap">📐 평면도(전개도)</span>' + net + '</div>' +
+            '<div class="s61-duo-item"><span class="s61-duo-cap">🧊 접으면 3D 입체도형</span>' + foldSvg + '</div>' +
+          '</div>' +
+          '<div class="s61-bcap s61-q5-cap" id="s61-fold-cap">' + (st.folded ? s61FoldDoneCap(qz) : '✋ 오른쪽 전개도를 접는 중… <b>찹찹찹!</b>') + '</div></div>';
       } else {
-        var net = kind === 'prism' ? netPrismSVG(n, { w: 34, h: 62 }) : netPyramidSVG(n, { w: 46, sl: 58 });
-        var cap = kind === 'prism'
-          ? '옆면: 직사각형 <b>' + n + '개</b> · 밑면(색칠): ' + polyName(n) + '형 <b>2개</b> → ' + polyName(n) + '기둥!'
-          : '옆면: 삼각형 <b>' + n + '개</b> · 밑면(색칠): ' + polyName(n) + '형 <b>1개</b> → ' + polyName(n) + '뿔!';
-        left = '<div class="viz-box s61-viz">' + net + '<div class="s61-bcap">' + cap + '</div></div>';
+        /* v5.9.2 — 정답 전에는 정답 스포 없이 중립 안내만! */
+        left = '<div class="viz-box s61-viz">' + net +
+          '<div class="s61-bcap s61-q5-cap" id="s61-fold-cap">👀 옆면과 밑면의 <b>모양·개수</b>를 세어 보세요!</div></div>';
       }
       var optsHtml = qz.opts.map(function (x, i) {
         var cls = '';
@@ -3151,7 +5251,7 @@
         return s61OptBtn(i, x.t, cls);
       }).join('');
       var fb = st.pick < 0 ? '<div class="s61-fb">전개도의 옆면과 밑면을 살펴보고 골라 보세요!</div>'
-        : (pickedOk ? '<div class="s61-fb">✅ 정답! ' + qz.ansT + ' — ' + (kind === 'prism' ? '옆면 직사각형 ' + n + '개, 밑면 ' + n + '각형 2개!' : '옆면 삼각형 ' + n + '개, 밑면 ' + n + '각형 1개!') + ' 이제 접어 볼까요? ⬇️</div>'
+        : (pickedOk ? '<div class="s61-fb">✅ 정답! 이제 왼쪽 평면도와 오른쪽 3D를 나란히 보며 접어 봐요! ⬇️</div>'
           : '<div class="s61-fb bad">❌ 아쉬워요! 정답은 <b>' + qz.ansT + '</b> — ' + (kind === 'prism' ? '옆면이 직사각형이면 각기둥!' : '옆면이 삼각형이면 각뿔!') + '</div>');
       var right =
         '<div class="s61-qline">' + qz.q + '</div>' +
@@ -3469,6 +5569,943 @@
   }
 
   /* ============================================================
+     6-1 인터랙티브 개념 카드 — 4단원 비와 비율 (14장, v5.9.2)
+     1 설명 방법 = 1 페이지 · 1280×720 & 390×844 스크롤 0
+     ============================================================ */
+  function u4Alt(unit, idx, txt) { return '<button type="button" class="s61-altbtn" data-alt-jump="' + unit + ':' + idx + '">' + (txt || '아직 헷갈려? 다른 방법으로 보기 →') + '</button>'; }
+  function u4WireAlt(root) {
+    root.querySelectorAll('[data-alt-jump]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = b.getAttribute('data-alt-jump').split(':');
+        try { SFX.swoosh(); } catch (e) {}
+        try { window.__eagles.v53.openConcept(p[0], Number(p[1])); } catch (e) {}
+      });
+    });
+  }
+  function u4Cells(n, fill) {
+    var h = '';
+    for (var i = 0; i < n; i++) h += '<i class="u4-cell' + (i < fill ? ' on' : '') + '"></i>';
+    return h;
+  }
+  function u4Grid100(fill, cls) {
+    var h = '';
+    for (var i = 0; i < 100; i++) h += '<i class="' + (i < fill ? 'on' + (cls ? ' ' + cls : '') : '') + '"></i>';
+    return '<div class="u4-grid100' + (cls === 'small' ? ' small' : '') + '" aria-label="100칸 모눈 ' + fill + '칸 색칠">' + h + '</div>';
+  }
+  function u4DoubleLineSVG(topVals, botVals, topLab, botLab, sel) {
+    var W = 340, H = 150, x0 = 24, x1 = 326, yT = 58, yB = 104, n = topVals.length - 1;
+    function X(i) { return x0 + (x1 - x0) * i / n; }
+    var s = '<svg class="r4-svg s52-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="이중 수직선 — ' + topLab + '와 ' + botLab + '">';
+    s += '<text x="' + x0 + '" y="18" font-size="12.5" font-weight="900" fill="#1e3a8a">' + topLab + '</text>';
+    s += '<text x="' + x0 + '" y="' + (H - 6) + '" font-size="12.5" font-weight="900" fill="#c2410c">' + botLab + '</text>';
+    s += '<line x1="' + x0 + '" y1="' + yT + '" x2="' + x1 + '" y2="' + yT + '" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"/>';
+    s += '<line x1="' + x0 + '" y1="' + yB + '" x2="' + x1 + '" y2="' + yB + '" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>';
+    for (var i = 0; i <= n; i++) {
+      var x = X(i), hot = (i === sel);
+      s += '<line x1="' + x + '" y1="' + (yT - 12) + '" x2="' + x + '" y2="' + (yB + 12) + '" stroke="' + (hot ? '#f59e0b' : '#cbd5e1') + '" stroke-width="' + (hot ? 5 : 1.8) + '"' + (hot ? '' : ' stroke-dasharray="4 4"') + '/>';
+      s += '<circle cx="' + x + '" cy="' + yT + '" r="5" fill="#1e3a8a"/><circle cx="' + x + '" cy="' + yB + '" r="5" fill="#c2410c"/>';
+      s += '<text x="' + x + '" y="' + (yT - 18) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + (hot ? '#b45309' : '#1e3a8a') + '">' + topVals[i] + '</text>';
+      s += '<text x="' + x + '" y="' + (yB + 28) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + (hot ? '#b45309' : '#c2410c') + '">' + botVals[i] + '</text>';
+    }
+    return s + '</svg>';
+  }
+
+  /* ---------- 4단원 개념 ① : 잘못된 비교 반례 — 개수만 보면 망한다! ---------- */
+  function cardX4c1(root) {
+    if (!S61.sb.x4c1) S61.sb.x4c1 = { same: 0 };
+    function paint() {
+      var st = S61.sb.x4c1.same;
+      var wA = st ? 100 : 34;
+      var left = '<div class="viz-box s61-viz">' +
+        '<div class="u4-rowwrap">' +
+          '<div class="u4-rowlab"><span>A · 3개 중 2개</span><b style="color:#c2410c">2개</b></div>' +
+          '<div style="width:' + wA + '%;transition:width .4s"><div class="u4-cells">' + u4Cells(3, 2) + '</div></div>' +
+          '<div class="u4-rowlab"><span>B · 10개 중 5개</span><b style="color:#1d4ed8">5개</b></div>' +
+          '<div style="width:100%"><div class="u4-cells">' + u4Cells(10, 5).replace(/u4-cell on/g, 'u4-cell on blue') + '</div></div>' +
+        '</div>' +
+        '<div class="s61-bcap" style="text-align:center">' + (st ? '전체 크기를 똑같이 맞췄어요! 이제 공정하게 비교돼요.' : '전체(막대 길이)가 서로 달라요! 개수만 보면 5 &gt; 2 → B가 이기는 것 같죠?') + '</div>' +
+      '</div>';
+      var right =
+        '<div class="s61-big">A ' + fracHTML(2, 3) + ' <b>vs</b> B ' + fracHTML(5, 10) + '</div>' +
+        (st
+          ? '<div class="s61-keybox">💡 같은 크기(전체 = 1)로 맞추면 <b>A ' + fracHTML(2, 3) + ' &gt; B ' + fracHTML(1, 2) + '</b>!<br>2개 vs 5개는 개수일 뿐, 진짜 비율은 A가 더 커요!</div>'
+          : '<div class="s61-why">💡 개수만 보면 B(5개)가 더 많아 보여요. 하지만 A는 3개 중 2개, B는 10개 중 5개!<br>기준(전체)이 달라서 개수만으로는 비교할 수 없어요.</div>') +
+        '<div class="s61-warn">🚨 전체가 다르면 개수 비교는 금지! 전체를 <b>같은 크기(전체 = 1)</b>로 맞춰야 해요.</div>' +
+        '<div class="s61-btnrow">' +
+          '<button type="button" class="s61-btn pri" data-x4c1-toggle="1">' + (st ? '◀ 원래대로' : '전체 크기 똑같이 맞추기 ▶') + '</button>' +
+        '</div>' +
+        u4Alt('x4', 3, '아직 헷갈려? 바 모델(테이프)로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ①</span> 개수만 보면 망한다 — 전체가 다르면 비교 불가!</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c1-toggle]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c1.same = S61.sb.x4c1.same ? 0 : 1; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ② : 문장 색칠 해체기 (~에 대한 · ~의 · ~을 기준으로) ---------- */
+  function cardX4c2(root) {
+    var SENTS = [
+      { btn: '문장 ①', html: '<span class="c">야구를 좋아하는 학생 수는</span> <span class="b">우리 반 학생 수의</span> 몇 %인가?<br><span class="u4-mini">(우리 반 25명 중 야구를 좋아하는 학생 15명)</span>', base: '우리 반 학생 수 (25명)', cmp: '야구를 좋아하는 학생 수 (15명)', calc: '15 ÷ 25 = 0.6 = 60%', hint: '‘~의’ 앞이 기준!' },
+      { btn: '문장 ②', html: '<span class="c">빨간 공 수의</span> <span class="b">파란 공 수에</span> 대한 비는?<br><span class="u4-mini">(빨간 공 4개, 파란 공 6개)</span>', base: '파란 공 수 (6개)', cmp: '빨간 공 수 (4개)', calc: '4 : 6 = 2 : 3', hint: '‘~에 대한’ 앞이 기준!' },
+      { btn: '문장 ③', html: '<span class="c">사과 5개는</span> <span class="b">한 상자에 든 사과 수의</span> 몇 %인가?<br><span class="u4-mini">(한 상자에 사과 20개)</span>', base: '한 상자에 든 사과 수 (20개)', cmp: '사과 5개', calc: '5 ÷ 20 = 0.25 = 25%', hint: '‘~의’ 앞이 기준!' },
+      { btn: '문장 ④', html: '<span class="b">전체 학생 수를</span> 기준으로 <span class="c">안경 쓴 학생 수의</span> 비율은?<br><span class="u4-mini">(전체 40명, 안경 쓴 학생 10명)</span>', base: '전체 학생 수 (40명)', cmp: '안경 쓴 학생 수 (10명)', calc: '10 ÷ 40 = 0.25 = 25%', hint: '‘~을 기준으로’ 앞이 기준!' }
+    ];
+    if (!S61.sb.x4c2) S61.sb.x4c2 = { idx: 0 };
+    function paint() {
+      var st = S61.sb.x4c2.idx, sn = SENTS[st];
+      var btns = SENTS.map(function (s, i) { return '<button type="button" class="s61-btn' + (i === st ? ' pri' : '') + '" data-x4c2="' + i + '">' + s.btn + '</button>'; }).join('');
+      var left = '<div class="viz-box s61-viz">' +
+          '<div class="u4-sent">' + sn.html + '</div>' +
+          '<div class="u4-rowwrap">' +
+            '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="u4-tag base">기준량 (파랑)</span><b style="font-size:14px">' + sn.base + '</b></div>' +
+            '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="u4-tag cmp">비교하는 양 (주황)</span><b style="font-size:14px">' + sn.cmp + '</b></div>' +
+          '</div>' +
+          '<div class="s61-big" style="font-size:18px">' + sn.calc + '</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-ctlrow"><span class="s61-clab">문장을 골라 색칠을 해체해 봐요</span>' + btns + '</div>' +
+        '<div class="s61-keybox">💡 <b>' + sn.hint + '</b><br>‘~의’ · ‘~에 대한’ · ‘~을 기준으로’ <b>바로 앞</b>이 기준량(파랑), 나머지가 비교하는 양(주황)!</div>' +
+        '<div class="s61-why">💡 비율 = 비교하는 양 ÷ 기준량!<br>문장에서 기준량을 먼저 찾으면 절대 안 헷갈려요.</div>' +
+        '<div class="s61-warn">🚨 국어 함정 주의! ‘5개의 20에 대한 비’처럼 말이 꼬여도 <b>기준량은 ‘~에 대한’ 앞</b>이에요.</div>' +
+        u4Alt('x4', 4, '아직 헷갈려? 비율 표·이중 수직선으로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ②</span> 문장 색칠 해체기 — 기준량을 먼저 찾아라!</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c2]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c2.idx = Number(b.getAttribute('data-x4c2')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ③ : 비(a : b) 읽기 4가지 표현 ---------- */
+  function cardX4c3(root) {
+    if (!S61.sb.x4c3) S61.sb.x4c3 = { which: 0 };
+    var A = 3, B = 4;
+    var READ = [
+      { t: '대', html: '<span class="na">3</span> 대 <span class="nb">4</span>' },
+      { t: '와/과의 비', html: '<span class="na">3</span>과 <span class="nb">4</span>의 비' },
+      { t: 'a의 b에 대한 비', html: '<span class="na">3</span>의 <span class="nb">4</span>에 대한 비' },
+      { t: 'b에 대한 a의 비', html: '<span class="nb">4</span>에 대한 <span class="na">3</span>의 비' }
+    ];
+    function paint() {
+      var st = S61.sb.x4c3.which;
+      var left = '<div class="viz-box s61-viz">' +
+          '<div class="u4-ratioBig"><span class="na">' + A + '</span><span class="colon">:</span><span class="nb">' + B + '</span></div>' +
+          '<div class="u4-tagrow"><span class="u4-tag cmp">앞 = 비교하는 양 ' + A + '</span><span class="u4-tag base">뒤 = 기준량 ' + B + '</span></div>' +
+          '<div class="s61-bcap" style="text-align:center">‘:’ 앞의 ' + A + '가 먼저! ‘:’ 뒤의 ' + B + '가 기준량!</div>' +
+        '</div>';
+      var rows = READ.map(function (r, i) {
+        return '<button type="button" class="u4-readrow' + (i === st ? ' on' : '') + '" data-x4c3="' + i + '"><b class="u4-rdno">' + '①②③④'[i] + '</b><span style="flex:1;text-align:left">' + r.html + '</span><span class="u4-mini">' + r.t + '</span></button>';
+      }).join('');
+      var right = '<div class="u4-readlist">' + rows + '</div>' +
+        '<div class="s61-keybox">💡 ' + A + ' : ' + B + '는 <b>네 가지로 읽어요</b> — ‘' + A + ' 대 ' + B + '’, ‘' + A + '과 ' + B + '의 비’, ‘' + A + '의 ' + B + '에 대한 비’, ‘' + B + '에 대한 ' + A + '의 비’!</div>' +
+        '<div class="s61-why">💡 어느 표현이든 <b>앞의 수(' + A + ')가 비교하는 양</b>, <b>‘:’ 뒤(' + B + ')가 기준량</b>이에요.</div>' +
+        u4Alt('x4', 1, '아직 헷갈려? 문장 색칠 해체기로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ③</span> 비(a : b) 읽기 — 네 가지 표현</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c3]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c3.which = Number(b.getAttribute('data-x4c3')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ④ : 싱가포르 바 모델 / 테이프 다이어그램 ---------- */
+  function cardX4c4(root) {
+    if (!S61.sb.x4c4) S61.sb.x4c4 = { mode: 0 };
+    function paint() {
+      var st = S61.sb.x4c4.mode;
+      var cells = '<i class="red">빨 1</i><i class="red">빨 2</i><i class="blue">파 1</i><i class="blue">파 2</i><i class="blue">파 3</i>';
+      var left = '<div class="viz-box s61-viz">' +
+          '<div class="u4-tape4">' + cells + '</div>' +
+          (st === 0 ? '<div class="u4-brace" style="width:100%"><span style="flex:2;border-color:#b91c1c;color:#b91c1c">빨간 공 2칸</span><span style="flex:3;border-color:#1d4ed8;color:#1d4ed8">파란 공 3칸</span></div>'
+            : st === 1 ? '<div class="u4-brace" style="width:100%"><span style="flex:5;border-color:#475569">전체 5칸</span></div>'
+            : '<div class="u4-brace" style="width:100%"><span style="flex:2;border:none"></span><span style="flex:3;border-color:#16a34a;color:#16a34a">파랑이 빨강보다 1칸 더 많아!</span></div>') +
+          '<div class="s61-bcap" style="text-align:center">' + (st === 0 ? '부분과 부분을 견줘요: 빨강 : 파랑 = 2 : 3' : st === 1 ? '전체와 비교해요: 전체 5칸 중 빨강 2칸 = 2/5' : '두 양의 차이: 3 − 2 = 1칸 → 빨강의 1/2만큼 더 많아!') + '</div>' +
+        '</div>';
+      var right = '<div class="s61-ctlrow"><span class="s61-clab">바 모델로 보는 세 가지</span>' +
+          '<button type="button" class="s61-btn' + (st === 0 ? ' pri' : '') + '" data-x4c4="0">부분 대 부분</button>' +
+          '<button type="button" class="s61-btn' + (st === 1 ? ' pri' : '') + '" data-x4c4="1">전체에 대한 비</button>' +
+          '<button type="button" class="s61-btn' + (st === 2 ? ' pri' : '') + '" data-x4c4="2">두 양의 차이</button>' +
+        '</div>' +
+        (st === 0 ? '<div class="s61-big">빨강 : 파랑 = 2 : 3</div><div class="s61-why">💡 빨강은 파랑의 ' + fracHTML(2, 3) + '배! (부분과 부분을 견주기)</div>'
+          : st === 1 ? '<div class="s61-big">빨강 = ' + fracHTML(2, 5) + ' = 40% · 파랑 = ' + fracHTML(3, 5) + ' = 60%</div><div class="s61-why">💡 전체(5칸)를 기준으로 하면 빨강은 2/5, 파랑은 3/5!</div>'
+          : '<div class="s61-big">1 ÷ 2 = ' + fracHTML(1, 2) + ' = 50%</div><div class="s61-why">💡 파랑은 빨강보다 빨강의 ' + fracHTML(1, 2) + '만큼 더 많아요! (차이 ÷ 기준량)</div>') +
+        '<div class="s61-warn">🚨 ‘전체’가 기준이냐 ‘다른 양’이 기준이냐에 따라 답이 달라져요! 그림으로 확인!</div>' +
+        u4Alt('x4', 8, '아직 헷갈려? 할인율(세일)로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ④</span> 싱가포르 바 모델 — 부분 · 전체 · 차이</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c4]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c4.mode = Number(b.getAttribute('data-x4c4')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑤ : 이중 수직선 (Double Number Line) ---------- */
+  function cardX4c5(root) {
+    if (!S61.sb.x4c5) S61.sb.x4c5 = { j: 3 };
+    var TOP = [0, 2, 4, 6, 8, 10], BOT = [0, 1, 2, 3, 4, 5];
+    function paint() {
+      var j = S61.sb.x4c5.j;
+      var left = '<div class="viz-box s61-viz">' + u4DoubleLineSVG(TOP, BOT, '개 (2개씩)', '상자 (1개씩)', j) +
+          '<div class="s61-bcap" style="text-align:center">' + (j === 0 ? '출발점! 0개 = 0상자' : '같은 세로줄! 2개씩 ' + j + '묶음 → ' + TOP[j] + '개 = ' + BOT[j] + '상자') + '</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-big" style="font-size:20px">' + (j === 0 ? '0 : 0' : '상자 1개 : 공 2개 = 1 : 2') + '</div>' +
+        '<div class="s61-keybox">💡 한 세로줄씩 오른쪽으로 가면 <b>공은 +2개, 상자는 +1개</b>!<br>' + (j > 0 ? TOP[j] + '개 : ' + BOT[j] + '상자 → ' + (TOP[j] / BOT[j]) + '개/상자 (비율 그대로!)' : '이동해서 확인해 보세요!') + '</div>' +
+        '<div class="s61-why">💡 이중 수직선은 두 양의 짝을 <b>같은 세로줄</b>에 놓은 것! 2개 · 4개 · 6개… 와 1상자 · 2상자 · 3상자… 가 나란히 짝을 이뤄요.</div>' +
+        '<div class="s61-btnrow">' +
+          '<button type="button" class="s61-btn" data-x4c5="-" ' + (j <= 0 ? 'disabled' : '') + '>◀ 이전 칸</button>' +
+          '<button type="button" class="s61-btn pri" data-x4c5="+" ' + (j >= 5 ? 'disabled' : '') + '>다음 칸 ▶</button>' +
+        '</div>' +
+        u4Alt('x4', 5, '아직 헷갈려? 비율 표로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑤</span> 이중 수직선 — 두 양의 짝을 같은 세로줄에!</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c5]').forEach(function (b) { b.addEventListener('click', function () { var d = b.getAttribute('data-x4c5') === '+' ? 1 : -1; var nj = Math.max(0, Math.min(5, S61.sb.x4c5.j + d)); if (nj !== S61.sb.x4c5.j) { S61.sb.x4c5.j = nj; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑥ : 비율 표 (Ratio Table) ---------- */
+  function cardX4c6(root) {
+    if (!S61.sb.x4c6) S61.sb.x4c6 = { col: 0 };
+    var TOPR = [100, 200, 300, 50, 10], BOTR = [10, 20, 30, 5, 1];
+    var OPS = ['처음', '×2', '×3', '÷2', '÷10'];
+    function paint() {
+      var c = S61.sb.x4c6.col;
+      var head = OPS.map(function (o, i) { return '<th class="' + (i === c ? 'on' : '') + '">' + o + '</th>'; }).join('');
+      var row1 = TOPR.map(function (v, i) { return '<td class="' + (i === c ? 'on' : '') + '">' + v + '</td>'; }).join('');
+      var row2 = BOTR.map(function (v, i) { return '<td class="' + (i === c ? 'on' : '') + '">' + v + '</td>'; }).join('');
+      var left = '<div class="viz-box s61-viz">' +
+          '<table class="u4-rtable"><thead><tr><th></th>' + head + '</tr></thead>' +
+          '<tbody><tr><th>공(개)</th>' + row1 + '</tr><tr><th>상자</th>' + row2 + '</tr></tbody></table>' +
+          '<div class="s61-bcap" style="text-align:center">' + (c === 0 ? '처음: 100개 : 10상자' : '100개 : 10상자 → ' + OPS[c] + ' → ' + TOPR[c] + '개 : ' + BOTR[c] + '상자') + '</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-big" style="font-size:19px">100 ÷ 10 = 10개 (1상자당)</div>' +
+        '<div class="s61-keybox">💡 어느 열을 골라도 <b>비율은 늘 10개/상자</b>!<br>' + TOPR[c] + ' ÷ ' + BOTR[c] + ' = 10 → 비율이 그대로예요.</div>' +
+        '<div class="s61-why">💡 비율 표: 위·아래 두 수에 <b>같은 수를 곱하거나 나누기</b>(×2, ×3, ÷2, ÷10) → 한 열만 알면 모든 열을 채워요!</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">열을 눌러 보기</span>' + OPS.map(function (o, i) { return '<button type="button" class="s61-btn' + (i === c ? ' pri' : '') + '" data-x4c6="' + i + '">' + o + '</button>'; }).join('') + '</div>' +
+        u4Alt('x4', 6, '아직 헷갈려? 100칸 모눈 변환기로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑥</span> 비율 표 — × · ÷ 로 비율을 그대로!</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c6]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c6.col = Number(b.getAttribute('data-x4c6')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑦ : 100칸 모눈 + 전체 = 1 = 100% 변환기 ---------- */
+  function cardX4c7(root) {
+    if (!S61.sb.x4c7) S61.sb.x4c7 = { pct: 60 };
+    var PRESETS = [[25, '25칸'], [50, '50칸'], [60, '60칸'], [30, '30칸'], [56, '56칸'], [7, '7칸']];
+    function paint() {
+      var pct = S61.sb.x4c7.pct;
+      var r = reduceFrac(pct, 100);
+      var left = '<div class="viz-box s61-viz">' + u4Grid100(pct) +
+          '<div class="s61-bcap" style="text-align:center">100칸 중 <b>' + pct + '칸</b> 색칠 — 1칸 = ' + fracHTML(1, 100) + ' = 0.01 = 1%</div>' +
+        '</div>';
+      var bar = '<div class="u4-wholebar"><i style="width:' + pct + '%"></i><span>' + pct + '%</span></div>';
+      var right =
+        '<div class="s61-big" style="font-size:20px">' + (r.d === 1 ? String(r.n) : fracHTML(r.n, r.d)) + ' <b>=</b> ' + fracHTML(pct, 100) + ' <b>=</b> ' + (pct / 100) + ' <b>=</b> ' + pct + '%</div>' +
+        bar +
+        '<div class="s61-keybox">💡 <b>전체 = 1 = 100%</b>! 칸이 100개면 1칸이 1%예요.<br>분수 ' + fracHTML(pct, 100) + ' ↔ 소수 ' + (pct / 100) + ' ↔ 백분율 ' + pct + '% — 모두 같은 값!</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">색칠할 칸을 골라 보기</span>' + PRESETS.map(function (p) { return '<button type="button" class="s61-btn' + (p[0] === pct ? ' pri' : '') + '" data-x4c7="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+        u4Alt('x4', 12, '아직 헷갈려? 소금물 농도로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑦</span> 100칸 모눈 + 전체 = 1 = 100% 변환기</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c7]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c7.pct = Number(b.getAttribute('data-x4c7')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑧ : 실전 킬러 — 할인율 / 세일 ---------- */
+  function cardX4c8(root) {
+    if (!S61.sb.x4c8) S61.sb.x4c8 = { P: 30, A: 20000 };
+    var PS = [10, 20, 30, 50], AS = [10000, 20000, 30000];
+    function paint() {
+      var P = S61.sb.x4c8.P, A = S61.sb.x4c8.A, disc = A * P / 100, pay = A - disc;
+      var left = '<div class="viz-box s61-viz">' +
+          '<div class="s61-big" style="font-size:18px">정가 ' + comma(A) + '원 = 100%</div>' +
+          '<div class="u4-salebar">' +
+            '<div class="u4-sale-disc" style="width:' + P + '%">할인 ' + P + '%<br>' + comma(disc) + '원</div>' +
+            '<div class="u4-sale-pay" style="width:' + (100 - P) + '%">지불 ' + (100 - P) + '%<br>' + comma(pay) + '원</div>' +
+          '</div>' +
+          '<div class="s61-bcap" style="text-align:center">' + P + '% 할인 = 정가의 ' + (100 - P) + '%만 내요!</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-big" style="font-size:20px">' + P + '% 할인 <b>=</b> ' + (100 - P) + '% 지불!</div>' +
+        '<div class="s61-steps">' +
+          s61Step('①', '할인 금액 = ' + comma(A) + ' × ' + P + '/100 = <b>' + comma(disc) + '원</b>', true) +
+          s61Step('②', '낼 돈 = 정가 − 할인 금액 = ' + comma(A) + ' − ' + comma(disc) + ' = <b>' + comma(pay) + '원</b>', true) +
+          s61Step('③', '빠른 계산: ' + comma(A) + ' × ' + (100 - P) + '/100 = <b>' + comma(pay) + '원</b>', true) +
+        '</div>' +
+        '<div class="s61-warn">🚨 할인 금액(' + comma(disc) + '원)과 낼 돈(' + comma(pay) + '원)을 바꿔 쓰지 마세요!</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">할인율</span>' + PS.map(function (p) { return '<button type="button" class="s61-btn' + (p === P ? ' pri' : '') + '" data-x4c8p="' + p + '">' + p + '%</button>'; }).join('') + '</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">정가</span>' + AS.map(function (a) { return '<button type="button" class="s61-btn' + (a === A ? ' pri' : '') + '" data-x4c8a="' + a + '">' + comma(a) + '원</button>'; }).join('') + '</div>' +
+        u4Alt('x4', 8, '아직 헷갈려? +20% → −20% 함정으로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑧</span> 실전 킬러 — 할인율 / 세일</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c8p]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c8.P = Number(b.getAttribute('data-x4c8p')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x4c8a]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c8.A = Number(b.getAttribute('data-x4c8a')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑨ : 실전 킬러 — +20% 올렸다가 -20% 내리면? ---------- */
+  function cardX4c9(root) {
+    if (!S61.sb.x4c9) S61.sb.x4c9 = { step: 0 };
+    var A = 10000, P = 20, up = 12000, down = 9600;
+    function paint() {
+      var st = S61.sb.x4c9.step;
+      var vals = [A, up, down], tags = ['처음', '+20%', '−20%'], baseT = ['기준 100%', '기준 100%', '기준 120%'];
+      var left = '<div class="viz-box s61-viz">' +
+          '<div class="u4-chain">' +
+            vals.map(function (v, i) {
+              var on = i <= st;
+              return (i ? '<span class="u4-arrow' + (st >= i ? ' on' : '') + '">' + (i === 1 ? '+20% →' : '−20% →') + '</span>' : '') +
+                '<div class="u4-chnode' + (on ? ' on' : '') + (i === st ? ' cur' : '') + '"><b>' + comma(v) + '원</b><i>' + tags[i] + '</i></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="s61-bcap" style="text-align:center">' + (st === 0 ? '처음 가격 10,000원 — 기준은 10,000원!' : st === 1 ? '10,000원의 20% = 2,000원 올려 → 12,000원 (기준이 12,000원으로 바뀜!)' : '이제 기준은 12,000원! 12,000원의 20% = 2,400원 내려 → 9,600원!') + '</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-big" style="font-size:19px">' + (st === 0 ? '10,000원' : st === 1 ? '10,000 × 1.2 = 12,000원' : '12,000 × 0.8 = 9,600원') + '</div>' +
+        '<div class="s61-steps">' +
+          s61Step('①', '+20%: 10,000 × <b>1.2</b> = 12,000원 (기준 10,000원)', st >= 1) +
+          s61Step('②', '−20%: 12,000 × <b>0.8</b> = 9,600원 (기준 12,000원!)', st >= 2) +
+          s61Step('③', st >= 2 ? '1.2 × 0.8 = <b>0.96</b> → 원래의 96%!' : '…', st >= 2) +
+        '</div>' +
+        (st >= 2 ? '<div class="s61-warn">🚨 같은 %로 올렸다 내려도 <b>제자리가 아니에요</b>! 기준량이 바뀌니까 원래보다 ' + comma(A - down) + '원 싸져요.</div>' : '<div class="s61-why">💡 ‘+20%’와 ‘−20%’는 기준이 되는 값이 달라요. 단계를 넘기며 확인!</div>') +
+        '<div class="s61-btnrow">' +
+          '<button type="button" class="s61-btn" data-x4c9="-" ' + (st <= 0 ? 'disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x4c9="+" ' + (st >= 2 ? 'disabled' : '') + '>다음 단계 ▶</button>' +
+        '</div>' +
+        u4Alt('x4', 7, '아직 헷갈려? 100칸 모눈으로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑨</span> 실전 킬러 — +20% 올렸다가 −20% 내리면?</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c9]').forEach(function (b) { b.addEventListener('click', function () { var d = b.getAttribute('data-x4c9') === '+' ? 1 : -1; var ns = Math.max(0, Math.min(2, S61.sb.x4c9.step + d)); if (ns !== S61.sb.x4c9.step) { S61.sb.x4c9.step = ns; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑩ : 실전 킬러 — 투수 6회 100구 (직구 / 변화구) ---------- */
+  function cardX4c10(root) {
+    if (!S61.sb.x4c10) S61.sb.x4c10 = { hl: 0 };
+    function paint() {
+      var hl = S61.sb.x4c10.hl; /* 0 전체, 1 직구, 2 변화구 */
+      var cells = '';
+      for (var i = 0; i < 100; i++) {
+        var cls = i < 60 ? 'on' : 'on blue';
+        var dim = (hl === 1 && i >= 60) || (hl === 2 && i < 60);
+        cells += '<i class="' + cls + (dim ? ' dim' : '') + '"></i>';
+      }
+      var left = '<div class="viz-box s61-viz">' +
+          '<div class="u4-grid100">' + cells + '</div>' +
+          '<div class="u4-legend"><span><i class="lg o"></i>직구 60개 (60%)</span><span><i class="lg b"></i>변화구 40개 (40%)</span></div>' +
+        '</div>';
+      var right =
+        '<div class="s61-qline">오늘 투수는 6회까지 <b>100구</b>를 던졌어요.<br>직구 60개, 변화구 40개!</div>' +
+        '<div class="s61-big" style="font-size:19px">직구 ' + fracHTML(60, 100) + ' = 0.6 = <b>60%</b></div>' +
+        '<div class="s61-keybox">💡 전체 100구 = 100칸! 개수가 그대로 %가 돼요.<br>변화구 40개 = ' + fracHTML(40, 100) + ' = 0.4 = <b>40%</b> · 60% + 40% = 100%!</div>' +
+        '<div class="s61-why">📌 <b>스트라이크율</b> = 스트라이크 ÷ 전체 투구 수 (던진 공 중 스트라이크의 비율)<br>📌 <b>삼진율</b> = 삼진 ÷ 상대한 타자 수 (상대 타자 중 삼진으로 잡은 비율)</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">눌러서 확인</span>' +
+          '<button type="button" class="s61-btn' + (hl === 0 ? ' pri' : '') + '" data-x4c10="0">전체 100구</button>' +
+          '<button type="button" class="s61-btn' + (hl === 1 ? ' pri' : '') + '" data-x4c10="1">직구 60%</button>' +
+          '<button type="button" class="s61-btn' + (hl === 2 ? ' pri' : '') + '" data-x4c10="2">변화구 40%</button>' +
+        '</div>' +
+        u4Alt('x4', 10, '아직 헷갈려? 야구 타율로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑩</span> 실전 킬러 — 투수 6회 100구 (직구 · 변화구)</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c10]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c10.hl = Number(b.getAttribute('data-x4c10')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑪ : 실전 킬러 — 야구 타율 (0.300 = 3할 = 30%) ---------- */
+  function cardX4c11(root) {
+    var PR = [[10, 3, '0.300'], [20, 6, '0.300'], [100, 30, '0.300'], [5, 2, '0.400']];
+    if (!S61.sb.x4c11) S61.sb.x4c11 = { idx: 2 };
+    function paint() {
+      var st = S61.sb.x4c11.idx, pr = PR[st], T = pr[0], H = pr[1], dec = pr[2];
+      var cells100 = Math.round(H * 100 / T);
+      var left = '<div class="viz-box s61-viz">' + u4Grid100(cells100) +
+          '<div class="s61-bcap" style="text-align:center">' + T + '타수 ' + H + '안타 → 100칸 중 <b>' + cells100 + '칸</b>이 안타!</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-big" style="font-size:21px">' + H + ' ÷ ' + T + ' = <b>' + dec + '</b></div>' +
+        '<div class="s61-keybox">💡 <b>' + dec + ' = ' + (dec * 10).toFixed(1).replace('.0', '') + '할 = ' + cells100 + '%</b><br>타율은 (안타 수) ÷ (타수)로 구해 <b>소수 셋째 자리</b>까지 나타내요.</div>' +
+        '<div class="s61-why">💡 3할 = 0.300 = 30%! ‘할’은 소수 첫째 자리, ‘푼’은 소수 둘째 자리, ‘리’는 소수 셋째 자리예요.</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">골라 보기</span>' + PR.map(function (p, i) { return '<button type="button" class="s61-btn' + (i === st ? ' pri' : '') + '" data-x4c11="' + i + '">' + p[0] + '타수 ' + p[1] + '안타</button>'; }).join('') + '</div>' +
+        u4Alt('x4', 13, '아직 헷갈려? 속력·인구밀도로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑪</span> 실전 킬러 — 야구 타율 (0.300 = 3할 = 30%)</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c11]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c11.idx = Number(b.getAttribute('data-x4c11')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑫ : 실전 킬러 — 소금물 농도 ---------- */
+  function cardX4c12(root) {
+    var PR = [[20, 180], [30, 120], [40, 60], [10, 90]];
+    if (!S61.sb.x4c12) S61.sb.x4c12 = { idx: 0 };
+    function paint() {
+      var st = S61.sb.x4c12.idx, S = PR[st][0], W = PR[st][1], tot = S + W, pct = S / tot * 100;
+      var fillH = 30 + 60 * (tot / 200); /* 비커 물 높이 */
+      var beaker = '<svg class="r4-svg s52-svg u4-beaker" viewBox="0 0 200 150" role="img" aria-label="소금 ' + S + 'g 물 ' + W + 'g 비커">' +
+        '<path d="M 40 20 v 118 a 8 8 0 0 0 8 8 h 104 a 8 8 0 0 0 8 -8 V 20" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<rect x="44" y="' + (138 - fillH) + '" width="112" height="' + fillH + '" rx="6" fill="#93c5fd" fill-opacity="0.75"/>' +
+        '<rect x="44" y="' + (138 - 14) + '" width="112" height="14" rx="4" fill="#fb923c" fill-opacity="0.9"/>' +
+        '<text x="100" y="' + (138 - fillH / 2 - 4) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">물 ' + W + ' g</text>' +
+        '<text x="100" y="139" text-anchor="middle" font-size="12" font-weight="900" fill="#7c2d12">소금 ' + S + ' g</text>' +
+        '<text x="100" y="14" text-anchor="middle" font-size="13" font-weight="900" fill="#334155">소금물 ' + tot + ' g</text>' +
+        '</svg>';
+      var left = '<div class="viz-box s61-viz">' + beaker +
+          '<div class="s61-bcap" style="text-align:center">소금 ' + S + ' g + 물 ' + W + ' g = 소금물 <b>' + tot + ' g</b></div>' +
+        '</div>';
+      var right =
+        '<div class="s61-big" style="font-size:19px">농도 = 소금 ÷ (소금 + 물)</div>' +
+        '<div class="s61-big" style="font-size:20px">' + S + ' ÷ ' + tot + ' = ' + (S / tot) + ' = <b>' + pct + '%</b></div>' +
+        '<div class="s61-keybox">💡 기준은 <b>소금물 전체</b>! 소금물 = 소금 + 물 = ' + S + ' + ' + W + ' = ' + tot + ' g</div>' +
+        '<div class="s61-warn">🚨 소금 ÷ 물 = ' + S + ' ÷ ' + W + ' = ' + (Math.round(S / W * 1000) / 10) + '% 가 아니에요!</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">소금·물 양 바꿔 보기</span>' + PR.map(function (p, i) { return '<button type="button" class="s61-btn' + (i === st ? ' pri' : '') + '" data-x4c12="' + i + '">' + p[0] + 'g+물' + p[1] + 'g</button>'; }).join('') + '</div>' +
+        u4Alt('x4', 6, '아직 헷갈려? 100칸 모눈으로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑫</span> 실전 킬러 — 소금물 농도</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c12]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c12.idx = Number(b.getAttribute('data-x4c12')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑬ : 실전 킬러 — 속력 & 인구밀도 ---------- */
+  function cardX4c13(root) {
+    if (!S61.sb.x4c13) S61.sb.x4c13 = { tab: 0, j: 1 };
+    function paint() {
+      var st = S61.sb.x4c13;
+      var left, right;
+      if (st.tab === 0) {
+        left = '<div class="viz-box s61-viz">' + u4DoubleLineSVG([0, 30, 60, 90], [0, 1, 2, 3], '거리 (km)', '시간 (시간)', st.j) +
+          '<div class="s61-bcap" style="text-align:center">1시간에 30 km → 속력 = 30 km/시!</div></div>';
+        right = '<div class="s61-big" style="font-size:20px">속력 = 거리 ÷ 시간</div>' +
+          '<div class="s61-big" style="font-size:20px">90 km ÷ 3시간 = <b>30 km/시</b></div>' +
+          '<div class="s61-keybox">💡 시간이 2배면 거리도 2배! 한 시간(1단위)에 간 거리가 <b>속력</b>이에요.</div>' +
+          '<div class="s61-btnrow">' +
+            '<button type="button" class="s61-btn" data-x4c13j="-" ' + (st.j <= 0 ? 'disabled' : '') + '>◀ 이전</button>' +
+            '<button type="button" class="s61-btn pri" data-x4c13j="+" ' + (st.j >= 3 ? 'disabled' : '') + '>다음 칸 ▶</button>' +
+          '</div>';
+      } else {
+        var g = '';
+        for (var r = 0; r < 2; r++) for (var c = 0; c < 2; c++) g += '<div class="u4-km2"><span>1 km²</span><b>1,200명</b></div>';
+        left = '<div class="viz-box s61-viz"><div class="u4-kmgrid">' + g + '</div>' +
+          '<div class="s61-bcap" style="text-align:center">넓이 4 km²에 4,800명 → 1 km²(한 칸)당 1,200명!</div></div>';
+        right = '<div class="s61-big" style="font-size:20px">인구밀도 = 인구 ÷ 넓이</div>' +
+          '<div class="s61-big" style="font-size:20px">4,800명 ÷ 4 km² = <b>1,200명/km²</b></div>' +
+          '<div class="s61-keybox">💡 ‘1 km²당 몇 명?’처럼 1단위당 양은 <b>나눗셈</b>으로 구해요.</div>';
+      }
+      right += '<div class="s61-ctlrow"><span class="s61-clab">골라 보기</span>' +
+          '<button type="button" class="s61-btn' + (st.tab === 0 ? ' pri' : '') + '" data-x4c13t="0">속력 (거리 ÷ 시간)</button>' +
+          '<button type="button" class="s61-btn' + (st.tab === 1 ? ' pri' : '') + '" data-x4c13t="1">인구밀도 (인구 ÷ 넓이)</button>' +
+        '</div>' + u4Alt('x4', 9, '아직 헷갈려? 비율 표로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑬</span> 실전 킬러 — 속력 &amp; 인구밀도 (1단위당 양)</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x4c13t]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x4c13.tab = Number(b.getAttribute('data-x4c13t')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x4c13j]').forEach(function (b) { b.addEventListener('click', function () { var d = b.getAttribute('data-x4c13j') === '+' ? 1 : -1; S61.sb.x4c13.j = Math.max(0, Math.min(3, S61.sb.x4c13.j + d)); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 4단원 개념 ⑭ : 정리 + 🔗 중1 예고 ---------- */
+  function cardX4c14(root) {
+    var left = '<div class="viz-box s61-viz">' +
+        '<div class="u4-summap">' +
+          '<div class="u4-sumbox"><i>비</i><b>3 : 4</b></div>' +
+          '<span class="u4-sumar">÷</span>' +
+          '<div class="u4-sumbox"><i>비율</i><b>3 ÷ 4 = ' + fracHTML(3, 4) + ' = 0.75</b></div>' +
+          '<span class="u4-sumar">×100</span>' +
+          '<div class="u4-sumbox"><i>백분율</i><b>75%</b></div>' +
+        '</div>' +
+        '<div class="s61-bcap" style="text-align:center">비율 = 비교하는 양 ÷ 기준량 · 백분율 = 비율 × 100</div>' +
+      '</div>';
+    var right =
+      '<div class="s61-steps">' +
+        s61Step('①', '비: 두 수의 차례를 정해 <b>3 : 4</b>처럼 ‘:’로 나타내기 (기준량은 ‘:’ 뒤!)', true) +
+        s61Step('②', '비율: 비교하는 양 ÷ 기준량 = ' + fracHTML(3, 4) + ' = 0.75', true) +
+        s61Step('③', '백분율: 비율 × 100 → 0.75 = <b>75%</b> (전체 = 1 = 100%)', true) +
+        s61Step('④', '실전: 할인(30% 할인 = 70% 지불) · 타율(0.300 = 3할 = 30%) · 농도(소금 ÷ 소금물) · 속력(거리 ÷ 시간)', true) +
+      '</div>' +
+      '<div class="s61-next61">🔗 <b>중1 예고</b> — 비율을 문자로 쓰면 비례상수 k, 정비례 y = ax, 일차방정식 활용으로 이어져요!</div>' +
+      '<div class="s61-warn">🚨 시험 전 체크: 기준량 찾기 → 비교하는 양 ÷ 기준량 → × 100!</div>' +
+      u4Alt('x4', 0, '처음부터 다시 보기 →');
+    root.innerHTML = '<div class="cc-title"><span class="badge">4단원 개념 ⑭</span> 4단원 정리 — 비 · 비율 · 백분율 한눈에!</div>' + s61Split(left, right);
+    u4WireAlt(root);
+  }
+
+  /* ============================================================
+     6-1 인터랙티브 개념 카드 — 5단원 여러 가지 그래프 (5장, v5.9.2)
+     ============================================================ */
+
+  /* ---------- 5단원 개념 ① : 막대그래프 → 띠그래프가 필요한 이유 ---------- */
+  function cardX5c1(root) {
+    if (!S61.sb.x5c1) S61.sb.x5c1 = { tab: 0 };
+    function paint() {
+      var tab = S61.sb.x5c1.tab;
+      var left;
+      if (tab === 0) {
+        left = '<div class="viz-box s61-viz">' +
+          '<div class="u5-bars">' +
+            '<div class="u5-bcol"><div class="u5-bwrap"><div class="u5-bar a" style="height:60%"><b>60개</b></div></div><span>A팀<br>전체 100구</span></div>' +
+            '<div class="u5-bcol"><div class="u5-bwrap"><div class="u5-bar b" style="height:90%"><b>90개</b></div></div><span>B팀<br>전체 200구</span></div>' +
+          '</div>' +
+          '<div class="s61-bcap" style="text-align:center">개수만 보면 90 &gt; 60 → B팀이 더 많은 것 같죠?</div></div>';
+      } else {
+        left = '<div class="viz-box s61-viz">' +
+          '<div class="u5-bandrow"><span class="u5-bandlab">A팀 100구</span>' + x5BandSVG(x5Parts([['직구', 60], ['변화구', 40]])) + '</div>' +
+          '<div class="u5-bandrow"><span class="u5-bandlab">B팀 200구</span>' + x5BandSVG(x5Parts([['직구', 45], ['변화구', 55]])) + '</div>' +
+          '<div class="s61-bcap" style="text-align:center">전체를 100%로 맞추면 A팀 직구 60% &gt; B팀 직구 45%!</div></div>';
+      }
+      var right = '<div class="s61-ctlrow"><span class="s61-clab">그래프 종류 바꿔 보기</span>' +
+          '<button type="button" class="s61-btn' + (tab === 0 ? ' pri' : '') + '" data-x5c1="0">막대그래프 (개수)</button>' +
+          '<button type="button" class="s61-btn' + (tab === 1 ? ' pri' : '') + '" data-x5c1="1">띠그래프 (비율)</button>' +
+        '</div>' +
+        (tab === 0
+          ? '<div class="s61-why">💡 막대그래프는 <b>개수</b>를 보여 줘요. 그런데 A팀과 B팀은 <b>전체 투구 수가 달라요</b> (100구 vs 200구)!</div>' +
+            '<div class="s61-warn">🚨 전체가 다르면 개수만으로 “누가 직구를 더 많이 던졌나?”를 비교할 수 없어요.</div>'
+          : '<div class="s61-why">💡 띠그래프는 <b>전체를 100%</b>로 맞춰 <b>비율</b>을 보여 줘요. 전체가 달라도 공정하게 비교!</div>' +
+            '<div class="s61-keybox">💡 직구 비율: A팀 60% > B팀 45% → 직구를 더 많이 던진 건 <b>A팀</b>! (개수는 B팀이 많지만!)</div>') +
+        '<div class="s61-next61">➡️ 다음: 띠그래프를 직접 조작해 보기</div>' +
+        u4Alt('x5', 1, '아직 헷갈려? 띠그래프로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">5단원 개념 ①</span> 왜 비율그래프가 필요할까? — 막대 vs 띠</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x5c1]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x5c1.tab = Number(b.getAttribute('data-x5c1')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 5단원 개념 ② : 띠그래프 (합 100% 인터랙티브 · 100구 직구/변화구) ---------- */
+  function cardX5c2(root) {
+    if (!S61.sb.x5c2) S61.sb.x5c2 = { d: 60 };
+    function paint() {
+      var d = S61.sb.x5c2.d, b = 100 - d;
+      var parts = x5Parts([['직구', d], ['변화구', b]]);
+      var left = '<div class="viz-box s61-viz">' + x5BandSVG(parts) +
+          '<div class="s61-big" style="font-size:19px">직구 ' + d + '% <b>+</b> 변화구 ' + b + '% <b>=</b> 100%</div>' +
+          '<div class="s61-bcap" style="text-align:center">띠의 길이는 백분율만큼! 두 항목을 합치면 언제나 100%</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-qline">투수가 6회까지 <b>100구</b>를 던졌어요.<br>직구가 ' + d + '개면 변화구는 ' + b + '개!</div>' +
+        '<div class="s61-big" style="font-size:19px">직구 : 변화구 = ' + d + ' : ' + b + '</div>' +
+        '<div class="s61-keybox">💡 띠그래프는 <b>전체를 100%</b>로 정하고, 항목의 백분율만큼 <b>띠의 길이</b>를 나눈 그래프예요.<br>전체 100구라서 개수가 그대로 % — ' + d + '개 = ' + d + '%!</div>' +
+        '<div class="s61-warn">🚨 띠그래프의 합은 언제나 100%! 0%나 100%가 되면 한 항목뿐이에요.</div>' +
+        '<div class="s61-btnrow">' +
+          '<button type="button" class="s61-btn" data-x5c2="-" ' + (d <= 0 ? 'disabled' : '') + '>◀ 직구 5% 줄이기</button>' +
+          '<button type="button" class="s61-btn pri" data-x5c2="+" ' + (d >= 100 ? 'disabled' : '') + '>직구 5% 늘리기 ▶</button>' +
+        '</div>' +
+        u4Alt('x5', 2, '아직 헷갈려? 원그래프로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">5단원 개념 ②</span> 띠그래프 — 전체 100%를 띠의 길이로!</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x5c2]').forEach(function (bt) { bt.addEventListener('click', function () { var dd = bt.getAttribute('data-x5c2') === '+' ? 5 : -5; var nd = Math.max(0, Math.min(100, S61.sb.x5c2.d + dd)); if (nd !== S61.sb.x5c2.d) { S61.sb.x5c2.d = nd; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 5단원 개념 ③ : 원그래프 (360° / 100% · 1% = 3.6°) ---------- */
+  function cardX5c3(root) {
+    if (!S61.sb.x5c3) S61.sb.x5c3 = { P: 25 };
+    var PS = [10, 25, 50, 75];
+    function paint() {
+      var P = S61.sb.x5c3.P, ang = Math.round(P * 3.6 * 10) / 10;
+      var parts = [{ label: '이 항목', pct: P, color: x5C[0] }, { label: '나머지', pct: 100 - P, color: x5C[1] }];
+      var left = '<div class="viz-box s61-viz">' + x5CircleSVG(parts) +
+          '<div class="s61-bcap" style="text-align:center">중심각은 ' + ang + '° — 원 전체 360°의 ' + P + '%!</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-big" style="font-size:20px">1% = <b>3.6°</b> (360° ÷ 100)</div>' +
+        '<div class="s61-big" style="font-size:21px">' + P + '% → ' + P + ' × 3.6° = <b>' + ang + '°</b></div>' +
+        '<div class="s61-keybox">💡 원그래프는 전체를 <b>360°인 원</b>으로 보고, 항목의 백분율만큼 <b>중심각</b>을 나눠요.<br>10% = 36°, 25% = 90°, 50% = 180°!</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">백분율 골라 보기</span>' + PS.map(function (p) { return '<button type="button" class="s61-btn' + (p === P ? ' pri' : '') + '" data-x5c3="' + p + '">' + p + '%</button>'; }).join('') + '</div>' +
+        u4Alt('x5', 3, '아직 헷갈려? 띠·원그래프 해석 퀴즈로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">5단원 개념 ③</span> 원그래프 — 360° · 100%, 1% = 3.6°</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x5c3]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x5c3.P = Number(b.getAttribute('data-x5c3')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 5단원 개념 ④ : 띠그래프 ↔ 원그래프 비교 & 해석 퀴즈 ---------- */
+  function cardX5c4(root) {
+    var parts = x5Parts([['직구', 50], ['변화구', 30], ['기타', 20]]);
+    if (!S61.sb.x5c4) S61.sb.x5c4 = { pick: -1 };
+    var OPTS = ['직구 · 50%', '변화구 · 30%', '기타 · 20%', '모두 같다'];
+    function paint() {
+      var st = S61.sb.x5c4;
+      var left = '<div class="viz-box s61-viz"><div class="s61-duo s61-duo-pair">' +
+          '<div class="s61-duo-item"><span class="s61-duo-cap">📊 띠그래프</span>' + x5BandSVG(parts) + '</div>' +
+          '<div class="s61-duo-item"><span class="s61-duo-cap">🥧 원그래프</span>' + x5CircleSVG(parts) + '</div>' +
+        '</div>' +
+        '<div class="s61-bcap" style="text-align:center">같은 자료를 띠그래프와 원그래프로! 합 = 50% + 30% + 20% = 100%</div></div>';
+      var opts = OPTS.map(function (o, i) {
+        var cls = '';
+        if (st.pick >= 0) { if (i === 0) cls = ' right'; else if (i === st.pick) cls = ' wrong'; }
+        return '<button type="button" class="u5-qopt' + cls + '" data-x5c4="' + i + '"' + (st.pick >= 0 ? ' disabled' : '') + '>' + o + '</button>';
+      }).join('');
+      var fb = st.pick < 0 ? '<div class="s61-fb">가장 큰 항목을 찾아 눌러 보세요!</div>'
+        : (st.pick === 0 ? '<div class="s61-fb">✅ 정답! 가장 큰 항목은 직구 50%!</div>' : '<div class="s61-fb bad">❌ 아쉬워요! 가장 큰 항목은 직구 50%예요.</div>');
+      var right =
+        '<div class="s61-qline">두 그래프에서 <b>가장 큰 항목</b>은 무엇이고 몇 %일까?</div>' +
+        '<div class="u5-qopts">' + opts + '</div>' + fb +
+        (st.pick === 0 ? '<div class="s61-keybox">💡 가장 큰 항목 50%는 가장 작은 항목 20%의 <b>50 ÷ 20 = 2.5배</b>!</div>' : '') +
+        '<div class="s61-why">💡 띠그래프는 길이로, 원그래프는 넓이(중심각)로 백분율을 보여 줘요. 읽는 법은 똑같아요!</div>' +
+        '<div class="s61-warn">🚨 그래프 모양만 다를 뿐, 항목의 백분율은 서로 같아요!</div>' +
+        u4Alt('x5', 4, '아직 헷갈려? 실력굳히기로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">5단원 개념 ④</span> 띠그래프 ↔ 원그래프 비교 &amp; 해석 퀴즈</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x5c4]').forEach(function (b) { b.addEventListener('click', function () { if (S61.sb.x5c4.pick >= 0) return; S61.sb.x5c4.pick = Number(b.getAttribute('data-x5c4')); try { if (S61.sb.x5c4.pick === 0) SFX.correct(); else SFX.wrong(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 5단원 개념 ⑤ : 실력굳히기 + 🔗 중1 예고 ---------- */
+  function x5c5Gen() {
+    var t = rnd(0, 3);
+    if (t === 0) {
+      var P = pick([5, 10, 15, 20, 25, 30, 40, 45, 60, 75]), ang = Math.round(P * 3.6 * 10) / 10;
+      return { q: '원그래프에서 <b>' + P + '%</b>를 나타내는 중심각은?', ans: ang + '°', opts: [ang + '°', P + '°', (ang + 36) + '°', (Math.round(P * 36 * 10) / 10) + '°'], why: P + ' × 3.6° = ' + ang + '°' };
+    }
+    if (t === 1) {
+      var A = pick([35, 40, 45, 50, 25]), B = pick([25, 20, 30, 15, 35]);
+      if (A + B >= 100) { A = 40; B = 25; }
+      var C = 100 - A - B;
+      return { q: '띠그래프에서 A는 ' + A + '%, B는 ' + B + '%일 때 나머지 C는?', ans: C + '%', opts: [C + '%', (A + B) + '%', (100 - A) + '%', (C + 10) + '%'], why: '100 − ' + A + ' − ' + B + ' = ' + C + '%' };
+    }
+    if (t === 2) {
+      var P2 = pick([10, 20, 25, 30, 40, 50, 15]), a2 = Math.round(P2 * 3.6 * 10) / 10;
+      return { q: '원그래프에서 중심각이 <b>' + a2 + '°</b>인 항목은 몇 %?', ans: P2 + '%', opts: [P2 + '%', a2 + '%', (100 - P2) + '%', (P2 * 10) + '%'], why: a2 + ' ÷ 3.6 = ' + P2 + ' → ' + P2 + '%' };
+    }
+    var T = pick([100, 200, 400, 50]), P3 = pick([10, 20, 25, 30, 40, 50]);
+    var n = T * P3 / 100;
+    return { q: '전체 <b>' + T + '명</b> 중 <b>' + P3 + '%</b>에 해당하는 사람은?', ans: comma(n) + '명', opts: [comma(n) + '명', P3 + '명', comma(T - n) + '명', comma(n * 10) + '명'], why: T + ' × ' + P3 + '/100 = ' + n + '명' };
+  }
+  function cardX5c5(root) {
+    if (!S61.sb.x5c5) { var g = x5c5Gen(); S61.sb.x5c5 = { q: g, pick: -1, ord: null }; }
+    function paint() {
+      var st = S61.sb.x5c5, q = st.q;
+      if (!st.ord) { /* 섞기 */
+        var idxs = shuf([0, 1, 2, 3]); st.ord = idxs; st.ans = q.opts[0]; st.opts = st.ord.map(function (i) { return q.opts[i]; });
+      }
+      var opts = st.opts.map(function (o, i) {
+        var cls = '';
+        if (st.pick >= 0) { if (o === q.ans) cls = ' right'; else if (i === st.pick) cls = ' wrong'; }
+        return '<button type="button" class="u5-qopt' + cls + '" data-x5c5="' + i + '"' + (st.pick >= 0 ? ' disabled' : '') + '>' + o + '</button>';
+      }).join('');
+      var ok = st.pick >= 0 && st.opts[st.pick] === q.ans;
+      var right =
+        '<div class="s61-qline">' + q.q + '</div>' +
+        '<div class="u5-qopts">' + opts + '</div>' +
+        (st.pick < 0 ? '<div class="s61-fb">답을 골라 보세요!</div>' : (ok ? '<div class="s61-fb">✅ 정답! ' + q.why + '</div>' : '<div class="s61-fb bad">❌ 아쉬워요! 정답은 ' + q.ans + ' — ' + q.why + '</div>')) +
+        '<div class="s61-btnrow"><button type="button" class="s61-btn pri" data-x5c5-new="1">새 문제 ↻</button></div>' +
+        '<div class="s61-next61">🔗 <b>중1 예고</b> — 중1에서는 <b>상대도수</b>와 <b>히스토그램</b>으로 이어져요!</div>' +
+        u4Alt('x5', 0, '처음부터 다시 보기 →');
+      var left = '<div class="viz-box s61-viz">' + x5CircleSVG(x5Parts([['직구', 50], ['변화구', 30], ['기타', 20]])) +
+        '<div class="s61-bcap" style="text-align:center">그래프를 읽어 문제를 풀어 보세요!</div></div>';
+      root.innerHTML = '<div class="cc-title"><span class="badge">5단원 개념 ⑤</span> 실력굳히기 + 🔗 중1 예고</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x5c5]').forEach(function (b) { b.addEventListener('click', function () { if (S61.sb.x5c5.pick >= 0) return; S61.sb.x5c5.pick = Number(b.getAttribute('data-x5c5')); try { if (S61.sb.x5c5.opts[S61.sb.x5c5.pick] === S61.sb.x5c5.q.ans) SFX.correct(); else SFX.wrong(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x5c5-new]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x5c5 = { q: x5c5Gen(), pick: -1, ord: null }; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ============================================================
+     6-1 인터랙티브 개념 카드 — 6단원 직육면체의 부피와 겉넓이 (5장, v5.9.2)
+     ============================================================ */
+
+  /* 쌓기나무 3겹 레이어 그림 (가로 a × 세로 b × 높이 c) */
+  function u6StackSVG(a, b, c, step) {
+    var W = 320, H = 156, u = 15;
+    var s = '<svg class="r4-svg s52-svg u6-shape" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="1cm³ 쌓기나무 ' + (step === 0 ? '1개' : step === 1 ? '한 줄 ' + a + '개' : step === 2 ? '한 층 ' + (a * b) + '개' : c + '층 ' + (a * b * c) + '개') + '">';
+    var cols = ['#bfdbfe', '#fdba74', '#86efac', '#ddd6fe'];
+    var zMax = step === 3 ? c : 1, rMax = step >= 2 ? b : 1, kMax = step >= 1 ? a : 1;
+    for (var z = 0; z < zMax; z++) {
+      for (var r = 0; r < rMax; r++) {
+        for (var k = 0; k < kMax; k++) {
+          var x = 24 + k * u + r * 8 + z * 8, y = 128 - r * 7 - z * 12 - u;
+          if (step === 0) { x = 140; y = 72; u = 26; }
+          s += '<rect x="' + x + '" y="' + y + '" width="' + (u - 1) + '" height="' + (u - 1) + '" rx="2" fill="' + (step === 0 ? '#fdba74' : cols[z % 4]) + '" stroke="#475569" stroke-width="1.4"/>';
+        }
+      }
+    }
+    if (step === 0) s += '<text x="178" y="90" font-size="15" font-weight="900" fill="#c2410c">1 cm³ (한 모서리 1 cm)</text>';
+    if (step === 1) s += '<text x="24" y="24" font-size="13.5" font-weight="900" fill="#1e3a8a">한 줄에 ' + a + '개 → ' + a + ' cm³</text>';
+    if (step === 2) s += '<text x="24" y="24" font-size="13.5" font-weight="900" fill="#1e3a8a">한 층: ' + a + ' × ' + b + ' = ' + (a * b) + '개</text>';
+    if (step === 3) s += '<text x="24" y="24" font-size="13.5" font-weight="900" fill="#1e3a8a">' + c + '층: ' + (a * b) + ' × ' + c + ' = ' + (a * b * c) + '개 = ' + (a * b * c) + ' cm³</text>';
+    s += '<text x="' + (W - 10) + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" font-weight="800" fill="#64748b">가로 ' + a + ' · 세로 ' + b + ' · 높이 ' + c + realC(step, c) + '</text></svg>';
+    return s;
+  }
+  function realC(step, c) { return step === 3 ? ' cm' : ''; }
+
+  /* 100×100 한 층 모눈 (1 m × 1 m = 100 cm × 100 cm) */
+  function u6M3SVG(step) {
+    var W = 320, H = 150, x0 = 42, y0 = 16, sz = 104;
+    var s = '<svg class="r4-svg s52-svg u6-shape" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="1 m³와 1 cm³">';
+    if (step === 0) {
+      s += '<line x1="' + x0 + '" y1="80" x2="' + (x0 + 240) + '" y2="80" stroke="#1e3a8a" stroke-width="3"/>';
+      for (var i = 0; i <= 100; i++) s += '<line x1="' + (x0 + i * 2.4) + '" y1="' + (i % 10 === 0 ? 62 : 72) + '" x2="' + (x0 + i * 2.4) + '" y2="88" stroke="#1e3a8a" stroke-width="' + (i % 10 === 0 ? 2 : 1) + '"/>';
+      s += '<text x="' + (x0 + 120) + '" y="116" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">1 m = 100 cm (100칸)</text>';
+      s += '<text x="' + (x0 + 120) + '" y="136" text-anchor="middle" font-size="12.5" font-weight="800" fill="#64748b">길이는 100배!</text>';
+    } else {
+      s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + sz + '" height="' + sz + '" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="2.5"/>';
+      for (var j = 1; j < 20; j++) {
+        var p = x0 + sz * j / 20, q = y0 + sz * j / 20;
+        s += '<line x1="' + p + '" y1="' + y0 + '" x2="' + p + '" y2="' + (y0 + sz) + '" stroke="#93c5fd" stroke-width="0.6"/>';
+        s += '<line x1="' + x0 + '" y1="' + q + '" x2="' + (x0 + sz) + '" y2="' + q + '" stroke="#93c5fd" stroke-width="0.6"/>';
+      }
+      s += '<text x="' + (x0 + sz / 2) + '" y="' + (y0 + sz / 2 - 2) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">100칸 × 100칸</text>';
+      s += '<text x="' + (x0 + sz / 2) + '" y="' + (y0 + sz / 2 + 18) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#c2410c">= 10,000 cm²</text>';
+      if (step === 2) {
+        for (var z = 1; z <= 3; z++) s += '<rect x="' + (x0 - z * 5) + '" y="' + (y0 - z * 8) + '" width="' + sz + '" height="' + sz + '" fill="none" stroke="#fdba74" stroke-width="2" stroke-dasharray="5 4"/>';
+        s += '<text x="' + (x0 + sz + 12) + '" y="' + (y0 + 30) + '" font-size="14" font-weight="900" fill="#c2410c">× 100층</text>';
+        s += '<text x="' + (x0 + sz + 12) + '" y="' + (y0 + 52) + '" font-size="14" font-weight="900" fill="#c2410c">= 100 × 100 × 100</text>';
+        s += '<text x="' + (x0 + sz + 12) + '" y="' + (y0 + 74) + '" font-size="15" font-weight="900" fill="#15803d">= 1,000,000 cm³!</text>';
+      } else {
+        s += '<text x="' + (x0 + sz + 12) + '" y="' + (y0 + 40) + '" font-size="14" font-weight="900" fill="#c2410c">한 층 =</text>';
+        s += '<text x="' + (x0 + sz + 12) + '" y="' + (y0 + 60) + '" font-size="14" font-weight="900" fill="#c2410c">100 × 100</text>';
+        s += '<text x="' + (x0 + sz + 12) + '" y="' + (y0 + 80) + '" font-size="14" font-weight="900" fill="#c2410c">= 10,000개</text>';
+      }
+    }
+    return s + '</svg>';
+  }
+
+  /* 색 동기화 3D 겨냥도 — 가로 a, 세로 b, 높이 c */
+  function u6ColorBoxSVG(a, b, c, hl) {
+    var k = Math.min(140 / a, 92 / c, 60 / (b * 0.4));
+    var W = a * k, D = b * k * 0.4, Hh = c * k, dy = D * 0.55;
+    if (W + D > 190) { var f = 190 / (W + D); k *= f; W = a * k; D = b * k * 0.4; Hh = c * k; dy = D * 0.55; }
+    var x0 = Math.max(34, (240 - (W + D)) / 2), y0 = 30 + dy;
+    if (y0 + Hh > 140) { var f2 = (140 - y0) / Hh; k *= f2; W = a * k; D = b * k * 0.4; Hh = c * k; }
+    x0 = Math.max(34, (240 - (W + D)) / 2);
+    function P(x, y) { return x.toFixed(1) + ',' + y.toFixed(1); }
+    function col(pair, strong) {
+      var m = { ab: ['#fb923c', '#fdba74'], bc: ['#60a5fa', '#bfdbfe'], ca: ['#34d399', '#a7f3d0'] };
+      if (!hl || hl === 'all') return strong ? m[pair][0] : m[pair][1];
+      return hl === pair ? m[pair][0] : '#f1f5f9';
+    }
+    function stro(pair) { return (!hl || hl === 'all' || hl === pair) ? { ab: '#9a3412', bc: '#1d4ed8', ca: '#15803d' }[pair] : '#cbd5e1'; }
+    var s = '<svg class="r4-svg s52-svg u6-shape" viewBox="0 0 240 160" role="img" aria-label="가로 ' + a + ' 세로 ' + b + ' 높이 ' + c + ' 직육면체 겉넓이">';
+    s += '<polygon points="' + P(x0, y0) + ' ' + P(x0 + W, y0) + ' ' + P(x0 + W + D, y0 - dy) + ' ' + P(x0 + D, y0 - dy) + '" fill="' + col('ab', hl === 'ab') + '" stroke="' + stro('ab') + '" stroke-width="2.2" stroke-linejoin="round"/>';
+    s += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + W.toFixed(1) + '" height="' + Hh.toFixed(1) + '" fill="' + col('ca', hl === 'ca') + '" stroke="' + stro('ca') + '" stroke-width="2.2"/>';
+    s += '<polygon points="' + P(x0 + W, y0) + ' ' + P(x0 + W + D, y0 - dy) + ' ' + P(x0 + W + D, y0 - dy + Hh) + ' ' + P(x0 + W, y0 + Hh) + '" fill="' + col('bc', hl === 'bc') + '" stroke="' + stro('bc') + '" stroke-width="2.2" stroke-linejoin="round"/>';
+    s += '<text x="' + (x0 + W / 2).toFixed(1) + '" y="' + (y0 + Hh + 15).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#1e40af">가로 ' + a + '</text>';
+    s += '<text x="' + (x0 - 7).toFixed(1) + '" y="' + (y0 + Hh / 2 + 4).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="900" fill="#9a3412">높이 ' + c + '</text>';
+    s += '<text x="' + (x0 + W + D / 2 + 2).toFixed(1) + '" y="' + (y0 - dy - 6).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#075985">세로 ' + b + '</text></svg>';
+    return s;
+  }
+  /* 색 동기화 전개도 — 직사각형 4개 + 위·아래 밑면 2개 */
+  function u6ColorNetSVG(a, b, c, hl) {
+    var k = Math.min(210 / (2 * (a + b)), 132 / (c + 2 * b));
+    var wa = a * k, wb = b * k, h = c * k, db = b * k;
+    var x0 = 10, yTop = 12, yRow = yTop + db, tw = 2 * (wa + wb), Wv = 240, Hv = 160;
+    var ox = (Wv - tw) / 2;
+    function col(pair, strong) {
+      var m = { ab: ['#fb923c', '#fdba74'], bc: ['#60a5fa', '#bfdbfe'], ca: ['#34d399', '#a7f3d0'] };
+      if (!hl || hl === 'all') return strong ? m[pair][0] : m[pair][1];
+      return hl === pair ? m[pair][0] : '#f1f5f9';
+    }
+    function stro(pair) { return (!hl || hl === 'all' || hl === pair) ? { ab: '#9a3412', bc: '#1d4ed8', ca: '#15803d' }[pair] : '#cbd5e1'; }
+    var s = '<svg class="r4-svg s52-svg u6-shape" viewBox="0 0 ' + Wv + ' ' + Hv + '" role="img" aria-label="직육면체 전개도 겉넓이">';
+    /* 위·아래 밑면 (가로×세로) */
+    s += '<rect x="' + ox.toFixed(1) + '" y="' + yTop + '" width="' + wa.toFixed(1) + '" height="' + db.toFixed(1) + '" fill="' + col('ab', hl === 'ab') + '" stroke="' + stro('ab') + '" stroke-width="2.2"/>';
+    s += '<rect x="' + ox.toFixed(1) + '" y="' + (yRow + h).toFixed(1) + '" width="' + wa.toFixed(1) + '" height="' + db.toFixed(1) + '" fill="' + col('ab', hl === 'ab') + '" stroke="' + stro('ab') + '" stroke-width="2.2"/>';
+    /* 옆면 4개: 앞(높이×가로, ca) · 오른쪽(세로×높이, bc) · 뒤(ca) · 왼쪽(bc) */
+    var xs = ox, order = ['ca', 'bc', 'ca', 'bc'], wds = [wa, wb, wa, wb];
+    for (var i = 0; i < 4; i++) {
+      s += '<rect x="' + xs.toFixed(1) + '" y="' + yRow.toFixed(1) + '" width="' + wds[i].toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + col(order[i], hl === order[i]) + '" stroke="' + stro(order[i]) + '" stroke-width="2.2"/>';
+      xs += wds[i];
+    }
+    var fsN = Math.max(8, Math.min(11, wb * 0.2));
+    s += '<text x="' + (ox + wa / 2).toFixed(1) + '" y="' + (yTop + db / 2 + 4).toFixed(1) + '" text-anchor="middle" font-size="' + (fsN + 1) + '" font-weight="900" fill="#7c2d12">가로×세로</text>';
+    s += '<text x="' + (ox + wa + wb / 2).toFixed(1) + '" y="' + (yRow + h / 2 + 4).toFixed(1) + '" text-anchor="middle" font-size="' + fsN + '" font-weight="900" fill="#1e3a8a">세로×높이</text>';
+    s += '<text x="' + (ox + wa / 2).toFixed(1) + '" y="' + (yRow + h / 2 + 4).toFixed(1) + '" text-anchor="middle" font-size="' + fsN + '" font-weight="900" fill="#14532d">높이×가로</text>';
+    return s + '</svg>';
+  }
+
+  /* ---------- 6단원 개념 ① : 부피의 뜻 & 1 cm³ 쌓기나무 (3겹 레이어화) ---------- */
+  function cardX6c1(root) {
+    if (!S61.sb.x6c1) S61.sb.x6c1 = { step: 0 };
+    var a = 4, b = 3, c = 3;
+    function paint() {
+      var st = S61.sb.x6c1.step;
+      var left = '<div class="viz-box s61-viz">' + u6StackSVG(a, b, c, st) +
+          '<div class="s61-bcap" style="text-align:center">' + (st === 0 ? '한 모서리 1 cm인 정육면체 하나 = <b>1 cm³</b>' : st === 1 ? '가로로 ' + a + '개 → ' + a + ' cm³' : st === 2 ? '한 층: 가로 ' + a + ' × 세로 ' + b + ' = ' + (a * b) + '개' : '세로 ' + b + '줄, 높이 ' + c + '층 → ' + (a * b * c) + ' cm³!') + '</div>' +
+        '</div>';
+      var eq = st === 0 ? '1 × 1 × 1 = 1 cm³'
+        : st === 1 ? '가로 ' + a + '개 = ' + a + ' cm³'
+        : st === 2 ? a + ' × ' + b + ' = ' + (a * b) + '개'
+        : a + ' × ' + b + ' × ' + c + ' = <b>' + (a * b * c) + ' cm³</b>';
+      var right =
+        '<div class="s61-steps">' +
+          s61Step('①', '부피: 물체가 차지하는 <b>공간의 크기</b> — 1 cm³ 쌓기나무가 몇 개 들어가나!', st >= 0) +
+          s61Step('②', '한 줄: 가로로 ' + a + '개', st >= 1) +
+          s61Step('③', '한 층: 가로 ' + a + ' × 세로 ' + b + ' = ' + (a * b) + '개', st >= 2) +
+          s61Step('④', '층수만큼 곱하기: ' + (a * b) + ' × ' + c + '층 = ' + (a * b * c) + '개', st >= 3) +
+        '</div>' +
+        '<div class="s61-big" style="font-size:19px">' + eq + '</div>' +
+        '<div class="s61-keybox">💡 부피 = 가로 × 세로 × 높이! (한 층에 몇 개 × 몇 층)</div>' +
+        '<div class="s61-btnrow">' +
+          '<button type="button" class="s61-btn" data-x6c1="-" ' + (st <= 0 ? 'disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x6c1="+" ' + (st >= 3 ? 'disabled' : '') + '>다음 단계 ▶</button>' +
+        '</div>' +
+        u4Alt('x6', 1, '아직 헷갈려? 1 m³ 단위로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">6단원 개념 ①</span> 부피의 뜻 &amp; 1 cm³ 쌓기나무 — 차곡차곡 3겹!</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x6c1]').forEach(function (bt) { bt.addEventListener('click', function () { var d = bt.getAttribute('data-x6c1') === '+' ? 1 : -1; var ns = Math.max(0, Math.min(3, S61.sb.x6c1.step + d)); if (ns !== S61.sb.x6c1.step) { S61.sb.x6c1.step = ns; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 6단원 개념 ② : 1 m³ = 1,000,000 cm³ (왜 100×100×100?) ---------- */
+  function cardX6c2(root) {
+    if (!S61.sb.x6c2) S61.sb.x6c2 = { step: 0 };
+    function paint() {
+      var st = S61.sb.x6c2.step;
+      var left = '<div class="viz-box s61-viz">' + u6M3SVG(st) +
+          '<div class="s61-bcap" style="text-align:center">' + (st === 0 ? '1 m = 100 cm → 길이는 100배 (한 번)' : st === 1 ? '한 층 = 100 × 100 = 10,000개 (두 번 곱)' : '100층 쌓기 → 100 × 100 × 100 = 1,000,000 cm³ (세 번 곱)!') + '</div>' +
+        '</div>';
+      var right =
+        '<div class="s61-steps">' +
+          s61Step('①', '길이: 1 m = <b>100 cm</b> (100배)', true) +
+          s61Step('②', '넓이: 1 m² = 100 × 100 = <b>10,000 cm²</b>', st >= 1) +
+          s61Step('③', '부피: 1 m³ = 100 × 100 × 100 = <b>1,000,000 cm³</b>', st >= 2) +
+        '</div>' +
+        '<div class="s61-big" style="font-size:19px">1 m³ = <b>1,000,000</b> cm³</div>' +
+        '<div class="s61-warn">🚨 100이 아니에요! 가로·세로·높이 세 방향 모두 100배 → 100을 <b>세 번</b> 곱해요!</div>' +
+        '<div class="s61-btnrow">' +
+          '<button type="button" class="s61-btn" data-x6c2="-" ' + (st <= 0 ? 'disabled' : '') + '>◀ 이전</button>' +
+          '<button type="button" class="s61-btn pri" data-x6c2="+" ' + (st >= 2 ? 'disabled' : '') + '>다음 단계 ▶</button>' +
+        '</div>' +
+        u4Alt('x6', 2, '아직 헷갈려? 부피 공식·□ 역산으로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">6단원 개념 ②</span> 1 m³ = 1,000,000 cm³ — 왜 100이 아니라 100×100×100?</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x6c2]').forEach(function (bt) { bt.addEventListener('click', function () { var d = bt.getAttribute('data-x6c2') === '+' ? 1 : -1; var ns = Math.max(0, Math.min(2, S61.sb.x6c2.step + d)); if (ns !== S61.sb.x6c2.step) { S61.sb.x6c2.step = ns; try { SFX.swoosh(); } catch (e) {} paint(); } }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 6단원 개념 ③ : 부피 공식 & □ 역산 ---------- */
+  function cardX6c3(root) {
+    if (!S61.sb.x6c3) S61.sb.x6c3 = { tab: 0 };
+    function paint() {
+      var tab = S61.sb.x6c3.tab;
+      var a = 5, b = 3, c = 4, cube = 4;
+      var left, right;
+      if (tab === 0) {
+        left = '<div class="viz-box s61-viz">' + x6BoxSVG(a, b, c) +
+          '<div class="s61-bcap" style="text-align:center">직육면체: 가로 ' + a + ' · 세로 ' + b + ' · 높이 ' + c + ' (cm)</div></div>';
+        right = '<div class="s61-big" style="font-size:19px">부피 = 가로 × 세로 × 높이</div>' +
+          '<div class="s61-big" style="font-size:20px">' + a + ' × ' + b + ' × ' + c + ' = <b>' + (a * b * c) + ' cm³</b></div>' +
+          '<div class="s61-keybox">💡 <b>□ 역산</b>: 부피가 60 cm³이고 가로 ' + a + ', 세로 ' + b + '이면?<br>높이 = 부피 ÷ (가로 × 세로) = 60 ÷ (' + a + ' × ' + b + ') = 60 ÷ ' + (a * b) + ' = <b>' + c + ' cm</b></div>' +
+          '<div class="s61-warn">🚨 2 × (가로×세로 + 세로×높이 + 높이×가로)는 <b>겉넓이</b>예요!</div>';
+      } else {
+        left = '<div class="viz-box s61-viz">' + x6BoxSVG(cube, cube, cube) +
+          '<div class="s61-bcap" style="text-align:center">정육면체: 한 모서리 ' + cube + ' cm (가로·세로·높이 모두 같아요!)</div></div>';
+        right = '<div class="s61-big" style="font-size:19px">부피 = 한 모서리 × 한 모서리 × 한 모서리</div>' +
+          '<div class="s61-big" style="font-size:20px">' + cube + ' × ' + cube + ' × ' + cube + ' = <b>' + (cube * cube * cube) + ' cm³</b></div>' +
+          '<div class="s61-keybox">💡 <b>□ 역산</b>: 부피가 ' + (cube * cube * cube) + ' cm³인 정육면체의 한 모서리는?<br>' + cube + ' × ' + cube + ' × ' + cube + ' = ' + (cube * cube * cube) + ' → <b>' + cube + ' cm</b>! (같은 수를 세 번 곱해서 찾기)</div>' +
+          '<div class="s61-warn">🚨 ' + (cube * cube * cube) + ' ÷ 3 = ' + Math.round(cube * cube * cube / 3 * 10) / 10 + '은 모서리가 아니에요!</div>';
+      }
+      right += '<div class="s61-ctlrow"><span class="s61-clab">도형 골라 보기</span>' +
+          '<button type="button" class="s61-btn' + (tab === 0 ? ' pri' : '') + '" data-x6c3="0">직육면체</button>' +
+          '<button type="button" class="s61-btn' + (tab === 1 ? ' pri' : '') + '" data-x6c3="1">정육면체</button>' +
+        '</div>' + u4Alt('x6', 3, '아직 헷갈려? 겉넓이 3D+전개도로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">6단원 개념 ③</span> 부피 공식 &amp; □ 역산 — 직육면체 · 정육면체</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x6c3]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x6c3.tab = Number(bt.getAttribute('data-x6c3')); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 6단원 개념 ④ : 직육면체 겉넓이 — 3D 겨냥도 + 평면도(전개도) 나란히! ---------- */
+  function cardX6c4(root) {
+    if (!S61.sb.x6c4) S61.sb.x6c4 = { hl: 'all' };
+    var a = 5, b = 4, c = 3;
+    var PAIR = { ab: { n: '가로 × 세로', v: a * b, w: '위·아래 (밑면)' }, bc: { n: '세로 × 높이', v: b * c, w: '양옆 (옆면)' }, ca: { n: '높이 × 가로', v: c * a, w: '앞·뒤' } };
+    function paint() {
+      var hl = S61.sb.x6c4.hl;
+      var left = '<div class="viz-box s61-viz"><div class="s61-duo s61-duo-pair">' +
+          '<div class="s61-duo-item"><span class="s61-duo-cap">🧊 3D 겨냥도</span>' + u6ColorBoxSVG(a, b, c, hl) + '</div>' +
+          '<div class="s61-duo-item"><span class="s61-duo-cap">📐 평면도(전개도)</span>' + u6ColorNetSVG(a, b, c, hl) + '</div>' +
+        '</div>' +
+        '<div class="s61-bcap" style="text-align:center">같은 색 = 마주 보는 한 쌍! 3D와 전개도에서 <b>색깔이 똑같이</b> 동기화돼요.</div></div>';
+      var rows = ['ab', 'bc', 'ca'].map(function (k) {
+        var p = PAIR[k], on = (hl === 'all' || hl === k);
+        var col = { ab: '#fb923c', bc: '#60a5fa', ca: '#34d399' }[k];
+        return '<div class="u6-pairrow' + (on ? ' on' : '') + '"><i style="background:' + col + '"></i><b>' + p.n + '</b><span>' + p.w + '</span><span>' + a + '×' + b + ' 대신</span><span class="u6-pairv">' + (k === 'ab' ? a + '×' + b : k === 'bc' ? b + '×' + c : c + '×' + a) + ' = ' + p.v + ' → 2개 = ' + (2 * p.v) + '</span></div>';
+      }).join('');
+      /* 위 rows 는 단순화: 각 쌍의 식을 정확히 다시 씀 */
+      rows = ['ab', 'bc', 'ca'].map(function (k) {
+        var p = PAIR[k], on = (hl === 'all' || hl === k);
+        var col = { ab: '#fb923c', bc: '#60a5fa', ca: '#34d399' }[k];
+        var expr = k === 'ab' ? a + ' × ' + b : k === 'bc' ? b + ' × ' + c : c + ' × ' + a;
+        return '<div class="u6-pairrow' + (on ? ' on' : '') + '"><i style="background:' + col + '"></i><b>' + p.n + '</b><span class="u6-pairv">' + expr + ' = ' + p.v + ' → 2개 = ' + (2 * p.v) + '</span></div>';
+      }).join('');
+      var right = '<div class="u6-pairlist">' + rows + '</div>' +
+        '<div class="s61-big" style="font-size:18px">2 × (' + (a * b) + ' + ' + (b * c) + ' + ' + (c * a) + ') = <b>' + (2 * (a * b + b * c + c * a)) + ' cm²</b></div>' +
+        '<div class="s61-keybox">💡 겉넓이 = 2 × (가로×세로 + 세로×높이 + 높이×가로) — 마주 보는 면이 2개씩 <b>3쌍</b>!</div>' +
+        '<div class="s61-ctlrow"><span class="s61-clab">색깔 쌍을 눌러 보기</span>' +
+          '<button type="button" class="s61-btn' + (hl === 'all' ? ' pri' : '') + '" data-x6c4="all">전체</button>' +
+          '<button type="button" class="s61-btn' + (hl === 'ab' ? ' pri' : '') + '" data-x6c4="ab">가로×세로</button>' +
+          '<button type="button" class="s61-btn' + (hl === 'bc' ? ' pri' : '') + '" data-x6c4="bc">세로×높이</button>' +
+          '<button type="button" class="s61-btn' + (hl === 'ca' ? ' pri' : '') + '" data-x6c4="ca">높이×가로</button>' +
+        '</div>' +
+        '<div class="s61-warn">🚨 부피(가로×세로×높이)와 헷갈리지 마세요! 겉넓이는 <b>모든 면의 넓이 합</b>.</div>' +
+        u4Alt('x6', 4, '아직 헷갈려? 실력굳히기로 보기 →');
+      root.innerHTML = '<div class="cc-title"><span class="badge">6단원 개념 ④</span> 직육면체 겉넓이 — 3D 겨냥도 + 평면도(전개도)</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x6c4]').forEach(function (bt) { bt.addEventListener('click', function () { S61.sb.x6c4.hl = bt.getAttribute('data-x6c4'); try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ---------- 6단원 개념 ⑤ : 실력굳히기 + 🔗 중1 예고 ---------- */
+  function x6c5Gen() {
+    var t = rnd(0, 3);
+    if (t === 0) {
+      var a = rnd(3, 7), b = rnd(2, 6), c = rnd(2, 5), V = a * b * c;
+      return { q: '가로 <b>' + a + ' cm</b>, 세로 <b>' + b + ' cm</b>, 높이 <b>' + c + ' cm</b>인 직육면체의 부피는?', ans: comma(V) + ' cm³', opts: [comma(V) + ' cm³', comma(2 * (a * b + b * c + c * a)) + ' cm³', comma(a + b + c) + ' cm³', comma(a * b) + ' cm³'], why: a + ' × ' + b + ' × ' + c + ' = ' + comma(V) + ' cm³' };
+    }
+    if (t === 1) {
+      var e = rnd(2, 7), S = 6 * e * e;
+      return { q: '한 모서리가 <b>' + e + ' cm</b>인 정육면체의 겉넓이는?', ans: comma(S) + ' cm²', opts: [comma(S) + ' cm²', comma(e * e * e) + ' cm³', comma(e * e) + ' cm²', comma(4 * e * e) + ' cm²'], why: '6 × ' + e + ' × ' + e + ' = ' + comma(S) + ' cm²' };
+    }
+    if (t === 2) {
+      var a2 = rnd(3, 6), b2 = rnd(2, 5), h = rnd(2, 5), V2 = a2 * b2 * h;
+      return { q: '가로 <b>' + a2 + ' cm</b>, 세로 <b>' + b2 + ' cm</b>, 부피 <b>' + V2 + ' cm³</b>인 직육면체의 높이는?', ans: h + ' cm', opts: [h + ' cm', (h + 1) + ' cm', comma(V2 - a2 * b2) + ' cm', (a2 + b2) + ' cm'], why: '높이 = ' + V2 + ' ÷ (' + a2 + ' × ' + b2 + ') = ' + h + ' cm' };
+    }
+    var K = rnd(2, 6);
+    return { q: '<b>' + K + ' m³</b>는 몇 cm³?', ans: comma(K * 1000000) + ' cm³', opts: [comma(K * 1000000) + ' cm³', comma(K * 100) + ' cm³', comma(K * 10000) + ' cm³', comma(K * 1000) + ' cm³'], why: K + ' × 1,000,000 = ' + comma(K * 1000000) + ' cm³' };
+  }
+  function cardX6c5(root) {
+    if (!S61.sb.x6c5) { var g = x6c5Gen(); S61.sb.x6c5 = { q: g, pick: -1, ord: null }; }
+    function paint() {
+      var st = S61.sb.x6c5, q = st.q;
+      if (!st.ord) { st.ord = shuf([0, 1, 2, 3]); st.opts = st.ord.map(function (i) { return q.opts[i]; }); }
+      var opts = st.opts.map(function (o, i) {
+        var cls = '';
+        if (st.pick >= 0) { if (o === q.ans) cls = ' right'; else if (i === st.pick) cls = ' wrong'; }
+        return '<button type="button" class="u5-qopt' + cls + '" data-x6c5="' + i + '"' + (st.pick >= 0 ? ' disabled' : '') + '>' + o + '</button>';
+      }).join('');
+      var ok = st.pick >= 0 && st.opts[st.pick] === q.ans;
+      var right =
+        '<div class="s61-qline">' + q.q + '</div>' +
+        '<div class="u5-qopts">' + opts + '</div>' +
+        (st.pick < 0 ? '<div class="s61-fb">답을 골라 보세요!</div>' : (ok ? '<div class="s61-fb">✅ 정답! ' + q.why + '</div>' : '<div class="s61-fb bad">❌ 아쉬워요! 정답은 ' + q.ans + ' — ' + q.why + '</div>')) +
+        '<div class="s61-btnrow"><button type="button" class="s61-btn pri" data-x6c5-new="1">새 문제 ↻</button></div>' +
+        '<div class="s61-next61">🔗 <b>중1 예고</b> — 중1에서는 입체도형의 겉넓이·부피, <b>원기둥·원뿔</b>로 이어져요!</div>' +
+        u4Alt('x6', 0, '처음부터 다시 보기 →');
+      var left = '<div class="viz-box s61-viz">' + x6BoxSVG(5, 4, 3) +
+        '<div class="s61-bcap" style="text-align:center">부피 = 가로 × 세로 × 높이 · 겉넓이 = 2 × (세 쌍의 면)</div></div>';
+      root.innerHTML = '<div class="cc-title"><span class="badge">6단원 개념 ⑤</span> 실력굳히기 + 🔗 중1 예고</div>' + s61Split(left, right);
+      root.querySelectorAll('[data-x6c5]').forEach(function (b) { b.addEventListener('click', function () { if (S61.sb.x6c5.pick >= 0) return; S61.sb.x6c5.pick = Number(b.getAttribute('data-x6c5')); try { if (S61.sb.x6c5.opts[S61.sb.x6c5.pick] === S61.sb.x6c5.q.ans) SFX.correct(); else SFX.wrong(); } catch (e) {} paint(); }); });
+      root.querySelectorAll('[data-x6c5-new]').forEach(function (b) { b.addEventListener('click', function () { S61.sb.x6c5 = { q: x6c5Gen(), pick: -1, ord: null }; try { SFX.swoosh(); } catch (e) {} paint(); }); });
+      u4WireAlt(root);
+    }
+    paint();
+  }
+
+  /* ============================================================
      6-1 CSS (s61-css) — 개념 카드 전용
      ============================================================ */
   var S61_CSS = [
@@ -3519,8 +6556,6 @@
     '.s61-duo-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;}',
     '.s61-duo-cap{font-size:11.5px;font-weight:900;color:#475569;background:#f1f5f9;border:1.5px solid #cbd5e1;border-radius:999px;padding:1px 8px;white-space:nowrap;}',
     '#co-body .viz-box .s61-duo svg.s61-shape{height:clamp(140px,27vh,200px) !important;width:auto !important;max-width:100%;}',
-    '.s61-fcard .ff{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;gap:1px;}',
-    '.s61-fcard .ff i{font-style:normal;font-size:10.5px;font-weight:800;color:#64748b;white-space:nowrap;}',
     '.s61-sosu2{display:flex;flex-direction:column;gap:4px;}',
     '.s61-sosu2-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:#334155;border-radius:12px;padding:4px 8px;line-height:1.35;text-align:left;}',
     '.s61-sosu2-row.a{background:#eff6ff;border:2px solid #93c5fd;}',
@@ -3594,16 +6629,117 @@
     '.s61-crow b{color:#0b1930;font-size:12.5px;}',
     '.s61-crow .onP{color:#c2410c;font-weight:900;}',
     '.s61-fcards{display:flex;flex-direction:column;gap:6px;}',
-    '.s61-fcard{display:grid;grid-template-columns:56px 116px 1fr;align-items:center;gap:6px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:5px 10px;text-align:left;}',
-    '.s61-fcard .fl{font-size:13.5px;font-weight:900;color:#075985;}',
-    '.s61-fcard .ff{font-size:16px;font-weight:900;color:#c2410c;text-align:center;}',
-    '.s61-fcard .fv{font-size:13.5px;font-weight:900;color:#0b1930;text-align:right;}',
+    '.s61-fcard{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:5px 12px;text-align:left;}',
+    '.s61-fcard .fl{font-size:14px;font-weight:900;color:#075985;white-space:nowrap;}',
+    '.s61-fcard .ff{display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;font-size:17px;font-weight:900;color:#334155;white-space:nowrap;line-height:1.2;}',
+    '.s61-fcard .ff b{font-size:19px;font-weight:900;color:#c2410c;letter-spacing:.3px;}',
+    '.s61-fcard .ff i{font-style:normal;font-size:18px;font-weight:900;color:#94a3b8;margin:0 1px;}',
+    '.s61-fcard .fv{font-size:14.5px;font-weight:900;color:#0b1930;text-align:right;white-space:nowrap;}',
     '.s61-ntabs .s52-tab{min-height:38px;padding:0 12px;font-size:13.5px;border-radius:12px;box-shadow:0 2px 0 #fdba74;}',
     '.s61-rq{font-size:44px;font-weight:900;color:#0b1930;letter-spacing:2px;line-height:1.1;}',
     '.s61-rq .s61-hl{background:#fde047;border-radius:8px;padding:0 2px;}',
     '.s61-ell{color:#94a3b8;}',
     '.s61-optcut{font-size:12px;color:#64748b;font-weight:800;}',
+    '#co-body .viz-box svg.s61-choco{max-height:none !important;height:clamp(170px,32vh,250px) !important;width:auto !important;max-width:100%;}',
+    '.s61-choco-cell.hit{animation:s61ChocoHit .9s ease-in-out infinite alternate;}',
+    '@keyframes s61ChocoHit{from{fill-opacity:.45;}to{fill-opacity:1;}}',
+    '.s61-u1c4x-cap{font-size:14px;text-align:center;}',
+    '#co-body .viz-box svg.s61-fold-duo{max-height:none !important;height:clamp(120px,23vh,186px) !important;width:auto !important;max-width:100%;}',
+    '.s61-duo-pair{align-items:center;}',
+    '.s61-duo-pair .s61-duo-item{gap:4px;justify-content:center;}',
+    '#co-body .viz-box .s61-duo-pair svg.s61-shape{max-height:none !important;height:clamp(110px,23vh,186px) !important;}',
+    '.s61-q5-cap{font-size:13.5px;text-align:center;min-height:20px;}',
+    '.s61-altbtn{width:100%;min-height:38px;padding:4px 10px;border-radius:12px;border:2.5px dashed #a78bfa;background:#f5f3ff;color:#5b21b6;font-weight:900;font-size:13px;font-family:inherit;cursor:pointer;line-height:1.3;touch-action:manipulation;}',
+    '.u4-cells{display:flex;gap:3px;width:100%;}',
+    '.u4-cell{flex:1;height:34px;border:2px solid #475569;border-radius:7px;background:#fff;}',
+    '.u4-cell.on{background:#fb923c;border-color:#c2410c;}',
+    '.u4-cell.on.blue{background:#60a5fa;border-color:#1d4ed8;}',
+    '.u4-rowwrap{width:100%;display:flex;flex-direction:column;gap:4px;}',
+    '.u4-rowlab{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#334155;}',
+    '.u4-grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:1.5px;width:min(230px,58vw);aspect-ratio:1/1;}',
+    '.u4-grid100 i{display:block;border-radius:2px;background:#e2e8f0;border:1px solid #cbd5e1;box-sizing:border-box;}',
+    '.u4-grid100 i.on{background:#fb923c;border-color:#c2410c;}',
+    '.u4-grid100 i.on.blue{background:#60a5fa;border-color:#1d4ed8;}',
+    '.u4-grid100 i.dim{opacity:.22;}',
+    '.u4-tagrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}',
+    '.u4-tag{display:inline-block;border-radius:999px;padding:1px 9px;font-weight:900;font-size:12.5px;white-space:nowrap;}',
+    '.u4-tag.base{background:#dbeafe;color:#1d4ed8;} .u4-tag.cmp{background:#ffedd5;color:#c2410c;}',
+    '.u4-sent{font-size:15px;font-weight:900;color:#0b1930;line-height:1.9;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:8px 10px;text-align:left;width:100%;}',
+    '.u4-sent .b{background:#dbeafe;color:#1d4ed8;border-radius:6px;padding:0 3px;}',
+    '.u4-sent .c{background:#ffedd5;color:#c2410c;border-radius:6px;padding:0 3px;}',
+    '.u4-mini{font-size:12px;font-weight:800;color:#64748b;}',
+    '.u4-ratioBig{display:flex;align-items:center;justify-content:center;gap:14px;font-size:64px;font-weight:900;line-height:1.05;}',
+    '.u4-ratioBig .na{color:#c2410c;} .u4-ratioBig .nb{color:#1d4ed8;} .u4-ratioBig .colon{color:#475569;}',
+    '.u4-readlist{display:flex;flex-direction:column;gap:5px;}',
+    '.u4-readrow{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:5px 10px;font-size:15px;font-weight:900;color:#0b1930;font-family:inherit;cursor:pointer;text-align:left;min-height:40px;}',
+    '.u4-readrow.on{border-color:#fb923c;background:#fff7ed;}',
+    '.u4-readrow .na{color:#c2410c;} .u4-readrow .nb{color:#1d4ed8;} .u4-rdno{font-size:16px;margin-right:2px;}',
+    '.u4-tape4{display:flex;gap:3px;width:100%;height:54px;}',
+    '.u4-tape4 i{flex:1;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:12.5px;border:2.5px solid #475569;border-radius:8px;background:#fff;}',
+    '.u4-tape4 i.red{background:#fecaca;border-color:#b91c1c;color:#7f1d1d;} .u4-tape4 i.blue{background:#bfdbfe;border-color:#1d4ed8;color:#1e3a8a;}',
+    '.u4-brace{display:flex;gap:3px;font-size:12.5px;font-weight:900;color:#334155;text-align:center;}',
+    '.u4-brace span{border-top:3px solid #475569;border-left:3px solid #475569;border-right:3px solid #475569;border-radius:8px 8px 0 0;padding:1px 2px;line-height:1.25;}',
+    '.u4-rtable{border-collapse:separate;border-spacing:3px;width:100%;}',
+    '.u4-rtable th{font-size:12px;font-weight:900;color:#475569;background:#f1f5f9;border-radius:8px;padding:3px 2px;text-align:center;}',
+    '.u4-rtable td{font-size:16px;font-weight:900;color:#0b1930;background:#fff;border:2px solid #cbd5e1;border-radius:8px;padding:5px 4px;text-align:center;}',
+    '.u4-rtable td.on,.u4-rtable th.on{background:#fff7ed;border-color:#fb923c;color:#c2410c;}',
+    '.u4-wholebar{position:relative;display:flex;align-items:center;height:32px;border:2.5px solid #475569;border-radius:9px;overflow:hidden;background:#fff;width:100%;}',
+    '.u4-wholebar i{display:block;height:100%;background:#fb923c;}',
+    '.u4-wholebar span{position:absolute;right:8px;font-size:13px;font-weight:900;color:#334155;}',
+    '.u4-salebar{display:flex;width:100%;height:62px;border:2.5px solid #475569;border-radius:10px;overflow:hidden;background:#fff;}',
+    '.u4-sale-disc{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fecaca;color:#7f1d1d;font-size:12px;font-weight:900;line-height:1.2;text-align:center;}',
+    '.u4-sale-pay{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#bbf7d0;color:#14532d;font-size:12.5px;font-weight:900;line-height:1.2;text-align:center;}',
+    '.u4-chain{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;width:100%;}',
+    '.u4-chnode{display:flex;flex-direction:column;align-items:center;border:2.5px solid #cbd5e1;border-radius:12px;padding:5px 8px;background:#fff;opacity:.4;}',
+    '.u4-chnode.on{opacity:1;border-color:#fb923c;} .u4-chnode.cur{background:#fff7ed;box-shadow:0 0 0 3px rgba(251,191,36,.35);}',
+    '.u4-chnode b{font-size:16px;font-weight:900;color:#0b1930;} .u4-chnode i{font-style:normal;font-size:11.5px;font-weight:900;color:#64748b;}',
+    '.u4-arrow{font-size:12.5px;font-weight:900;color:#cbd5e1;} .u4-arrow.on{color:#c2410c;}',
+    '.u4-legend{display:flex;gap:12px;justify-content:center;font-size:12.5px;font-weight:900;color:#334155;flex-wrap:wrap;}',
+    '.u4-legend .lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle;}',
+    '.u4-legend .lg.o{background:#fb923c;} .u4-legend .lg.b{background:#60a5fa;}',
+    '#co-body .viz-box svg.u4-beaker{max-height:none !important;height:clamp(120px,24vh,170px) !important;width:auto !important;}',
+    '.u4-kmgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;width:min(240px,62vw);}',
+    '.u4-km2{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e0f2fe;border:2.5px solid #1e3a8a;border-radius:10px;height:64px;}',
+    '.u4-km2 span{font-size:11px;font-weight:900;color:#1e40af;} .u4-km2 b{font-size:15px;font-weight:900;color:#0b1930;}',
+    '.u4-summap{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;width:100%;}',
+    '.u4-sumbox{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:6px 8px;min-width:74px;}',
+    '.u4-sumbox i{font-style:normal;font-size:11.5px;font-weight:900;color:#64748b;} .u4-sumbox b{font-size:14px;font-weight:900;color:#0b1930;display:inline-flex;align-items:center;gap:3px;}',
+    '.u4-sumar{font-size:12px;font-weight:900;color:#c2410c;}',
+    '.u5-bars{display:flex;align-items:flex-end;justify-content:center;gap:30px;width:100%;height:170px;}',
+    '.u5-bcol{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:900;color:#334155;text-align:center;line-height:1.25;}',
+    '.u5-bwrap{width:62px;height:120px;display:flex;align-items:flex-end;border-bottom:3px solid #475569;}',
+    '.u5-bar{width:100%;border-radius:8px 8px 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:12.5px;font-weight:900;color:#fff;padding-top:2px;box-sizing:border-box;}',
+    '.u5-bar.a{background:#fb923c;} .u5-bar.b{background:#60a5fa;}',
+    '.u5-bandrow{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;}',
+    '.u5-bandlab{font-size:12px;font-weight:900;color:#475569;}',
+    '.u5-qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}',
+    '.u5-qopt{min-height:42px;border-radius:12px;border:2.5px solid #cbd5e1;background:#fff;color:#0b1930;font-weight:900;font-size:14.5px;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #cbd5e1;padding:3px 6px;touch-action:manipulation;}',
+    '.u5-qopt:disabled{cursor:default;}',
+    '.u5-qopt.right{background:#dcfce7;border-color:#22c55e;box-shadow:0 3px 0 #15803d;}',
+    '.u5-qopt.wrong{background:#fee2e2;border-color:#ef4444;box-shadow:0 3px 0 #b91c1c;}',
+    '#co-body .viz-box svg.u6-shape{max-height:none !important;height:clamp(150px,29vh,216px) !important;width:auto !important;max-width:100%;}',
+    '#co-body .viz-box .s61-duo-pair svg.u6-shape{max-height:none !important;height:clamp(118px,23vh,184px) !important;}',
+    '.u6-pairlist{display:flex;flex-direction:column;gap:4px;}',
+    '.u6-pairrow{display:flex;align-items:center;gap:6px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:10px;padding:3px 8px;font-size:12.5px;font-weight:900;color:#334155;opacity:.45;}',
+    '.u6-pairrow.on{opacity:1;background:#fff;border-color:#cbd5e1;}',
+    '.u6-pairrow i{display:inline-block;width:14px;height:14px;border-radius:4px;flex:none;} .u6-pairrow b{color:#0b1930;} .u6-pairv{margin-left:auto;color:#0b1930;white-space:nowrap;}',
     '@media (max-width: 640px){',
+    '  .s61-altbtn{font-size:11.5px;min-height:32px;}',
+    '  .u4-ratioBig{font-size:46px;gap:10px;}',
+    '  .u4-grid100{width:min(186px,52vw);}',
+    '  .u4-sent{font-size:12.5px;line-height:1.8;padding:6px 8px;}',
+    '  .u4-readrow{font-size:12.5px;min-height:34px;padding:4px 7px;}',
+    '  .u4-rtable td{font-size:13px;padding:3px 2px;} .u4-rtable th{font-size:10.5px;}',
+    '  .u4-chnode b{font-size:13px;} .u4-arrow{font-size:10.5px;}',
+    '  .u4-sale-disc,.u4-sale-pay{font-size:10.5px;}',
+    '  .u4-tape4{height:42px;} .u4-tape4 i{font-size:10px;} .u4-brace{font-size:10.5px;}',
+    '  .u4-sumbox{min-width:60px;padding:4px 6px;} .u4-sumbox b{font-size:12px;}',
+    '  .u5-bars{height:140px;} .u5-bwrap{height:96px;width:50px;}',
+    '  .u5-qopt{min-height:38px;font-size:12.5px;}',
+    '  #co-body .viz-box svg.u6-shape{max-height:none !important;height:132px !important;}',
+    '  #co-body .viz-box .s61-duo-pair svg.u6-shape{max-height:none !important;height:100px !important;}',
+    '  .u6-pairrow{font-size:11px;}',
+    '  .u4-legend{font-size:11px;gap:8px;}',
     '  #co-body .s61-split .frac.md,#co-body .s61-split .frac.sm,#co-body .s61-split .frac.xs,#co-body .s61-toprow .frac.md,#co-body .s61-toprow .frac.sm{font-size:14px !important;}',
     '  #co-body .s61-big .frac.md,#co-body .s61-big .frac.sm,#co-body .s61-big .frac.xs{font-size:19px !important;}',
     '  #co-body .s61-opt .frac.md,#co-body .s61-opt .frac.sm,#co-body .s61-opt .frac.xs{font-size:19px !important;}',
@@ -3631,6 +6767,11 @@
     '  #co-body .viz-box .s61-duo svg.s61-shape{height:128px !important;}',
     '  .s61-duo-cap{font-size:9.5px;padding:1px 5px;}',
     '  .s61-fold{height:150px !important;}',
+    '  #co-body .viz-box svg.s61-fold-duo{max-height:none !important;height:116px !important;}',
+    '  #co-body .viz-box svg.s61-choco{max-height:none !important;height:170px !important;}',
+    '  .s61-u1c4x-cap{font-size:12px;}',
+    '  .s61-q5-cap{font-size:11.5px;}',
+    '  #co-body .viz-box .s61-duo-pair svg.s61-shape{max-height:none !important;height:116px !important;}',
     '  .s61-ubarwrap{padding-top:40px;}',
     '  .s61-sosu2-row{font-size:11px;padding:3px 6px;line-height:1.3;gap:4px;}',
     '  .s61-sosu2-row b{font-size:11.5px;} .s61-sosu2-row .ex{font-size:11px;} .s61-sosu2-row em{font-size:10.5px;}',
@@ -3641,10 +6782,12 @@
     '  .s61-rq{font-size:32px;}',
     '  .s61-pv-h{width:28px;} .s61-pv-c{width:28px;height:28px;font-size:16px;}',
     '  .s61-crow{font-size:11px;grid-template-columns:52px 1fr 1fr;}',
-    '  .s61-fcard{grid-template-columns:42px 92px 1fr;}',
-    '  .s61-fcard .ff i{font-size:9.5px;}',
-    '  .s61-fcard .ff{font-size:14px;}',
-    '  .s61-fcard .fv{font-size:12px;}',
+    '  .s61-fcard{padding:4px 7px;gap:4px;}',
+    '  .s61-fcard .fl{font-size:11.5px;}',
+    '  .s61-fcard .ff{font-size:12px;gap:3px;}',
+    '  .s61-fcard .ff b{font-size:13px;}',
+    '  .s61-fcard .ff i{font-size:12px;margin:0;}',
+    '  .s61-fcard .fv{font-size:11px;}',
     '}'
   ].join('\n');
   if (typeof document !== 'undefined' && !document.getElementById('s61-css')) {
@@ -3669,20 +6812,31 @@
     { term: '소수점', unit: 3, label: '소수점', easy: '소수에서 정수 부분과 소수 부분을 나눠 주는 점(·)이에요.', hook: '📍 몫의 소수점은 나누어지는 수의 소수점과 같은 자리!', hanja: '小 작을 소 + 數 셈 수 + 點 점 점', ex: '12.6 ÷ 3 = 4.2 (소수점 위치 그대로)' },
     { term: '소수 첫째 자리', unit: 3, label: '소수 첫째 자리', easy: '소수점 바로 오른쪽 첫 번째 자리(0.1의 자리)예요.', hook: '1️⃣ 소수점 바로 아래 첫 번째 숫자!', hanja: '小 작을 소 + 數 셈 수', ex: '3.25 → 소수 첫째 자리 수는 2' },
     { term: '소수 둘째 자리', unit: 3, label: '소수 둘째 자리', easy: '소수점 오른쪽 두 번째 자리(0.01의 자리)예요.', hook: '2️⃣ 반올림은 바로 아래 자리 수만 봐요!', hanja: '小 작을 소 + 數 셈 수', ex: '5.2 ÷ 3 = 1.733… → 소수 둘째 자리 3 → 버림 → 1.7' },
-    { term: '반올림', unit: 3, label: '반올림', easy: '구하려는 자리 바로 아래 자리 수가 5 이상이면 올리고, 4 이하면 버리는 어림이에요.', hook: '🎯 5 이상 ↑ 올림 / 4 이하 ↓ 버림', hanja: '半 반 반 + 上 위 상 (Half-up)', ex: '1.733… → 소수 첫째 자리까지 반올림 → 1.7' }
+    { term: '반올림', unit: 3, label: '반올림', easy: '구하려는 자리 바로 아래 자리 수가 5 이상이면 올리고, 4 이하면 버리는 어림이에요.', hook: '🎯 5 이상 ↑ 올림 / 4 이하 ↓ 버림', hanja: '半 반 반 + 上 위 상 (Half-up)', ex: '1.733… → 소수 첫째 자리까지 반올림 → 1.7' },
+    { term: '비', unit: 4, label: '비', easy: '두 수를 차례대로 짝지어 ‘:’로 나타낸 것이에요. a : b는 ‘a 대 b’라고 읽어요.', hook: '⚖️ 앞 수 : 뒤 수 — 차례를 바꾸면 다른 비!', hanja: '比 견줄 비', ex: '사과 3개 : 배 4개 → 3 : 4' },
+    { term: '기준량', unit: 4, label: '기준량', easy: '비교할 때 기준이 되는 양이에요. ‘~의’, ‘~에 대한’, ‘~을 기준으로’ 바로 앞(또는 ‘:’ 뒤)에 있어요.', hook: '🎯 기준량 = ‘~의’ 앞 · ‘:’ 뒤! 비율의 분모!', hanja: '基 터 기 + 準 법 준 + 量 헤아릴 량', ex: '전체 25명 중 15명 → 기준량은 25명' },
+    { term: '비교하는 양', unit: 4, label: '비교하는 양', easy: '기준량과 견주어 보는 양이에요. 비율을 구할 때 기준량으로 나누는 수예요.', hook: '🔍 비교하는 양 ÷ 기준량 = 비율!', hanja: '比 견줄 비 + 較 견줄 교 + 量 헤아릴 량', ex: '15명 ÷ 25명 = 0.6 = 60%' },
+    { term: '비율', unit: 4, label: '비율', easy: '(비교하는 양) ÷ (기준량)으로 구한 값이에요. 분수·소수로 나타내요.', hook: '➗ 비율 = 비교하는 양 ÷ 기준량', hanja: '比 견줄 비 + 率 거느릴 률', ex: '3 : 4 → 3 ÷ 4 = 3/4 = 0.75' },
+    { term: '백분율', unit: 4, label: '백분율', easy: '비율에 100을 곱해 %로 나타낸 것이에요. 전체를 100으로 보았을 때의 비율이에요.', hook: '💯 비율 × 100 → %! 0.6 → 60%', hanja: '百 일백 백 + 分 나눌 분 + 率 거느릴 률', ex: '0.35 = 35% · 3/4 = 75%' },
+    { term: '띠그래프', unit: 5, label: '띠그래프', easy: '전체를 100%로 하여 각 항목의 백분율만큼 띠의 길이를 나눈 그래프예요.', hook: '📊 띠의 길이 = 백분율! 합은 100%', hanja: '띠 띠(우리말) + 圖 그림 도', ex: '직구 60% · 변화구 40% → 띠 길이 6 : 4' },
+    { term: '원그래프', unit: 5, label: '원그래프', easy: '전체를 360°인 원으로 보고 각 항목의 백분율만큼 중심각을 나눈 그래프예요.', hook: '🥧 1% = 3.6°! 중심각 합 = 360°', hanja: '圓 둥글 원 + 圖 그림 도', ex: '25% → 25 × 3.6° = 90°' },
+    { term: '부피', unit: 6, label: '부피', easy: '입체도형이 차지하는 공간의 크기예요. 한 모서리가 1 cm인 정육면체가 몇 개 들어가는지로 재요.', hook: '📦 부피 = 가로 × 세로 × 높이!', hanja: '負 질 부(가질 부) + 積 쌓을 적', ex: '가로 5, 세로 3, 높이 2 → 30 cm³' },
+    { term: '겉넓이', unit: 6, label: '겉넓이', easy: '입체도형의 겉면 전체(모든 면)의 넓이를 더한 것이에요.', hook: '🎁 겉넓이 = 모든 면의 넓이 합! (직육면체 2×(세 쌍))', hanja: '겉 겉(우리말) + 넓이(우리말)', ex: '가로 5, 세로 4, 높이 3 → 2×(20+12+15) = 94 cm²' },
+    { term: 'cm³', unit: 6, label: 'cm³ (세제곱센티미터)', easy: '한 모서리가 1 cm인 정육면체의 부피를 1 cm³라고 해요. 부피의 단위예요.', hook: '📐 부피는 cm³ — cm 위에 작은 3!', hanja: 'c 센티 + m 미터 + 3 세제곱', ex: '1 cm × 1 cm × 1 cm = 1 cm³' },
+    { term: 'm³', unit: 6, label: 'm³ (세제곱미터)', easy: '한 모서리가 1 m인 정육면체의 부피예요. 1 m³ = 1,000,000 cm³예요.', hook: '📐 1 m³ = 100 × 100 × 100 = 1,000,000 cm³', hanja: 'm 미터 + 3 세제곱', ex: '1 m³ = 1,000,000 cm³' }
   ];
 
   var UNITS_META = [
     { id: 'x1', num: 1, kicker: '1단원', title: '분수의 나눗셈', desc: '(분수)÷(자연수), 대분수 나눗셈까지 — × 1/n 원리를 막대 그림으로 하나하나!', mech: '🍕 막대 나눗셈 · × 1/n 원리', playable: true },
     { id: 'x2', num: 2, kicker: '2단원', title: '각기둥과 각뿔', desc: '밑면·옆면·모서리·꼭짓점부터 각기둥·각뿔의 규칙(□), 전개도 판별까지!', mech: '🧊 입체도형 세기 · 📐 전개도 판별', playable: true },
     { id: 'x3', num: 3, kicker: '3단원', title: '소수의 나눗셈', desc: '(소수)÷(자연수), 0을 붙여 계속 나누기, 몫의 반올림까지!', mech: '🔢 자리값 표 · 🎯 반올림', playable: true },
-    { id: 'x4', num: 4, kicker: '4단원', title: '비와 비율', desc: '비·비율·백분율과 야구 타율(3할) 연결 — 다음 업데이트에서 열려요!', mech: '⚾ 직구·변화구 비율 · 100구 백분율', playable: false },
-    { id: 'x5', num: 5, kicker: '5단원', title: '여러 가지 그래프', desc: '띠그래프와 원그래프 — 다음 업데이트에서 열려요!', mech: '📊 띠그래프 · 원그래프', playable: false },
-    { id: 'x6', num: 6, kicker: '6단원', title: '직육면체의 부피와 겉넓이', desc: '부피와 겉넓이 — 다음 업데이트에서 열려요!', mech: '📦 부피 · 겉넓이', playable: false }
+    { id: 'x4', num: 4, kicker: '4단원', title: '비와 비율', desc: '비·비율·백분율 — 문장 색칠 해체기부터 100칸 모눈·이중 수직선·할인·타율·소금물까지 한 장에 하나씩!', mech: '⚾ 직구·변화구 100구 · 100칸 모눈 · 비율 표', playable: true },
+    { id: 'x5', num: 5, kicker: '5단원', title: '여러 가지 그래프', desc: '띠그래프와 원그래프 — 1% = 3.6°부터 항목의 수·중심각 구하기까지!', mech: '📊 띠그래프 100% · 원그래프 360°', playable: true },
+    { id: 'x6', num: 6, kicker: '6단원', title: '직육면체의 부피와 겉넓이', desc: '1 cm³ 쌓기나무부터 m³ 세 번 곱하기, 3D+전개도 겉넓이까지!', mech: '📦 3겹 레이어 · 🧊 3D+평면도 겉넓이', playable: true }
   ];
-  var UNIT_TITLES = { 1: '분수의 나눗셈', 2: '각기둥과 각뿔', 3: '소수의 나눗셈' };
-  var CONCEPT_LABELS = { x1: '1단원 · 분수의 나눗셈', x2: '2단원 · 각기둥과 각뿔', x3: '3단원 · 소수의 나눗셈' };
-  var GLOSSARY_TITLES = { 1: '1단원 · 분수의 나눗셈', 2: '2단원 · 각기둥과 각뿔', 3: '3단원 · 소수의 나눗셈' };
+  var UNIT_TITLES = { 1: '분수의 나눗셈', 2: '각기둥과 각뿔', 3: '소수의 나눗셈', 4: '비와 비율', 5: '여러 가지 그래프', 6: '직육면체의 부피와 겉넓이' };
+  var CONCEPT_LABELS = { x1: '1단원 · 분수의 나눗셈', x2: '2단원 · 각기둥과 각뿔', x3: '3단원 · 소수의 나눗셈', x4: '4단원 · 비와 비율', x5: '5단원 · 여러 가지 그래프', x6: '6단원 · 직육면체의 부피와 겉넓이' };
+  var GLOSSARY_TITLES = { 1: '1단원 · 분수의 나눗셈', 2: '2단원 · 각기둥과 각뿔', 3: '3단원 · 소수의 나눗셈', 4: '4단원 · 비와 비율', 5: '5단원 · 여러 가지 그래프', 6: '6단원 · 직육면체의 부피와 겉넓이' };
 
   /* ============================================================
      인터랙티브 개념 카드 목록 (단원별 5장)
@@ -3709,6 +6863,21 @@
       { id: 'x3-c3', render: cardX3c3 },
       { id: 'x3-c4', render: cardX3c4 },
       { id: 'x3-c5', render: cardX3c5 }
+    ],
+    x4: [
+      { id: 'x4-c1', render: cardX4c1 }, { id: 'x4-c2', render: cardX4c2 }, { id: 'x4-c3', render: cardX4c3 },
+      { id: 'x4-c4', render: cardX4c4 }, { id: 'x4-c5', render: cardX4c5 }, { id: 'x4-c6', render: cardX4c6 },
+      { id: 'x4-c7', render: cardX4c7 }, { id: 'x4-c8', render: cardX4c8 }, { id: 'x4-c9', render: cardX4c9 },
+      { id: 'x4-c10', render: cardX4c10 }, { id: 'x4-c11', render: cardX4c11 }, { id: 'x4-c12', render: cardX4c12 },
+      { id: 'x4-c13', render: cardX4c13 }, { id: 'x4-c14', render: cardX4c14 }
+    ],
+    x5: [
+      { id: 'x5-c1', render: cardX5c1 }, { id: 'x5-c2', render: cardX5c2 }, { id: 'x5-c3', render: cardX5c3 },
+      { id: 'x5-c4', render: cardX5c4 }, { id: 'x5-c5', render: cardX5c5 }
+    ],
+    x6: [
+      { id: 'x6-c1', render: cardX6c1 }, { id: 'x6-c2', render: cardX6c2 }, { id: 'x6-c3', render: cardX6c3 },
+      { id: 'x6-c4', render: cardX6c4 }, { id: 'x6-c5', render: cardX6c5 }
     ]
   };
 
@@ -3718,15 +6887,15 @@
   window.EAGLES_SEMESTERS = window.EAGLES_SEMESTERS || {};
   window.EAGLES_SEMESTERS['6-1'] = {
     id: '6-1', grade: 6, semester: 1, short: '6-1', label: '6학년 1학기', status: 'open', badge: 'OPEN',
-    badgeIcon: '📙', badgeLabel: '6학년 1학기 · 1~3단원 OPEN',
-    title: '초6 1학기 수학 · 1~3단원', logoSub: '초6 1학기 수학 · 1~3단원',
+    badgeIcon: '📙', badgeLabel: '6학년 1학기 · 전 6단원 OPEN',
+    title: '초6 1학기 수학 · 전 6단원', logoSub: '초6 1학기 수학 · 전 6단원',
     desc: '분수의 나눗셈 · 각기둥과 각뿔 · 소수의 나눗셈 · 비와 비율 · 여러 가지 그래프 · 직육면체의 부피와 겉넓이',
     longDesc: '분수의 나눗셈 · 각기둥과 각뿔 · 소수의 나눗셈 · 비와 비율 · 여러 가지 그래프 · 직육면체의 부피와 겉넓이',
-    soonNote: '4~6단원(비와 비율 · 여러 가지 그래프 · 직육면체의 부피와 겉넓이)은 다음 업데이트에서 열려요!',
-    unitCount: 3, units: UNITS_META, stages: {},
+    soonNote: '',
+    unitCount: 6, units: UNITS_META, stages: {},
     conceptLabels: CONCEPT_LABELS, derbyUnitTitles: UNIT_TITLES, glossaryUnitTitles: GLOSSARY_TITLES,
     terms: TERMS61, playerUnits: [],
-    generators: { units: [1, 2, 3], tiers: ['basic', 'appl', 'deep'] }
+    generators: { units: [1, 2, 3, 4, 5, 6], tiers: ['basic', 'appl', 'deep'] }
   };
 
   /* ============================================================
@@ -3735,9 +6904,12 @@
   var POOLS = {
     1: { easy: S1_EASY, hard: S1_HARD, deep: S1_DEEP },
     2: { easy: S2_EASY, hard: S2_HARD, deep: S2_DEEP },
-    3: { easy: S3_EASY, hard: S3_HARD, deep: S3_DEEP }
+    3: { easy: S3_EASY, hard: S3_HARD, deep: S3_DEEP },
+    4: { easy: S4_EASY, hard: S4_HARD, deep: S4_DEEP },
+    5: { easy: S5_EASY, hard: S5_HARD, deep: S5_DEEP },
+    6: { easy: S6_EASY, hard: S6_HARD, deep: S6_DEEP }
   };
-  var STORY_DEFS = { 1: S1_STORY, 2: S2_STORY, 3: S3_STORY };
+  var STORY_DEFS = { 1: S1_STORY, 2: S2_STORY, 3: S3_STORY, 4: S4_STORY, 5: S5_STORY, 6: S6_STORY };
   var TEMPLATES = [];
   Object.keys(STORY_DEFS).forEach(function (u) { STORY_DEFS[u].forEach(function (t) { TEMPLATES.push({ id: t[0], unit: Number(u), fn: t[1], tier: 'story' }); }); });
   Object.keys(POOLS).forEach(function (u) {
@@ -3788,7 +6960,7 @@
   }
 
   window.EAGLES_61 = {
-    id: '6-1', unitCount: 3, unitsMeta: UNITS_META, concepts: CONCEPTS61, terms: TERMS61,
+    id: '6-1', unitCount: 6, unitsMeta: UNITS_META, concepts: CONCEPTS61, terms: TERMS61,
     labels: CONCEPT_LABELS, unitTitles: UNIT_TITLES,
     gen: gen, deep: deep, story: story, genTemplate: genTemplate,
     templates: TEMPLATES.map(function (t) { return { id: t.id, unit: t.unit, tier: t.tier }; }),
