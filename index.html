@@ -1089,7 +1089,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
 .u6-conv-svg{width:100%;max-width:520px;height:auto;display:block;margin:4px auto;}
 .u6-tryrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
 /* --- concept overlay (in-game 📘 개념) --- */
-.co-overlay{position:fixed;inset:0;z-index:120;background:rgba(4,10,22,.8);display:flex;align-items:center;justify-content:center;padding:10px;}
+.co-overlay{position:fixed;inset:0;z-index:130;background:rgba(4,10,22,.8);display:flex;align-items:center;justify-content:center;padding:10px;}
 .co-card{width:min(1180px,98vw);height:min(96vh,760px);background:#0b1930;border-radius:20px;border:3px solid #ff8c2b;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);}
 .co-head{display:flex;align-items:center;gap:8px 10px;padding:8px 14px;background:linear-gradient(180deg,#132645,#0b1930);flex:none;flex-wrap:wrap;}
 .co-title{font-size:20px;font-weight:900;color:#ffd76a;white-space:normal;line-height:1.22;min-width:0;flex:1 1 auto;}
@@ -2260,7 +2260,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.10.0</span></div>
+    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.11.0</span></div>
     <div class="title-credit" id="title-credit">© 103universe</div>
   </div>
 </section>
@@ -2270,7 +2270,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   <header class="sem-head">
     <div>
       <div class="sem-head-title">⚾ <b>학습야구왕</b> — 학년·학기 선택</div>
-      <div class="sem-head-sub">도전할 학기를 골라라! (4학년 복습 · 5-1 · 5-2 · 6-1 · 6-2 OPEN · 종합문제는 준비 중)</div>
+      <div class="sem-head-sub">도전할 학기를 골라라! (4학년 복습 · 5-1 · 5-2 · 6-1 · 6-2 · 종합문제 ALL OPEN!)</div>
     </div>
   </header>
   <div class="sem-grid" id="sem-grid"></div>
@@ -3478,6 +3478,7 @@ body.sol-open .v54-soft-banner,body.sol-open .v54-nudge-toast{visibility:hidden;
 <script src="data/5-2.js"></script>
 <script src="data/6-1.js"></script>
 <script src="data/6-2.js"></script>
+<script src="data/all-mix.js"></script>
 <script>
 (function(){
 'use strict';
@@ -3675,9 +3676,9 @@ window.EaglesSeason = {
   active() { return save.activeSeason || '5-1'; },
   isReview() { return this.active() === '4-review'; },
   /* v5.8 — 모듈 학기(4-review · 5-2) / v5.9 — 6-1 / v5.10 — 6-2: 자체 생성기/개념/용어를 window.EAGLES_4REVIEW · EAGLES_52 · EAGLES_61 · EAGLES_62 에서 읽는다 */
-  isModule() { const a = this.active(); return a === '4-review' || a === '5-2' || a === '6-1' || a === '6-2'; },
-  keyPrefix() { const a = this.active(); return a === '4-review' ? 'r' : (a === '5-2' ? 's' : (a === '6-1' ? 'x' : (a === '6-2' ? 'y' : 'u'))); },
-  module() { const a = this.active(); if (a === '4-review') return window.EAGLES_4REVIEW || null; if (a === '5-2') return window.EAGLES_52 || null; if (a === '6-1') return window.EAGLES_61 || null; if (a === '6-2') return window.EAGLES_62 || null; return null; },
+  isModule() { const a = this.active(); return a === '4-review' || a === '5-2' || a === '6-1' || a === '6-2' || a === 'all-mix'; },
+  keyPrefix() { const a = this.active(); return a === '4-review' ? 'r' : (a === '5-2' ? 's' : (a === '6-1' ? 'x' : (a === '6-2' ? 'y' : (a === 'all-mix' ? 'z' : 'u')))); },
+  module() { const a = this.active(); if (a === '4-review') return window.EAGLES_4REVIEW || null; if (a === '5-2') return window.EAGLES_52 || null; if (a === '6-1') return window.EAGLES_61 || null; if (a === '6-2') return window.EAGLES_62 || null; if (a === 'all-mix') return window.EAGLES_ALLMIX || null; return null; },
   data(id) { const D = window.EAGLES_SEMESTERS || {}; return D[id || this.active()] || D['5-1'] || null; },
   /* v5.9 — 유닛 목록에 준비 중(playable:false) 카드가 섞여 있어도 플레이 가능한 단원 수만 센다 (6-1: 1~3단원 + 4~6단원 준비 중 카드) */
   unitCount() { const d = this.data(); let n = d && Array.isArray(d.units) && d.units.length ? d.units.length : 6; if (d && Array.isArray(d.units)) { const pl = d.units.filter(u => u && u.playable !== false).length; if (pl > 0) n = pl; } return Math.max(1, Math.min(12, n)); },
@@ -3905,9 +3906,9 @@ function totalU6Stars() { return [1, 2].reduce((t, st) => t + (save.stars[U6_STA
 
 function lobbyCardInner(u) {
   const num = `<div class="unit-num">${u.num}</div>`;
-  if (u.playable !== false && u.id && (u.id.charAt(0) === 'r' || u.id.charAt(0) === 's' || u.id.charAt(0) === 'x' || u.id.charAt(0) === 'y')) {
-    /* v5.6 — 4학년 핵심 복습 / v5.8 — 5-2 모듈 단원 카드 / v5.9 — 6-1 모듈 단원 카드 / v5.10 — 6-2 모듈 단원 카드 */
-    const modTag = u.id.charAt(0) === 'r' ? ' · 4학년 복습' : (u.id.charAt(0) === 'x' ? ' · 6-1' : (u.id.charAt(0) === 'y' ? ' · 6-2' : ' · 5-2'));
+  if (u.playable !== false && u.id && (u.id.charAt(0) === 'r' || u.id.charAt(0) === 's' || u.id.charAt(0) === 'x' || u.id.charAt(0) === 'y' || u.id.charAt(0) === 'z')) {
+    /* v5.6 — 4학년 핵심 복습 / v5.8 — 5-2 모듈 단원 카드 / v5.9 — 6-1 모듈 단원 카드 / v5.10 — 6-2 모듈 단원 카드 / v5.11 — 종합문제 모듈 단원 카드 */
+    const modTag = u.id.charAt(0) === 'r' ? ' · 4학년 복습' : (u.id.charAt(0) === 'x' ? ' · 6-1' : (u.id.charAt(0) === 'y' ? ' · 6-2' : (u.id.charAt(0) === 'z' ? ' · 종합문제' : ' · 5-2')));
     return `${num}
       <div class="unit-kicker">${u.kicker}${modTag}</div>
       <div class="unit-title">${u.title}</div>
@@ -4073,6 +4074,16 @@ function toggleMute() { save.mute = !save.mute; persist(); syncMuteButtons(); }
 
 /* ---------- concept note ---------- */
 const CONCEPT_UNIT_LABELS = SEM51.conceptLabels;;
+function conceptModuleByPrefix(unitKey) {
+  /* v5.11 — 종합문제(all-mix)의 📚 출처 개념 점프: 접두어(r/s/x/y/z)로 그 학기 모듈을 찾는다 */
+  const c = String(unitKey || '').charAt(0);
+  if (c === 'r') return window.EAGLES_4REVIEW || null;
+  if (c === 's') return window.EAGLES_52 || null;
+  if (c === 'x') return window.EAGLES_61 || null;
+  if (c === 'y') return window.EAGLES_62 || null;
+  if (c === 'z') return window.EAGLES_ALLMIX || null;
+  return null;
+}
 function conceptCardsFor(unitKey) {
   const S = window.EaglesSeason;
   const M = S && typeof S.module === 'function' ? S.module() : null;
@@ -4080,6 +4091,8 @@ function conceptCardsFor(unitKey) {
   if (typeof CONCEPT_CARDS !== 'undefined' && CONCEPT_CARDS[unitKey]) return CONCEPT_CARDS[unitKey];
   const R = window.EAGLES_4REVIEW;
   if (R && R.concepts && R.concepts[unitKey]) return R.concepts[unitKey];
+  const MM = conceptModuleByPrefix(unitKey);
+  if (MM && MM.concepts && MM.concepts[unitKey]) return MM.concepts[unitKey];
   return [];
 }
 function conceptUnitLabel(unitKey) {
@@ -4088,7 +4101,9 @@ function conceptUnitLabel(unitKey) {
   if (M && M.labels && M.labels[unitKey]) return M.labels[unitKey];
   if (CONCEPT_UNIT_LABELS && CONCEPT_UNIT_LABELS[unitKey]) return CONCEPT_UNIT_LABELS[unitKey];
   const R = window.EAGLES_4REVIEW;
-  return (R && R.labels && R.labels[unitKey]) || unitKey;
+  if (R && R.labels && R.labels[unitKey]) return R.labels[unitKey];
+  const MM = conceptModuleByPrefix(unitKey);
+  return (MM && MM.labels && MM.labels[unitKey]) || unitKey;
 }
 const Concept = {
   unit: 'u1', idx: 0, stage: 1,
@@ -4175,7 +4190,7 @@ function renderConcept() {
 }
 function openConcept(unit, stage) { Concept.open(unit, stage); }
 function startConceptGame() {
-  if (Concept.unit && (Concept.unit.charAt(0) === 'r' || Concept.unit.charAt(0) === 's' || Concept.unit.charAt(0) === 'x' || Concept.unit.charAt(0) === 'y')) {
+  if (Concept.unit && (Concept.unit.charAt(0) === 'r' || Concept.unit.charAt(0) === 's' || Concept.unit.charAt(0) === 'x' || Concept.unit.charAt(0) === 'y' || Concept.unit.charAt(0) === 'z')) {
     const n = Number(Concept.unit.slice(1)) || 1;
     if (typeof window.__startReviewPractice === 'function') window.__startReviewPractice(n);
     return;
@@ -7310,17 +7325,24 @@ function fracFrameHTML(opt) {
    place without touching the active game state)
    ============================================================ */
 const ConceptOverlay = {
-  open: false, unit: 'u1', idx: 0,
-  openFor(unit) {
+  open: false, unit: 'u1', idx: 0, srcSem: '',
+  openFor(unit, opts) {
+    opts = opts || {};
     let key = String(unit == null ? 'u1' : unit);
     const S = window.EaglesSeason;
-    const rv = !!(S && S.isReview && S.isReview());
     const M = S && typeof S.module === 'function' ? S.module() : null;
     const m = key.match(/(\d+)/);
-    if (M && m) key = S.keyPrefix() + m[1];
-    const names = M ? (M.labels || {}) : { u1: '1단원 · 자연수의 혼합 계산', u2: '2단원 · 약수와 배수', u3: '3단원 · 규칙과 대응', u4: '4단원 · 약분과 통분', u5: '5단원 · 분수의 덧셈과 뺄셈', u6: '6단원 · 다각형의 둘레와 넓이' };
+    if (opts.sem) {
+      /* v5.11 — 다른 학기(출처 학기) 개념 카드를 학기를 바꾸지 않고 그 자리에서 연다 (종합문제 📚 출처 개념 점프) */
+      const pre = opts.sem === '4-review' ? 'r' : opts.sem === '5-2' ? 's' : opts.sem === '6-1' ? 'x' : opts.sem === '6-2' ? 'y' : opts.sem === 'all-mix' ? 'z' : 'u';
+      if (m) key = pre + m[1];
+      this.srcSem = opts.sem;
+    } else {
+      this.srcSem = '';
+      if (M && m) key = S.keyPrefix() + m[1];
+    }
     this.unit = key; this.idx = 0; this.open = true;
-    $('#co-unit-name').textContent = names[key] || key;
+    $('#co-unit-name').textContent = (typeof conceptUnitLabel === 'function' ? conceptUnitLabel(key) : '') || key;
     $('#concept-overlay').hidden = false;
     this.render();
   },
@@ -7354,6 +7376,15 @@ function wireConceptOverlay() {
   const ov = $('#concept-overlay');
   if (ov) ov.addEventListener('click', (e) => { if (e.target === ov) ConceptOverlay.close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ConceptOverlay.open) ConceptOverlay.close(); });
+  /* v5.11 — 풀이 모양의 📚 출처 개념 배지 → 원래 학기·단원 개념 카드로 바로 점프 (학기·플레이 상태는 그대로!) */
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('[data-origin-sem]') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    try { SFX.swoosh(); } catch (err) {}
+    const sem = b.getAttribute('data-origin-sem'), unit = b.getAttribute('data-origin-unit');
+    if (ConceptOverlay && typeof ConceptOverlay.openFor === 'function') ConceptOverlay.openFor('u' + unit, { sem: sem });
+  });
 }
 
 /* ============================================================
@@ -12005,7 +12036,7 @@ function loadDerbyPitch() {
   if (window.EaglesDiag) q.q = window.EaglesDiag.fixJosa(q.q);
   q._pick = null;
   Derby.cur = q; Derby.locked = false;
-  $('#derby-unit-tag').textContent = `${q.unit}단원 · ${derbyUnitTitle(q.unit)}`;
+  $('#derby-unit-tag').textContent = unitTagNow(q.unit);
   $('#derby-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
   const wrap = $('#derby-opts');
   wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
@@ -14379,6 +14410,10 @@ return QRCode;
   function isReviewSeason() { return !!(seasonApi() && seasonApi().isReview()); }
   function isModuleSeason() { return !!(seasonApi() && typeof seasonApi().isModule === 'function' && seasonApi().isModule()); }
   function unitTitleOf(n) { return seasonApi() ? seasonApi().unitTitle(n) : (DERBY_UNIT_TITLES[n] || (n + '단원')); }
+  /* v5.11 — 종합문제(all-mix): 문제 머리에는 출처 학기·단원을 숨기고 '종합 N영역 · 영역 이름'만 보여 준다 */
+  function isAllMixSeason() { return !!(seasonApi() && seasonApi().active && seasonApi().active() === 'all-mix'); }
+  function unitWordNow(n) { return isAllMixSeason() ? ('종합 ' + n + '영역') : (n + '단원'); }
+  function unitTagNow(n) { return unitWordNow(n) + ' · ' + unitTitleOf(n); }
   function reviewMod() { return (seasonApi() && typeof seasonApi().module === 'function') ? seasonApi().module() : null; }
   function storyGenNow(unit) {
     if (isModuleSeason()) { const R = reviewMod(); return (R && typeof R.story === 'function') ? R.story(unit) : null; }
@@ -14901,6 +14936,16 @@ return QRCode;
     5: [deepU5CardDiff, deepU5BlankInference],
     6: [deepU6Cutout, deepU6CrossPath, deepU6SameArea]
   };
+  /* v5.11 — 종합문제(all-mix)가 5-1 기존 문제은행(easy/hard/deep)을 동적으로 당길 수 있게 노출 */
+  window.EAGLES_51_LEGACY = {
+    gen(unit, tier) {
+      const u = Number(unit) || 1, g = DERBY_Q[u]; if (!g) return null;
+      try {
+        if (tier === 'deep') { const arr = DEEP_GENS[u]; if (!arr || !arr.length) return g.hard(); return arr[Math.floor(Math.random() * arr.length)](); }
+        return tier === 'hard' ? g.hard() : g.easy();
+      } catch (e) { return null; }
+    }
+  };
   function deepGen(unit, variant) {
     if (isModuleSeason()) {
       const R = reviewMod();
@@ -14951,7 +14996,7 @@ return QRCode;
       const shortTxt = s.short || id;
       /* v5.7.9 — 4학년 복습은 소단원 목록 대신 한 줄 요약, 종합문제는 부제 한 줄 */
       const subTxt = id === '4-review' ? '<div class="sem-desc sem-sub">5학년 연계 핵심 5단원</div>'
-        : id === 'all-mix' ? '<div class="sem-desc sem-sub">초등 전학년 복합문제</div>' : '';
+        : id === 'all-mix' ? '<div class="sem-desc sem-sub">초등 전학년 복합문제 · 6영역</div>' : '';
       const descTxt = (id === '4-review' || id === 'all-mix') ? '' : (s.desc || '');
       const labelTxt = id === 'all-mix' ? '' : (s.label || id);
       return `<button type="button" class="sem-card ${open ? 'open' : 'coming'}" data-sem="${id}" ${open ? '' : 'aria-disabled="true"'}>
@@ -15252,7 +15297,7 @@ return QRCode;
     const qt = q._tier || tourneyTier();
     const lbq = $('#tourney-league-badge'); if (lbq) { lbq.textContent = (q._boss ? '👹 ' : '') + tierBadgeText(qt); lbq.classList.toggle('mlb', qt !== 'easy'); lbq.classList.toggle('story', qt === 'story'); }
     const ltq = $('#tourney-league-tag'); if (ltq) { ltq.textContent = (q._boss ? '👹 보스 구종 · ' : '') + tierLabelText(qt); ltq.classList.toggle('mlb', qt !== 'easy'); ltq.classList.toggle('story', qt === 'story'); }
-    const ut = $('#tourney-unit-tag'); if (ut) ut.textContent = `${q.unit}단원 · ${unitTitleOf(q.unit)}`;
+    const ut = $('#tourney-unit-tag'); if (ut) ut.textContent = unitTagNow(q.unit);
     $('#tourney-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#tourney-opts');
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
@@ -15475,7 +15520,7 @@ return QRCode;
       chips.innerHTML = unitsNow().map(n => {
         const a = unitTierAccuracy(n);
         const pct = a.attempts ? Math.round(a.acc * 100) + '%' : '도전 전';
-        return `<button type="button" class="derby-chip weak-unit-chip ${!bOn && Weak.unit === n ? 'on' : ''}${bOn ? ' bridge-dim' : ''}" data-wunit="${n}">${n}단원 <span class="wu-pct">${pct}</span></button>`;
+        return `<button type="button" class="derby-chip weak-unit-chip ${!bOn && Weak.unit === n ? 'on' : ''}${bOn ? ' bridge-dim' : ''}" data-wunit="${n}">${isAllMixSeason() ? (n + '영역') : (n + '단원')} <span class="wu-pct">${pct}</span></button>`;
       }).join('') + brBtn;
       chips.querySelectorAll('[data-wunit]').forEach(b => b.addEventListener('click', () => { Weak.bridge = false; Weak.unit = Number(b.dataset.wunit); SFX.swoosh(); renderWeakSetup(''); }));
       chips.querySelectorAll('[data-wbridge]').forEach(b => b.addEventListener('click', () => { Weak.bridge = !Weak.bridge; if (Weak.bridge) Weak.bridgeOffset = 0; SFX.swoosh(); renderWeakSetup(''); }));
@@ -15493,7 +15538,7 @@ return QRCode;
     if (sm) {
       sm.style.color = msg ? '#b91c1c' : '#1d4ed8';
       if (Weak.bridge) sm.textContent = msg || '🔗 5학년 연계 전용 — 4학년 1~5단원의 연계 문제만 모아서 풀어요! (1→5단원 차례대로) · 단원·난이도 선택은 잠금';
-      else sm.textContent = msg || `선택: ${Weak.unit}단원 · ${weakDiffLabel()} — 📘 개념 카드부터 시작해요!`;
+      else sm.textContent = msg || `선택: ${unitWordNow(Weak.unit)} · ${weakDiffLabel()} — 📘 개념 카드부터 시작해요!`;
     }
   }
   function showWeakConcept() {
@@ -15504,7 +15549,7 @@ return QRCode;
   function renderWeakConcept() {
     const cards = conceptCardsNow(Weak.unit);
     const title = $('#weak-concept-title');
-    if (title) title.textContent = `📘 ${Weak.unit}단원 핵심 개념 카드 · ${unitTitleOf(Weak.unit)}`;
+    if (title) title.textContent = `📘 ${unitWordNow(Weak.unit)} 핵심 개념 카드 · ${unitTitleOf(Weak.unit)}`;
     const tabs = $('#weak-concept-tabs');
     if (tabs) {
       tabs.innerHTML = cards.map((c, i) => `<button type="button" class="wctab ${i === Weak.conceptIdx ? 'on' : ''}" data-wctab="${i}">개념 ${i + 1}</button>`).join('');
@@ -15524,7 +15569,7 @@ return QRCode;
     $('#weak-setup').hidden = true; $('#weak-concept').hidden = true; $('#weak-play').hidden = false; $('#weak-end').hidden = true;
     const lb = $('#weak-league-badge'); if (lb) { lb.textContent = weakBadge(); lb.classList.toggle('mlb', Weak.bridge || Weak.diff !== 'easy'); }
     const lt = $('#weak-league-tag'); if (lt) { lt.textContent = weakDiffLabel(); lt.classList.toggle('mlb', Weak.bridge || Weak.diff !== 'easy'); }
-    const ut = $('#weak-unit-tag'); if (ut) ut.textContent = Weak.bridge ? '🔗 5학년 연계' : `${Weak.unit}단원 · ${unitTitleOf(Weak.unit)}`;
+    const ut = $('#weak-unit-tag'); if (ut) ut.textContent = Weak.bridge ? '🔗 5학년 연계' : unitTagNow(Weak.unit);
     SFX.batCrack(0.6);
     loadWeakQuestion();
   }
@@ -15572,7 +15617,7 @@ return QRCode;
     if (window.EaglesDiag) q.q = window.EaglesDiag.fixJosa(q.q);
     q._pick = null;
     Weak.cur = q; Weak.locked = false;
-    const wut = $('#weak-unit-tag'); if (wut) wut.textContent = Weak.bridge ? (q.unit + '단원 · ' + unitTitleOf(q.unit) + ' · 🔗 연계') : `${Weak.unit}단원 · ${unitTitleOf(Weak.unit)}`;
+    const wut = $('#weak-unit-tag'); if (wut) wut.textContent = Weak.bridge ? (q.unit + '단원 · ' + unitTitleOf(q.unit) + ' · 🔗 연계') : unitTagNow(Weak.unit);
     $('#weak-q').innerHTML = `<div class="derby-qtext">${q.q}</div>` + (q.vis ? `<div class="derby-fig">${q.vis}</div>` : '');
     const wrap = $('#weak-opts');
     wrap.innerHTML = q.opts.map((o, i) => `<button type="button" class="derby-opt" data-i="${i}">${o.h}</button>`).join('');
@@ -15656,7 +15701,7 @@ return QRCode;
     end.innerHTML = `<div class="derby-end-card"><div class="round-result">
       <div class="rr-ico">💪</div>
       <div class="rr-title">약점 보완 연습 결과</div>
-      <div class="rr-score">${Weak.bridge ? '🔗 5학년 연계' : (Weak.unit + '단원 · ' + weakDiffLabel())}</div>
+      <div class="rr-score">${Weak.bridge ? '🔗 5학년 연계' : (unitWordNow(Weak.unit) + ' · ' + weakDiffLabel())}</div>
       <div class="result-stats">
         <div class="rs"><div class="k">정답률</div><div class="v">${Weak.pitches ? Math.round(Weak.hits / Weak.pitches * 100) + '%' : '0%'}</div></div>
         <div class="rs"><div class="k">맞힌 문제</div><div class="v">${Weak.hits} / ${Weak.pitches}</div></div>
@@ -19297,6 +19342,7 @@ return QRCode;
     if (!fn && window.EAGLES_52 && window.EAGLES_52.diag && Object.prototype.hasOwnProperty.call(window.EAGLES_52.diag, k)) fn = window.EAGLES_52.diag[k];
     if (!fn && window.EAGLES_61 && window.EAGLES_61.diag && Object.prototype.hasOwnProperty.call(window.EAGLES_61.diag, k)) fn = window.EAGLES_61.diag[k];
     if (!fn && window.EAGLES_62 && window.EAGLES_62.diag && Object.prototype.hasOwnProperty.call(window.EAGLES_62.diag, k)) fn = window.EAGLES_62.diag[k];
+    if (!fn && window.EAGLES_ALLMIX && window.EAGLES_ALLMIX.diag && Object.prototype.hasOwnProperty.call(window.EAGLES_ALLMIX.diag, k)) fn = window.EAGLES_ALLMIX.diag[k];
     if (!fn) return null;
     let r = null; try { r = fn(v, use, o, q, T, A, At); } catch (e) { r = null; }
     return r && !/NaN|undefined|Infinity/.test(r.s + r.t) ? r : null;
@@ -19319,7 +19365,23 @@ return QRCode;
       const el = document.createElement('div'); el.innerHTML = body; const t = el.querySelector('.sol-trap');
       if (t) { el.insertBefore(t, el.firstChild); body = el.innerHTML; }
     }
-    return c + fixJosa(body);
+    return c + originCardHTML(q) + fixJosa(body);
+  }
+  /* v5.11 — 종합문제(all-mix) 풀이 패널의 📚 출처 개념 배지 (누르면 그 학기·단원 개념 카드가 그 자리에서 열린다) */
+  function originCardHTML(q) {
+    const o = q && q.meta && q.meta.origin; if (!o) return '';
+    const links = [];
+    if (o.sem && o.unit) links.push({ sem: o.sem, unit: o.unit, label: o.label || '', short: o.short || '' });
+    if (Array.isArray(o.extraLinks)) o.extraLinks.forEach(function (x) { if (x && x.sem && x.unit) links.push({ sem: x.sem, unit: x.unit, label: x.label || '', short: x.short || '' }); });
+    if (!links.length) return '';
+    const seen = {}, btns = [];
+    links.forEach(function (l) {
+      const k = l.sem + ':' + l.unit; if (seen[k]) return; seen[k] = 1;
+      const s = l.short || (l.label ? String(l.label).split(' · ')[0] : (l.sem + ' ' + l.unit + '단원'));
+      btns.push('<button type="button" class="sol-origin-btn" data-origin-sem="' + escapeHtml(l.sem) + '" data-origin-unit="' + escapeHtml(String(l.unit)) + '" title="' + escapeHtml(l.label || '') + '">' + escapeHtml(s) + ' 개념 보기 →</button>');
+    });
+    if (!btns.length) return '';
+    return '<div class="sol-origin"><div class="sol-origin-h">📚 출처 개념</div><div class="sol-origin-btns">' + btns.join('') + '</div></div>';
   }
   window.EaglesDiag = { card: card, diag: diag, solution: solution, fixJosa: fixJosa, plain: plain, nums: nums };
 })();
@@ -19557,6 +19619,7 @@ return QRCode;
     if (!fn && window.EAGLES_52 && window.EAGLES_52.easy && Object.prototype.hasOwnProperty.call(window.EAGLES_52.easy, k)) fn = window.EAGLES_52.easy[k];
     if (!fn && window.EAGLES_61 && window.EAGLES_61.easy && Object.prototype.hasOwnProperty.call(window.EAGLES_61.easy, k)) fn = window.EAGLES_61.easy[k];
     if (!fn && window.EAGLES_62 && window.EAGLES_62.easy && Object.prototype.hasOwnProperty.call(window.EAGLES_62.easy, k)) fn = window.EAGLES_62.easy[k];
+    if (!fn && window.EAGLES_ALLMIX && window.EAGLES_ALLMIX.easy && Object.prototype.hasOwnProperty.call(window.EAGLES_ALLMIX.easy, k)) fn = window.EAGLES_ALLMIX.easy[k];
     if (!fn) return null;
     if (q._easy === undefined) { let r = null; try { r = fn(q, q.meta, q.ansText); } catch (e) { r = null; } q._easy = r && !/undefined|NaN|Infinity/.test(r) ? r : null; }
     return q._easy;
