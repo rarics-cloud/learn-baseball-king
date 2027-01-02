@@ -504,7 +504,7 @@
           { title: '야구부 40명이 좋아하는 포지션', total: 40, rows: [['투수', 16], ['포수', 10], ['내야수', 8], ['외야수', 6]], ask: 0 },
           { title: '40명이 좋아하는 운동 종목', total: 40, rows: [['야구', 10], ['축구', 14], ['농구', 8], ['피구', 8]], ask: 1 },
           { title: '5학년 50명이 좋아하는 간식', total: 50, rows: [['떡볶이', 15], ['피자', 20], ['치킨', 10], ['아이스크림', 5]], ask: 1 },
-          { title: '도서관에서 25명이 빌린 책 종류', total: 25, rows: [['과학', 5], ['만화', 10], ['동화', 6], ['역사', 4]], ask: 2 },
+          { title: '도서관에서 25명이 빌린 책 종류', total: 25, rows: [['과학', 5], ['만화', 10], ['동화', 6], ['역사', 4]], ask: 2, verb: '빌린' },
           { title: '20명이 좋아하는 계절', total: 20, rows: [['봄', 8], ['여름', 5], ['가을', 4], ['겨울', 3]], ask: 0 }
         ])
         : pick([
@@ -515,12 +515,12 @@
           { title: '응원 도구', total: 120, p1: 25, l1: '응원봉', p2: 40, l2: '막대풍선', p3: 0, l3: '깃발' }
         ]);
       if (tier === 'easy') {
-        var askRow = G.rows[G.ask], cnt = askRow[1], pct = cnt / G.total * 100;
-        var q = '다음은 <b>' + G.title + '</b> 조사 결과예요.<table class="sam-tbl"><tr><th>항목</th><th>학생 수</th></tr>' + G.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '명</td></tr>'; }).join('') + '</table>전체 ' + G.total + '명 중 ' + withJosa(askRow[0], '을', '를') + ' 좋아하는 학생은 몇 %일까요?';
+        var askRow = G.rows[G.ask], cnt = askRow[1], pct = cnt / G.total * 100, gVerb = G.verb || '좋아하는';
+        var q = '다음은 <b>' + G.title + '</b> 조사 결과예요.<table class="sam-tbl"><tr><th>항목</th><th>학생 수</th></tr>' + G.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '명</td></tr>'; }).join('') + '</table>전체 ' + G.total + '명 중 ' + withJosa(askRow[0], '을', '를') + ' ' + gVerb + ' 학생은 몇 %일까요?';
         var pctOther = 100 - pct, pctRev = cnt / (G.total - cnt) * 100;
         var wrongs = [
           nW(cnt, '%', cnt + '명을 %로 그대로 썼어요. 백분율은 (좋아하는 학생 수) ÷ (전체 학생 수) × 100이에요!', cnt + ' ÷ ' + G.total + ' = ' + fmtDec(cnt / G.total) + ' → × 100'),
-          nW(pctOther, '%', '나머지 학생(' + (G.total - cnt) + '명)의 백분율이에요. 묻는 것은 ' + withJosa(askRow[0], '을', '를') + ' 좋아하는 학생!', cnt + ' ÷ ' + G.total + ' × 100'),
+          nW(pctOther, '%', '나머지 학생(' + (G.total - cnt) + '명)의 백분율이에요. 묻는 것은 ' + withJosa(askRow[0], '을', '를') + ' ' + gVerb + ' 학생!', cnt + ' ÷ ' + G.total + ' × 100'),
           nW(Math.round(pctRev * 10) / 10, '%', '분모를 전체(' + G.total + '명)가 아니라 나머지(' + (G.total - cnt) + '명)로 나눴어요. 기준량은 전체예요!', '기준량(전체) = ' + G.total + '명')
         ];
         return fusionQ('graph', tier, { q: q, ans: fmtNum(pct) + '%', wrongs: wrongs, params: { tier: tier, title: G.title, total: G.total, rows: G.rows, ask: G.ask, cnt: cnt, pct: pct }, origin: origin });
