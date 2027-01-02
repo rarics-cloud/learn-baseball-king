@@ -2260,7 +2260,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
       <span class="title-tap-main">아무 데나 눌러요!</span>
       <span class="title-tap-sub">TAP TO START</span>
     </div>
-    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.11.0</span></div>
+    <div class="title-foot">⚡ 초등 수학 학습게임 · 학기별 시즌 ⚡ <span class="v54-ver-badge" id="v54-ver-badge">v5.11.1</span></div>
     <div class="title-credit" id="title-credit">© 103universe</div>
   </div>
 </section>
@@ -3104,7 +3104,7 @@ button.concept-chip.right{background:linear-gradient(180deg,#fde047,#facc15);box
   .sol-head{padding:max(8px, env(safe-area-inset-top)) 10px 4px !important;gap:6px !important;}
   .sol-title{font-size:16px !important;}
   .sol-close{min-height:36px !important;padding:0 10px !important;font-size:12px !important;border-radius:10px !important;}
-  .sol-body{padding:2px 10px max(10px, env(safe-area-inset-bottom)) !important;gap:6px !important;font-size:13px !important;}
+  .sol-body{padding:2px 10px max(24px, env(safe-area-inset-bottom)) !important;gap:6px !important;font-size:13px !important;}
 
   /* ===== 14) 로비 미세 보정 ===== */
   #v54-m-grid .v54-go,.v54-m-go{min-height:34px !important;padding:0 10px !important;}
@@ -3415,6 +3415,11 @@ body.sol-open .v54-soft-banner,body.sol-open .v54-nudge-toast{visibility:hidden;
   .sol-pic .cap{font-size:12.5px;}
   .ez-ex{font-size:18px;}
   .sol-body .sol-final{font-size:18px;padding:7px 10px;}
+  /* v5.11.1 — 1단원 개념② 계산 순서 카드: 괄호가 들어간 7토큰 식도 폰 폭 안에 들어오게 */
+  .mini-expr{gap:4px !important;margin:6px 0 !important;}
+  .mini-expr .tok{min-width:36px !important;min-height:48px !important;font-size:26px !important;padding:0 5px !important;border-radius:10px !important;}
+  .mini-expr .tok.op{min-width:42px !important;}
+  .mini-expr .tok.paren{font-size:30px !important;min-width:10px !important;min-height:46px !important;padding:0 !important;}
 }
 @media (min-width: 960px){
   .btn-pad-phone{display:none !important;}
@@ -4683,10 +4688,13 @@ function pairCardHTML(p, big) {
     <div class="gp-tip">${p.tip}</div>
   </div>`;
 }
+function glossaryChipSuffixNow() {
+  try { const d = window.EaglesSeason && typeof window.EaglesSeason.data === 'function' ? window.EaglesSeason.data() : null; return (d && d.glossaryChipSuffix) || '단원'; } catch (e) { return '단원'; }
+}
 function termCardHTML(t) {
   const label = t.label || t.term;
   return `<div class="gl-card" data-term-card="${escapeHtml(t.term)}" data-unit="${t.unit}">
-    <div class="glc-head"><span class="glc-badge">${t.unit}단원</span><span class="glc-term">${escapeHtml(label)}</span></div>
+    <div class="glc-head"><span class="glc-badge">${t.unit}${glossaryChipSuffixNow()}</span><span class="glc-term">${escapeHtml(label)}</span></div>
     <div class="glc-easy">${escapeHtml(t.easy)}</div>
     <div class="glc-hook">${escapeHtml(t.hook)}</div>
     <div class="glc-secret"><span class="glc-hanja">${escapeHtml(t.hanja)}</span></div>
@@ -4719,7 +4727,8 @@ const Glossary = {
     const cnt = glossaryUnitCountNow();
     const isRev = !!(window.EaglesSeason && ((window.EaglesSeason.isModule && window.EaglesSeason.isModule()) || (window.EaglesSeason.isReview && window.EaglesSeason.isReview())));
     const chipDefs = [{ id: 'all', label: '전체' }];
-    for (let i = 1; i <= cnt; i++) chipDefs.push({ id: String(i), label: i + '단원' });
+    const chipSuffix = glossaryChipSuffixNow();
+    for (let i = 1; i <= cnt; i++) chipDefs.push({ id: String(i), label: i + chipSuffix });
     if (!isRev) chipDefs.push({ id: 'pair', label: '헷갈리는 짝!' });
     let f = this.filter;
     if (f === 'pair' && isRev) f = 'all';
@@ -7342,7 +7351,13 @@ const ConceptOverlay = {
       if (M && m) key = S.keyPrefix() + m[1];
     }
     this.unit = key; this.idx = 0; this.open = true;
-    $('#co-unit-name').textContent = (typeof conceptUnitLabel === 'function' ? conceptUnitLabel(key) : '') || key;
+    let coName = (typeof conceptUnitLabel === 'function' ? conceptUnitLabel(key) : '') || key;
+    if (opts.sem) {
+      const sd = window.EAGLES_SEMESTERS && window.EAGLES_SEMESTERS[opts.sem];
+      const sn = sd && (sd.short || sd.label);
+      if (sn && coName.indexOf(sn) !== 0) coName = sn + ' · ' + coName;
+    }
+    $('#co-unit-name').textContent = coName;
     $('#concept-overlay').hidden = false;
     this.render();
   },
@@ -19365,6 +19380,8 @@ return QRCode;
       const el = document.createElement('div'); el.innerHTML = body; const t = el.querySelector('.sol-trap');
       if (t) { el.insertBefore(t, el.firstChild); body = el.innerHTML; }
     }
+    /* v5.11.1 — 정답 상자 라벨 중복(“정답: 정답: …”) 원천 차단 (근본 수정: ePack/pack + 빌더 소스, 여기는 렌더러 최후 안전망) */
+    body = String(body).replace(/정답\s*[:：]\s*정답\s*[:：]\s*/g, '정답: ');
     return c + originCardHTML(q) + fixJosa(body);
   }
   /* v5.11 — 종합문제(all-mix) 풀이 패널의 📚 출처 개념 배지 (누르면 그 학기·단원 개념 카드가 그 자리에서 열린다) */

@@ -24,6 +24,8 @@
   }
   function fmtDec(v) { return String(Math.round(v * 1000000) / 1000000); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]); }); }
+  function hasBatchim(w) { var s = String(w == null ? '' : w), c = s.charCodeAt(s.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) !== 0; }
+  function withJosa(w, j1, j2) { return String(w) + (hasBatchim(w) ? j1 : j2); }
   function gcdN(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
   function lcmN(a, b) { return a * b / (gcdN(a, b) || 1); }
   function fracHTML(n, d, cls) { return '<span class="frac ' + (cls || 'md') + '"><span class="num">' + n + '</span><span class="mid"></span><span class="den">' + d + '</span></span>'; }
@@ -40,10 +42,11 @@
   function tOpt(html, txt) { return { h: html, txt: String(txt) }; }
   function tW(html, txt, why, tip) { return { h: html, txt: String(txt), why: why, tip: tip || '' }; }
   function solStep(title, valueHtml) { return '<div class="sol-step"><div class="sol-step-h">' + title + '</div><div class="sol-step-v">' + valueHtml + '</div></div>'; }
+  function stripAnsLabel(s) { return String(s == null ? '' : s).replace(/^\s*정답\s*[:：]\s*/, ''); }
   function pack(steps, why, trap, finalHtml) {
     var s = '';
     for (var i = 0; i < steps.length; i++) s += solStep(steps[i][0], steps[i][1]);
-    s += '<div class="sol-why">' + why + '</div><div class="sol-trap">🚨 실수 포인트: ' + trap + '</div><div class="sol-final">정답: ' + finalHtml + '</div>';
+    s += '<div class="sol-why">' + why + '</div><div class="sol-trap">🚨 실수 포인트: ' + trap + '</div><div class="sol-final">정답: ' + stripAnsLabel(finalHtml) + '</div>';
     return s;
   }
 
@@ -79,7 +82,8 @@
       h += '<div class="sol-step"><div class="sol-step-h">' + NO[i] + ' ' + s[0] + '</div><div class="sol-easy">' + s[1] + '</div>' + (s[2] ? '<div class="sol-pic">' + s[2] + '</div>' : '') + '</div>';
     }
     if (pic) h += pic;
-    return h + '<div class="sol-why">💡 왜 그럴까요? ' + why + '</div><div class="sol-trap">🚨 실수 포인트: ' + trap + '</div><div class="sol-final">정답: ' + fin + '</div>';
+    h += '<div class="sol-why">💡 왜 그럴까요? ' + why + '</div><div class="sol-trap">🚨 실수 포인트: ' + trap + '</div><div class="sol-final">정답: ' + stripAnsLabel(fin) + '</div>';
+    return h;
   }
   function eBar(parts) { /* parts: [{w:비율, cls:'on'|'on2'|'on3'|'', lab:'라벨'}] */
     var s = '<span class="sam-ebar">';
@@ -339,7 +343,8 @@
 
   /* ---------- 1. 할인(%) + 소수 연산 + 거스름돈 ---------- */
   function famDiscount(tier) {
-    var origin = mkOrigin({ sem: '6-1', unit: 4 }, [{ sem: '5-2', unit: 4 }, { sem: '4-review', unit: 1 }]);
+    /* v5.11.1 — 문항별 실제 개념만: 할인율·백분율(6-1 4) + 정가×할인율 곱셈·나눗셈(4-review 1). 소수의 곱셈은 이 문제들에 쓰이지 않음 */
+    var origin = mkOrigin({ sem: '6-1', unit: 4 }, [{ sem: '4-review', unit: 1 }]);
     var S, P, d, pay, n, d1, d2;
     if (tier === 'easy') S = pick([{ P: 5000, d: 10, pay: 10000 }, { P: 8000, d: 25, pay: 10000 }, { P: 12000, d: 20, pay: 20000 }, { P: 20000, d: 30, pay: 30000 }, { P: 6000, d: 50, pay: 10000 }]);
     else if (tier === 'hard') S = pick([{ P: 8500, d: 20, n: 2, pay: 20000 }, { P: 4200, d: 25, n: 3, pay: 20000 }, { P: 1500, d: 40, n: 4, pay: 10000 }, { P: 3600, d: 15, n: 2, pay: 10000 }, { P: 12500, d: 12, n: 2, pay: 50000 }]);
@@ -388,7 +393,8 @@
 
   /* ---------- 2. 비례배분 + 분수의 나눗셈 (비로 나눈 뒤 컵·병으로 소분) ---------- */
   function famShare(tier) {
-    var origin = mkOrigin({ sem: '6-2', unit: 4 }, [{ sem: '6-2', unit: 1 }, { sem: '6-1', unit: 1 }]);
+    /* v5.11.1 — 비례배분(6-2 4) + (자연수)÷(분수) 분수의 나눗셈(6-2 1). 6-1 1(분수÷자연수)은 쓰이지 않음 */
+    var origin = mkOrigin({ sem: '6-2', unit: 4 }, [{ sem: '6-2', unit: 1 }]);
     var S;
     if (tier === 'easy') S = pick([{ T: 9, a: 2, b: 1, who: 'a', c: 3, d: 4 }, { T: 8, a: 3, b: 1, who: 'a', c: 1, d: 2 }, { T: 10, a: 4, b: 1, who: 'a', c: 2, d: 5 }, { T: 12, a: 1, b: 2, who: 'b', c: 2, d: 3 }, { T: 6, a: 2, b: 1, who: 'a', c: 1, d: 4 }]);
     else if (tier === 'hard') S = pick([{ T: 15, a: 3, b: 2, who: 'a', c: 3, d: 8 }, { T: 18, a: 1, b: 2, who: 'b', c: 3, d: 4 }, { T: 14, a: 4, b: 3, who: 'a', c: 1, d: 2 }, { T: 30, a: 3, b: 2, who: 'a', c: 3, d: 5 }, { T: 40, a: 5, b: 3, who: 'a', c: 5, d: 6 }]);
@@ -399,7 +405,7 @@
     var share = T * (who === 'a' ? a : b) / sum, shareO = T * (who === 'a' ? b : a) / sum;
     var cupT = c + '/' + d + ' L';
     var cupLab = fracHTML(c, d, 'sm') + '<span class="sam-u">L</span>';
-    var whoName = who === 'a' ? '형' : '동생', otherName = who === 'a' ? '동생' : '형';
+    var whoName = tier === 'story' ? (who === 'a' ? '코치님' : '선수') : (who === 'a' ? '형' : '동생'), otherName = tier === 'story' ? (who === 'a' ? '선수' : '코치님') : (who === 'a' ? '동생' : '형');
     var q, ans, wrongs, params, kept = null, cups;
     var qHeadBase = '주스 <b>' + T + ' L</b>를 ' + whoName + '과 ' + otherName + '에게 <b>' + a + ' : ' + b + '</b>로 나누어 주었어요. ';
     if (tier === 'deep') {
@@ -414,7 +420,7 @@
         fWU(share * keep * d, c, '컵', '1/' + keep + '만 남기는 건 나누기예요. 곱하면 남은 양이 ' + comma(share * keep) + ' L로 너무 커져요.', comma(share) + ' ÷ ' + keep + ' = ' + comma(kept) + ' L'),
         fWU(shareO * d, c * keep, '컵', otherName + ' 몫으로 계산했어요. ' + whoName + ' 몫 ' + comma(share) + ' L로 풀어야 해요.', '비 ' + a + ' : ' + b + '에서 ' + whoName + ' 몫은 전체의 ' + (who === 'a' ? a : b) + '/' + sum)
       ];
-      params = { tier: tier, T: T, a: a, b: b, who: who, keep: keep, c: c, d: d, share: share, kept: kept, cups: cups };
+      params = { tier: tier, T: T, a: a, b: b, who: who, keep: keep, c: c, d: d, share: share, kept: kept, cups: cups, whoLab: whoName, otherLab: otherName };
     } else {
       cups = share * d / c;
       if (tier === 'story') {
@@ -431,7 +437,7 @@
         fWU(T * d, c, '컵', '비로 나누기 전의 전체 ' + T + ' L로 계산했어요. 먼저 ' + a + ' : ' + b + '로 나눠야 해요!', '한 칸(1/' + sum + ') = ' + T + ' ÷ ' + sum + ' = ' + fmtNum(T / sum) + ' L'),
         fWU(share * c, d, '컵', '나눗셈은 나누는 분수의 분자와 분모를 바꿔서 <b>곱해야</b> 해요. 그냥 곱하면 안 돼요!', comma(share) + ' ÷ ' + c + '/' + d + ' = ' + comma(share) + ' × ' + d + '/' + c)
       ];
-      params = { tier: tier, T: T, a: a, b: b, who: who, c: c, d: d, share: share, cups: cups };
+      params = { tier: tier, T: T, a: a, b: b, who: who, c: c, d: d, share: share, cups: cups, whoLab: whoName, otherLab: otherName };
     }
     return fusionQ('share', tier, { q: q, ans: ans, wrongs: wrongs, params: params, origin: origin });
   }
@@ -464,7 +470,8 @@
       return fusionQ('tank', tier, { q: q2, ans: fmtNum(area) + ' m²', wrongs: w2r, params: { tier: tier, kind: 'trackA', w: w2, h: h2, r: r2, rect: rect, circ: circ2, area: area }, origin: origin });
     }
     if (tier === 'deep') {
-      origin = mkOrigin({ sem: '6-1', unit: 6 }, [{ sem: '6-1', unit: 4 }, { sem: '6-2', unit: 6 }]);
+      /* v5.11.1 — 직육면체 부피(6-1 6) + 백분율(6-1 4). 원기둥·원뿔·구(6-2 6)는 쓰이지 않음 */
+      origin = mkOrigin({ sem: '6-1', unit: 6 }, [{ sem: '6-1', unit: 4 }]);
       var e3 = pick([{ a: 40, b: 30, c: 25, f: 75 }, { a: 50, b: 20, c: 30, f: 80 }, { a: 25, b: 20, c: 40, f: 60 }, { a: 30, b: 30, c: 20, f: 60 }, { a: 60, b: 25, c: 20, f: 90 }]);
       var A = e3.a, B = e3.b, C = e3.c, F = e3.f, full = A * B * C, water = full * F / 100;
       var q3 = '가로 <b>' + A + ' cm</b>, 세로 <b>' + B + ' cm</b>, 높이 <b>' + C + ' cm</b>인 직육면체 모양 물탱크가 있어요. 이 물탱크의 <b>' + F + '%</b>만큼 물을 채웠다면 물의 부피는 몇 cm³일까요?';
@@ -475,7 +482,7 @@
       ];
       return fusionQ('tank', tier, { q: q3, ans: fmtNum(water) + ' cm³', wrongs: w3r, params: { tier: tier, kind: 'tank', a: A, b: B, c: C, f: F, full: full, water: water }, origin: origin });
     }
-    origin = mkOrigin({ sem: '6-2', unit: 5 }, [{ sem: '6-1', unit: 4 }]);
+    origin = mkOrigin({ sem: '6-2', unit: 5 }, [{ sem: '5-1', unit: 6 }]);
     var e4 = pick([{ w: 80, h: 20, laps: 2 }, { w: 50, h: 10, laps: 3 }, { w: 60, h: 20, laps: 2 }, { w: 40, h: 20, laps: 3 }, { w: 70, h: 10, laps: 2 }]);
     var w4 = e4.w, h4 = e4.h, laps = e4.laps, per4 = 2 * w4 + fromHun(h4 * 314), ans4 = per4 * laps;
     var q4 = '야구장 밖 트랙은 가운데 직사각형(가로 <b>' + w4 + ' m</b>, 세로 <b>' + h4 + ' m</b>) 양 끝에 지름 ' + h4 + ' m인 반원 2개를 붙인 모양이에요. 선수가 이 트랙을 <b>' + laps + '바퀴</b> 달렸다면 모두 몇 m를 달린 것일까요? (원주율 3.14)';
@@ -489,45 +496,48 @@
 
   /* ---------- 4. 그래프 비율 + 평균 + 백분율 비교 ---------- */
   function famGraph(tier) {
-    var origin = mkOrigin({ sem: '6-1', unit: 5 }, [{ sem: '5-2', unit: 6 }, { sem: '6-1', unit: 4 }]);
+    /* v5.11.1 — 문항별 실제 개념만: 표·백분율(6-1 4) / 스트라이크율 비교(6-1 4) / 평균+백분율(5-2 6 + 6-1 4). 그래프(6-1 5)는 그리지 않음 */
     if (tier === 'easy' || tier === 'story') {
+      var origin = mkOrigin({ sem: '6-1', unit: 4 }, []);
       var G = tier === 'easy'
         ? pick([
           { title: '야구부 40명이 좋아하는 포지션', total: 40, rows: [['투수', 16], ['포수', 10], ['내야수', 8], ['외야수', 6]], ask: 0 },
-          { title: '운동 40명이 좋아하는 종목', total: 40, rows: [['야구', 10], ['축구', 14], ['농구', 8], ['피구', 8]], ask: 1 },
+          { title: '40명이 좋아하는 운동 종목', total: 40, rows: [['야구', 10], ['축구', 14], ['농구', 8], ['피구', 8]], ask: 1 },
           { title: '5학년 50명이 좋아하는 간식', total: 50, rows: [['떡볶이', 15], ['피자', 20], ['치킨', 10], ['아이스크림', 5]], ask: 1 },
-          { title: '도서관 25명이 빌린 책 종류', total: 25, rows: [['과학', 5], ['만화', 10], ['동화', 6], ['역사', 4]], ask: 2 },
+          { title: '도서관에서 25명이 빌린 책 종류', total: 25, rows: [['과학', 5], ['만화', 10], ['동화', 6], ['역사', 4]], ask: 2 },
           { title: '20명이 좋아하는 계절', total: 20, rows: [['봄', 8], ['여름', 5], ['가을', 4], ['겨울', 3]], ask: 0 }
         ])
         : pick([
-          { title: '체육 대회 80명 참가 종목', total: 80, p1: 40, l1: '야구', p2: 25, l2: '축구', l3: '피구' },
-          { title: '60명 설문조사 좋아하는 음식', total: 60, p1: 35, l1: '치킨', p2: 20, l2: '피자', l3: '국수' },
-          { title: '40명이 고른 방과 후 활동', total: 40, p1: 50, l1: '야구부', p2: 20, l2: '미술부', l3: '음악부' },
-          { title: '200명이 고른 좋아하는 교통수단', total: 200, p1: 45, l1: '기차', p2: 30, l2: '버스', l3: '자전거' },
-          { title: '120명이 고른 응원 도구', total: 120, p1: 25, l1: '응원봉', p2: 40, l2: '막대풍선', p3: 0, l3: '깃발' }
+          { title: '체육 대회 참가 종목', total: 80, p1: 40, l1: '야구', p2: 25, l2: '축구', l3: '피구' },
+          { title: '좋아하는 음식', total: 60, p1: 35, l1: '치킨', p2: 20, l2: '피자', l3: '국수' },
+          { title: '방과 후 활동', total: 40, p1: 50, l1: '야구부', p2: 20, l2: '미술부', l3: '음악부' },
+          { title: '좋아하는 교통수단', total: 200, p1: 45, l1: '기차', p2: 30, l2: '버스', l3: '자전거' },
+          { title: '응원 도구', total: 120, p1: 25, l1: '응원봉', p2: 40, l2: '막대풍선', p3: 0, l3: '깃발' }
         ]);
       if (tier === 'easy') {
         var askRow = G.rows[G.ask], cnt = askRow[1], pct = cnt / G.total * 100;
-        var q = '<b>' + G.title + ' 조사 결과</b>예요.<table class="sam-tbl"><tr><th>항목</th><th>학생 수</th></tr>' + G.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '명</td></tr>'; }).join('') + '</table>전체 ' + G.total + '명 중 <b>' + askRow[0] + '</b>를 좋아하는 학생은 몇 %일까요?';
+        var q = '다음은 <b>' + G.title + '</b> 조사 결과예요.<table class="sam-tbl"><tr><th>항목</th><th>학생 수</th></tr>' + G.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '명</td></tr>'; }).join('') + '</table>전체 ' + G.total + '명 중 ' + withJosa(askRow[0], '을', '를') + ' 좋아하는 학생은 몇 %일까요?';
         var pctOther = 100 - pct, pctRev = cnt / (G.total - cnt) * 100;
         var wrongs = [
           nW(cnt, '%', cnt + '명을 %로 그대로 썼어요. 백분율은 (좋아하는 학생 수) ÷ (전체 학생 수) × 100이에요!', cnt + ' ÷ ' + G.total + ' = ' + fmtDec(cnt / G.total) + ' → × 100'),
-          nW(pctOther, '%', '나머지 학생(' + (G.total - cnt) + '명)의 백분율이에요. 묻는 것은 ' + askRow[0] + ' 좋아하는 학생!', cnt + ' ÷ ' + G.total + ' × 100'),
+          nW(pctOther, '%', '나머지 학생(' + (G.total - cnt) + '명)의 백분율이에요. 묻는 것은 ' + withJosa(askRow[0], '을', '를') + ' 좋아하는 학생!', cnt + ' ÷ ' + G.total + ' × 100'),
           nW(Math.round(pctRev * 10) / 10, '%', '분모를 전체(' + G.total + '명)가 아니라 나머지(' + (G.total - cnt) + '명)로 나눴어요. 기준량은 전체예요!', '기준량(전체) = ' + G.total + '명')
         ];
         return fusionQ('graph', tier, { q: q, ans: fmtNum(pct) + '%', wrongs: wrongs, params: { tier: tier, title: G.title, total: G.total, rows: G.rows, ask: G.ask, cnt: cnt, pct: pct }, origin: origin });
       }
       var restPct = 100 - G.p1 - G.p2;
       var rest = G.total * restPct / 100;
-      var qs = '<b>' + G.title + '</b>이에요. 전체 ' + G.total + '명 중 <b>' + G.p1 + '%</b>가 ' + G.l1 + ', <b>' + G.p2 + '%</b>가 ' + G.l2 + '를 골랐고, 나머지는 ' + G.l3 + '를 골랐어요. ' + G.l3 + '를 고른 학생은 몇 명일까요?';
+      var l2Obj = withJosa(G.l2, '을', '를'), l3Obj = withJosa(G.l3, '을', '를'), l1Obj = withJosa(G.l1, '을', '를'), l1Gwa = withJosa(G.l1, '과', '와'), l3Neun = withJosa(G.l3, '은', '는');
+      var qs = '다음은 <b>' + G.title + '</b> 조사 결과예요. 전체 ' + G.total + '명 중 <b>' + G.p1 + '%</b>가 ' + G.l1 + ', <b>' + G.p2 + '%</b>가 ' + l2Obj + ' 골랐고, 나머지는 ' + l3Obj + ' 골랐어요. ' + l3Obj + ' 고른 학생은 몇 명일까요?';
       var wst = [
         nW(restPct, '명', restPct + '%는 학생 비율이에요. 학생 수는 전체 ' + G.total + '명 × ' + restPct + '/100으로 구해요.', G.total + ' × ' + restPct + '/100 = ?'),
-        nW(G.total * G.p1 / 100, '명', G.l1 + '를 고른 학생 수예요. ' + G.l3 + '는 나머지 ' + restPct + '%예요!', restPct + '% = 100% − ' + G.p1 + '% − ' + G.p2 + '%'),
-        nW(G.total * (G.p1 + G.p2) / 100, '명', G.l1 + '과 ' + G.l2 + '를 합한 학생 수예요. ' + G.l3 + '는 나머지 학생!', restPct + '% → ' + G.total + ' × ' + restPct + '/100')
+        nW(G.total * G.p1 / 100, '명', l1Obj + ' 고른 학생 수예요. ' + l3Neun + ' 나머지 ' + restPct + '%예요!', restPct + '% = 100% − ' + G.p1 + '% − ' + G.p2 + '%'),
+        nW(G.total * (G.p1 + G.p2) / 100, '명', l1Gwa + ' ' + l2Obj + ' 합한 학생 수예요. ' + l3Neun + ' 나머지 학생!', restPct + '% → ' + G.total + ' × ' + restPct + '/100')
       ];
       return fusionQ('graph', tier, { q: qs, ans: fmtNum(rest) + '명', wrongs: wst, params: { tier: tier, total: G.total, p1: G.p1, p2: G.p2, restPct: restPct, rest: rest, l1: G.l1, l2: G.l2, l3: G.l3 }, origin: origin });
     }
     if (tier === 'hard') {
+      var originH = mkOrigin({ sem: '6-1', unit: 4 }, []);
       var H = pick([{ aN: 25, aS: 15, bN: 40, bS: 20 }, { aN: 50, aS: 35, bN: 40, bS: 26 }, { aN: 25, aS: 18, bN: 20, bS: 12 }, { aN: 40, aS: 30, bN: 50, bS: 30 }, { aN: 50, aS: 35, bN: 25, bS: 16 }]);
       var aP = H.aS / H.aN * 100, bP = H.bS / H.bN * 100, diff = aP - bP;
       var qh = 'A팀 투수는 <b>' + H.aN + '번</b> 던져 <b>' + H.aS + '번</b> 스트라이크(존 안)를 던졌고, B팀 투수는 <b>' + H.bN + '번</b> 중 <b>' + H.bS + '번</b> 스트라이크를 던졌어요. A팀의 스트라이크율은 B팀보다 몇 %p 더 높을까요?';
@@ -536,9 +546,10 @@
         nW(bP, '%p', 'B팀의 스트라이크율 그 자체예요. A팀과 B팀의 차이를 구해요.', 'A팀 ' + fmtNum(aP) + '% − B팀 ' + fmtNum(bP) + '%'),
         nW(Math.abs(H.aS - H.bS), '%p', '스트라이크 <b>개수</b>의 차이예요. 전체 투구 수가 다르면 개수만으로 비교할 수 없어요!', '팀마다 (스트라이크 ÷ 전체 투구 수 × 100)로 비율을 구해요')
       ];
-      return fusionQ('graph', tier, { q: qh, ans: fmtNum(diff) + '%p', wrongs: wh, params: { tier: tier, aN: H.aN, aS: H.aS, bN: H.bN, bS: H.bS, aP: aP, bP: bP, diff: diff }, origin: origin });
+      return fusionQ('graph', tier, { q: qh, ans: fmtNum(diff) + '%p', wrongs: wh, params: { tier: tier, aN: H.aN, aS: H.aS, bN: H.bN, bS: H.bS, aP: aP, bP: bP, diff: diff }, origin: originH });
     }
     /* deep: 5경기 평균 + □ + 3안타 이상 경기 비율 */
+    var originD = mkOrigin({ sem: '5-2', unit: 6 }, [{ sem: '6-1', unit: 4 }]);
     var D = pick([
       { avg: 2, games: [1, 3, 2, null, 1] },
       { avg: 2, games: [2, 4, 1, null, 1] },
@@ -557,24 +568,25 @@
       nW(blank, '%', '□ 안에 들어갈 안타 수(' + blank + '개)를 그대로 %로 썼어요. 먼저 □를 구한 뒤 3개 이상 경기의 비율을 구해요.', '5경기 전체 = ' + D.avg + ' × 5 = ' + total + '개 → □ = ' + blank + '개'),
       nW(100 - goodPct, '%', '3개 <b>미만</b>(0~2개)인 경기의 비율이에요. 묻는 것은 3개 이상!', good + '경기 ÷ 5경기 × 100')
     ];
-    return fusionQ('graph', tier, { q: qd, ans: fmtNum(goodPct) + '%', wrongs: wd, params: { tier: tier, avg: D.avg, games: D.games, full: full, blank: blank, total: total, good: good, goodPct: goodPct }, origin: origin });
+    return fusionQ('graph', tier, { q: qd, ans: fmtNum(goodPct) + '%', wrongs: wd, params: { tier: tier, avg: D.avg, games: D.games, full: full, blank: blank, total: total, good: good, goodPct: goodPct }, origin: originD });
   }
 
   /* ---------- 5. 약수·배수/최소공배수 + 기약분수 통분 추리 ---------- */
   function famGcdFrac(tier) {
+    /* v5.11.1 — 약분과 통분(5-1 4) + 약수와 배수(5-1 2). easy 'fill'은 약분·같은 크기 분수만 써서 5-1 4만 연결 */
     var origin = mkOrigin({ sem: '5-1', unit: 4 }, [{ sem: '5-1', unit: 2 }]);
     if (tier === 'easy') {
       var mode = pick(['fill', 'lcm']);
       if (mode === 'fill') {
         var A = pick([{ D: 8, a: 1, b: 2 }, { D: 12, a: 2, b: 3 }, { D: 9, a: 1, b: 3 }, { D: 10, a: 3, b: 5 }, { D: 15, a: 2, b: 3 }]);
         var N = A.a * A.D / A.b;
-        var q = '분수 <b>□/' + A.D + '</b>를 기약분수로 나타내면 <b>' + fracHTML(A.a, A.b, 'sm') + '</b>이에요. □ 안에 알맞은 수는?';
+        var q = '분수 <b>□/' + A.D + '</b>를 기약분수로 나타내면 <b>' + fracHTML(A.a, A.b, 'sm') + '</b>. □ 안에 알맞은 수는?';
         var w = [
           nW(A.a + A.b, '', '분자 ' + A.a + '와 분모 ' + A.b + '를 더했어요. □/' + A.D + '의 값이 ' + A.a + '/' + A.b + '와 같아야 해요!', '□ ÷ ' + A.D + ' = ' + A.a + ' ÷ ' + A.b + ' → □ = ' + A.a + ' × ' + A.D + ' ÷ ' + A.b),
           nW(A.D - A.a, '', '분모 ' + A.D + '에서 분자만 뺐어요. 분수의 크기가 ' + A.a + '/' + A.b + '가 되려면 분모·분자를 같은 수로 곱해야 해요.', A.a + '/' + A.b + ' → 분모·분자 × ' + (A.D / A.b) + ' = ' + N + '/' + A.D),
           nW(A.a * A.D, '', '분모 ' + A.D + '에 분자만 곱했어요. ' + A.b + '로 나누는 것을 빠뜨렸어요!', '□ = ' + A.a + ' × ' + A.D + ' ÷ ' + A.b)
         ];
-        return fusionQ('gcdfrac', tier, { q: q, ans: fmtNum(N), wrongs: w, params: { tier: tier, mode: 'fill', D: A.D, a: A.a, b: A.b, N: N, k: A.D / A.b }, origin: origin });
+        return fusionQ('gcdfrac', tier, { q: q, ans: fmtNum(N), wrongs: w, params: { tier: tier, mode: 'fill', D: A.D, a: A.a, b: A.b, N: N, k: A.D / A.b }, origin: mkOrigin({ sem: '5-1', unit: 4 }, []) });
       }
       var L = pick([{ d1: 4, d2: 6 }, { d1: 6, d2: 8 }, { d1: 4, d2: 10 }, { d1: 6, d2: 9 }, { d1: 8, d2: 12 }]);
       var lcm = lcmN(L.d1, L.d2);
@@ -608,7 +620,7 @@
       var bigN = bigFirst ? n1 : n2, bigD = bigFirst ? d1 : d2, smN = bigFirst ? n2 : n1, smD = bigFirst ? d2 : d1;
       var qd = '두 분수 <b>' + fracHTML(n1, d1, 'sm') + '</b>와 <b>' + fracHTML(n2, d2, 'sm') + '</b> 중에서 더 큰 분수는 어느 것일까요?';
       var wd = [
-        fW(smN, smD, '통분하면 ' + fracHTML(x1, L2, 'sm') + '과 ' + fracHTML(x2, L2, 'sm') + '이에요. 분자가 ' + Math.max(x1, x2) + '인 쪽이 더 커요!', '공통분모 ' + L2 + '로 통분 → 분자끼리 비교'),
+        fW(smN, smD, '통분하면 ' + fracHTML(x1, L2, 'sm') + ', ' + fracHTML(x2, L2, 'sm') + ' → 분자가 ' + Math.max(x1, x2) + '인 쪽이 더 커요!', '공통분모 ' + L2 + '로 통분 → 분자끼리 비교'),
         sW('같다', '통분해 보면 분자가 ' + x1 + '과 ' + x2 + '로 달라요. 크기가 같지 않아요.', '분자를 비교하면 ' + (bigFirst ? x1 + ' > ' + x2 : x2 + ' > ' + x1)),
         sW('분모가 달라 비교할 수 없다', '분모가 달라도 <b>통분</b>하면 크기를 비교할 수 있어요!', '최소공배수 ' + L2 + '로 통분해요')
       ];
@@ -622,12 +634,13 @@
       nW(S.a * S.b, '조각', '두 수를 그냥 곱했어요. 공통으로 맞출 수는 있지만 <b>가장 적은</b> 수는 아니에요!', '최소공배수: ' + S.a + '과 ' + S.b + '의 공배수 중 가장 작은 수'),
       nW(S.a + S.b, '조각', '두 수를 더했어요. 조각 수가 두 케이크 모두의 배수가 되어야 해요.', '최소공배수 = ' + lc)
     ];
-    return fusionQ('gcdfrac', tier, { q: qs, ans: fmtNum(lc) + '조각', wrongs: ws, params: { tier: tier, a: S.a, b: S.b, lcm: lc, gcd: gc }, origin: origin });
+    return fusionQ('gcdfrac', tier, { q: qs, ans: fmtNum(lc) + '조각', wrongs: ws, params: { tier: tier, a: S.a, b: S.b, lcm: lc, gcd: gc }, origin: mkOrigin({ sem: '5-1', unit: 2 }, [{ sem: '5-1', unit: 4 }]) });
   }
 
   /* ---------- 6. 속력/시간 + 단위 변환 + 비례식 ---------- */
   function famSpeed(tier) {
-    var origin = mkOrigin({ sem: '6-1', unit: 4 }, [{ sem: '6-2', unit: 4 }]);
+    /* v5.11.1 — 속력(6-1 4). story(비례식 6-2 4)만 비례식 링크 추가 */
+    var origin = mkOrigin({ sem: '6-1', unit: 4 }, []);
     if (tier === 'easy') {
       var E = pick([{ v: 60, t: 3 }, { v: 70, t: 2 }, { v: 80, t: 4 }, { v: 90, t: 3 }, { v: 50, t: 5 }]);
       var ans = E.v * E.t;
@@ -670,12 +683,13 @@
       nW(Math.round((unit + S.t2) * 10) / 10, ' km', '1시간 거리에 시간을 더했어요. ' + S.t2 + '시간이면 ' + S.t2 + '배를 곱해야 해요.', fmtNum(unit) + ' × ' + S.t2),
       nW(Math.round(S.d1 * S.t1 / S.t2 * 100) / 100, ' km', '비례식을 반대로 세웠어요. 시간이 늘면 거리도 늘어나요!', S.t1 + '시간 : ' + S.d1 + ' km = ' + S.t2 + '시간 : □ km')
     ];
-    return fusionQ('speed', tier, { q: qs, ans: fmtNum(anss) + ' km', wrongs: ws, params: { tier: tier, t1: S.t1, d1: S.d1, t2: S.t2, unit: unit, ans: anss }, origin: origin });
+    return fusionQ('speed', tier, { q: qs, ans: fmtNum(anss) + ' km', wrongs: ws, params: { tier: tier, t1: S.t1, d1: S.d1, t2: S.t2, unit: unit, ans: anss }, origin: mkOrigin({ sem: '6-1', unit: 4 }, [{ sem: '6-2', unit: 4 }]) });
   }
 
   /* ---------- 7. 겉넓이/전개도 + 비례식 (포장지·페인트) ---------- */
   function famSurface(tier) {
-    var origin = mkOrigin({ sem: '6-1', unit: 6 }, [{ sem: '6-2', unit: 4 }, { sem: '5-2', unit: 5 }]);
+    /* v5.11.1 — 직육면체의 부피와 겉넓이(6-1 6). deep(색종이 비례식)만 6-2 4 추가 */
+    var origin = mkOrigin({ sem: '6-1', unit: 6 }, []);
     if (tier === 'easy') {
       var a = pick([3, 4, 5, 7, 8]), area1 = a * a, ans = 6 * area1;
       var q = '한 모서리의 길이가 <b>' + a + ' cm</b>인 정육면체 모양 선물 상자가 있어요. 이 상자의 <b>겉넓이</b>는 몇 cm²일까요?';
@@ -706,7 +720,7 @@
         nW(t1 + D.n2, ' cm²', '색종이 양에 상자 개수만 더했어요. 상자가 ' + D.n2 + '개면 1개 양의 ' + D.n2 + '배예요!', comma(per) + ' × ' + D.n2),
         nW(t1 * D.n1 * D.n2, ' cm²', '1개 양을 구할 때 나눠야 하는데 곱했어요. ' + comma(t1) + ' ÷ ' + D.n1 + '이 1개 양이에요.', comma(t1) + ' ÷ ' + D.n1 + ' × ' + D.n2)
       ];
-      return fusionQ('surface', tier, { q: q3, ans: fmtNum(anss) + ' cm²', wrongs: w3, params: { tier: tier, kind: 'ratio', a: D.a, n1: D.n1, n2: D.n2, per: per, t1: t1, ans: anss }, origin: origin });
+      return fusionQ('surface', tier, { q: q3, ans: fmtNum(anss) + ' cm²', wrongs: w3, params: { tier: tier, kind: 'ratio', a: D.a, n1: D.n1, n2: D.n2, per: per, t1: t1, ans: anss }, origin: mkOrigin({ sem: '6-1', unit: 6 }, [{ sem: '6-2', unit: 4 }]) });
     }
     var S = pick([{ a: 4, n: 5 }, { a: 3, n: 8 }, { a: 5, n: 4 }, { a: 7, n: 2 }, { a: 2, n: 9 }]);
     var per4 = 6 * S.a * S.a, ans4 = per4 * S.n;
@@ -721,8 +735,9 @@
 
   /* ---------- 8. 확률/가능성 + 백분율 + 야구 스트라이크(존 안)/볼(존 밖) ---------- */
   function famProb(tier) {
-    var origin = mkOrigin({ sem: '5-2', unit: 6 }, [{ sem: '6-1', unit: 4 }]);
+    /* v5.11.1 — easy: 가능성(5-2 6)+백분율(6-1 4) / hard·deep·story: 백분율·스트라이크율(6-1 4)만 */
     if (tier === 'easy') {
+      var origin = mkOrigin({ sem: '5-2', unit: 6 }, [{ sem: '6-1', unit: 4 }]);
       var E = pick([{ r: 4, b: 1 }, { r: 1, b: 3 }, { r: 6, b: 4 }, { r: 7, b: 3 }, { r: 12, b: 8 }]);
       var tot = E.r + E.b, pct = E.b / tot * 100, pctR = E.r / tot * 100;
       var q = '주머니에 빨간 공 <b>' + E.r + '개</b>, 파란 공 <b>' + E.b + '개</b>가 들어 있어요. 주머니에서 공 1개를 꺼낼 때 <b>파란 공</b>이 나올 가능성은 몇 %일까요?';
@@ -734,6 +749,7 @@
       return fusionQ('prob', tier, { q: q, ans: fmtNum(pct) + '%', wrongs: w, params: { tier: tier, kind: 'bag', r: E.r, b: E.b, tot: tot, pct: pct }, origin: origin });
     }
     if (tier === 'hard') {
+      var origin2 = mkOrigin({ sem: '6-1', unit: 4 }, []);
       var H = pick([{ n: 50, s: 30 }, { n: 40, s: 26 }, { n: 25, s: 15 }, { n: 20, s: 13 }, { n: 80, s: 52 }]);
       var pct2 = H.s / H.n * 100, ballP = (H.n - H.s) / H.n * 100;
       var q2 = '투수가 오늘 <b>' + H.n + '구</b>를 던졌더니 <b>' + H.s + '개</b>가 스트라이크(존 안)였어요. 오늘 투수의 <b>스트라이크율</b>은 몇 %일까요?';
@@ -742,9 +758,10 @@
         nW(ballP, '%', '볼(존 밖)의 비율을 구했어요. 스트라이크율은 <b>존 안에 들어간 공</b>의 비율이에요!', H.s + ' ÷ ' + H.n + ' × 100'),
         nW(Math.round(H.s / (H.n - H.s) * 1000) / 10, '%', '전체 ' + H.n + '구가 아니라 볼(' + (H.n - H.s) + '구)로 나눴어요. 기준은 전체 투구 수예요!', '기준량 = 전체 투구 수 ' + H.n + '구')
       ];
-      return fusionQ('prob', tier, { q: q2, ans: fmtNum(pct2) + '%', wrongs: w2, params: { tier: tier, kind: 'strike', n: H.n, s: H.s, pct: pct2 }, origin: origin });
+      return fusionQ('prob', tier, { q: q2, ans: fmtNum(pct2) + '%', wrongs: w2, params: { tier: tier, kind: 'strike', n: H.n, s: H.s, pct: pct2 }, origin: origin2 });
     }
     if (tier === 'deep') {
+      var origin3 = mkOrigin({ sem: '6-1', unit: 4 }, []);
       var D = pick([{ n: 50, s: 25, add: 20, p2: 60 }, { n: 40, s: 24, add: 20, p2: 65 }, { n: 80, s: 44, add: 20, p2: 60 }, { n: 60, s: 30, add: 20, p2: 60 }, { n: 25, s: 10, add: 15, p2: 60 }]);
       var needTotal = (D.n + D.add) * D.p2 / 100, need = needTotal - D.s, nowPct = D.s / D.n * 100;
       var q3 = '투수가 지금까지 <b>' + D.n + '구</b>를 던져 <b>' + D.s + '개</b>가 스트라이크(존 안)였어요. <b>' + D.add + '구</b>를 더 던져 스트라이크율을 <b>' + D.p2 + '%</b>로 만들려면, 남은 ' + D.add + '구 중 몇 개를 스트라이크로 던져야 할까요?';
@@ -753,17 +770,17 @@
         nW(needTotal, '개', '목표를 이루었을 때 <b>전체</b> 스트라이크 개수예요. 이미 던진 ' + D.s + '개를 빼야 남은 개수가 나와요!', fmtNum(needTotal) + ' − ' + D.s + ' = ' + fmtNum(need)),
         nW(D.add, '개', '남은 공의 <b>전체 개수</b>예요. 그중 몇 개가 스트라이크여야 하는지 계산해요!', '목표 스트라이크 수 − 지금까지 스트라이크 수')
       ];
-      return fusionQ('prob', tier, { q: q3, ans: fmtNum(need) + '개', wrongs: w3, params: { tier: tier, kind: 'target', n: D.n, s: D.s, add: D.add, p2: D.p2, nowPct: nowPct, needTotal: needTotal, need: need }, origin: origin });
+      return fusionQ('prob', tier, { q: q3, ans: fmtNum(need) + '개', wrongs: w3, params: { tier: tier, kind: 'target', n: D.n, s: D.s, add: D.add, p2: D.p2, nowPct: nowPct, needTotal: needTotal, need: need }, origin: origin3 });
     }
     var S = pick([{ total: 40, pct: 60, what: '야구를 좋아하는' }, { total: 50, pct: 70, what: '스트라이크(존 안)를 던진' }, { total: 20, pct: 35, what: '야구장에 온' }, { total: 60, pct: 45, what: '응원봉을 든' }, { total: 80, pct: 25, what: '야구 모자를 쓴' }]);
     var count = S.total * S.pct / 100, comp = S.total - count;
-    var q4 = '동호회 회원 <b>' + S.total + '명</b> 중 <b>' + S.pct + '%</b>가 ' + S.what + ' 회원이에요. ' + S.what + ' 회원은 몇 명일까요?';
+    var q4 = '야구 동호회 회원 <b>' + S.total + '명</b> 중 <b>' + S.pct + '%</b>가 ' + S.what + ' 회원이에요. ' + S.what + ' 회원은 몇 명일까요?';
     var w4 = [
       nW(S.pct, '명', S.pct + '%는 <b>비율</b>이에요. 회원 수를 구하려면 전체 ' + S.total + '명에 ' + S.pct + '/100을 곱해요!', S.total + ' × ' + S.pct + '/100'),
       nW(comp, '명', '나머지 회원(' + (100 - S.pct) + '%)의 수예요. 묻는 것은 ' + S.pct + '%인 회원!', S.total + ' × ' + S.pct + '/100'),
       nW(S.total * S.pct / 10, '명', S.pct + '%는 ' + fmtDec(S.pct / 100) + '이에요. 100으로 나누지 않고 10으로 나눠서 10배가 됐어요!', S.pct + '% = ' + S.pct + '/100 = ' + fmtDec(S.pct / 100))
     ];
-    return fusionQ('prob', tier, { q: q4, ans: fmtNum(count) + '명', wrongs: w4, params: { tier: tier, kind: 'pctCount', total: S.total, pct: S.pct, count: count, comp: comp }, origin: origin });
+    return fusionQ('prob', tier, { q: q4, ans: fmtNum(count) + '명', wrongs: w4, params: { tier: tier, kind: 'pctCount', total: S.total, pct: S.pct, count: count, comp: comp }, origin: mkOrigin({ sem: '6-1', unit: 4 }, []) });
   }
 
   /* ---------- 9. 혼합계산 + 올림·버림·반올림 ---------- */
@@ -775,7 +792,8 @@
   function roundPlaceName(place) { return place === 10 ? '십의 자리' : place === 100 ? '백의 자리' : place === 1000 ? '천의 자리' : place + '의 자리'; }
   function roundOpWhy(otherOp, placeStr) { return '그건 <b>' + otherOp + '</b> 값이에요. 이 문제는 <b>' + placeStr + '까지 ' + '어림</b>하는 거예요.'; }
   function famRound(tier) {
-    var origin = mkOrigin({ sem: '5-2', unit: 1 }, [{ sem: '5-1', unit: 1 }]);
+    /* v5.11.1 — 수의 범위와 올림·버림·반올림(5-2 1). hard(혼합계산 먼저)만 5-1 1 추가 */
+    var origin = mkOrigin({ sem: '5-2', unit: 1 }, []);
     if (tier === 'easy') {
       var E = pick([{ n: 17851, op: '반올림', place: 100 }, { n: 3426, op: '올림', place: 100 }, { n: 5064, op: '버림', place: 100 }, { n: 2850, op: '반올림', place: 100 }, { n: 7392, op: '올림', place: 100 }, { n: 9604, op: '버림', place: 100 }]);
       var n = E.n, op = E.op, place = E.place, ans = roundAt(n, place, op), pName = roundPlaceName(place);
@@ -783,8 +801,8 @@
       var others = ['올림', '버림', '반올림'].filter(function (x) { return x !== op; });
       var cands = [];
       others.forEach(function (o) { cands.push({ v: roundAt(n, place, o), why: '그건 <b>' + o + '</b> 값이에요. 이 문제는 <b>' + op + '</b>이에요!', tip: op + ': ' + (op === '올림' ? '구하는 자리 아래에 수가 있으면 무조건 ↑' : op === '버림' ? '구하는 자리 아래를 무조건 버림 ↓' : '바로 아래 자리 숫자가 5 이상 ↑, 4 이하 ↓') }); });
-      cands.push({ v: roundAt(n, 10, op), why: pName + '이 아니라 <b>십의 자리</b>까지 어림했어요. ' + pName + '은 어느 자리인지 확인해요!', tip: pName + ' = 오른쪽에서 ' + (place === 100 ? '셋째' : place === 1000 ? '넷째' : '둘째') + ' 자리' });
-      cands.push({ v: roundAt(n, 1000, op), why: pName + '이 아니라 <b>천의 자리</b>까지 어림했어요.', tip: pName + ' 자리 숫자 ' + String(n).charAt(String(n).length - String(place).length) + '을 봐요' });
+      cands.push({ v: roundAt(n, 10, op), why: withJosa(pName, '이', '가') + ' 아니라 <b>십의 자리</b>까지 어림했어요. ' + withJosa(pName, '은', '는') + ' 어느 자리인지 확인해요!', tip: pName + ' = 오른쪽에서 ' + (place === 100 ? '셋째' : place === 1000 ? '넷째' : '둘째') + ' 자리' });
+      cands.push({ v: roundAt(n, 1000, op), why: withJosa(pName, '이', '가') + ' 아니라 <b>천의 자리</b>까지 어림했어요.', tip: pName + ' 자리 숫자 ' + String(n).charAt(String(n).length - String(place).length) + '을 봐요' });
       cands.push({ v: n, why: '어림하지 않고 그대로 썼어요. ' + pName + '까지 ' + op + '해야 해요!', tip: pName + ' 아래 자리를 ' + op });
       var w = []; var used = {}; used[String(ans)] = 1;
       for (var i = 0; i < cands.length && w.length < 3; i++) { var cv = cands[i]; if (used[String(cv.v)]) continue; used[String(cv.v)] = 1; w.push(sW(comma(cv.v), cv.why, cv.tip)); }
@@ -808,7 +826,7 @@
       c2.push({ v: roundAt(val, 10, op2), why: '백의 자리가 아니라 <b>십의 자리</b>까지 어림했어요.', tip: '구하는 자리는 백의 자리!' });
       var w2 = []; var used2 = {}; used2[String(ans2)] = 1;
       for (var j = 0; j < c2.length && w2.length < 3; j++) { var c2v = c2[j]; if (used2[String(c2v.v)]) continue; used2[String(c2v.v)] = 1; w2.push(sW(comma(c2v.v), c2v.why, c2v.tip)); }
-      return fusionQ('round', tier, { q: q2, ansH: comma(ans2), ans: comma(ans2), wrongs: w2, params: { tier: tier, kind: 'mix', expr: Hs.expr, val: val, op: op2, place: place2, ans: ans2 }, origin: origin });
+      return fusionQ('round', tier, { q: q2, ansH: comma(ans2), ans: comma(ans2), wrongs: w2, params: { tier: tier, kind: 'mix', expr: Hs.expr, val: val, op: op2, place: place2, ans: ans2 }, origin: mkOrigin({ sem: '5-2', unit: 1 }, [{ sem: '5-1', unit: 1 }]) });
     }
     if (tier === 'deep') {
       function rangeOf(T, p, op) {
@@ -859,7 +877,8 @@
   function hNonzero(H) { var s = 0; for (var j = 0; j < H.length; j++) for (var i = 0; i < H[j].length; i++) if (H[j][i] > 0) s++; return s; }
   function hFront(H) { var a = H[0].length, b = H.length, out = []; for (var i = 0; i < a; i++) { var m = 0; for (var j = 0; j < b; j++) if (H[j][i] > m) m = H[j][i]; out.push(m); } return out; }
   function famCube(tier) {
-    var origin = mkOrigin({ sem: '6-2', unit: 3 }, [{ sem: '6-1', unit: 4 }, { sem: '6-1', unit: 6 }]);
+    /* v5.11.1 — 공간과 입체(6-2 3). story(1층 비율 %)만 백분율(6-1 4) 추가 */
+    var origin = mkOrigin({ sem: '6-2', unit: 3 }, []);
     if (tier === 'easy') {
       var H = pick([[[2, 1], [1, 0]], [[1, 2], [2, 1]], [[3, 1], [1, 2]], [[2, 1], [1, 1]], [[3, 2], [2, 1]]]);
       var tot = hTotal(H), mx = hMax(H), nz = hNonzero(H);
@@ -895,12 +914,13 @@
       nW(only1, '%', only1 + '개는 <b>개수</b>예요. 전체 ' + S.total + '개에 대한 백분율로 바꿔야 해요!', only1 + ' ÷ ' + S.total + ' × 100'),
       nW(Math.round(only1 / S.up * 1000) / 10, '%', '기준이 전체(' + S.total + '개)가 아니라 2층 이상(' + S.up + '개)이에요!', '기준량 = 전체 ' + S.total + '개')
     ];
-    return fusionQ('cube', tier, { q: q4, ans: fmtNum(pct) + '%', wrongs: w4, params: { tier: tier, kind: 'pct', total: S.total, up: S.up, only1: only1, pct: pct }, origin: origin });
+    return fusionQ('cube', tier, { q: q4, ans: fmtNum(pct) + '%', wrongs: w4, params: { tier: tier, kind: 'pct', total: S.total, up: S.up, only1: only1, pct: pct }, origin: mkOrigin({ sem: '6-2', unit: 3 }, [{ sem: '6-1', unit: 4 }]) });
   }
 
   /* ---------- 11. 비례식 + 분수 곱셈 (레시피·피켓) ---------- */
   function famScale(tier) {
-    var origin = mkOrigin({ sem: '6-2', unit: 4 }, [{ sem: '5-2', unit: 2 }, { sem: '6-2', unit: 1 }]);
+    /* v5.11.1 — easy·hard·deep: 비례식(6-2 4)+분수의 곱셈(5-2 2) / story: 분수의 곱셈(5-2 2)만. 6-2 1(분수 나눗셈)은 쓰이지 않음 */
+    var origin = mkOrigin({ sem: '6-2', unit: 4 }, [{ sem: '5-2', unit: 2 }]);
     function amtOf(S) { return S.w ? { n: S.w * S.b + S.a, d: S.b } : { n: S.a, d: S.b }; }
     if (tier === 'story') {
       var St = pick([{ per: [3, 4], n: 6 }, { per: [2, 5], n: 5 }, { per: [3, 8], n: 4 }, { per: [4, 5], n: 3 }, { per: [5, 6], n: 9 }]);
@@ -910,7 +930,7 @@
       var w = []; var used = {}; used[fracTxtOf(r.n, r.d)] = 1;
       for (var i = 0; i < cands.length && w.length < 3; i++) { var c = cands[i], rr = reduceFrac(c.n, c.d); if (used[fracTxtOf(rr.n, rr.d)]) continue; used[fracTxtOf(rr.n, rr.d)] = 1; w.push(fW(c.n, c.d, c.why, c.tip)); }
       while (w.length < 3) w.push(fW(St.per[0], St.per[1] + 1, '계산을 다시 해 보세요.', ''));
-      return fusionQ('scale', tier, { q: q, ansH: fracHOf(r.n, r.d), ans: fracTxtOf(r.n, r.d), wrongs: w.slice(0, 3), params: { tier: tier, kind: 'story', per: St.per, n: St.n, rn: r.n, rd: r.d }, origin: origin });
+      return fusionQ('scale', tier, { q: q, ansH: fracHOf(r.n, r.d), ans: fracTxtOf(r.n, r.d), wrongs: w.slice(0, 3), params: { tier: tier, kind: 'story', per: St.per, n: St.n, rn: r.n, rd: r.d }, origin: mkOrigin({ sem: '5-2', unit: 2 }, []) });
     }
     var S;
     if (tier === 'easy') S = pick([{ s: 2, a: 1, b: 2, to: 4 }, { s: 2, a: 1, b: 2, to: 8 }, { s: 2, a: 3, b: 4, to: 4 }, { s: 3, a: 1, b: 3, to: 6 }, { s: 3, a: 2, b: 3, to: 9 }]);
@@ -934,7 +954,8 @@
 
   /* ---------- 12. 평균 + 수의 범위/역산 + 자료 총정리 ---------- */
   function famAvg(tier) {
-    var origin = mkOrigin({ sem: '5-2', unit: 6 }, [{ sem: '6-1', unit: 5 }, { sem: '5-2', unit: 1 }]);
+    /* v5.11.1 — 평균과 가능성(5-2 6)만. 그래프(6-1 5)·어림(5-2 1)은 쓰이지 않음 */
+    var origin = mkOrigin({ sem: '5-2', unit: 6 }, []);
     if (tier === 'easy') {
       var E = pick([{ vals: [3, 5, 2, 6] }, { vals: [2, 4, 6, 8] }, { vals: [1, 3, 4, 8] }, { vals: [5, 2, 4, 5] }, { vals: [3, 3, 6, 4, 9] }]);
       var sum = 0; E.vals.forEach(function (v) { sum += v; });
@@ -1035,7 +1056,7 @@
           ['첫 번째 할인 후 가격', comma(p.P) + ' − ' + comma(d1m) + ' = <b>' + comma(p.after1) + '원</b>'],
           ['두 번째 할인 금액', '이 가격의 ' + p.d2 + '% = ' + comma(p.after1) + ' × ' + p.d2 + '/100 = <b>' + comma(d2m) + '원</b>'],
           ['최종 판매가', comma(p.after1) + ' − ' + comma(d2m) + ' = <b>' + comma(p.final) + '원</b>']
-        ], '', '할인은 <b>차례차례</b>! 첫 할인 후의 가격에서 다시 할인해요. ' + p.d1 + '%와 ' + p.d2 + '%를 합쳐 한 번에 빼면 안 돼요.', p.d1 + '%와 ' + p.d2 + '%를 합쳐 ' + (p.d1 + p.d2) + '%로 한 번에 빼면 안 돼요!', '정답: ' + fin);
+        ], '', '할인은 <b>차례차례</b>! 첫 할인 후의 가격에서 다시 할인해요. ' + p.d1 + '%와 ' + p.d2 + '%를 합쳐 한 번에 빼면 안 돼요.', p.d1 + '%와 ' + p.d2 + '%를 합쳐 ' + (p.d1 + p.d2) + '%로 한 번에 빼면 안 돼요!', fin);
       }
       if (tier === 'hard') {
         return ePack([
@@ -1043,22 +1064,22 @@
           ['할인 금액', comma(p.total) + '원의 ' + p.d + '% = ' + comma(p.total) + ' × ' + p.d + '/100 = <b>' + comma(p.disc) + '원</b>', eBarRow(comma(p.total) + '원', [{ w: p.d, cls: 'on2', lab: p.d + '%' }, { w: 100 - p.d, cls: 'on', lab: comma(p.sale) + '원' }])],
           ['할인 후 판매가', comma(p.total) + ' − ' + comma(p.disc) + ' = <b>' + comma(p.sale) + '원</b>'],
           ['거스름돈', '낸 돈 ' + comma(p.pay) + ' − 판매가 ' + comma(p.sale) + ' = <b>' + comma(p.change) + '원</b>']
-        ], '', '먼저 ' + p.n + '개 <b>전체 정가</b>를 구하고, 그 전체에서 ' + p.d + '%를 할인해요.', p.d + '%는 ' + comma(p.d) + '원이 아니라 전체의 ' + p.d + '/100만큼이에요!', '정답: ' + fin);
+        ], '', '먼저 ' + p.n + '개 <b>전체 정가</b>를 구하고, 그 전체에서 ' + p.d + '%를 할인해요.', p.d + '%는 ' + comma(p.d) + '원이 아니라 전체의 ' + p.d + '/100만큼이에요!', fin);
       }
       return ePack([
         ['할인 금액 구하기', '정가 ' + comma(p.P) + '원의 ' + p.d + '% = ' + comma(p.P) + ' × ' + p.d + '/100 = <b>' + comma(p.disc) + '원</b>', eBarRow(comma(p.P) + '원', [{ w: p.d, cls: 'on2', lab: p.d + '%' }, { w: 100 - p.d, cls: 'on', lab: comma(p.sale) + '원' }])],
         ['할인 후 판매가', comma(p.P) + ' − ' + comma(p.disc) + ' = <b>' + comma(p.sale) + '원</b>'],
         ['거스름돈', '낸 돈 ' + comma(p.pay) + ' − 판매가 ' + comma(p.sale) + ' = <b>' + comma(p.change) + '원</b>']
-      ], '', '할인율 ' + p.d + '%는 정가를 100칸으로 봤을 때 ' + p.d + '칸만큼 빼는 거예요. 그래서 정가 × ' + p.d + '/100이 할인 금액이에요.', p.d + '% 할인을 ' + comma(p.d) + '원 빼기로 착각하면 안 돼요!', '정답: ' + fin);
+      ], '', '할인율 ' + p.d + '%는 정가를 100칸으로 봤을 때 ' + p.d + '칸만큼 빼는 거예요. 그래서 정가 × ' + p.d + '/100이 할인 금액이에요.', p.d + '% 할인을 ' + comma(p.d) + '원 빼기로 착각하면 안 돼요!', fin);
     },
 
     /* 2. 비례배분 + 분수의 나눗셈 */
     am_share: function (q, m) {
       var p = m.params, c = p.c, d = p.d, sum = p.a + p.b, one = fmtNum(p.T / sum);
-      var whoN = p.who === 'a' ? p.a : p.b, whoLab = p.who === 'a' ? '형' : '동생';
+      var whoN = p.who === 'a' ? p.a : p.b, whoLab = p.whoLab || (p.who === 'a' ? '형' : '동생'), otherLab = p.otherLab || (p.who === 'a' ? '동생' : '형');
       var cupH = fracHTML(c, d, 'sm');
       var steps = [
-        ['전체를 비의 합만큼 나누기', '비 ' + p.a + ' : ' + p.b + ' → 합은 ' + sum + '칸. 한 칸 = ' + p.T + ' L ÷ ' + sum + ' = <b>' + one + ' L</b>', eBarRow(p.T + ' L', [{ w: p.a, cls: p.who === 'a' ? 'on2' : 'on', lab: p.who === 'a' ? '형' : p.a + '칸' }, { w: p.b, cls: p.who === 'b' ? 'on2' : 'on', lab: p.who === 'b' ? '동생' : p.b + '칸' }])],
+        ['전체를 비의 합만큼 나누기', '비 ' + p.a + ' : ' + p.b + ' → 합은 ' + sum + '칸. 한 칸 = ' + p.T + ' L ÷ ' + sum + ' = <b>' + one + ' L</b>', eBarRow(p.T + ' L', [{ w: p.a, cls: p.who === 'a' ? 'on2' : 'on', lab: p.who === 'a' ? whoLab : p.a + '칸' }, { w: p.b, cls: p.who === 'b' ? 'on2' : 'on', lab: p.who === 'b' ? whoLab : p.b + '칸' }])],
         [whoLab + ' 몫 구하기', '한 칸 ' + one + ' L × ' + whoN + '칸 = <b>' + fmtNum(p.share) + ' L</b>']
       ];
       if (p.kept != null) {
@@ -1067,7 +1088,7 @@
       } else {
         steps.push(['컵에 담기', fmtNum(p.share) + ' L ÷ ' + cupH + ' L = ' + fmtNum(p.share) + ' × ' + d + '/' + c + ' = <b>' + fmtNum(p.cups) + '컵</b>']);
       }
-      return ePack(steps, '', '분수로 나누는 것은 분자와 분모를 바꾼 <b>역수</b>를 곱하는 것과 같아요. ' + fmtNum(p.share) + ' ÷ ' + c + '/' + d + ' = ' + fmtNum(p.share) + ' × ' + d + '/' + c, '비례배분은 먼저 비의 합으로 나눠 <b>한 칸</b>을 구하고, 그다음 몫을 구해요. 컵으로 나눌 때 ÷ 분수는 × 역수!', '정답: ' + fmtNum(p.cups) + '컵');
+      return ePack(steps, '', '분수로 나누는 것은 분자와 분모를 바꾼 <b>역수</b>를 곱하는 것과 같아요. ' + fmtNum(p.share) + ' ÷ ' + c + '/' + d + ' = ' + fmtNum(p.share) + ' × ' + d + '/' + c, '비례배분은 먼저 비의 합으로 나눠 <b>한 칸</b>을 구하고, 그다음 몫을 구해요. 컵으로 나눌 때 ÷ 분수는 × 역수!', fmtNum(p.cups) + '컵');
     },
 
     /* 3. 원주/원넓이 + 직육면체 부피 */
@@ -1081,20 +1102,20 @@
           ['한 바퀴', (2 * p.w) + ' + ' + fmtNum(fromHun(p.h * 314)) + ' = <b>' + fmtNum(p.per) + ' m</b>']
         ];
         if (p.kind === 'trackLaps') steps.push([p.laps + '바퀴', fmtNum(p.per) + ' × ' + p.laps + ' = <b>' + fmtNum(p.ans) + ' m</b>']);
-        return ePack(steps, '', '반원 2개를 이어 붙이면 완전한 원 1개가 돼요. 그래서 원주는 지름 × 3.14!', '반원 2개는 원 <b>1개</b>예요. 원을 2개로 세지 않아요!', '정답: ' + fmtNum(p.ans) + ' m');
+        return ePack(steps, '', '반원 2개를 이어 붙이면 완전한 원 1개가 돼요. 그래서 원주는 지름 × 3.14!', '반원 2개는 원 <b>1개</b>예요. 원을 2개로 세지 않아요!', fmtNum(p.ans) + ' m');
       }
       if (p.kind === 'trackA') {
         return ePack([
           ['직사각형 넓이', p.w + ' × ' + p.h + ' = <b>' + fmtNum(p.rect) + ' m²</b>'],
           ['반원 2개 = 원 1개', '지름 ' + p.h + ' → 반지름 ' + p.r + ' m. 원의 넓이 = 반지름 × 반지름 × 3.14 = ' + p.r + ' × ' + p.r + ' × 3.14 = <b>' + fmtNum(p.circ) + ' m²</b>', eBarRow('넓이', [{ w: p.rect, cls: 'on', lab: '직사각형 ' + fmtNum(p.rect) }, { w: Math.round(p.circ), cls: 'on2', lab: '원 ' + fmtNum(p.circ) }])],
           ['전체 넓이', fmtNum(p.rect) + ' + ' + fmtNum(p.circ) + ' = <b>' + fmtNum(p.area) + ' m²</b>']
-        ], '', '원의 넓이는 반지름 × 반지름 × 3.14예요. 지름이 주어지면 반을 나눠 반지름을 찾아요.', '지름을 그대로 곱하면 넓이가 4배로 커져요! 꼭 반지름으로 바꿔요.', '정답: ' + fmtNum(p.area) + ' m²');
+        ], '', '원의 넓이는 반지름 × 반지름 × 3.14예요. 지름이 주어지면 반을 나눠 반지름을 찾아요.', '지름을 그대로 곱하면 넓이가 4배로 커져요! 꼭 반지름으로 바꿔요.', fmtNum(p.area) + ' m²');
       }
       if (p.kind === 'tank') {
         return ePack([
           ['가득 찼을 때의 부피', '가로 × 세로 × 높이 = ' + p.a + ' × ' + p.b + ' × ' + p.c + ' = <b>' + fmtNum(p.full) + ' cm³</b>'],
           [p.f + '%만큼만 채우기', '백분율 ' + p.f + '% = ' + p.f + '/100 → ' + fmtNum(p.full) + ' × ' + p.f + '/100 = <b>' + fmtNum(p.water) + ' cm³</b>', eBarRow('물탱크', [{ w: p.f, cls: 'on', lab: p.f + '% 물' }, { w: 100 - p.f, cls: 'dim', lab: '빈 부분' }])]
-        ], '', '직육면체 부피는 가로 × 세로 × 높이! 여기서 ' + p.f + '%만큼이 물이에요.', p.f + '%가 아니라 빈 부분(' + (100 - p.f) + '%)을 계산하지 않도록 조심해요!', '정답: ' + fmtNum(p.water) + ' cm³');
+        ], '', '직육면체 부피는 가로 × 세로 × 높이! 여기서 ' + p.f + '%만큼이 물이에요.', p.f + '%가 아니라 빈 부분(' + (100 - p.f) + '%)을 계산하지 않도록 조심해요!', fmtNum(p.water) + ' cm³');
       }
       return '';
     },
@@ -1108,26 +1129,26 @@
           ['기준량(전체) 확인', '전체 = <b>' + p.total + '명</b> (이것이 100%예요)'],
           ['비율 구하기', row[0] + ' ' + p.cnt + '명 ÷ 전체 ' + p.total + '명 = ' + fmtDec(p.cnt / p.total) + ''],
           ['백분율로 바꾸기', fmtDec(p.cnt / p.total) + ' × 100 = <b>' + fmtNum(p.pct) + '%</b>', '<div class="sam-eqrow"><span class="sam-eblab">' + p.total + '명</span>' + eGrid100(p.pct, 'on') + '</div>']
-        ], '', '백분율 = (비교하는 양) ÷ (기준량) × 100이에요. 여기서 기준량은 <b>전체 ' + p.total + '명</b>!', '학생 수 ' + p.cnt + '명을 그대로 %로 쓰면 안 돼요. 전체로 나눠야 해요!', '정답: ' + fmtNum(p.pct) + '%');
+        ], '', '백분율 = (비교하는 양) ÷ (기준량) × 100이에요. 여기서 기준량은 <b>전체 ' + p.total + '명</b>!', '학생 수 ' + p.cnt + '명을 그대로 %로 쓰면 안 돼요. 전체로 나눠야 해요!', fmtNum(p.pct) + '%');
       }
       if (m.tier === 'hard') {
         return ePack([
           ['A팀 스트라이크율', p.aS + ' ÷ ' + p.aN + ' × 100 = <b>' + fmtNum(p.aP) + '%</b>'],
           ['B팀 스트라이크율', p.bS + ' ÷ ' + p.bN + ' × 100 = <b>' + fmtNum(p.bP) + '%</b>'],
           ['두 비율의 차', fmtNum(p.aP) + '% − ' + fmtNum(p.bP) + '% = <b>' + fmtNum(p.diff) + '%p</b>']
-        ], '', '스트라이크율은 (스트라이크 ÷ 전체 투구 수) × 100이에요. 전체 투구 수가 다르면 <b>비율</b>로 비교해요.', '스트라이크 개수의 차가 아니라 <b>%</b>의 차를 구해요!', '정답: ' + fmtNum(p.diff) + '%p');
+        ], '', '스트라이크율은 (스트라이크 ÷ 전체 투구 수) × 100이에요. 전체 투구 수가 다르면 <b>비율</b>로 비교해요.', '스트라이크 개수의 차가 아니라 <b>%</b>의 차를 구해요!', fmtNum(p.diff) + '%p');
       }
       if (m.tier === 'deep') {
         return ePack([
           ['5경기 전체 안타 수', '평균 ' + p.avg + '개 × 5경기 = <b>' + p.total + '개</b>'],
           ['□ 안의 안타 수', '전체 ' + p.total + '개 − 나온 값들의 합 = <b>' + p.blank + '개</b>', eBarRow('경기별', p.full.map(function (v) { return { w: Math.max(1, v), cls: v >= 3 ? 'on2' : 'on', lab: v + '개' }; }))],
           ['3개 이상 경기 비율', p.good + '경기 ÷ 5경기 × 100 = <b>' + fmtNum(p.goodPct) + '%</b>', '<div class="sam-eqrow"><span class="sam-eblab">5경기</span>' + eGrid100(p.goodPct, 'on') + '</div>']
-        ], '', '평균 × 개수 = 전체 합! □를 먼저 찾고, 3개 이상인 경기의 수를 전체 5경기와 비교해요.', '경기 수(' + p.good + ')를 그대로 %로 쓰면 안 돼요. 전체 5경기로 나눠야 해요!', '정답: ' + fmtNum(p.goodPct) + '%');
+        ], '', '평균 × 개수 = 전체 합! □를 먼저 찾고, 3개 이상인 경기의 수를 전체 5경기와 비교해요.', '경기 수(' + p.good + ')를 그대로 %로 쓰면 안 돼요. 전체 5경기로 나눠야 해요!', fmtNum(p.goodPct) + '%');
       }
       return ePack([
         ['나머지 백분율', '100% − ' + p.p1 + '% − ' + p.p2 + '% = <b>' + p.restPct + '%</b>', eBarRow('100%', [{ w: p.p1, cls: 'on', lab: p.p1 + '%' }, { w: p.p2, cls: 'on2', lab: p.p2 + '%' }, { w: p.restPct, cls: 'on3', lab: p.restPct + '%' }])],
         ['학생 수로 바꾸기', '전체 ' + p.total + '명 × ' + p.restPct + '/100 = <b>' + fmtNum(p.rest) + '명</b>']
-      ], '', '전체를 100%로 보고, 남은 비율만큼 전체 학생 수를 곱해요.', p.restPct + '%는 학생 수가 아니라 비율이에요! 전체 ' + p.total + '명에 곱해야 해요.', '정답: ' + fmtNum(p.rest) + '명');
+      ], '', '전체를 100%로 보고, 남은 비율만큼 전체 학생 수를 곱해요.', p.restPct + '%는 학생 수가 아니라 비율이에요! 전체 ' + p.total + '명에 곱해야 해요.', fmtNum(p.rest) + '명');
     },
 
     /* 5. 약수·배수/최소공배수 + 기약분수 통분 추리 */
@@ -1138,7 +1159,7 @@
           ['같은 크기 분수 만들기', fracHTML(p.a, p.b, 'sm') + '의 분모 ' + p.b + '를 ' + p.D + '으로 바꾸려면 <b>× ' + p.k + '</b> (분모·분자를 같은 수로 곱해요)', eBarRow('전체', [{ w: p.a, cls: 'on', lab: p.a + '/' + p.b }, { w: p.b - p.a, cls: 'dim', lab: '' }])],
           ['분자도 × ' + p.k, p.a + ' × ' + p.k + ' = <b>' + p.N + '</b>'],
           ['확인', fracHTML(p.N, p.D, 'sm') + '을 ' + p.k + '로 약분하면 ' + fracHTML(p.a, p.b, 'sm') + '!']
-        ], '', '크기가 같은 분수는 분모와 분자에 <b>같은 수</b>를 곱해서 만들어요.', '분자·분모에서 수를 빼거나 더하면 분수의 크기가 바뀌어요!', '정답: ' + p.N);
+        ], '', '크기가 같은 분수는 분모와 분자에 <b>같은 수</b>를 곱해서 만들어요.', '분자·분모에서 수를 빼거나 더하면 분수의 크기가 바뀌어요!', p.N);
       }
       if (m.tier === 'easy') {
         return ePack([
@@ -1146,26 +1167,26 @@
           [p.d1 + '의 배수', (function () { var a = []; for (var i = p.d1; i <= p.lcm; i += p.d1) a.push(i); return a.join(', ') + ' …'; })(), '<span class="sam-chiprow">' + (function () { var a = []; for (var i = p.d1; i <= p.lcm; i += p.d1) a.push('<span class="sam-chip' + (i === p.lcm ? ' on' : '') + '">' + i + '</span>'); return a.join(''); })() + '</span>'],
           [p.d2 + '의 배수', (function () { var a = []; for (var i = p.d2; i <= p.lcm; i += p.d2) a.push(i); return a.join(', ') + ' …'; })(), '<span class="sam-chiprow">' + (function () { var a = []; for (var i = p.d2; i <= p.lcm; i += p.d2) a.push('<span class="sam-chip' + (i === p.lcm ? ' on' : '') + '">' + i + '</span>'); return a.join(''); })() + '</span>'],
           ['가장 작은 공배수', '두 줄 모두에 있는 가장 작은 수 = <b>' + p.lcm + '</b>']
-        ], '', '공통분모는 두 분모의 <b>최소공배수</b>로 정하면 가장 작고 계산하기 쉬워요.', '두 분모를 그냥 곱하면 공배수는 맞지만 가장 작은 수가 아니에요!', '정답: ' + p.lcm);
+        ], '', '공통분모는 두 분모의 <b>최소공배수</b>로 정하면 가장 작고 계산하기 쉬워요.', '두 분모를 그냥 곱하면 공배수는 맞지만 가장 작은 수가 아니에요!', p.lcm);
       }
       if (m.tier === 'hard') {
         return ePack([
           ['최대공약수 구하기', p.n + '과 ' + p.d + '를 모두 나눌 수 있는 수 중 가장 큰 수 = <b>' + p.g + '</b>'],
           ['분자·분모를 ÷ ' + p.g, p.n + ' ÷ ' + p.g + ' = ' + p.rn + ', ' + p.d + ' ÷ ' + p.g + ' = ' + p.rd],
           ['기약분수', '<b>' + fracHTML(p.rn, p.rd, 'sm') + '</b> — 더 이상 약분되지 않아요!']
-        ], '', '약분은 분자·분모를 최대공약수로 <b>나누는</b> 거예요. 한 번에 최대공약수로 나누면 끝!', '약분은 빼기가 아니라 나누기! 그리고 더 약분되지 않을 때까지 해요.', '정답: ' + fShow(p.rn, p.rd));
+        ], '', '약분은 분자·분모를 최대공약수로 <b>나누는</b> 거예요. 한 번에 최대공약수로 나누면 끝!', '약분은 빼기가 아니라 나누기! 그리고 더 약분되지 않을 때까지 해요.', fShow(p.rn, p.rd));
       }
       if (m.tier === 'deep') {
         return ePack([
           ['공통분모 구하기', p.d1 + '과 ' + p.d2 + '의 최소공배수 = <b>' + p.L + '</b>'],
           ['통분하기', fracHTML(p.n1, p.d1, 'sm') + ' = ' + fracHTML(p.x1, p.L, 'sm') + ', ' + fracHTML(p.n2, p.d2, 'sm') + ' = ' + fracHTML(p.x2, p.L, 'sm')],
           ['분자 비교', p.x1 + (p.x1 > p.x2 ? ' > ' : ' < ') + p.x2 + ' → 더 큰 분수는 <b>' + fracHTML(p.bigN, p.bigD, 'sm') + '</b>']
-        ], '', '분모가 다르면 <b>통분</b>해서 분모를 같게 만든 뒤 분자로 크기를 비교해요.', '분모가 크다고 분수가 큰 게 아니에요! 통분한 뒤 분자로 비교해요.', '정답: ' + fShow(p.bigN, p.bigD));
+        ], '', '분모가 다르면 <b>통분</b>해서 분모를 같게 만든 뒤 분자로 크기를 비교해요.', '분모가 크다고 분수가 큰 게 아니에요! 통분한 뒤 분자로 비교해요.', fShow(p.bigN, p.bigD));
       }
       return ePack([
         ['무엇의 배수인지 찾기', '조각 수를 같게 맞추려면 ' + p.a + '와 ' + p.b + ' <b>모두의 배수</b>(공배수)가 되어야 해요.'],
         [p.a + '의 배수 / ' + p.b + '의 배수', '공통인 수 중 가장 작은 수 = 최소공배수 <b>' + p.lcm + '</b>', '<span class="sam-chiprow">' + (function () { var a = []; for (var i = p.a; i <= p.lcm; i += p.a) a.push('<span class="sam-chip' + (i === p.lcm ? ' on' : '') + '">' + i + '</span>'); return a.join(''); })() + '</span>']
-      ], '', '조각 크기를 같게 = 조각 수를 공배수로 맞추기! 가장 적은 수는 최소공배수예요.', p.gcd + '는 두 수를 나눌 수 있는 최대공약수예요. 조각 수를 맞추는 것은 공배수!', '정답: ' + p.lcm + '조각');
+      ], '', '조각 크기를 같게 = 조각 수를 공배수로 맞추기! 가장 적은 수는 최소공배수예요.', p.gcd + '는 두 수를 나눌 수 있는 최대공약수예요. 조각 수를 맞추는 것은 공배수!', p.lcm + '조각');
     },
 
     /* 6. 속력/시간 + 단위 변환 + 비례식 */
@@ -1175,25 +1196,25 @@
         return ePack([
           ['거리 = 속력 × 시간', '1시간에 ' + p.v + ' km씩 ' + p.t + '시간 → ' + p.v + ' × ' + p.t + ' = <b>' + fmtNum(p.ans) + ' km</b>'],
           ['그림으로', '', eBarRow(String(p.t) + '시간', (function () { var a = []; for (var i = 0; i < p.t; i++) a.push({ w: 1, cls: 'on', lab: p.v + ' km' }); return a; })())]
-        ], '', '시속 ' + p.v + ' km는 1시간에 ' + p.v + ' km를 가는 속력이에요. ' + p.t + '시간이면 ' + p.t + '배!', '속력과 시간을 더하지 말고 곱해요!', '정답: ' + fmtNum(p.ans) + ' km');
+        ], '', '시속 ' + p.v + ' km는 1시간에 ' + p.v + ' km를 가는 속력이에요. ' + p.t + '시간이면 ' + p.t + '배!', '속력과 시간을 더하지 말고 곱해요!', fmtNum(p.ans) + ' km');
       }
       if (m.tier === 'hard') {
         return ePack([
           ['거리(m) 구하기', '분속 ' + p.v + ' m × ' + p.t + '분 = <b>' + comma(p.meters) + ' m</b>'],
           ['m → km 바꾸기', '1 km = 1,000 m → ' + comma(p.meters) + ' ÷ 1,000 = <b>' + fmtNum(p.km) + ' km</b>']
-        ], '', '먼저 (속력 × 시간)으로 m를 구하고, 1,000으로 나눠 km로 바꿔요.', '물어본 단위가 km인지 m인지 꼭 확인해요!', '정답: ' + fmtNum(p.km) + ' km');
+        ], '', '먼저 (속력 × 시간)으로 m를 구하고, 1,000으로 나눠 km로 바꿔요.', '물어본 단위가 km인지 m인지 꼭 확인해요!', fmtNum(p.km) + ' km');
       }
       if (m.tier === 'deep') {
         return ePack([
           ['걸려야 하는 시간', '목표 시간은 <b>' + fmtNum(p.t2) + '시간</b>이에요. (원래 ' + p.t1 + '시간보다 짧아요)'],
           ['속력 = 거리 ÷ 시간', p.dist + ' ÷ ' + fmtNum(p.t2) + ' = <b>' + fmtNum(p.v2) + ' km</b>'],
           ['확인', '시속 ' + fmtNum(p.v2) + ' km × ' + fmtNum(p.t2) + '시간 = ' + p.dist + ' km!']
-        ], '', '시간이 줄면 속력은 빨라져야 해요. 속력 = 거리 ÷ 걸린 시간!', '원래 속력을 그대로 쓰면 안 돼요. 목표 시간으로 다시 나눠요.', '정답: ' + fmtNum(p.v2) + ' km');
+        ], '', '시간이 줄면 속력은 빨라져야 해요. 속력 = 거리 ÷ 걸린 시간!', '원래 속력을 그대로 쓰면 안 돼요. 목표 시간으로 다시 나눠요.', fmtNum(p.v2) + ' km');
       }
       return ePack([
         ['1시간에 가는 거리', p.d1 + ' ÷ ' + p.t1 + ' = <b>' + fmtNum(p.unit) + ' km</b>'],
         [p.t2 + '시간 동안 거리', fmtNum(p.unit) + ' × ' + p.t2 + ' = <b>' + fmtNum(p.ans) + ' km</b>', eBarRow(p.t2 + '시간', (function () { var a = []; for (var i = 0; i < p.t2; i++) a.push({ w: 1, cls: i === 0 ? 'on2' : 'on', lab: fmtNum(p.unit) + ' km' }); return a; })())]
-      ], '', '비례식 ' + p.t1 + '시간 : ' + p.d1 + ' km = ' + p.t2 + '시간 : □ km → 1시간 거리를 먼저 구해요.', '거리와 시간을 곱하면 안 돼요! 1시간당 거리부터 구해요.', '정답: ' + fmtNum(p.ans) + ' km');
+      ], '', '비례식 ' + p.t1 + '시간 : ' + p.d1 + ' km = ' + p.t2 + '시간 : □ km → 1시간 거리를 먼저 구해요.', '거리와 시간을 곱하면 안 돼요! 1시간당 거리부터 구해요.', fmtNum(p.ans) + ' km');
     },
 
     /* 7. 겉넓이/전개도 + 비례식 */
@@ -1203,25 +1224,25 @@
         return ePack([
           ['한 면의 넓이', p.a + ' × ' + p.a + ' = <b>' + p.area1 + ' cm²</b>'],
           ['정육면체는 똑같은 면 6개', p.area1 + ' × 6 = <b>' + p.ans + ' cm²</b>', '<span class="sam-chiprow"><span class="sam-chip">면 1</span><span class="sam-chip">면 2</span><span class="sam-chip">면 3</span><span class="sam-chip">면 4</span><span class="sam-chip">면 5</span><span class="sam-chip">면 6</span></span>']
-        ], '', '겉넓이 = 겉을 감싼 모든 면의 넓이의 합! 정육면체는 한 면의 넓이 × 6이에요.', '한 면의 넓이만 구하면 절반도 안 돼요. 면 6개를 모두 더해요!', '정답: ' + fmtNum(p.ans) + ' cm²');
+        ], '', '겉넓이 = 겉을 감싼 모든 면의 넓이의 합! 정육면체는 한 면의 넓이 × 6이에요.', '한 면의 넓이만 구하면 절반도 안 돼요. 면 6개를 모두 더해요!', fmtNum(p.ans) + ' cm²');
       }
       if (p.kind === 'box') {
         return ePack([
           ['서로 다른 세 면의 넓이', '가로×세로 ' + p.a + '×' + p.b + ' = ' + p.ab + ' / 가로×높이 ' + p.a + '×' + p.c + ' = ' + p.ac + ' / 세로×높이 ' + p.b + '×' + p.c + ' = ' + p.bc],
           ['세 면의 합', p.ab + ' + ' + p.ac + ' + ' + p.bc + ' = <b>' + p.half + ' cm²</b>'],
           ['마주 보는 면이 2개씩', p.half + ' × 2 = <b>' + p.ans + ' cm²</b>']
-        ], '', '직육면체는 서로 다른 세 면이 2개씩 마주 보고 있어요. 그래서 세 면의 합 × 2!', '× 2를 빼먹으면 절반만 구한 거예요!', '정답: ' + fmtNum(p.ans) + ' cm²');
+        ], '', '직육면체는 서로 다른 세 면이 2개씩 마주 보고 있어요. 그래서 세 면의 합 × 2!', '× 2를 빼먹으면 절반만 구한 거예요!', fmtNum(p.ans) + ' cm²');
       }
       if (p.kind === 'ratio') {
         return ePack([
           ['상자 1개에 드는 색종이', comma(p.t1) + ' ÷ ' + p.n1 + ' = <b>' + comma(p.per) + ' cm²</b>', '<span class="sam-cap">한 모서리 ' + p.a + ' cm → 한 상자 겉넓이 = ' + p.a + '×' + p.a + '×6 = ' + comma(p.per) + ' cm²</span>'],
           ['상자 ' + p.n2 + '개에 드는 색종이', comma(p.per) + ' × ' + p.n2 + ' = <b>' + fmtNum(p.ans) + ' cm²</b>']
-        ], '', '상자 수와 색종이 양은 비례해요. 먼저 1개 양을 나눗셈으로 구한 뒤 곱해요.', '상자 수와 색종이 양을 둘 다 곱하면 안 돼요! 1개 양을 먼저 구해요.', '정답: ' + fmtNum(p.ans) + ' cm²');
+        ], '', '상자 수와 색종이 양은 비례해요. 먼저 1개 양을 나눗셈으로 구한 뒤 곱해요.', '상자 수와 색종이 양을 둘 다 곱하면 안 돼요! 1개 양을 먼저 구해요.', fmtNum(p.ans) + ' cm²');
       }
       return ePack([
         ['상자 1개의 겉넓이', '한 모서리 ' + p.a + ' cm → ' + p.a + ' × ' + p.a + ' × 6 = <b>' + comma(p.per) + ' cm²</b>'],
         ['상자 ' + p.n + '개', comma(p.per) + ' × ' + p.n + ' = <b>' + fmtNum(p.ans) + ' cm²</b>']
-      ], '', '정육면체 겉넓이는 한 면의 넓이 × 6. 상자가 ' + p.n + '개면 그만큼 곱해요.', '부피(한 모서리×한 모서리×한 모서리)와 겉넓이를 바꾸지 않도록 조심해요!', '정답: ' + fmtNum(p.ans) + ' cm²');
+      ], '', '정육면체 겉넓이는 한 면의 넓이 × 6. 상자가 ' + p.n + '개면 그만큼 곱해요.', '부피(한 모서리×한 모서리×한 모서리)와 겉넓이를 바꾸지 않도록 조심해요!', fmtNum(p.ans) + ' cm²');
     },
 
     /* 8. 확률/가능성 + 백분율 + 스트라이크(존 안)/볼(존 밖) */
@@ -1232,24 +1253,24 @@
           ['전체 공의 수', '빨간 공 ' + p.r + ' + 파란 공 ' + p.b + ' = <b>' + p.tot + '개</b>'],
           ['파란 공이 나올 가능성', p.b + ' ÷ ' + p.tot + ' = ' + fmtDec(p.b / p.tot)],
           ['백분율로', fmtDec(p.b / p.tot) + ' × 100 = <b>' + fmtNum(p.pct) + '%</b>', '<div class="sam-eqrow"><span class="sam-eblab">' + p.tot + '개</span>' + eGrid100(p.pct, 'on') + '</div>']
-        ], '', '가능성은 (어떤 일이 일어나는 경우) ÷ (모든 경우)예요. 전체 ' + p.tot + '개 중 파란 공 ' + p.b + '개!', '기준은 빨간 공이 아니라 <b>전체 공</b>이에요.', '정답: ' + fmtNum(p.pct) + '%');
+        ], '', '가능성은 (어떤 일이 일어나는 경우) ÷ (모든 경우)예요. 전체 ' + p.tot + '개 중 파란 공 ' + p.b + '개!', '기준은 빨간 공이 아니라 <b>전체 공</b>이에요.', fmtNum(p.pct) + '%');
       }
       if (p.kind === 'strike') {
         return ePack([
           ['스트라이크율 구하기', '스트라이크(존 안) ' + p.s + '개 ÷ 전체 ' + p.n + '구 = ' + fmtDec(p.s / p.n)],
           ['백분율로', fmtDec(p.s / p.n) + ' × 100 = <b>' + fmtNum(p.pct) + '%</b>', '<div class="sam-eqrow"><span class="sam-eblab">' + p.n + '구</span>' + eGrid100(p.pct, 'on') + '</div>']
-        ], '', '스트라이크율 = 스트라이크(존 안에 들어간 공) ÷ 전체 투구 수 × 100이에요.', '개수 ' + p.s + '개를 그대로 %로 쓰면 안 돼요. 전체 ' + p.n + '구로 나눠요!', '정답: ' + fmtNum(p.pct) + '%');
+        ], '', '스트라이크율 = 스트라이크(존 안에 들어간 공) ÷ 전체 투구 수 × 100이에요.', '개수 ' + p.s + '개를 그대로 %로 쓰면 안 돼요. 전체 ' + p.n + '구로 나눠요!', fmtNum(p.pct) + '%');
       }
       if (p.kind === 'target') {
         return ePack([
           ['목표로 하는 전체 스트라이크 수', '더 던진 뒤 전체 ' + (p.n + p.add) + '구의 ' + p.p2 + '% = ' + (p.n + p.add) + ' × ' + p.p2 + '/100 = <b>' + fmtNum(p.needTotal) + '개</b>'],
           ['남은 몫 구하기', '목표 ' + fmtNum(p.needTotal) + '개 − 지금까지 ' + p.s + '개 = <b>' + fmtNum(p.need) + '개</b>']
-        ], '', '먼저 "앞으로 전체 몇 구가 되고, 그중 몇 개가 스트라이크여야 하는지"를 구해요. 그다음 이미 던진 것을 빼요.', '지금까지 던진 스트라이크 수나 남은 공의 수를 그대로 답으로 쓰면 안 돼요!', '정답: ' + fmtNum(p.need) + '개');
+        ], '', '먼저 "앞으로 전체 몇 구가 되고, 그중 몇 개가 스트라이크여야 하는지"를 구해요. 그다음 이미 던진 것을 빼요.', '지금까지 던진 스트라이크 수나 남은 공의 수를 그대로 답으로 쓰면 안 돼요!', fmtNum(p.need) + '개');
       }
       return ePack([
         [p.pct + '%를 분수로', p.pct + '% = ' + p.pct + '/100 = ' + fmtDec(p.pct / 100)],
         ['전체 ' + p.total + '명의 ' + p.pct + '%', p.total + ' × ' + p.pct + '/100 = <b>' + fmtNum(p.count) + '명</b>', '<div class="sam-eqrow"><span class="sam-eblab">' + p.total + '명</span>' + eGrid100(p.pct, 'on') + '</div>']
-      ], '', '%는 "100칸 중 몇 칸"이라는 뜻이에요. 전체에 ' + p.pct + '/100을 곱하면 실제 수가 나와요.', p.pct + '%를 ' + p.pct + '명으로 착각하면 안 돼요!', '정답: ' + fmtNum(p.count) + '명');
+      ], '', '%는 "100칸 중 몇 칸"이라는 뜻이에요. 전체에 ' + p.pct + '/100을 곱하면 실제 수가 나와요.', p.pct + '%를 ' + p.pct + '명으로 착각하면 안 돼요!', fmtNum(p.count) + '명');
     },
 
     /* 9. 혼합계산 + 올림·버림·반올림 */
@@ -1261,25 +1282,25 @@
           ['구하는 자리 찾기', '구하는 자리 = <b>' + roundPlaceName(p.place) + '</b>'],
           [p.op + ' 규칙', opWhy],
           ['결과', comma(p.n) + ' → ' + p.op + ' → <b>' + comma(p.ans) + '</b>']
-        ], '', p.op + '은 ' + opWhy, '올림·버림·반올림을 서로 바꿔 쓰지 않도록 구하는 자리와 방법을 먼저 확인해요.', '정답: ' + comma(p.ans));
+        ], '', p.op + '은 ' + opWhy, '올림·버림·반올림을 서로 바꿔 쓰지 않도록 구하는 자리와 방법을 먼저 확인해요.', comma(p.ans));
       }
       if (p.kind === 'mix') {
         return ePack([
           ['먼저 식을 계산', p.expr + ' = <b>' + comma(p.val) + '</b>'],
           ['그 결과를 백의 자리까지 ' + p.op, '십의 자리 숫자를 보고 ' + p.op + ' → <b>' + comma(p.ans) + '</b>', '<span class="sam-chiprow"><span class="sam-chip">' + comma(p.val) + '</span><span class="sam-chip">→</span><span class="sam-chip on">' + comma(p.ans) + '</span></span>']
-        ], '', '혼합계산을 먼저 정확히 끝낸 뒤, 그 결과를 어림해요.', '계산하기 전에 어림하거나 다른 자리(십·천의 자리)까지 어림하지 않도록 조심해요!', '정답: ' + comma(p.ans));
+        ], '', '혼합계산을 먼저 정확히 끝낸 뒤, 그 결과를 어림해요.', '계산하기 전에 어림하거나 다른 자리(십·천의 자리)까지 어림하지 않도록 조심해요!', comma(p.ans));
       }
       if (p.kind === 'range') {
         var rule = p.op === '반올림' ? '기준 − 절반 이상 ~ 기준 + 절반 미만' : p.op === '올림' ? '기준 − 한 단위 초과 ~ 기준 이하' : '기준 이상 ~ 기준 + 한 단위 미만';
         return ePack([
           [p.op + '의 범위 규칙', '구하는 자리 한 단위 = ' + comma(p.p) + ' → ' + rule],
           ['숫자 넣기', '기준 ' + comma(p.T) + ', 한 단위 ' + comma(p.p) + ' → <b>' + p.ansTxt + '</b>']
-        ], '', p.op + '한 결과가 ' + comma(p.T) + '이 되려면 원래 수가 어느 범위에 있어야 하는지 거꾸로 생각해요.', '범위의 끝(이상/초과, 이하/미만)을 헷갈리지 않게 꼭 구분해요!', '정답: ' + p.ansTxt);
+        ], '', p.op + '한 결과가 ' + comma(p.T) + '이 되려면 원래 수가 어느 범위에 있어야 하는지 거꾸로 생각해요.', '범위의 끝(이상/초과, 이하/미만)을 헷갈리지 않게 꼭 구분해요!', p.ansTxt);
       }
       return ePack([
         ['먼저 합계 구하기', comma(p.a) + ' + ' + comma(p.b) + ' = <b>' + comma(p.sum) + '</b>'],
         ['백의 자리까지 ' + p.op, opWhy + ' → <b>' + comma(p.ans) + '</b>']
-      ], '', '두 수를 정확히 더한 뒤, 합계를 백의 자리까지 ' + p.op + '해요.', '실제 합계를 그대로 쓰거나 다른 방법으로 어림하지 않도록 해요!', '정답: ' + comma(p.ans));
+      ], '', '두 수를 정확히 더한 뒤, 합계를 백의 자리까지 ' + p.op + '해요.', '실제 합계를 그대로 쓰거나 다른 방법으로 어림하지 않도록 해요!', comma(p.ans));
     },
 
     /* 10. 쌓기나무 + 백분율 */
@@ -1288,26 +1309,26 @@
       if (p.kind === 'total') {
         return ePack([
           ['표의 숫자를 모두 더하기', p.H[0][0] + ' + ' + p.H[0][1] + ' + ' + p.H[1][0] + ' + ' + p.H[1][1] + ' = <b>' + p.tot + '개</b>', eStackRow('앞줄', p.H[0]) + eStackRow('뒷줄', p.H[1])]
-        ], '', '표의 숫자는 그 자리에 쌓은 쌓기나무의 높이예요. 모든 자리의 높이를 더하면 전체 개수!', '가장 높은 층을 네 자리 모두에 쌓았다고 생각하면 안 돼요. 자리마다 높이가 달라요.', '정답: ' + p.tot + '개');
+        ], '', '표의 숫자는 그 자리에 쌓은 쌓기나무의 높이예요. 모든 자리의 높이를 더하면 전체 개수!', '가장 높은 층을 네 자리 모두에 쌓았다고 생각하면 안 돼요. 자리마다 높이가 달라요.', p.tot + '개');
       }
       if (p.kind === 'front') {
         return ePack([
           ['왼쪽 세로줄 가장 높은 층', '앞줄 ' + p.H[0][0] + ', 뒷줄 ' + p.H[1][0] + ' → 더 높은 쪽 = <b>' + p.front[0] + '층</b>'],
           ['오른쪽 세로줄 가장 높은 층', '앞줄 ' + p.H[0][1] + ', 뒷줄 ' + p.H[1][1] + ' → 더 높은 쪽 = <b>' + p.front[1] + '층</b>'],
           ['앞에서 본 모양의 칸 수', p.front[0] + ' + ' + p.front[1] + ' = <b>' + p.ans + '칸</b>']
-        ], '', '앞에서 보면 세로줄마다 가장 높은 층만 보여요. 그래서 앞·뒤 중 큰 수를 골라 더해요.', '쌓기나무 전체 개수를 세면 뒤에 가려진 것까지 세게 돼요!', '정답: ' + p.ans + '칸');
+        ], '', '앞에서 보면 세로줄마다 가장 높은 층만 보여요. 그래서 앞·뒤 중 큰 수를 골라 더해요.', '쌓기나무 전체 개수를 세면 뒤에 가려진 것까지 세게 돼요!', p.ans + '칸');
       }
       if (p.kind === 'fill') {
         return ePack([
           ['3층으로 꽉 채웠을 때 전체', '3층 × 4자리 = <b>' + p.target + '개</b>'],
           ['지금 쌓여 있는 개수', '표의 숫자를 모두 더하면 <b>' + p.tot + '개</b>'],
           ['더 필요한 개수', p.target + ' − ' + p.tot + ' = <b>' + p.need + '개</b>']
-        ], '', '"더 필요한 개수" = 꽉 채운 전체 개수 − 지금 있는 개수예요.', '3층 전체 개수(' + p.target + ')를 그대로 답으로 쓰면 안 돼요. 지금 있는 만큼 빼요!', '정답: ' + p.need + '개');
+        ], '', '"더 필요한 개수" = 꽉 채운 전체 개수 − 지금 있는 개수예요.', '3층 전체 개수(' + p.target + ')를 그대로 답으로 쓰면 안 돼요. 지금 있는 만큼 빼요!', p.need + '개');
       }
       return ePack([
         ['1층에만 있는 쌓기나무', '전체 ' + p.total + '개 − 2층 이상 ' + p.up + '개 = <b>' + p.only1 + '개</b>'],
         ['전체에 대한 백분율', p.only1 + ' ÷ ' + p.total + ' × 100 = <b>' + fmtNum(p.pct) + '%</b>', '<div class="sam-eqrow"><span class="sam-eblab">' + p.total + '개</span>' + eGrid100(p.pct, 'on') + '</div>']
-      ], '', '먼저 1층에만 있는 개수를 구하고, 전체에 대한 비율로 바꿔요.', '2층 이상의 비율이나 개수를 그대로 %로 쓰지 않도록 조심해요!', '정답: ' + fmtNum(p.pct) + '%');
+      ], '', '먼저 1층에만 있는 개수를 구하고, 전체에 대한 비율로 바꿔요.', '2층 이상의 비율이나 개수를 그대로 %로 쓰지 않도록 조심해요!', fmtNum(p.pct) + '%');
     },
 
     /* 11. 비례식 + 분수 곱셈 */
@@ -1317,13 +1338,13 @@
         return ePack([
           ['1장에 드는 색종이', fracHTML(p.per[0], p.per[1], 'sm') + '장'],
           [p.n + '장을 만들면 × ' + p.n, fracHTML(p.per[0], p.per[1], 'sm') + ' × ' + p.n + ' = ' + fracHTML(p.per[0] * p.n, p.per[1], 'sm') + ' = <b>' + fShow(p.rn, p.rd) + '장</b>', (function () { var a = []; for (var i = 0; i < p.n; i++) a.push({ w: 1, cls: i === 0 ? 'on2' : 'on', lab: fracTxtOf(p.per[0], p.per[1]) }); return eBarRow(p.n + '장', a); })()]
-        ], '', '한 장에 드는 양이 ' + p.per[0] + '/' + p.per[1] + '장씩 ' + p.n + '번! 분자에 ' + p.n + '을 곱해요.', '한 장 양에서 멈추지 말고 ' + p.n + '을 곱해요!', '정답: ' + fShow(p.rn, p.rd) + '장');
+        ], '', '한 장에 드는 양이 ' + p.per[0] + '/' + p.per[1] + '장씩 ' + p.n + '번! 분자에 ' + p.n + '을 곱해요.', '한 장 양에서 멈추지 말고 ' + p.n + '을 곱해요!', fShow(p.rn, p.rd) + '장');
       }
       var amtTxt = fShow(p.an, p.ad), k = fmtDec(p.to / p.s);
       return ePack([
         ['인분이 몇 배인지', p.s + '인분 → ' + p.to + '인분 = <b>' + k + '배</b> (× ' + p.to + '/' + p.s + ')'],
         ['우유 양도 ' + k + '배', amtTxt + ' × ' + p.to + '/' + p.s + ' = ' + fracHTML(p.an * p.to, p.ad * p.s, 'sm') + ' = <b>' + fShow(p.rn, p.rd) + '컵</b>']
-      ], '', '인분이 ' + k + '배가 되면 우유도 ' + k + '배! 분수끼리 곱할 때는 분자×분자, 분모×분모예요.', '인분이 늘었는데 양을 그대로 두거나 나누면 안 돼요!', '정답: ' + fShow(p.rn, p.rd) + '컵');
+      ], '', '인분이 ' + k + '배가 되면 우유도 ' + k + '배! 분수끼리 곱할 때는 분자×분자, 분모×분모예요.', '인분이 늘었는데 양을 그대로 두거나 나누면 안 돼요!', fShow(p.rn, p.rd) + '컵');
     },
 
     /* 12. 평균 + 자료 총정리 */
@@ -1333,26 +1354,26 @@
         return ePack([
           ['모두 더하기', p.vals.join(' + ') + ' = <b>' + p.sum + '</b>', eBarRow('경기별', p.vals.map(function (v) { return { w: Math.max(1, v), cls: 'on', lab: v }; }))],
           ['개수로 나누기', p.sum + ' ÷ ' + p.n + ' = <b>' + fmtNum(p.ans) + '</b>']
-        ], '', '평균 = (모두 더한 값) ÷ (자료의 개수)예요.', '합만 구하고 나누지 않거나, 개수를 잘못 세면 안 돼요!', '정답: ' + fmtNum(p.ans) + '개');
+        ], '', '평균 = (모두 더한 값) ÷ (자료의 개수)예요.', '합만 구하고 나누지 않거나, 개수를 잘못 세면 안 돼요!', fmtNum(p.ans) + '개');
       }
       if (p.kind === 'missing') {
         return ePack([
           ['전체 합 구하기', '평균 ' + p.avg + ' × ' + p.n + '경기 = <b>' + p.total + '개</b>'],
           ['이미 나온 경기 합', p.vals.join(' + ') + ' = <b>' + p.sumV + '개</b>'],
           ['나머지 한 경기', p.total + ' − ' + p.sumV + ' = <b>' + p.missing + '개</b>']
-        ], '', '평균 × 개수 = 전체 합! 전체 합에서 이미 나온 값들을 빼면 빠진 값이 나와요.', '평균을 그대로 답으로 쓰면 안 돼요. 전체 합을 먼저 구해요!', '정답: ' + p.missing + '개');
+        ], '', '평균 × 개수 = 전체 합! 전체 합에서 이미 나온 값들을 빼면 빠진 값이 나와요.', '평균을 그대로 답으로 쓰면 안 돼요. 전체 합을 먼저 구해요!', p.missing + '개');
       }
       if (p.kind === 'added') {
         return ePack([
           ['원래 수 ' + p.n + '개의 합', p.avg + ' × ' + p.n + ' = <b>' + p.oldSum + '</b>'],
           ['수 하나를 더한 새 합', p.avg2 + ' × ' + (p.n + 1) + ' = <b>' + p.newSum + '</b>'],
           ['더한 수', p.newSum + ' − ' + p.oldSum + ' = <b>' + p.added + '</b>']
-        ], '', '수를 하나 더하면 개수도 하나 늘어요! 새 전체 합 − 원래 전체 합 = 더한 수.', '개수가 ' + p.n + '개에서 ' + (p.n + 1) + '개로 늘어난 것을 잊지 않아요!', '정답: ' + p.added);
+        ], '', '수를 하나 더하면 개수도 하나 늘어요! 새 전체 합 − 원래 전체 합 = 더한 수.', '개수가 ' + p.n + '개에서 ' + (p.n + 1) + '개로 늘어난 것을 잊지 않아요!', p.added);
       }
       return ePack([
         ['모두 더하기', p.vals.map(comma).join(' + ') + ' = <b>' + comma(p.sum) + '명</b>'],
         ['날짜 수로 나누기', comma(p.sum) + ' ÷ ' + p.n + ' = <b>' + fmtNum(p.ans) + '명</b>']
-      ], '', '평균 = 전체 합 ÷ 날짜 수. 관중 수가 큰 수여도 방법은 같아요!', '가장 많은 날의 관중 수를 답으로 쓰면 안 돼요. 나눗셈까지 해요!', '정답: ' + fmtNum(p.ans) + '명');
+      ], '', '평균 = 전체 합 ÷ 날짜 수. 관중 수가 큰 수여도 방법은 같아요!', '가장 많은 날의 관중 수를 답으로 쓰면 안 돼요. 나눗셈까지 해요!', fmtNum(p.ans) + '명');
     }
   };
 
@@ -1972,14 +1993,14 @@
     longDesc: '수와 연산 · 분수·소수 · 비·비율·비례식 · 평면·입체도형 · 규칙·자료·평균·가능성 · 복합 킬러',
     soonNote: '',
     unitCount: 6, units: UNITS_META, stages: {},
-    conceptLabels: CONCEPT_LABELS, derbyUnitTitles: UNIT_TITLES, glossaryUnitTitles: GLOSSARY_TITLES,
+    conceptLabels: CONCEPT_LABELS, derbyUnitTitles: UNIT_TITLES, glossaryUnitTitles: GLOSSARY_TITLES, glossaryChipSuffix: '영역',
     terms: TERMS_ALL, playerUnits: [],
     generators: { units: [1, 2, 3, 4, 5, 6], tiers: ['basic', 'appl', 'deep'] }
   };
 
   window.EAGLES_ALLMIX = {
     id: 'all-mix', unitCount: 6, unitsMeta: UNITS_META, concepts: CONCEPTS_ALL, terms: TERMS_ALL,
-    labels: CONCEPT_LABELS, unitTitles: UNIT_TITLES,
+    labels: CONCEPT_LABELS, unitTitles: UNIT_TITLES, glossaryChipSuffix: '영역',
     gen: gen, deep: deep, story: story, genTemplate: genTemplate,
     templates: FUSION_TEMPLATES.map(function (t) { return { id: t.id, unit: 6, tier: t.tier, family: t.fam }; }),
     fusionTemplates: FUSION_TEMPLATES.map(function (t) { return { id: t.id, unit: 6, tier: t.tier, family: t.fam }; }),
